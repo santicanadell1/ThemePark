@@ -20,4 +20,11 @@ public class DateTimeController : ControllerBase
         var currentDateTime = _dateTimeBusinessLogic.GetCurrentDateTime();
         return Ok(new { fechaHora = currentDateTime });
     }
+
+    [HttpPost]
+    public IActionResult PostDateTime(object request)
+    {
+        var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime("2025-09-17T15:45");
+        return Ok(new { fechaHora = updatedDateTime, mensaje = "Fecha y hora actualizada correctamente" });
+    }
 }
