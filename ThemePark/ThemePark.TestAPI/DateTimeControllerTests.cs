@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.IBusinessLogic;
 using ThemeParkApi.Controllers;
-using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 

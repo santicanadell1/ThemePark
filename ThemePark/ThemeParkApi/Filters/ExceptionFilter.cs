@@ -7,20 +7,23 @@ public class ExceptionFilter : Attribute, IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        if (context.Exception is ArgumentException)
+        var statusCode = 500;
+        object response = new { error = "Internal server error" };
+
+        if(context.Exception is ArgumentException)
         {
-            context.Result = new ObjectResult(new { error = context.Exception.Message })
-            {
-                StatusCode = 400
-            };
+            statusCode = 400;
+            response = new { error = context.Exception.Message };
+        }
+        else if(context.Exception is FormatException)
+        {
+            statusCode = 422;
+            response = new { error = context.Exception.Message };
         }
 
-        if (context.Exception is FormatException)
+        context.Result = new ObjectResult(response)
         {
-            context.Result = new ObjectResult(new { error = context.Exception.Message })
-            {
-                StatusCode = 422
-            };
-        }
+            StatusCode = statusCode
+        };
     }
 }
