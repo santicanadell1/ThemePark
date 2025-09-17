@@ -56,4 +56,17 @@ public class DateTimeControllerTests
         Assert.ThrowsException<ArgumentException>(() => _controller.PostDateTime(request));
         _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(request), Times.Once);
     }
+
+    [TestMethod]
+    public void PostDateTime_ShouldNotThrowException_WhenIncorrectFormatProvided()
+    {
+        var request = new { fechaHora = "2025-13-45T25:70" };
+        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(request))
+            .Throws(new FormatException("Invalid datetime format"));
+
+        var result = _controller.PostDateTime(request);
+
+        Assert.IsNotNull(result);
+        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(request), Times.Once);
+    }
 }
