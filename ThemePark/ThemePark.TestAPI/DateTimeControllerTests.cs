@@ -35,12 +35,25 @@ public class DateTimeControllerTests
     public void PostDateTime_ShouldUpdateDateTime_WhenValidDateTimeProvided()
     {
         var newDateTime = "2025-09-17T15:45";
-        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(newDateTime))
+        var request = new { fechaHora = newDateTime };
+        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(request))
             .Returns(newDateTime);
 
-        var result = _controller.PostDateTime(new { fechaHora = newDateTime });
+        var result = _controller.PostDateTime(request);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
-        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
+        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(request), Times.Once);
+    }
+
+    [TestMethod]
+    public void PostDateTime_ShouldReturnBadRequest_WhenInvalidDateTimeProvided()
+    {
+        var request = new { fechaHora = "invalid-date" };
+        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(request))
+            .Throws(new ArgumentException("Invalid date format"));
+
+        var result = _controller.PostDateTime(request);
+
+        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
     }
 }
