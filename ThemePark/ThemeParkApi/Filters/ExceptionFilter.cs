@@ -14,5 +14,13 @@ public class ExceptionFilter : Attribute, IExceptionFilter
                 StatusCode = 400
             };
         }
+
+        if (context.Exception is FormatException)
+        {
+            context.Result = new ObjectResult(new { error = context.Exception.Message })
+            {
+                StatusCode = 422
+            };
+        }
     }
 }
