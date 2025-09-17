@@ -30,4 +30,17 @@ public class DateTimeControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         _mockDateTimeBusinessLogic.Verify(x => x.GetCurrentDateTime(), Times.Once);
     }
+
+    [TestMethod]
+    public void PostDateTime_ShouldUpdateDateTime_WhenValidDateTimeProvided()
+    {
+        var newDateTime = "2025-09-17T15:45";
+        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(newDateTime))
+            .Returns(newDateTime);
+
+        var result = _controller.PostDateTime(new { fechaHora = newDateTime });
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
+    }
 }
