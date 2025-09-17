@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.IBusinessLogic;
+using ThemeParkApi.Controllers;
 
 namespace ThemePark.TestAPI;
 

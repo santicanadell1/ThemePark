@@ -1,0 +1,23 @@
+using Microsoft.AspNetCore.Mvc;
+using ThemePark.IBusinessLogic;
+
+namespace ThemeParkApi.Controllers;
+
+[ApiController]
+[Route("datetime")]
+public class DateTimeController : ControllerBase
+{
+    private readonly IDateTimeBusinessLogic _dateTimeBusinessLogic;
+
+    public DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic)
+    {
+        _dateTimeBusinessLogic = dateTimeBusinessLogic;
+    }
+
+    [HttpGet]
+    public IActionResult GetDateTime()
+    {
+        var currentDateTime = _dateTimeBusinessLogic.GetCurrentDateTime();
+        return Ok(new { fechaHora = currentDateTime });
+    }
+}
