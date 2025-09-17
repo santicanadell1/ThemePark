@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models;
 using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
@@ -15,13 +16,15 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     public IActionResult GetDateTime()
     {
         var currentDateTime = _dateTimeBusinessLogic.GetCurrentDateTime();
-        return Ok(new { fechaHora = currentDateTime });
+        var response = new DateTimeResponse(currentDateTime);
+        return Ok(response);
     }
 
     [HttpPost]
     public IActionResult PostDateTime(object request)
     {
         var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime(request);
-        return Ok(new { fechaHora = updatedDateTime, mensaje = "Fecha y hora actualizada correctamente" });
+        var response = new DateTimePostResponse(updatedDateTime, "Fecha y hora actualizada correctamente");
+        return Ok(response);
     }
 }
