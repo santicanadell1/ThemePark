@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.IBusinessLogic;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 
@@ -46,14 +47,13 @@ public class DateTimeControllerTests
     }
 
     [TestMethod]
-    public void PostDateTime_ShouldReturnBadRequest_WhenInvalidDateTimeProvided()
+    public void PostDateTime_ShouldThrowArgumentException_WhenInvalidDateTimeProvided()
     {
         var request = new { fechaHora = "invalid-date" };
         _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(request))
             .Throws(new ArgumentException("Invalid date format"));
 
-        var result = _controller.PostDateTime(request);
-
-        Assert.IsInstanceOfType(result, typeof(BadRequestObjectResult));
+        Assert.ThrowsException<ArgumentException>(() => _controller.PostDateTime(request));
+        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(request), Times.Once);
     }
 }

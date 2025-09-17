@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("datetime")]
+[ExceptionFilter]
 public class DateTimeController : ControllerBase
 {
     private readonly IDateTimeBusinessLogic _dateTimeBusinessLogic;
