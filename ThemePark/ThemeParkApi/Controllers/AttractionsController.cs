@@ -46,4 +46,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.RegisterExit(nombre, request);
         return Ok(response);
     }
+
+    [HttpGet("{nombre}/capacity")]
+    public IActionResult GetCapacity(string nombre)
+    {
+        var response = _attractionsBusinessLogic.GetCapacity(nombre);
+        return Ok(response);
+    }
 }

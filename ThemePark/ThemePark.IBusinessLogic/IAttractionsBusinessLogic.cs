@@ -7,4 +7,5 @@ public interface IAttractionsBusinessLogic
     object RegisterVisitByNFC(string nombre, object request);
     object ValidateTicketAndRegisterAccess(string nombre, object request);
     object RegisterExit(string nombre, object request);
+    object GetCapacity(string nombre);
 }
