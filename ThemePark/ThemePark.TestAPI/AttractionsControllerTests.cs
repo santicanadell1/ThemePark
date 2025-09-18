@@ -253,4 +253,18 @@ public class AttractionsControllerTests
         Assert.AreEqual(201, createdResult!.StatusCode);
         _mockAttractionsBusinessLogic.Verify(x => x.CreateIncident(nombre, request), Times.Once);
     }
+
+    [TestMethod]
+    public void ResolveIncident_ShouldReturnNoContent_WhenValidIdProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var id = "987fcdeb-51a2-43d7-8f9e-123456789abc";
+
+        _mockAttractionsBusinessLogic.Setup(x => x.ResolveIncident(nombre, id));
+
+        var result = _controller.ResolveIncident(nombre, id);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+        _mockAttractionsBusinessLogic.Verify(x => x.ResolveIncident(nombre, id), Times.Once);
+    }
 }
