@@ -267,4 +267,38 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(NoContentResult));
         _mockAttractionsBusinessLogic.Verify(x => x.ResolveIncident(nombre, id), Times.Once);
     }
+
+    [TestMethod]
+    public void UpdateAttraction_ShouldReturnOk_WhenValidRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            nombre = "Montaña Rusa T-Rex",
+            tipo = "simulador",
+            edadMinima = 8,
+            capacidadMaxima = 30,
+            descripcion = "Emocionante simulador temático de dinosaurios"
+        };
+
+        var expectedResponse = new
+        {
+            nombre = "Montaña Rusa T-Rex",
+            tipo = "simulador",
+            edadMinima = 8,
+            capacidadMaxima = 30,
+            descripcion = "Emocionante simulador temático de dinosaurios",
+            fechaModificacion = "2025-09-18T17:30:00"
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, request))
+            .Returns(expectedResponse);
+
+        var result = _controller.UpdateAttraction(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.AreEqual(expectedResponse, okResult!.Value);
+        _mockAttractionsBusinessLogic.Verify(x => x.UpdateAttraction(nombre, request), Times.Once);
+    }
 }

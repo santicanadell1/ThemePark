@@ -60,4 +60,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.CreateIncident(nombre, request);
         return Created(string.Empty, response);
     }
+
+    [HttpDelete("{nombre}/incidents/{id}")]
+    public IActionResult ResolveIncident(string nombre, string id)
+    {
+        _attractionsBusinessLogic.ResolveIncident(nombre, id);
+        return NoContent();
+    }
 }

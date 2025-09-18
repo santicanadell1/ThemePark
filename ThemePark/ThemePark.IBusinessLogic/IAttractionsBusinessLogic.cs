@@ -9,4 +9,5 @@ public interface IAttractionsBusinessLogic
     object RegisterExit(string nombre, object request);
     object GetCapacity(string nombre);
     object CreateIncident(string nombre, object request);
+    void ResolveIncident(string nombre, string id);
 }
