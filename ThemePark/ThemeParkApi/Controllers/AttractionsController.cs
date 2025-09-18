@@ -32,4 +32,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
         return Created(string.Empty, response);
     }
+
+    [HttpPost("{nombre}/access")]
+    public IActionResult ValidateTicketAndAccess(string nombre, object request)
+    {
+        var response = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        return Created(string.Empty, response);
+    }
 }
