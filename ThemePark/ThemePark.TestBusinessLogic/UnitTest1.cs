@@ -1,15 +1,16 @@
 namespace ThemePark.TestBusinessLogic;
 
+[TestClass]
 public class Tests
 {
-    [SetUp]
+    [TestInitialize]
     public void Setup()
     {
     }
 
-    [Test]
+    [TestMethod]
     public void Test1()
     {
-        Assert.Pass();
+        Assert.IsTrue(true);
     }
 }
