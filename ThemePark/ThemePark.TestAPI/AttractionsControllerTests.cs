@@ -1,8 +1,10 @@
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Primitives;
 using Moq;
 using System.Net;
 using ThemePark.IBusinessLogic;
@@ -18,6 +20,9 @@ public class AttractionsControllerTests
     private AttractionsController _controller = null!;
     private ExceptionFilter _exceptionFilter = null!;
     private ExceptionContext _exceptionContext = null!;
+    private AuthenticationFilter _authenticationFilter = null!;
+    private Mock<HttpContext> _httpContextMock = null!;
+    private AuthorizationFilterContext _authorizationContext = null!;
 
     [TestInitialize]
     public void Setup()
@@ -25,6 +30,11 @@ public class AttractionsControllerTests
         _mockAttractionsBusinessLogic = new Mock<IAttractionsBusinessLogic>(MockBehavior.Strict);
         _controller = new AttractionsController(_mockAttractionsBusinessLogic.Object);
         _exceptionFilter = new ExceptionFilter();
+        _authenticationFilter = new AuthenticationFilter();
+        _httpContextMock = new Mock<HttpContext>(MockBehavior.Strict);
+        _authorizationContext = new AuthorizationFilterContext(
+            new ActionContext(_httpContextMock.Object, new RouteData(), new ActionDescriptor()),
+            new List<IFilterMetadata>());
     }
 
     private void SetupExceptionContext(Exception exception)
@@ -367,6 +377,22 @@ public class AttractionsControllerTests
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
         Assert.AreEqual("There was an error when processing the request", GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void AuthenticationFilter_ShouldReturn401Unauthenticated_WhenEmptyHeaders()
+    {
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary());
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
+        GetMessage(concreteResponse.Value!).Should().Be("Authentication required");
     }
 
     private string GetInnerCode(object value)
