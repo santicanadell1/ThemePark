@@ -49,4 +49,13 @@ public class DateTimeBusinessLogicTests
         Assert.AreEqual(newDateTime, result);
         _mockDateTimeRepository.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
     }
+
+    [TestMethod]
+    public void SetCurrentDateTime_ShouldThrowFormatException_WhenInvalidDateTimeFormatProvided()
+    {
+        var invalidDateTime = "2025-13-45T25:70";
+        var request = new { fechaHora = invalidDateTime };
+
+        Assert.ThrowsException<FormatException>(() => _dateTimeBusinessLogic.SetCurrentDateTime(request));
+    }
 }
