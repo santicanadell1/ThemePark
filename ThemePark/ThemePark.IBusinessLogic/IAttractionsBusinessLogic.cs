@@ -10,4 +10,5 @@ public interface IAttractionsBusinessLogic
     object GetCapacity(string nombre);
     object CreateIncident(string nombre, object request);
     void ResolveIncident(string nombre, string id);
+    object UpdateAttraction(string nombre, object request);
 }

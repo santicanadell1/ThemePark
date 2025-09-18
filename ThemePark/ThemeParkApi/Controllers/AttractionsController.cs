@@ -67,4 +67,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         _attractionsBusinessLogic.ResolveIncident(nombre, id);
         return NoContent();
     }
+
+    [HttpPut("{nombre}")]
+    public IActionResult UpdateAttraction(string nombre, object request)
+    {
+        var response = _attractionsBusinessLogic.UpdateAttraction(nombre, request);
+        return Ok(response);
+    }
 }
