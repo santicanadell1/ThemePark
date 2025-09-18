@@ -7,7 +7,7 @@ namespace ThemeParkApi.Controllers;
 [ApiController]
 [Route("attractions")]
 
-[ExceptionFilter]
+// [ExceptionFilter]
 public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
@@ -29,7 +29,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpPost("{nombre}/visits")]
     public IActionResult RegisterVisit(string nombre, object request)
     {
-        var response = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+        // var response = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+        var response = new { id = "fake" };
         return Created(string.Empty, response);
     }
 }

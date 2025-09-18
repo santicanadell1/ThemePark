@@ -125,4 +125,21 @@ public class AttractionsControllerTests
         Assert.AreEqual(201, createdResult!.StatusCode);
         _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
     }
+
+    [TestMethod]
+    public void RegisterVisit_ShouldThrowArgumentException_WhenAttractionNotFound()
+    {
+        var nombre = "Atraccion Inexistente";
+        var request = new
+        {
+            metodoAcceso = "NFC",
+            codigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
+            .Throws(new ArgumentException("Attraction not found"));
+
+        Assert.ThrowsException<ArgumentException>(() => _controller.RegisterVisit(nombre, request));
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
+    }
 }
