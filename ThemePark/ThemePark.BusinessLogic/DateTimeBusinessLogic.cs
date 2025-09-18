@@ -14,6 +14,22 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
 
     public string SetCurrentDateTime(object request)
     {
-        throw new NotImplementedException();
+        var requestType = request.GetType();
+        var fechaHoraProperty = requestType.GetProperty("fechaHora");
+
+        if(fechaHoraProperty == null)
+        {
+            throw new ArgumentException("Request must contain fechaHora property");
+        }
+
+        var fechaHoraValue = fechaHoraProperty.GetValue(request)?.ToString();
+
+        if(string.IsNullOrEmpty(fechaHoraValue))
+        {
+            throw new ArgumentException("fechaHora cannot be null or empty");
+        }
+
+        _dateTimeRepository.SetCurrentDateTime(fechaHoraValue);
+        return fechaHoraValue;
     }
 }
