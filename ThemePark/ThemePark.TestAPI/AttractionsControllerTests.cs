@@ -429,6 +429,22 @@ public class AttractionsControllerTests
         GetMessage(concreteResponse.Value!).Should().Be("Invalid token format");
     }
 
+    [TestMethod]
+    public void AuthenticationFilter_ShouldSetUserInContext_WhenValidToken()
+    {
+        var mockItems = new Mock<IDictionary<object, object?>>();
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
+            new Dictionary<string, StringValues> { { "Authorization", "Bearer valid_token_123" } }));
+        _httpContextMock.Setup(h => h.Items).Returns(mockItems.Object);
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().BeNull();
+        mockItems.Verify(m => m.Add("User", It.IsAny<object>()), Times.Once);
+    }
+
     private string GetInnerCode(object value)
     {
         return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
