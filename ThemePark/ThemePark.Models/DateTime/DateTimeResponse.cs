@@ -1,11 +1,6 @@
-namespace ThemePark.Models;
+namespace ThemePark.Models.DateTime;
 
-public class DateTimeResponse
+public class DateTimeResponse(string fechaHora)
 {
-    public string FechaHora { get; set; }
-
-    public DateTimeResponse(string fechaHora)
-    {
-        FechaHora = fechaHora;
-    }
+    public string FechaHora { get; set; } = fechaHora;
 }

@@ -1,29 +1,54 @@
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace ThemeParkApi.Filters;
 
-public class ExceptionFilter : Attribute, IExceptionFilter
+public sealed class ExceptionFilter : Attribute, IExceptionFilter
 {
+    private readonly Dictionary<Type, IActionResult> _exceptionResponses = new Dictionary<Type, IActionResult>
+    {
+        {
+            typeof(ArgumentException),
+            new ObjectResult(new
+            {
+                InnerCode = "BadRequest",
+                Message = "Invalid argument provided"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
+        {
+            typeof(FormatException),
+            new ObjectResult(new
+            {
+                InnerCode = "UnprocessableEntity",
+                Message = "Invalid format provided"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.UnprocessableEntity
+            }
+        }
+    };
+
     public void OnException(ExceptionContext context)
     {
-        var statusCode = 500;
-        object response = new { error = "Internal server error" };
+        var response = _exceptionResponses.GetValueOrDefault(context.Exception.GetType());
 
-        if(context.Exception is ArgumentException)
+        if(response == null)
         {
-            statusCode = 400;
-            response = new { error = context.Exception.Message };
-        }
-        else if(context.Exception is FormatException)
-        {
-            statusCode = 422;
-            response = new { error = context.Exception.Message };
+            context.Result = new ObjectResult(new
+            {
+                InnerCode = "InternalError",
+                Message = "There was an error when processing the request"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            };
+            return;
         }
 
-        context.Result = new ObjectResult(response)
-        {
-            StatusCode = statusCode
-        };
+        context.Result = response;
     }
 }

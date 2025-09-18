@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
-using ThemePark.Models;
+using ThemePark.Models.DateTime;
 using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
