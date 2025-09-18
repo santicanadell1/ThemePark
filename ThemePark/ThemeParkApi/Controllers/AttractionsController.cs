@@ -25,4 +25,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         _attractionsBusinessLogic.DeleteAttraction(nombre);
         return NoContent();
     }
+
+    [HttpPost("{nombre}/visits")]
+    public IActionResult RegisterVisit(string nombre, object request)
+    {
+        var response = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+        return Created(string.Empty, response);
+    }
 }
