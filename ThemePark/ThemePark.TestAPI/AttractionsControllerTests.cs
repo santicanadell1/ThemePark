@@ -82,4 +82,16 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(NoContentResult));
         _mockAttractionsBusinessLogic.Verify(x => x.DeleteAttraction(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteAttraction_ShouldThrowArgumentException_WhenAttractionNotFound()
+    {
+        var nombre = "Atraccion Inexistente";
+
+        _mockAttractionsBusinessLogic.Setup(x => x.DeleteAttraction(nombre))
+            .Throws(new ArgumentException("Attraction not found"));
+
+        Assert.ThrowsException<ArgumentException>(() => _controller.DeleteAttraction(nombre));
+        _mockAttractionsBusinessLogic.Verify(x => x.DeleteAttraction(nombre), Times.Once);
+    }
 }
