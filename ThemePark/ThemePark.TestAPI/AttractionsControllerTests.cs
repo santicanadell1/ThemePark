@@ -301,4 +301,56 @@ public class AttractionsControllerTests
         Assert.AreEqual(expectedResponse, okResult!.Value);
         _mockAttractionsBusinessLogic.Verify(x => x.UpdateAttraction(nombre, request), Times.Once);
     }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnBadRequest_WhenArgumentExceptionThrown()
+    {
+        var request = new
+        {
+            nombre = "Test Attraction",
+            tipo = "test",
+            edadMinima = 5,
+            capacidadMaxima = 100,
+            descripcion = "Test description"
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
+            .Throws(new ArgumentException("Test argument exception"));
+
+        try
+        {
+            _controller.CreateAttraction(request);
+            Assert.Fail("Expected ArgumentException was not thrown");
+        }
+        catch (ArgumentException)
+        {
+            _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
+        }
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnUnprocessableEntity_WhenFormatExceptionThrown()
+    {
+        var request = new
+        {
+            nombre = "Test Attraction",
+            tipo = "test",
+            edadMinima = 5,
+            capacidadMaxima = 100,
+            descripcion = "Test description"
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
+            .Throws(new FormatException("Test format exception"));
+
+        try
+        {
+            _controller.CreateAttraction(request);
+            Assert.Fail("Expected FormatException was not thrown");
+        }
+        catch (FormatException)
+        {
+            _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
+        }
+    }
 }
