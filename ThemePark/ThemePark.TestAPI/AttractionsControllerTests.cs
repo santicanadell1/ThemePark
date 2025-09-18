@@ -142,4 +142,34 @@ public class AttractionsControllerTests
         Assert.ThrowsException<ArgumentException>(() => _controller.RegisterVisit(nombre, request));
         _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndAccess_ShouldReturnCreated_WhenValidTicketProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            codigo = "123e4567-e89b-12d3-a456-426614174000",
+            tipo = "QR"
+        };
+
+        var expectedResponse = new
+        {
+            registroId = "987fcdeb-51a2-43d7-8f9e-123456789abc",
+            usuario = new { nombre = "Juan", apellido = "Pérez", edad = 25 },
+            fechaIngreso = "2025-09-18T16:00:00",
+            puntos = 50,
+            ticket = new { tipo = "general", fechaVisita = "2025-09-18" }
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, request))
+            .Returns(expectedResponse);
+
+        var result = _controller.ValidateTicketAndAccess(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedResult));
+        var createdResult = result as CreatedResult;
+        Assert.AreEqual(201, createdResult!.StatusCode);
+        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, request), Times.Once);
+    }
 }
