@@ -69,4 +69,17 @@ public class AttractionsControllerTests
         Assert.ThrowsException<ArgumentException>(() => _controller.CreateAttraction(request));
         _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteAttraction_ShouldReturnNoContent_WhenValidNameProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+
+        _mockAttractionsBusinessLogic.Setup(x => x.DeleteAttraction(nombre));
+
+        var result = _controller.DeleteAttraction(nombre);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+        _mockAttractionsBusinessLogic.Verify(x => x.DeleteAttraction(nombre), Times.Once);
+    }
 }
