@@ -18,4 +18,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.CreateAttraction(request);
         return Created(string.Empty, response);
     }
+
+    [HttpDelete("{nombre}")]
+    public IActionResult DeleteAttraction(string nombre)
+    {
+        _attractionsBusinessLogic.DeleteAttraction(nombre);
+        return NoContent();
+    }
 }
