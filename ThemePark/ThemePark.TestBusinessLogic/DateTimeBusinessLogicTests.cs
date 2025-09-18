@@ -36,4 +36,17 @@ public class DateTimeBusinessLogicTests
         Assert.AreEqual(expectedDateTime, result);
         _mockDateTimeRepository.Verify(x => x.GetCurrentDateTime(), Times.Once);
     }
+
+    [TestMethod]
+    public void SetCurrentDateTime_ShouldUpdateDateTime_WhenValidDateTimeProvided()
+    {
+        var newDateTime = "2025-09-18T15:30";
+        var request = new { fechaHora = newDateTime };
+        _mockDateTimeRepository.Setup(x => x.SetCurrentDateTime(newDateTime));
+
+        var result = _dateTimeBusinessLogic.SetCurrentDateTime(request);
+
+        Assert.AreEqual(newDateTime, result);
+        _mockDateTimeRepository.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
+    }
 }
