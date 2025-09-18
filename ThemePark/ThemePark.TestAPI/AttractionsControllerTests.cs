@@ -223,4 +223,34 @@ public class AttractionsControllerTests
         Assert.AreEqual(expectedResponse, okResult!.Value);
         _mockAttractionsBusinessLogic.Verify(x => x.GetCapacity(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateIncident_ShouldReturnCreated_WhenValidRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            descripcion = "Fuera de servicio por mantenimiento",
+            tipo = "mantenimiento"
+        };
+
+        var expectedResponse = new
+        {
+            id = "987fcdeb-51a2-43d7-8f9e-123456789abc",
+            descripcion = "Fuera de servicio por mantenimiento",
+            tipo = "mantenimiento",
+            fechaCreacion = "2025-09-18T17:00:00",
+            activa = true
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateIncident(nombre, request))
+            .Returns(expectedResponse);
+
+        var result = _controller.CreateIncident(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedResult));
+        var createdResult = result as CreatedResult;
+        Assert.AreEqual(201, createdResult!.StatusCode);
+        _mockAttractionsBusinessLogic.Verify(x => x.CreateIncident(nombre, request), Times.Once);
+    }
 }
