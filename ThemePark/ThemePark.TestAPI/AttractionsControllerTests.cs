@@ -442,7 +442,7 @@ public class AttractionsControllerTests
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
         response.Should().BeNull();
-        mockItems.Verify(m => m.Add("User", It.IsAny<object>()), Times.Once);
+        mockItems.VerifySet(m => m["User"] = It.IsAny<object>(), Times.Once);
     }
 
     private string GetInnerCode(object value)

@@ -36,11 +36,22 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
             {
                 StatusCode = (int)HttpStatusCode.Unauthorized
             };
+            return;
         }
+
+        var token = authorizationHeader.Substring("Bearer ".Length);
+        var user = GetUserFromToken(token);
+
+        context.HttpContext.Items["User"] = user;
     }
 
     private bool IsValidTokenFormat(string token)
     {
         return token.StartsWith("Bearer ");
+    }
+
+    private object GetUserFromToken(string token)
+    {
+        return new { Id = "user123", Name = "Test User", Token = token };
     }
 }
