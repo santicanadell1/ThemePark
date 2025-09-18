@@ -29,7 +29,19 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
             throw new ArgumentException("fechaHora cannot be null or empty");
         }
 
+        ValidateDateTimeFormat(fechaHoraValue);
+
         _dateTimeRepository.SetCurrentDateTime(fechaHoraValue);
         return fechaHoraValue;
+    }
+
+    private static void ValidateDateTimeFormat(string dateTimeValue)
+    {
+        string[] validFormats = { "yyyy-MM-ddTHH:mm", "yyyy-M-dd hh:mm" };
+
+        if (!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
+        {
+            throw new FormatException("Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd hh:mm");
+        }
     }
 }
