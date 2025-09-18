@@ -94,4 +94,35 @@ public class AttractionsControllerTests
         Assert.ThrowsException<ArgumentException>(() => _controller.DeleteAttraction(nombre));
         _mockAttractionsBusinessLogic.Verify(x => x.DeleteAttraction(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void RegisterVisit_ShouldReturnCreated_WhenValidNFCRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            metodoAcceso = "NFC",
+            codigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+        };
+
+        var expectedResponse = new
+        {
+            id = "987fcdeb-51a2-43d7-8f9e-123456789abc",
+            atraccion = "Montaña Rusa T-Rex",
+            usuario = new { id = "guid", nombre = "Juan", apellido = "Pérez" },
+            metodoAcceso = "NFC",
+            fechaIngreso = "2025-09-18T15:30:00",
+            puntos = 50
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
+            .Returns(expectedResponse);
+
+        var result = _controller.RegisterVisit(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedResult));
+        var createdResult = result as CreatedResult;
+        Assert.AreEqual(201, createdResult!.StatusCode);
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
+    }
 }
