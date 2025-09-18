@@ -37,9 +37,9 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
 
     private static void ValidateDateTimeFormat(string dateTimeValue)
     {
-        string[] validFormats = { "yyyy-MM-ddTHH:mm", "yyyy-M-dd hh:mm" };
+        string[] validFormats = ["yyyy-MM-ddTHH:mm", "yyyy-M-dd hh:mm"];
 
-        if (!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
+        if(!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
         {
             throw new FormatException("Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd hh:mm");
         }
