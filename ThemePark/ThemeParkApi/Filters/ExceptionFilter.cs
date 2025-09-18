@@ -1,0 +1,54 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
+namespace ThemeParkApi.Filters;
+
+public sealed class ExceptionFilter : Attribute, IExceptionFilter
+{
+    private readonly Dictionary<Type, IActionResult> _exceptionResponses = new Dictionary<Type, IActionResult>
+    {
+        {
+            typeof(ArgumentException),
+            new ObjectResult(new
+            {
+                InnerCode = "BadRequest",
+                Message = "Invalid argument provided"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.BadRequest
+            }
+        },
+        {
+            typeof(FormatException),
+            new ObjectResult(new
+            {
+                InnerCode = "UnprocessableEntity",
+                Message = "Invalid format provided"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.UnprocessableEntity
+            }
+        }
+    };
+
+    public void OnException(ExceptionContext context)
+    {
+        var response = _exceptionResponses.GetValueOrDefault(context.Exception.GetType());
+
+        if(response == null)
+        {
+            context.Result = new ObjectResult(new
+            {
+                InnerCode = "InternalError",
+                Message = "There was an error when processing the request"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.InternalServerError
+            };
+            return;
+        }
+
+        context.Result = response;
+    }
+}
