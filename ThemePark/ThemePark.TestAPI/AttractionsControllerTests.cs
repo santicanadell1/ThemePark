@@ -199,4 +199,28 @@ public class AttractionsControllerTests
         Assert.AreEqual(expectedResponse, okResult!.Value);
         _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request), Times.Once);
     }
+
+    [TestMethod]
+    public void GetCapacity_ShouldReturnOk_WhenValidNameProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+
+        var expectedResponse = new
+        {
+            capacidadMaxima = 50,
+            aforoActual = 35,
+            capacidadRestante = 15,
+            completo = false
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetCapacity(nombre))
+            .Returns(expectedResponse);
+
+        var result = _controller.GetCapacity(nombre);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.AreEqual(expectedResponse, okResult!.Value);
+        _mockAttractionsBusinessLogic.Verify(x => x.GetCapacity(nombre), Times.Once);
+    }
 }
