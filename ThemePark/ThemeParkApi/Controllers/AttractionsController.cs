@@ -7,7 +7,7 @@ namespace ThemeParkApi.Controllers;
 [ApiController]
 [Route("attractions")]
 
-// [ExceptionFilter]
+[ExceptionFilter]
 public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
@@ -22,7 +22,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpDelete("{nombre}")]
     public IActionResult DeleteAttraction(string nombre)
     {
-        // _attractionsBusinessLogic.DeleteAttraction(nombre);
+        _attractionsBusinessLogic.DeleteAttraction(nombre);
         return NoContent();
     }
 }
