@@ -8,4 +8,5 @@ public interface IAttractionsBusinessLogic
     object ValidateTicketAndRegisterAccess(string nombre, object request);
     object RegisterExit(string nombre, object request);
     object GetCapacity(string nombre);
+    object CreateIncident(string nombre, object request);
 }

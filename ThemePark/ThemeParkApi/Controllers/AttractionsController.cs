@@ -53,4 +53,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.GetCapacity(nombre);
         return Ok(response);
     }
+
+    [HttpPost("{nombre}/incidents")]
+    public IActionResult CreateIncident(string nombre, object request)
+    {
+        var response = _attractionsBusinessLogic.CreateIncident(nombre, request);
+        return Created(string.Empty, response);
+    }
 }
