@@ -39,4 +39,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
         return Created(string.Empty, response);
     }
+
+    [HttpPost("{nombre}/exit")]
+    public IActionResult RegisterExit(string nombre, object request)
+    {
+        var response = _attractionsBusinessLogic.RegisterExit(nombre, request);
+        return Ok(response);
+    }
 }
