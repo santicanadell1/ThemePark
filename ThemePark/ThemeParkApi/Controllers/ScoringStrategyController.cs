@@ -17,7 +17,7 @@ public class ScoringStrategyController : ControllerBase
     [HttpGet]
     public IActionResult GetStrategies()
     {
-        // TODO: Implementar
-        throw new NotImplementedException();
+        var strategies = _scoringStrategyService.GetAllStrategies();
+        return Ok(strategies);
     }
 }
