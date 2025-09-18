@@ -1,3 +1,4 @@
+using System.Net;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,6 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using System.Net;
 using ThemePark.IBusinessLogic;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -34,7 +34,7 @@ public class AttractionsControllerTests
         _httpContextMock = new Mock<HttpContext>(MockBehavior.Strict);
         _authorizationContext = new AuthorizationFilterContext(
             new ActionContext(_httpContextMock.Object, new RouteData(), new ActionDescriptor()),
-            new List<IFilterMetadata>());
+            []);
     }
 
     private void SetupExceptionContext(Exception exception)

@@ -1,6 +1,6 @@
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.Net;
 
 namespace ThemeParkApi.Filters;
 
@@ -11,7 +11,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
     {
         var headers = context.HttpContext.Request.Headers;
 
-        if (!headers.ContainsKey("Authorization") || string.IsNullOrEmpty(headers["Authorization"]))
+        if(!headers.ContainsKey("Authorization") || string.IsNullOrEmpty(headers["Authorization"]))
         {
             context.Result = new ObjectResult(new
             {
@@ -26,7 +26,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
 
         var authorizationHeader = headers["Authorization"].ToString();
 
-        if (!IsValidTokenFormat(authorizationHeader))
+        if(!IsValidTokenFormat(authorizationHeader))
         {
             context.Result = new ObjectResult(new
             {
