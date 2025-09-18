@@ -50,4 +50,23 @@ public class AttractionsControllerTests
         Assert.AreEqual(201, createdResult!.StatusCode);
         _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateAttraction_ShouldThrowArgumentException_WhenAttractionNameAlreadyExists()
+    {
+        var request = new
+        {
+            nombre = "Montaña Rusa T-Rex",
+            tipo = "montaña rusa",
+            edadMinima = 12,
+            capacidadMaxima = 50,
+            descripcion = "Emocionante montaña rusa temática de dinosaurios"
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
+            .Throws(new ArgumentException("Attraction name already exists"));
+
+        Assert.ThrowsException<ArgumentException>(() => _controller.CreateAttraction(request));
+        _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
+    }
 }
