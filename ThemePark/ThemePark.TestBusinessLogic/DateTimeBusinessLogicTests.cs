@@ -25,15 +25,16 @@ public class DateTimeBusinessLogicTests
     }
 
     [TestMethod]
-    public void GetCurrentDateTime_ShouldReturnSystemDateTime_WhenNoCustomDateTimeSet()
+    public void GetCurrentDateTime_ShouldReturnFormattedDateTime_WhenCustomDateTimeSet()
     {
-        var expectedDateTime = DateTime.Now.ToString("yyyy-MM-ddTHH:mm");
+        var customDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
+        var expectedString = "2025-09-18T15:30";
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime())
-            .Returns(expectedDateTime);
+            .Returns(customDateTime);
 
         var result = _dateTimeBusinessLogic.GetCurrentDateTime();
 
-        Assert.AreEqual(expectedDateTime, result);
+        Assert.AreEqual(expectedString, result);
         _mockDateTimeRepository.Verify(x => x.GetCurrentDateTime(), Times.Once);
     }
 
@@ -41,13 +42,14 @@ public class DateTimeBusinessLogicTests
     public void SetCurrentDateTime_ShouldUpdateDateTime_WhenValidDateTimeProvided()
     {
         var newDateTime = "2025-09-18T15:30";
+        var expectedDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
         var request = new { fechaHora = newDateTime };
-        _mockDateTimeRepository.Setup(x => x.SetCurrentDateTime(newDateTime));
+        _mockDateTimeRepository.Setup(x => x.SetCurrentDateTime(expectedDateTime));
 
         var result = _dateTimeBusinessLogic.SetCurrentDateTime(request);
 
         Assert.AreEqual(newDateTime, result);
-        _mockDateTimeRepository.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
+        _mockDateTimeRepository.Verify(x => x.SetCurrentDateTime(expectedDateTime), Times.Once);
     }
 
     [TestMethod]

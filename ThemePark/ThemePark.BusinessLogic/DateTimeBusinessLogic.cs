@@ -9,7 +9,8 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
 
     public string GetCurrentDateTime()
     {
-        return _dateTimeRepository.GetCurrentDateTime();
+        var dateTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        return dateTime.ToString("yyyy-MM-ddTHH:mm");
     }
 
     public string SetCurrentDateTime(object request)
@@ -31,7 +32,8 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
 
         ValidateDateTimeFormat(fechaHoraValue);
 
-        _dateTimeRepository.SetCurrentDateTime(fechaHoraValue);
+        var parsedDateTime = DateTime.ParseExact(fechaHoraValue, ["yyyy-MM-ddTHH:mm", "yyyy-M-dd hh:mm"], null, System.Globalization.DateTimeStyles.None);
+        _dateTimeRepository.SetCurrentDateTime(parsedDateTime);
         return fechaHoraValue;
     }
 
