@@ -13,6 +13,6 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     public IActionResult CreateAttraction(object request)
     {
         var response = _attractionsBusinessLogic.CreateAttraction(request);
-        return Created("", response);
+        return Created(string.Empty, response);
     }
 }
