@@ -1,0 +1,18 @@
+using Microsoft.AspNetCore.Mvc;
+using ThemePark.IBusinessLogic;
+
+namespace ThemeParkApi.Controllers;
+
+[ApiController]
+[Route("attractions")]
+public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
+{
+    private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
+
+    [HttpPost]
+    public IActionResult CreateAttraction(object request)
+    {
+        var response = _attractionsBusinessLogic.CreateAttraction(request);
+        return Created("", response);
+    }
+}
