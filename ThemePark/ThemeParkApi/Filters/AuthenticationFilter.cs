@@ -21,6 +21,26 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
             {
                 StatusCode = (int)HttpStatusCode.Unauthorized
             };
+            return;
         }
+
+        var authorizationHeader = headers["Authorization"].ToString();
+
+        if (!IsValidTokenFormat(authorizationHeader))
+        {
+            context.Result = new ObjectResult(new
+            {
+                InnerCode = "InvalidAuthorization",
+                Message = "Invalid token format"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Unauthorized
+            };
+        }
+    }
+
+    private bool IsValidTokenFormat(string token)
+    {
+        return token.StartsWith("Bearer ");
     }
 }
