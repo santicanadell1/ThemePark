@@ -1,7 +1,13 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Moq;
+using System.Net;
 using ThemePark.IBusinessLogic;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 
@@ -10,12 +16,28 @@ public class AttractionsControllerTests
 {
     private Mock<IAttractionsBusinessLogic> _mockAttractionsBusinessLogic = null!;
     private AttractionsController _controller = null!;
+    private ExceptionFilter _exceptionFilter = null!;
+    private ExceptionContext _exceptionContext = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _mockAttractionsBusinessLogic = new Mock<IAttractionsBusinessLogic>(MockBehavior.Strict);
         _controller = new AttractionsController(_mockAttractionsBusinessLogic.Object);
+        _exceptionFilter = new ExceptionFilter();
+    }
+
+    private void SetupExceptionContext(Exception exception)
+    {
+        _exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
     }
 
     [TestMethod]
@@ -303,54 +325,57 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturnBadRequest_WhenArgumentExceptionThrown()
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenArgumentExceptionOccurs()
     {
-        var request = new
-        {
-            nombre = "Test Attraction",
-            tipo = "test",
-            edadMinima = 5,
-            capacidadMaxima = 100,
-            descripcion = "Test description"
-        };
+        var exception = new ArgumentException("Invalid argument provided");
+        SetupExceptionContext(exception);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
-            .Throws(new ArgumentException("Test argument exception"));
+        _exceptionFilter.OnException(_exceptionContext);
 
-        try
-        {
-            _controller.CreateAttraction(request);
-            Assert.Fail("Expected ArgumentException was not thrown");
-        }
-        catch (ArgumentException)
-        {
-            _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
-        }
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("BadRequest", GetInnerCode(response.Value!));
+        Assert.AreEqual("Invalid argument provided", GetMessage(response.Value!));
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturnUnprocessableEntity_WhenFormatExceptionThrown()
+    public void ExceptionFilter_ShouldReturn422UnprocessableEntity_WhenFormatExceptionOccurs()
     {
-        var request = new
-        {
-            nombre = "Test Attraction",
-            tipo = "test",
-            edadMinima = 5,
-            capacidadMaxima = 100,
-            descripcion = "Test description"
-        };
+        var exception = new FormatException("Invalid format provided");
+        SetupExceptionContext(exception);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
-            .Throws(new FormatException("Test format exception"));
+        _exceptionFilter.OnException(_exceptionContext);
 
-        try
-        {
-            _controller.CreateAttraction(request);
-            Assert.Fail("Expected FormatException was not thrown");
-        }
-        catch (FormatException)
-        {
-            _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
-        }
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.AreEqual("UnprocessableEntity", GetInnerCode(response.Value!));
+        Assert.AreEqual("Invalid format provided", GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
+    {
+        var exception = new InvalidOperationException("Unknown error");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
+        Assert.AreEqual("There was an error when processing the request", GetMessage(response.Value!));
+    }
+
+    private string GetInnerCode(object value)
+    {
+        return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetMessage(object value)
+    {
+        return value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }
