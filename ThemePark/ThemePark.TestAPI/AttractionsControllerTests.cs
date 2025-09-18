@@ -395,6 +395,40 @@ public class AttractionsControllerTests
         GetMessage(concreteResponse.Value!).Should().Be("Authentication required");
     }
 
+    [TestMethod]
+    public void AuthenticationFilter_ShouldReturn401Unauthenticated_WhenEmptyAuthorizationHeader()
+    {
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
+            new Dictionary<string, StringValues> { { "Authorization", string.Empty } }));
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
+        GetMessage(concreteResponse.Value!).Should().Be("Authentication required");
+    }
+
+    [TestMethod]
+    public void AuthenticationFilter_ShouldReturn401InvalidAuthorization_WhenInvalidTokenFormat()
+    {
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
+            new Dictionary<string, StringValues> { { "Authorization", "InvalidToken" } }));
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidAuthorization");
+        GetMessage(concreteResponse.Value!).Should().Be("Invalid token format");
+    }
+
     private string GetInnerCode(object value)
     {
         return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
