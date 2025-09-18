@@ -7,16 +7,15 @@ namespace ThemeParkApi.Controllers;
 [ApiController]
 [Route("attractions")]
 
-// [ExceptionFilter]
-public class AttractionsController(/*IAttractionsBusinessLogic attractionsBusinessLogic*/) : ControllerBase
+[ExceptionFilter]
+public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
-    // private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
+    private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
 
     [HttpPost]
     public IActionResult CreateAttraction(object request)
     {
-        // var response = _attractionsBusinessLogic.CreateAttraction(request);
-        var response = new { nombre = "default" };
+        var response = _attractionsBusinessLogic.CreateAttraction(request);
         return Created(string.Empty, response);
     }
 }
