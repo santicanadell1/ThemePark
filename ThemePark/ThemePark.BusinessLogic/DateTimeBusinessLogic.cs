@@ -3,14 +3,9 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class DateTimeBusinessLogic : IDateTimeBusinessLogic
+public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDateTimeBusinessLogic
 {
-    private readonly IDateTimeRepository _dateTimeRepository;
-
-    public DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository)
-    {
-        _dateTimeRepository = dateTimeRepository;
-    }
+    private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
 
     public string GetCurrentDateTime()
     {
