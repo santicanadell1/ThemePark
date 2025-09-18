@@ -18,11 +18,13 @@ public class ScoringStrategyControllerTest
         _mockService = new Mock<IScoringStrategyService>(MockBehavior.Strict);
         _controller = new ScoringStrategyController(_mockService.Object);
     }
+
     [TestCleanup]
     public void TestCleanup()
     {
         _mockService.VerifyAll();
     }
+
     [TestMethod]
     public void GetStrategies_Should_Return_OkResult_With_All_Strategies()
     {
@@ -48,5 +50,24 @@ public class ScoringStrategyControllerTest
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
         Assert.AreEqual(expectedStrategies, okResult.Value);
+    }
+
+    [TestMethod]
+    public void GetStrategy_Should_Return_OkResult_With_Specific_Strategy()
+    {
+        const string strategyName = "PuntuacionPorAtraccion";
+        var expectedStrategy = new ScoringStrategyDto
+        {
+            Name = "PuntuacionPorAtraccion",
+            Description = "Otorga puntos fijos por tipo de atracción",
+            Active = true
+        };
+        _mockService.Setup(x => x.GetByName(strategyName))
+                   .Returns(expectedStrategy);
+        var result = _controller.GetStrategy(strategyName);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(expectedStrategy, okResult.Value);
     }
 }

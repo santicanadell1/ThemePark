@@ -20,4 +20,11 @@ public class ScoringStrategyController : ControllerBase
         var strategies = _scoringStrategyService.GetAllStrategies();
         return Ok(strategies);
     }
+
+    [HttpGet("{nombre}")]
+    public IActionResult GetStrategy(string nombre)
+    {
+        // TODO: Implementar
+        throw new NotImplementedException();
+    }
 }

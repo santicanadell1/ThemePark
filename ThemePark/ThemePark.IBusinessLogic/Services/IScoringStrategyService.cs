@@ -5,4 +5,5 @@ namespace ThemePark.IBusinessLogic.Services;
 public interface IScoringStrategyService
 {
     List<ScoringStrategyDto> GetAllStrategies();
+    ScoringStrategyDto GetByName(string name);
 }
