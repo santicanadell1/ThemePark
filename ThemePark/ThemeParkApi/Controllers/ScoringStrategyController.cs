@@ -24,7 +24,7 @@ public class ScoringStrategyController : ControllerBase
     [HttpGet("{nombre}")]
     public IActionResult GetStrategy(string nombre)
     {
-        // TODO: Implementar
-        throw new NotImplementedException();
+        var strategies = _scoringStrategyService.GetByName(nombre);
+        return Ok(strategies);
     }
 }
