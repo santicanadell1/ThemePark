@@ -108,4 +108,11 @@ public class UserTests
     {
         _user.Contraseña = string.Empty;
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenIdIsEmpty()
+    {
+        _user.Id = Guid.Empty;
+    }
 }
