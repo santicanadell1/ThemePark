@@ -88,4 +88,14 @@ public class AttractionTests
 
         Assert.AreEqual("No se puede decrementar el aforo cuando está en cero", exception.Message);
     }
+
+    [TestMethod]
+    public void ActivarIncidencia_ShouldSetTieneIncidenciaActivaToTrue_WhenCalled()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+
+        attraction.ActivarIncidencia();
+
+        Assert.IsTrue(attraction.TieneIncidenciaActiva);
+    }
 }
