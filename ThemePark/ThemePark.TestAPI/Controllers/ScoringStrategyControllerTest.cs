@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using ThemePark.Domain.Exceptions;
 using ThemePark.IBusinessLogic.Services;
 using ThemePark.Models.DTOs.ScoringStrategy;
 using ThemeParkApi.Controllers;
@@ -236,6 +237,30 @@ public class ScoringStrategyControllerTest
         Assert.AreEqual(401, response.StatusCode);
         Assert.AreEqual("Unauthorized", GetInnerCode(response.Value!));
         Assert.AreEqual("Authentication is required to access this resource", GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_Should_Return_Forbidden_When_ForbiddenException_Occurs()
+    {
+        var exception = new ForbiddenException("User does not have permission to perform this action");
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(403, response.StatusCode);
+        Assert.AreEqual("Forbidden", GetInnerCode(response.Value!));
+        Assert.AreEqual("Access to this resource is forbidden", GetMessage(response.Value!));
     }
 
     private string GetInnerCode(object value)
