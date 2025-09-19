@@ -1,0 +1,31 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ThemePark.Domain.Entities;
+
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class AttractionTests
+{
+    [TestMethod]
+    public void Constructor_ShouldCreateAttraction_WhenValidPropertiesProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var tipo = "montaña rusa";
+        var edadMinima = 12;
+        var capacidadMaxima = 50;
+        var descripcion = "Emocionante montaña rusa temática de dinosaurios";
+        var fechaCreacion = new DateTime(2025, 9, 18, 14, 30, 0);
+
+        var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
+
+        Assert.AreEqual(nombre, attraction.Nombre);
+        Assert.AreEqual(tipo, attraction.Tipo);
+        Assert.AreEqual(edadMinima, attraction.EdadMinima);
+        Assert.AreEqual(capacidadMaxima, attraction.CapacidadMaxima);
+        Assert.AreEqual(descripcion, attraction.Descripcion);
+        Assert.AreEqual(fechaCreacion, attraction.FechaCreacion);
+        Assert.IsNull(attraction.FechaModificacion);
+        Assert.AreEqual(0, attraction.AforoActual);
+        Assert.IsFalse(attraction.TieneIncidenciaActiva);
+    }
+}
