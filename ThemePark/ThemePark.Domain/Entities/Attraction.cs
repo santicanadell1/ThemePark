@@ -54,4 +54,9 @@ public class Attraction
 
         AforoActual--;
     }
+
+    public void ActivarIncidencia()
+    {
+        TieneIncidenciaActiva = true;
+    }
 }
