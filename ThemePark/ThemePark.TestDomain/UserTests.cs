@@ -56,4 +56,11 @@ public class UserTests
     {
         Assert.AreEqual(string.Empty, _user.Apellido);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenApellidoIsEmpty()
+    {
+        _user.Apellido = string.Empty;
+    }
 }
