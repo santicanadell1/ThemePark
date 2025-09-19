@@ -101,7 +101,7 @@ public class DateTimeControllerTests
     [TestMethod]
     public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
     {
-        var exception = new InvalidOperationException("Unknown error");
+        var exception = new Exception("Unknown error");
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);

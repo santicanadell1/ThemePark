@@ -8,14 +8,9 @@ namespace ThemeParkApi.Controllers;
 [ApiController]
 [Route("scoring/strategies")]
 [ExceptionFilter]
-public class ScoringStrategyController : ControllerBase
+public class ScoringStrategyController(IScoringStrategyService scoringStrategyService) : ControllerBase
 {
-    private readonly IScoringStrategyService _scoringStrategyService;
-
-    public ScoringStrategyController(IScoringStrategyService scoringStrategyService)
-    {
-        _scoringStrategyService = scoringStrategyService;
-    }
+    private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;
 
     [HttpGet]
     public IActionResult GetStrategies()
