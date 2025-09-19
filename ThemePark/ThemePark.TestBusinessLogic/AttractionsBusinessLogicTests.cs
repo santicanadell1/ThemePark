@@ -95,4 +95,28 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.Delete(It.IsAny<string>()), Times.Never);
     }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldRegisterVisit_WhenValidRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            metodoAcceso = "NFC",
+            codigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+        };
+        var fechaIngreso = new DateTime(2025, 9, 18, 15, 30, 0);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(
+            new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", fechaIngreso)
+        );
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaIngreso);
+
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockAttractionRepository.Verify(x => x.ExistsByName(nombre), Times.Once);
+        _mockAttractionRepository.Verify(x => x.GetByName(nombre), Times.Once);
+    }
 }
