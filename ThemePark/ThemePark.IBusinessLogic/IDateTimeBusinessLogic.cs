@@ -3,5 +3,5 @@ namespace ThemePark.IBusinessLogic;
 public interface IDateTimeBusinessLogic
 {
     string GetCurrentDateTime();
-    string SetCurrentDateTime(object request);
+    string SetCurrentDateTime(string fechaHora);
 }
