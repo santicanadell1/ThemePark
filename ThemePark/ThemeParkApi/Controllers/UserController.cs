@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
@@ -19,6 +20,7 @@ public class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpPut("profile")]
+    [AuthorizationFilter]
     public IActionResult UpdateProfile([FromBody] UserProfileUpdateRequest request)
     {
         var result = _userService.UpdateProfile(request);
