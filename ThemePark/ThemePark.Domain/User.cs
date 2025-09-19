@@ -43,5 +43,19 @@ public class User
         }
     }
 
-    public string Apellido { get; set; } = string.Empty;
+    private string _apellido = string.Empty;
+
+    public string Apellido
+    {
+        get => _apellido;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("Apellido cannot be null, empty or whitespace", nameof(Apellido));
+            }
+
+            _apellido = value;
+        }
+    }
 }
