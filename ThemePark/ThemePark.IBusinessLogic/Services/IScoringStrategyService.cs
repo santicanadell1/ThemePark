@@ -7,4 +7,5 @@ public interface IScoringStrategyService
     List<ScoringStrategyDto> GetAllStrategies();
     ScoringStrategyDto GetByName(string name);
     ScoringStrategyDto Create(CreateScoringStrategyDto createDto);
+    ScoringStrategyDto ToggleActive(string name);
 }

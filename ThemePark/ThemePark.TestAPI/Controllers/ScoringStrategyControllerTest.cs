@@ -100,4 +100,26 @@ public class ScoringStrategyControllerTest
         Assert.AreEqual(expectedStrategy.Name, createdResult.RouteValues!["nombre"]);
         Assert.AreEqual(expectedStrategy, createdResult.Value);
     }
+
+    [TestMethod]
+    public void ToggleActiveStrategy_Should_Return_OkResult_With_Updated_Strategy()
+    {
+        const string strategyName = "PuntuacionPorAtraccion";
+        var expectedStrategy = new ScoringStrategyDto
+        {
+            Id = 1,
+            Name = "PuntuacionPorAtraccion",
+            Description = "Otorga puntos fijos por tipo de atracción",
+            Active = true,
+            Algorithm = "FixedPoints",
+            Configuration = "{\"montanaRusa\": 50, \"carrusel\": 20}"
+        };
+        _mockService.Setup(x => x.ToggleActive(strategyName))
+                   .Returns(expectedStrategy);
+        var result = _controller.ToggleActiveStrategy(strategyName);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(expectedStrategy, okResult.Value);
+    }
 }
