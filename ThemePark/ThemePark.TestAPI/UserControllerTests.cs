@@ -17,7 +17,7 @@ public class UserControllerTests
     private UserProfileUpdateResponse _expectedProfileResponse = null!;
     private List<UserWithAllResponse> _expectedUsersList = null!;
     private UserWithAllResponse _expectedUserById = null!;
-    private Guid _testUserId = Guid.NewGuid();
+    private readonly Guid _testUserId = Guid.NewGuid();
 
     [TestInitialize]
     public void TestInitialize()
