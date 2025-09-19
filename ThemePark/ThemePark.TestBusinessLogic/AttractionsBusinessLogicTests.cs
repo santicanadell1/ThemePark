@@ -111,4 +111,18 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Verify(x => x.ExistsByName(nombre), Times.Once);
         _mockAttractionRepository.Verify(x => x.GetByName(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void GetCapacity_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "Atracción Inexistente";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.GetCapacity(nombre));
+
+        Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
+        _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
+    }
 }
