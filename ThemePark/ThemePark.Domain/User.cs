@@ -6,7 +6,21 @@ public class User
 {
     private string _nombre = string.Empty;
 
-    public Guid Id { get; set; }
+    private Guid _id;
+
+    public Guid Id
+    {
+        get => _id;
+        set
+        {
+            if (value == Guid.Empty)
+            {
+                throw new ArgumentException("El Id no puede ser un Guid vacío", nameof(Id));
+            }
+
+            _id = value;
+        }
+    }
 
     public string Nombre
     {
