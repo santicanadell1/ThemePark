@@ -70,4 +70,34 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(okResult);
         Assert.AreEqual(expectedStrategy, okResult.Value);
     }
+
+    [TestMethod]
+    public void CreateStrategy_Should_Return_CreatedResult_With_New_Strategy()
+    {
+        var createDto = new CreateScoringStrategyDto
+        {
+            Name = "PuntuacionCombo",
+            Description = "Bonifica cadenas de atracciones diferentes",
+            Algorithm = "ComboBonus",
+            Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
+        };
+        var expectedStrategy = new ScoringStrategyDto
+        {
+            Id = 1,
+            Name = "PuntuacionCombo",
+            Description = "Bonifica cadenas de atracciones diferentes",
+            Active = false,
+            Algorithm = "ComboBonus",
+            Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
+        };
+        _mockService.Setup(x => x.Create(createDto))
+                   .Returns(expectedStrategy);
+        var result = _controller.CreateStrategy(createDto);
+        Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
+        var createdResult = result as CreatedAtActionResult;
+        Assert.IsNotNull(createdResult);
+        Assert.AreEqual("GetStrategy", createdResult.ActionName);
+        Assert.AreEqual(expectedStrategy.Name, createdResult.RouteValues!["nombre"]);
+        Assert.AreEqual(expectedStrategy, createdResult.Value);
+    }
 }

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic.Services;
+using ThemePark.Models.DTOs.ScoringStrategy;
 
 namespace ThemeParkApi.Controllers;
 
@@ -26,5 +27,10 @@ public class ScoringStrategyController : ControllerBase
     {
         var strategies = _scoringStrategyService.GetByName(nombre);
         return Ok(strategies);
+    }
+
+    public IActionResult CreateStrategy(CreateScoringStrategyDto createDto)
+    {
+        throw new NotImplementedException();
     }
 }
