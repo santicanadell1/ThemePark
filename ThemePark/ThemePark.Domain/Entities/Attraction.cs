@@ -24,6 +24,11 @@ public class Attraction
             throw new ArgumentException("La edad mínima no puede ser negativa");
         }
 
+        if (capacidadMaxima <= 0)
+        {
+            throw new ArgumentException("La capacidad máxima debe ser mayor a cero");
+        }
+
         Nombre = nombre;
         Tipo = tipo;
         EdadMinima = edadMinima;
