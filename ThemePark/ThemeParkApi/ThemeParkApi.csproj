@@ -7,12 +7,19 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.20"/>
+        <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.17" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
+        <ProjectReference Include="..\ThemePark.BusinessLogic\ThemePark.BusinessLogic.csproj" />
+        <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
+        <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
+        <ProjectReference Include="..\ThemePark.DataAccess\ThemePark.DataAccess.csproj" />
     </ItemGroup>
 
 </Project>
