@@ -98,4 +98,15 @@ public class AttractionTests
 
         Assert.IsTrue(attraction.TieneIncidenciaActiva);
     }
+
+    [TestMethod]
+    public void DesactivarIncidencia_ShouldSetTieneIncidenciaActivaToFalse_WhenCalled()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        attraction.ActivarIncidencia();
+
+        attraction.DesactivarIncidencia();
+
+        Assert.IsFalse(attraction.TieneIncidenciaActiva);
+    }
 }
