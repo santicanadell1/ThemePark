@@ -20,5 +20,26 @@ public class User
         }
     }
 
-    public string Email { get; set; } = string.Empty;
+    private string _email = string.Empty;
+
+    public string Email
+    {
+        get => _email;
+        set
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                try
+                {
+                    var mailAddress = new System.Net.Mail.MailAddress(value);
+                }
+                catch (FormatException)
+                {
+                    throw new ArgumentException("Email format is invalid", nameof(Email));
+                }
+            }
+
+            _email = value;
+        }
+    }
 }
