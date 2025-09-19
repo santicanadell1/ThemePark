@@ -37,4 +37,10 @@ public class UserTests
     {
         _user.Nombre = string.Empty;
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithEmptyEmail()
+    {
+        Assert.AreEqual(string.Empty, _user.Email);
+    }
 }
