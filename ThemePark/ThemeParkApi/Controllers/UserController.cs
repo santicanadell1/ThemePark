@@ -17,4 +17,12 @@ public class UserController(IUserService userService) : ControllerBase
         var response = (UserRegisterResponse)result;
         return Created(string.Empty, response);
     }
+
+    [HttpPut("profile")]
+    public IActionResult UpdateProfile([FromBody] UserProfileUpdateRequest request)
+    {
+        var result = _userService.UpdateProfile(request);
+        var response = (UserProfileUpdateResponse)result;
+        return Ok(response);
+    }
 }
