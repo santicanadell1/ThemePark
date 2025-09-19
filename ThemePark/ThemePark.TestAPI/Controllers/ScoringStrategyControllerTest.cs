@@ -122,4 +122,32 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(okResult);
         Assert.AreEqual(expectedStrategy, okResult.Value);
     }
+
+    [TestMethod]
+    public void UpdateStrategy_Should_Return_OkResult_With_Updated_Strategy()
+    {
+        const string strategyName = "PuntuacionCombo";
+        var updateDto = new UpdateScoringStrategyDto
+        {
+            Description = "Nueva descripción actualizada",
+            Algorithm = "NewComboBonus",
+            Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
+        };
+        var expectedStrategy = new ScoringStrategyDto
+        {
+            Id = 2,
+            Name = "PuntuacionCombo",
+            Description = "Nueva descripción actualizada",
+            Active = false,
+            Algorithm = "NewComboBonus",
+            Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
+        };
+        _mockService.Setup(x => x.Update(strategyName, updateDto))
+                   .Returns(expectedStrategy);
+        var result = _controller.UpdateStrategy(strategyName, updateDto);
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(expectedStrategy, okResult.Value);
+    }
 }

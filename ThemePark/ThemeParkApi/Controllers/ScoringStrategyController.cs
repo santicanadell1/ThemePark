@@ -42,4 +42,9 @@ public class ScoringStrategyController : ControllerBase
         var strategy = _scoringStrategyService.ToggleActive(nombre);
         return Ok(strategy);
     }
+
+    public IActionResult UpdateStrategy(string nombre, UpdateScoringStrategyDto updateDto)
+    {
+        throw new NotImplementedException();
+    }
 }

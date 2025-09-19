@@ -8,4 +8,5 @@ public interface IScoringStrategyService
     ScoringStrategyDto GetByName(string name);
     ScoringStrategyDto Create(CreateScoringStrategyDto createDto);
     ScoringStrategyDto ToggleActive(string name);
+    ScoringStrategyDto Update(string name, UpdateScoringStrategyDto updateDto);
 }
