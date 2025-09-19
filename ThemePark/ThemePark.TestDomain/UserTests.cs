@@ -63,4 +63,10 @@ public class UserTests
     {
         _user.Apellido = string.Empty;
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithEmptyContraseña()
+    {
+        Assert.AreEqual(string.Empty, _user.Contraseña);
+    }
 }
