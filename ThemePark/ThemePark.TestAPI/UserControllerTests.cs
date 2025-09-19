@@ -62,8 +62,8 @@ public class UserControllerTests
             FechaRegistro = "2025-09-19T10:30:00"
         };
 
-        _expectedUsersList = new List<UserWithAllResponse>
-        {
+        _expectedUsersList =
+        [
             new UserWithAllResponse
             {
                 Id = Guid.NewGuid(),
@@ -84,7 +84,8 @@ public class UserControllerTests
                 NivelMembresia = "Premium",
                 Rol = "Administrador"
             }
-        };
+
+        ];
     }
 
     [TestCleanup]
