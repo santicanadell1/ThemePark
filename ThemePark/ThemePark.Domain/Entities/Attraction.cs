@@ -59,4 +59,9 @@ public class Attraction
     {
         TieneIncidenciaActiva = true;
     }
+
+    public void DesactivarIncidencia()
+    {
+        TieneIncidenciaActiva = false;
+    }
 }
