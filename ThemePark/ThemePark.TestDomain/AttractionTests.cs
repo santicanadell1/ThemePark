@@ -37,4 +37,13 @@ public class AttractionTests
 
         Assert.AreEqual("El nombre no puede estar vacío", exception.Message);
     }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenEdadMinimaIsNegative()
+    {
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            new Attraction("Test", "montaña rusa", -1, 50, "Descripcion", DateTime.Now));
+
+        Assert.AreEqual("La edad mínima no puede ser negativa", exception.Message);
+    }
 }
