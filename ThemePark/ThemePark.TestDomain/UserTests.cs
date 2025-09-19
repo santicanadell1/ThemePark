@@ -69,4 +69,10 @@ public class UserTests
     {
         Assert.AreEqual(string.Empty, _user.Contraseña);
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithDefaultFechaNacimiento()
+    {
+        Assert.AreEqual(DateTime.MinValue, _user.FechaNacimiento);
+    }
 }
