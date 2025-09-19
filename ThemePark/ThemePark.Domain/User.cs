@@ -42,4 +42,6 @@ public class User
             _email = value;
         }
     }
+
+    public string Apellido { get; set; } = string.Empty;
 }
