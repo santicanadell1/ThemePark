@@ -1,0 +1,27 @@
+namespace ThemePark.Domain.Entities;
+
+public class Attraction
+{
+    public string Nombre { get; private set; }
+    public string Tipo { get; private set; }
+    public int EdadMinima { get; private set; }
+    public int CapacidadMaxima { get; private set; }
+    public string Descripcion { get; private set; }
+    public DateTime FechaCreacion { get; private set; }
+    public DateTime? FechaModificacion { get; private set; }
+    public int AforoActual { get; private set; }
+    public bool TieneIncidenciaActiva { get; private set; }
+
+    public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion)
+    {
+        Nombre = nombre;
+        Tipo = tipo;
+        EdadMinima = edadMinima;
+        CapacidadMaxima = capacidadMaxima;
+        Descripcion = descripcion;
+        FechaCreacion = fechaCreacion;
+        FechaModificacion = null;
+        AforoActual = 0;
+        TieneIncidenciaActiva = false;
+    }
+}
