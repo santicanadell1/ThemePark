@@ -50,4 +50,10 @@ public class UserTests
     {
         _user.Email = "invalid-email";
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithEmptyApellido()
+    {
+        Assert.AreEqual(string.Empty, _user.Apellido);
+    }
 }
