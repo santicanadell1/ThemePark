@@ -43,4 +43,11 @@ public class UserTests
     {
         Assert.AreEqual(string.Empty, _user.Email);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenEmailFormatIsInvalid()
+    {
+        _user.Email = "invalid-email";
+    }
 }
