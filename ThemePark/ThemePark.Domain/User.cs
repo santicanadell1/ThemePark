@@ -1,3 +1,5 @@
+using ThemePark.Domain.Enums;
+
 namespace ThemePark.Domain;
 
 public class User
@@ -76,4 +78,6 @@ public class User
             _fechaNacimiento = value;
         }
     }
+
+    public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
 }

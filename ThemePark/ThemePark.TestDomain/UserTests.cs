@@ -1,4 +1,5 @@
 using ThemePark.Domain;
+using ThemePark.Domain.Enums;
 
 namespace ThemePark.TestDomain;
 
