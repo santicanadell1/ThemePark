@@ -75,4 +75,11 @@ public class UserTests
     {
         Assert.AreEqual(DateTime.MinValue, _user.FechaNacimiento);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenFechaNacimientoIsInFuture()
+    {
+        _user.FechaNacimiento = DateTime.Now.AddDays(1);
+    }
 }
