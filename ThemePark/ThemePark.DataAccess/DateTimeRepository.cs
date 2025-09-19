@@ -6,6 +6,7 @@ namespace ThemePark.DataAccess;
 public class DateTimeRepository : IDateTimeRepository
 {
     private readonly DbContext _context;
+    private DateTime? _customDateTime;
 
     public DateTimeRepository(DbContext context)
     {
@@ -14,11 +15,11 @@ public class DateTimeRepository : IDateTimeRepository
 
     public DateTime? GetCurrentDateTime()
     {
-        return null;
+        return _customDateTime;
     }
 
     public void SetCurrentDateTime(DateTime? dateTime)
     {
-        throw new NotImplementedException();
+        _customDateTime = dateTime;
     }
 }
