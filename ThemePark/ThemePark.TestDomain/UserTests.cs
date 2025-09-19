@@ -95,4 +95,10 @@ public class UserTests
     {
         Assert.AreEqual(Rol.Visitante, _user.Rol);
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithDefaultFechaRegistro()
+    {
+        Assert.AreEqual(DateTime.MinValue, _user.FechaRegistro);
+    }
 }
