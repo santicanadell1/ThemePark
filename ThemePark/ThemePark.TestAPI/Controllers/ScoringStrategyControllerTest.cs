@@ -190,6 +190,30 @@ public class ScoringStrategyControllerTest
         Assert.AreEqual("The requested resource was not found", GetMessage(response.Value!));
     }
 
+    [TestMethod]
+    public void ExceptionFilter_Should_Return_Conflict_When_InvalidOperationException_Occurs()
+    {
+        var exception = new InvalidOperationException("Cannot activate strategy, another is already active");
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Conflict", GetInnerCode(response.Value!));
+        Assert.AreEqual("The operation conflicts with the current state", GetMessage(response.Value!));
+    }
+
     private string GetInnerCode(object value)
     {
         return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
