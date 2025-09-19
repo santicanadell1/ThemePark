@@ -40,6 +40,13 @@ public class UserTests
     }
 
     [TestMethod]
+    public void User_ShouldSetValidNombre()
+    {
+        _user.Nombre = "Juan";
+        Assert.AreEqual("Juan", _user.Nombre);
+    }
+
+    [TestMethod]
     public void User_ShouldInitializeWithEmptyEmail()
     {
         Assert.AreEqual(string.Empty, _user.Email);
@@ -53,6 +60,13 @@ public class UserTests
     }
 
     [TestMethod]
+    public void User_ShouldSetValidEmail()
+    {
+        _user.Email = "test@example.com";
+        Assert.AreEqual("test@example.com", _user.Email);
+    }
+
+    [TestMethod]
     public void User_ShouldInitializeWithEmptyApellido()
     {
         Assert.AreEqual(string.Empty, _user.Apellido);
@@ -63,6 +77,13 @@ public class UserTests
     public void User_ShouldThrowArgumentException_WhenApellidoIsEmpty()
     {
         _user.Apellido = string.Empty;
+    }
+
+    [TestMethod]
+    public void User_ShouldSetValidApellido()
+    {
+        _user.Apellido = "Pérez";
+        Assert.AreEqual("Pérez", _user.Apellido);
     }
 
     [TestMethod]
@@ -110,9 +131,32 @@ public class UserTests
     }
 
     [TestMethod]
+    public void User_ShouldSetValidContraseña()
+    {
+        _user.Contraseña = "password123";
+        Assert.AreEqual("password123", _user.Contraseña);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
     public void User_ShouldThrowArgumentException_WhenIdIsEmpty()
     {
         _user.Id = Guid.Empty;
+    }
+
+    [TestMethod]
+    public void User_ShouldSetValidId()
+    {
+        var validId = Guid.NewGuid();
+        _user.Id = validId;
+        Assert.AreEqual(validId, _user.Id);
+    }
+
+    [TestMethod]
+    public void User_ShouldSetValidFechaNacimiento()
+    {
+        var validDate = DateTime.Now.AddYears(-25);
+        _user.FechaNacimiento = validDate;
+        Assert.AreEqual(validDate, _user.FechaNacimiento);
     }
 }
