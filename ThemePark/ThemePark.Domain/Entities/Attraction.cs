@@ -39,4 +39,9 @@ public class Attraction
         AforoActual = 0;
         TieneIncidenciaActiva = false;
     }
+
+    public void IncrementarAforo()
+    {
+        AforoActual++;
+    }
 }
