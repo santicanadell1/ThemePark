@@ -11,6 +11,7 @@ public class ThemeParkDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // aquí van las entidades mapeadas a la base de datos
         base.OnModelCreating(modelBuilder);
     }
 }

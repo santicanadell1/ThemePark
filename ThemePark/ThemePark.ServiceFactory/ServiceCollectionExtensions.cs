@@ -14,7 +14,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
 
         // Data Access - Singleton para mantener estado global de DateTime
-        services.AddSingleton<IDateTimeRepository, DateTimeRepository>();
+        services.AddSingleton<IDateTimeRepository>(provider =>
+        {
+            using var scope = provider.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<ThemeParkDbContext>();
+            return new DateTimeRepository(context);
+        });
 
         return services;
     }

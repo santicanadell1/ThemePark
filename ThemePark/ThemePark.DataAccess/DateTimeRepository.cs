@@ -1,14 +1,13 @@
-using Microsoft.EntityFrameworkCore;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess;
 
 public class DateTimeRepository : IDateTimeRepository
 {
-    private readonly DbContext _context;
+    private readonly ThemeParkDbContext _context;
     private DateTime? _customDateTime;
 
-    public DateTimeRepository(DbContext context)
+    public DateTimeRepository(ThemeParkDbContext context)
     {
         _context = context;
     }
