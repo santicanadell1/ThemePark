@@ -203,4 +203,28 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
         _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
     }
+
+    [TestMethod]
+    public void UpdateAttraction_ShouldUpdateAttraction_WhenAttractionExistsAndValidDataProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new
+        {
+            descripcion = "Nueva descripción actualizada",
+            capacidadMaxima = 60,
+            edadMinima = 14
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Descripción original", DateTime.Now);
+        var fechaModificacion = new DateTime(2025, 9, 18, 17, 0, 0);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaModificacion);
+
+        var result = _attractionsBusinessLogic.UpdateAttraction(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
 }
