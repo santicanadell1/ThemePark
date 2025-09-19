@@ -29,8 +29,10 @@ public class ScoringStrategyController : ControllerBase
         return Ok(strategies);
     }
 
+    [HttpPost]
     public IActionResult CreateStrategy(CreateScoringStrategyDto createDto)
     {
-        throw new NotImplementedException();
+        var strategy = _scoringStrategyService.Create(createDto);
+        return CreatedAtAction(nameof(GetStrategy), new { nombre = strategy.Name }, strategy);
     }
 }
