@@ -3,26 +3,32 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess;
 
-public class DateTimeRepository : IDateTimeRepository
+public class DateTimeRepository(ThemeParkDbContext context) : IDateTimeRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public DateTimeRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public DateTime? GetCurrentDateTime()
     {
         var systemDateTime = _context.SystemDateTimes.FirstOrDefault();
-        return systemDateTime?.CurrentDateTime;
+
+        if(systemDateTime == null)
+        {
+            // Si no hay registro, crear uno con la fecha actual del sistema
+            var currentSystemTime = DateTime.Now;
+            systemDateTime = new SystemDateTime { CurrentDateTime = currentSystemTime };
+            _context.SystemDateTimes.Add(systemDateTime);
+            _context.SaveChanges();
+            return currentSystemTime;
+        }
+
+        return systemDateTime.CurrentDateTime;
     }
 
     public void SetCurrentDateTime(DateTime? dateTime)
     {
         var systemDateTime = _context.SystemDateTimes.FirstOrDefault();
 
-        if (systemDateTime == null)
+        if(systemDateTime == null)
         {
             systemDateTime = new SystemDateTime { CurrentDateTime = dateTime };
             _context.SystemDateTimes.Add(systemDateTime);

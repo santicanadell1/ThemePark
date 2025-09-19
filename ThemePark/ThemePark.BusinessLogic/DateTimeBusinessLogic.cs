@@ -9,7 +9,7 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
 
     public string GetCurrentDateTime()
     {
-        var dateTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var dateTime = _dateTimeRepository.GetCurrentDateTime()!.Value;
         return dateTime.ToString("yyyy-MM-ddTHH:mm");
     }
 

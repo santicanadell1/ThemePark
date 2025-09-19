@@ -1,6 +1,6 @@
 using ThemePark.Models.DateTime;
 
-namespace ThemePark.TestModels;
+namespace ThemePark.TestModels.DateTime;
 
 [TestClass]
 public class DateTimePostResponseTests

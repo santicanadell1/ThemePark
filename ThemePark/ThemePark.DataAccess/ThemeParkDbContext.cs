@@ -3,13 +3,8 @@ using ThemePark.Domain.Entities;
 
 namespace ThemePark.DataAccess;
 
-public class ThemeParkDbContext : DbContext
+public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : DbContext(options)
 {
-    public ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<SystemDateTime> SystemDateTimes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
