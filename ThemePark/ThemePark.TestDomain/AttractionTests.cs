@@ -77,4 +77,15 @@ public class AttractionTests
 
         Assert.AreEqual(1, attraction.AforoActual);
     }
+
+    [TestMethod]
+    public void DecrementarAforo_ShouldThrowInvalidOperationException_WhenAforoIsZero()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            attraction.DecrementarAforo());
+
+        Assert.AreEqual("No se puede decrementar el aforo cuando está en cero", exception.Message);
+    }
 }
