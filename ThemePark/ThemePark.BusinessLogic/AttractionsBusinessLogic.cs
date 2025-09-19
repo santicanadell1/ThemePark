@@ -17,10 +17,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
-        if (_attractionRepository.ExistsByName(nombre))
-        {
-            throw new ArgumentException($"Ya existe una atracción con el nombre '{nombre}'");
-        }
+        // TODO: Implementar validación de nombre duplicado
 
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion);

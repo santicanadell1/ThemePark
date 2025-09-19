@@ -50,4 +50,22 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual(nombre, result.Nombre);
         Assert.AreEqual(tipo, result.Tipo);
     }
+
+    [TestMethod]
+    public void CreateAttraction_ShouldThrowArgumentException_WhenAttractionNameAlreadyExists()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var tipo = "montaña rusa";
+        var edadMinima = 12;
+        var capacidadMaxima = 50;
+        var descripcion = "Emocionante montaña rusa temática de dinosaurios";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion));
+
+        Assert.AreEqual($"Ya existe una atracción con el nombre '{nombre}'", exception.Message);
+        _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
+    }
 }
