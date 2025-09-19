@@ -51,6 +51,17 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             {
                 StatusCode = (int)HttpStatusCode.Conflict
             }
+        },
+        {
+            typeof(UnauthorizedAccessException),
+            new ObjectResult(new
+            {
+                InnerCode = "Unauthorized",
+                Message = "Authentication is required to access this resource"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Unauthorized
+            }
         }
     };
 
