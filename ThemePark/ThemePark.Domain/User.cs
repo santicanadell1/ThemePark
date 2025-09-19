@@ -61,5 +61,19 @@ public class User
 
     public string Contraseña { get; set; } = string.Empty;
 
-    public DateTime FechaNacimiento { get; set; }
+    private DateTime _fechaNacimiento;
+
+    public DateTime FechaNacimiento
+    {
+        get => _fechaNacimiento;
+        set
+        {
+            if (value > DateTime.Now)
+            {
+                throw new ArgumentException("FechaNacimiento cannot be in the future", nameof(FechaNacimiento));
+            }
+
+            _fechaNacimiento = value;
+        }
+    }
 }
