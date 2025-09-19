@@ -15,6 +15,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ThemePark.BusinessLogic\ThemePark.BusinessLogic.csproj" />
+        <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
         <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
         <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
         <ProjectReference Include="..\ThemePark.DataAccess\ThemePark.DataAccess.csproj" />

@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using ThemePark.Domain.Exceptions;
 
 namespace ThemeParkApi.Filters;
 
@@ -61,6 +62,17 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             })
             {
                 StatusCode = (int)HttpStatusCode.Unauthorized
+            }
+        },
+        {
+            typeof(ForbiddenException),
+            new ObjectResult(new
+            {
+                InnerCode = "Forbidden",
+                Message = "Access to this resource is forbidden"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Forbidden
             }
         }
     };
