@@ -19,6 +19,11 @@ public class Attraction
             throw new ArgumentException("El nombre no puede estar vacío");
         }
 
+        if (edadMinima < 0)
+        {
+            throw new ArgumentException("La edad mínima no puede ser negativa");
+        }
+
         Nombre = nombre;
         Tipo = tipo;
         EdadMinima = edadMinima;
