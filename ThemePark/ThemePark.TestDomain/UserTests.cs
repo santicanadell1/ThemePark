@@ -89,4 +89,10 @@ public class UserTests
     {
         Assert.AreEqual(NivelMembresia.Estándar, _user.NivelMembresia);
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithDefaultRol()
+    {
+        Assert.AreEqual(Rol.Visitor, _user.Rol);
+    }
 }
