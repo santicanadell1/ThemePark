@@ -30,7 +30,7 @@ public class ScoringStrategyController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult CreateStrategy(CreateScoringStrategyDto createDto)
+    public IActionResult CreateStrategy([FromBody]CreateScoringStrategyDto createDto)
     {
         var strategy = _scoringStrategyService.Create(createDto);
         return CreatedAtAction(nameof(GetStrategy), new { nombre = strategy.Name }, strategy);
@@ -43,8 +43,10 @@ public class ScoringStrategyController : ControllerBase
         return Ok(strategy);
     }
 
-    public IActionResult UpdateStrategy(string nombre, UpdateScoringStrategyDto updateDto)
+    [HttpPatch("{nombre}")]
+    public IActionResult UpdateStrategy(string nombre, [FromBody] UpdateScoringStrategyDto updateDto)
     {
-        throw new NotImplementedException();
+        var strategy = _scoringStrategyService.Update(nombre, updateDto);
+        return Ok(strategy);
     }
 }
