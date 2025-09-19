@@ -32,10 +32,10 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public void DeleteAttraction(string nombre)
     {
-        // if (!_attractionRepository.ExistsByName(nombre))
-        // {
-        //     throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
-        // }
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
 
         _attractionRepository.Delete(nombre);
     }
