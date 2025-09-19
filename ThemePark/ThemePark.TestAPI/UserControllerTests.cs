@@ -12,7 +12,7 @@ public class UserControllerTests
     private UserController _controller = null!;
     private Mock<IUserService> _mockUserService = null!;
     private UserRegisterRequest _validRequest = null!;
-    private UserRegisterResponse _expectedResponse = null!;
+    private UserWithAllResponse _expectedResponse = null!;
     private UserProfileUpdateRequest _profileUpdateRequest = null!;
     private UserProfileUpdateResponse _expectedProfileResponse = null!;
     private List<UserWithAllResponse> _expectedUsersList = null!;
@@ -32,7 +32,7 @@ public class UserControllerTests
             FechaNacimiento = "1990-01-15"
         };
 
-        _expectedResponse = new UserRegisterResponse
+        _expectedResponse = new UserWithAllResponse
         {
             Id = Guid.NewGuid(),
             Nombre = "Juan",
@@ -111,7 +111,7 @@ public class UserControllerTests
         var createdResult = (CreatedResult)result;
         Assert.AreEqual(201, createdResult.StatusCode);
 
-        var response = (UserRegisterResponse)createdResult.Value!;
+        var response = (UserWithAllResponse)createdResult.Value!;
         Assert.AreEqual(_expectedResponse.Nombre, response.Nombre);
         Assert.AreEqual("Estándar", response.NivelMembresia);
         Assert.AreEqual("Visitante", response.Rol);

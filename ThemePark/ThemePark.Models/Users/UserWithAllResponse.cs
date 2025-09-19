@@ -1,6 +1,6 @@
 namespace ThemePark.Models.Users;
 
-public class UserRegisterResponse
+public class UserWithAllResponse
 {
     public Guid Id { get; set; }
     public string Nombre { get; set; } = string.Empty;

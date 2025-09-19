@@ -15,7 +15,7 @@ public class UserController(IUserService userService) : ControllerBase
     public IActionResult Register([FromBody] UserRegisterRequest request)
     {
         var result = _userService.Register(request);
-        var response = (UserRegisterResponse)result;
+        var response = (UserWithAllResponse)result;
         return Created(string.Empty, response);
     }
 
@@ -25,6 +25,15 @@ public class UserController(IUserService userService) : ControllerBase
     {
         var result = _userService.UpdateProfile(request);
         var response = (UserProfileUpdateResponse)result;
+        return Ok(response);
+    }
+
+    [HttpGet]
+    [AuthorizationFilter("administrator")]
+    public IActionResult GetAllUsers()
+    {
+        var result = _userService.GetAllUsers();
+        var response = (List<UserWithAllResponse>)result;
         return Ok(response);
     }
 }

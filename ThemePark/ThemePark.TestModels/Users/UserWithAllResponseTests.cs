@@ -3,14 +3,14 @@ using ThemePark.Models.Users;
 namespace ThemePark.TestModels.Users;
 
 [TestClass]
-public class UserRegisterResponseTests
+public class UserWithAllResponseTests
 {
-    private UserRegisterResponse _response = null!;
+    private UserWithAllResponse _response = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
-        _response = new UserRegisterResponse();
+        _response = new UserWithAllResponse();
     }
 
     [TestCleanup]
