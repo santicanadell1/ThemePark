@@ -68,4 +68,17 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual($"Ya existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
     }
+
+    [TestMethod]
+    public void DeleteAttraction_ShouldDeleteAttraction_WhenAttractionExists()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.Delete(nombre));
+
+        _attractionsBusinessLogic.DeleteAttraction(nombre);
+
+        _mockAttractionRepository.Verify(x => x.Delete(nombre), Times.Once);
+    }
 }
