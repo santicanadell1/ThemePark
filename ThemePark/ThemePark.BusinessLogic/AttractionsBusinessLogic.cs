@@ -1,0 +1,72 @@
+using ThemePark.Domain.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.BusinessLogic;
+
+public class AttractionsBusinessLogic : IAttractionsBusinessLogic
+{
+    private readonly IAttractionRepository _attractionRepository;
+    private readonly IDateTimeRepository _dateTimeRepository;
+
+    public AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository)
+    {
+        _attractionRepository = attractionRepository;
+        _dateTimeRepository = dateTimeRepository;
+    }
+
+    public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    {
+        if (_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"Ya existe una atracción con el nombre '{nombre}'");
+        }
+
+        var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
+
+        _attractionRepository.Save(attraction);
+
+        return attraction;
+    }
+
+    public void DeleteAttraction(string nombre)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object RegisterVisitByNFC(string nombre, object request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object ValidateTicketAndRegisterAccess(string nombre, object request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object RegisterExit(string nombre, object request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object GetCapacity(string nombre)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object CreateIncident(string nombre, object request)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void ResolveIncident(string nombre, string id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public object UpdateAttraction(string nombre, object request)
+    {
+        throw new NotImplementedException();
+    }
+}
