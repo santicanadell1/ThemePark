@@ -50,8 +50,10 @@ public class ScoringStrategyController : ControllerBase
         return Ok(strategy);
     }
 
+    [HttpDelete("{nombre}")]
     public IActionResult DeleteStrategy(string nombre)
     {
-        throw new NotImplementedException();
+        _scoringStrategyService.Delete(nombre);
+        return NoContent();
     }
 }
