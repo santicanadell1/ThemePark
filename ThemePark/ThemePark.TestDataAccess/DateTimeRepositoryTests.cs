@@ -33,4 +33,15 @@ public class DateTimeRepositoryTests
 
         Assert.IsNull(result);
     }
+
+    [TestMethod]
+    public void SetCurrentDateTime_ShouldStoreDateTime()
+    {
+        var testDateTime = new DateTime(2024, 12, 25, 10, 30, 0);
+
+        _repository.SetCurrentDateTime(testDateTime);
+        var result = _repository.GetCurrentDateTime();
+
+        Assert.AreEqual(testDateTime, result);
+    }
 }
