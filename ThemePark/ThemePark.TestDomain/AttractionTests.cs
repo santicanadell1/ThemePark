@@ -46,4 +46,13 @@ public class AttractionTests
 
         Assert.AreEqual("La edad mínima no puede ser negativa", exception.Message);
     }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenCapacidadMaximaIsZeroOrNegative()
+    {
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            new Attraction("Test", "montaña rusa", 12, 0, "Descripcion", DateTime.Now));
+
+        Assert.AreEqual("La capacidad máxima debe ser mayor a cero", exception.Message);
+    }
 }
