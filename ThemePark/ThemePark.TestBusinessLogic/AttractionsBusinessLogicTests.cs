@@ -81,4 +81,18 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Verify(x => x.Delete(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteAttraction_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "Atracción Inexistente";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.DeleteAttraction(nombre));
+
+        Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
+        _mockAttractionRepository.Verify(x => x.Delete(It.IsAny<string>()), Times.Never);
+    }
 }
