@@ -44,4 +44,9 @@ public class Attraction
     {
         AforoActual++;
     }
+
+    public void DecrementarAforo()
+    {
+        AforoActual--;
+    }
 }
