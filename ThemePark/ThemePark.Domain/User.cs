@@ -19,4 +19,6 @@ public class User
             _nombre = value;
         }
     }
+
+    public string Email { get; set; } = string.Empty;
 }
