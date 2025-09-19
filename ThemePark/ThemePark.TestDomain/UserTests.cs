@@ -24,4 +24,10 @@ public class UserTests
     {
         Assert.AreEqual(Guid.Empty, _user.Id);
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithEmptyNombre()
+    {
+        Assert.AreEqual(string.Empty, _user.Nombre);
+    }
 }
