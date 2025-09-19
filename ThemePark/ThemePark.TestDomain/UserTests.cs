@@ -30,4 +30,11 @@ public class UserTests
     {
         Assert.AreEqual(string.Empty, _user.Nombre);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenNombreIsEmpty()
+    {
+        _user.Nombre = string.Empty;
+    }
 }
