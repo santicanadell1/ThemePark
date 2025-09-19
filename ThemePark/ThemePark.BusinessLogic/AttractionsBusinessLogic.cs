@@ -81,7 +81,25 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public object CreateIncident(string nombre, object request)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+        var fechaIncidente = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+
+        attraction.ActivarIncidencia();
+        _attractionRepository.Save(attraction);
+
+        return new
+        {
+            id = Guid.NewGuid().ToString(),
+            atraccion = nombre,
+            descripcion = "Incidencia registrada",
+            fechaCreacion = fechaIncidente.ToString("yyyy-MM-ddTHH:mm:ss"),
+            estado = "Activa"
+        };
     }
 
     public void ResolveIncident(string nombre, string id)
