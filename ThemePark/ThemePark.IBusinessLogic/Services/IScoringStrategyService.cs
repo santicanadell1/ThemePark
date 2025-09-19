@@ -9,4 +9,5 @@ public interface IScoringStrategyService
     ScoringStrategyDto Create(CreateScoringStrategyDto createDto);
     ScoringStrategyDto ToggleActive(string name);
     ScoringStrategyDto Update(string name, UpdateScoringStrategyDto updateDto);
+    void Delete(string name);
 }

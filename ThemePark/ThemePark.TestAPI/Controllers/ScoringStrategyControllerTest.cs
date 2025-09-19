@@ -150,4 +150,13 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(okResult);
         Assert.AreEqual(expectedStrategy, okResult.Value);
     }
+
+    [TestMethod]
+    public void DeleteStrategy_Should_Return_NoContentResult()
+    {
+        const string strategyName = "PuntuacionPorAtraccion";
+        _mockService.Setup(x => x.Delete(strategyName));
+        var result = _controller.DeleteStrategy(strategyName);
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+    }
 }

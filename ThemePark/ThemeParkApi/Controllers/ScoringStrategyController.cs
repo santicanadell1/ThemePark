@@ -49,4 +49,9 @@ public class ScoringStrategyController : ControllerBase
         var strategy = _scoringStrategyService.Update(nombre, updateDto);
         return Ok(strategy);
     }
+
+    public IActionResult DeleteStrategy(string nombre)
+    {
+        throw new NotImplementedException();
+    }
 }
