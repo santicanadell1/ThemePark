@@ -101,4 +101,11 @@ public class UserTests
     {
         Assert.AreEqual(DateTime.MinValue, _user.FechaRegistro);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenContraseñaIsEmpty()
+    {
+        _user.Contraseña = string.Empty;
+    }
 }
