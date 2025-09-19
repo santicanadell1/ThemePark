@@ -21,9 +21,9 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     }
 
     [HttpPost]
-    public IActionResult PostDateTime(object request)
+    public IActionResult PostDateTime([FromBody] DateTimeRequest request)
     {
-        var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime(request);
+        var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime(request.FechaHora);
         var response = new DateTimePostResponse(updatedDateTime, "Fecha y hora actualizada correctamente");
         return Ok(response);
     }
