@@ -14,6 +14,11 @@ public class Attraction
 
     public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion)
     {
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            throw new ArgumentException("El nombre no puede estar vacío");
+        }
+
         Nombre = nombre;
         Tipo = tipo;
         EdadMinima = edadMinima;
