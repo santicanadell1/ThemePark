@@ -292,8 +292,9 @@ public void TestInitialize()
 ## Current Status
 ✅ **Project Structure**: Complete
 ✅ **GitIgnore**: Updated for Rider + .NET development
-✅ **Scoring Strategies - TDD Implementation**: In Progress (Outside-In approach)
-🔄 **Next Steps**: Continue TDD development with GREEN phase for Scoring Strategies
+✅ **Scoring Strategies - API Layer**: Complete (Outside-In TDD approach)
+✅ **All TDD Cycles**: 6 endpoints successfully implemented with RED-GREEN-REFACTOR
+🔄 **Next Steps**: Implement Business Logic and Data Access layers for Scoring Strategies
 
 ## Scoring Strategies Implementation Details
 
@@ -338,44 +339,73 @@ public interface IScoringAlgorithm
 ### API Endpoints Implemented
 
 #### **Scoring Strategies Endpoints**
-- **GET /scoring/strategies** - List all strategies ✅ (RED phase complete)
-- **GET /scoring/strategies/{nombre}** - Get specific strategy 🔄
-- **POST /scoring/strategies** - Create new strategy 🔄
-- **PATCH /scoring/strategies/{nombre}** - Modify strategy (activate/deactivate) 🔄
-- **DELETE /scoring/strategies/{nombre}** - Delete strategy 🔄
+- **GET /scoring/strategies** - List all strategies ✅ COMPLETED
+- **GET /scoring/strategies/{nombre}** - Get specific strategy ✅ COMPLETED
+- **POST /scoring/strategies** - Create new strategy ✅ COMPLETED
+- **PATCH /scoring/strategies/{nombre}/activate** - Toggle strategy active status ✅ COMPLETED
+- **PATCH /scoring/strategies/{nombre}** - Update strategy (description, algorithm, config) ✅ COMPLETED
+- **DELETE /scoring/strategies/{nombre}** - Delete strategy ✅ COMPLETED
 
-### TDD Progress Status
+### TDD Progress Status - API Layer Complete ✅
 
-#### **Phase RED ✅ Completed**
-- Created `ScoringStrategyController` with failing test
-- Implemented `ScoringStrategyDto` for API responses
-- Created `IScoringStrategyService` interface
-- Test fails correctly with `NotImplementedException`
-- Mock setup with `MockBehavior.Strict` for verification
+#### **All TDD Cycles Completed Successfully**
 
-#### **Phase GREEN 🔄 In Progress**
-- Need to implement minimal controller logic to pass test
-- Controller should call service and return `OkResult`
+**Cycle 1: GET /scoring/strategies ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller returns Ok with service call
+- Commit: "RED/GREEN: GetStrategies retorna OK con todas las estrategias"
 
-#### **Phase REFACTOR 🔄 Pending**
-- Apply Clean Code principles
-- Improve code structure without changing behavior
+**Cycle 2: GET /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller returns Ok with specific strategy
+- Commit: "RED/GREEN: GetStrategy llama al service por nombre y retorna OK con estrategia específica"
+
+**Cycle 3: POST /scoring/strategies ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller creates strategy and returns CreatedAtAction
+- Commit: "RED/GREEN: CreateStrategy llama al service Create y retorna Created con ubicación"
+
+**Cycle 4: PATCH /scoring/strategies/{nombre}/activate ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller toggles active status and returns Ok
+- Commit: "RED/GREEN: ToggleActiveStrategy llama al service ToggleActive y retorna OK con estrategia actualizada"
+
+**Cycle 5: PATCH /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller updates strategy with body data and returns Ok
+- Commit: "RED/GREEN: UpdateStrategy llama al service Update con body y retorna OK con estrategia modificada"
+
+**Cycle 6: DELETE /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller deletes strategy and returns NoContent
+- Commit: "RED/GREEN: DeleteStrategy llama al service Delete y retorna NoContent"
+
+#### **REFACTOR Phase ✅**
+- Fixed variable naming inconsistency (`strategies` → `strategy` in GetStrategy method)
+- Standardized spacing in `[FromBody]` attributes
+- All tests passing: 7/7 tests successful
 
 ### Project Structure for Scoring Strategies
+
+#### **Completed - API Layer ✅**
 ```
 ThemeParkApi/Controllers/
-└── ScoringStrategyController.cs ✅
+└── ScoringStrategyController.cs ✅ (6 endpoints implemented)
 
 ThemePark.Models/DTOs/ScoringStrategy/
-└── ScoringStrategyDto.cs ✅
+├── ScoringStrategyDto.cs ✅ (Response DTO with Id, Name, Description, Active, Algorithm, Configuration)
+├── CreateScoringStrategyDto.cs ✅ (Request DTO for POST)
+└── UpdateScoringStrategyDto.cs ✅ (Request DTO for PATCH)
 
 ThemePark.IBusinessLogic/Services/
-└── IScoringStrategyService.cs ✅
+└── IScoringStrategyService.cs ✅ (Interface with 6 methods: GetAllStrategies, GetByName, Create, ToggleActive, Update, Delete)
 
 ThemePark.TestAPI/Controllers/
-└── ScoringStrategyControllerTest.cs ✅
+└── ScoringStrategyControllerTest.cs ✅ (7 test methods, all passing)
+```
 
-# Pending implementation:
+#### **Pending Implementation - Business Logic & Data Access 🔄**
+```
 ThemePark.BusinessLogic/Services/
 ├── ScoringStrategyService.cs
 └── Algorithms/
