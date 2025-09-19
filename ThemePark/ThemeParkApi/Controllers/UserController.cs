@@ -36,4 +36,13 @@ public class UserController(IUserService userService) : ControllerBase
         var response = (List<UserWithAllResponse>)result;
         return Ok(response);
     }
+
+    [HttpGet("{id}")]
+    [AuthorizationFilter("administrator")]
+    public IActionResult GetUserById(Guid id)
+    {
+        var result = _userService.GetUserById(id);
+        var response = (UserWithAllResponse)result;
+        return Ok(response);
+    }
 }
