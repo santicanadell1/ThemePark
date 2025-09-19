@@ -61,7 +61,21 @@ public class User
         }
     }
 
-    public string Contraseña { get; set; } = string.Empty;
+    private string _contraseña = string.Empty;
+
+    public string Contraseña
+    {
+        get => _contraseña;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("La contraseña no puede ser nula, vacía o contener solo espacios en blanco", nameof(Contraseña));
+            }
+
+            _contraseña = value;
+        }
+    }
 
     private DateTime _fechaNacimiento;
 
