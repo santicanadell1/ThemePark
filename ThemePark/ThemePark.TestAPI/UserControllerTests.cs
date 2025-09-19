@@ -16,6 +16,8 @@ public class UserControllerTests
     private UserProfileUpdateRequest _profileUpdateRequest = null!;
     private UserProfileUpdateResponse _expectedProfileResponse = null!;
     private List<UserWithAllResponse> _expectedUsersList = null!;
+    private UserWithAllResponse _expectedUserById = null!;
+    private Guid _testUserId = Guid.NewGuid();
 
     [TestInitialize]
     public void TestInitialize()
@@ -86,6 +88,18 @@ public class UserControllerTests
             }
 
         ];
+
+        _expectedUserById = new UserWithAllResponse
+        {
+            Id = _testUserId,
+            Nombre = "Pedro",
+            Apellido = "Martínez",
+            Email = "pedro@email.com",
+            FechaNacimiento = "1988-07-10",
+            NivelMembresia = "Premium",
+            Rol = "Visitante",
+            FechaRegistro = "2025-09-18T15:20:00"
+        };
     }
 
     [TestCleanup]
@@ -98,6 +112,7 @@ public class UserControllerTests
         _profileUpdateRequest = null!;
         _expectedProfileResponse = null!;
         _expectedUsersList = null!;
+        _expectedUserById = null!;
     }
 
     [TestMethod]
@@ -157,5 +172,25 @@ public class UserControllerTests
         Assert.AreEqual(_expectedUsersList[1].Rol, response[1].Rol);
 
         _mockUserService.Verify(x => x.GetAllUsers(), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserById_ShouldReturnOk_WhenRequestedByAdmin()
+    {
+        _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
+                       .Returns(_expectedUserById);
+
+        var result = _controller.GetUserById(_testUserId);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+
+        var response = (UserWithAllResponse)okResult.Value!;
+        Assert.AreEqual(_expectedUserById.Id, response.Id);
+        Assert.AreEqual(_expectedUserById.Nombre, response.Nombre);
+        Assert.AreEqual(_expectedUserById.Email, response.Email);
+
+        _mockUserService.Verify(x => x.GetUserById(_testUserId), Times.Once);
     }
 }
