@@ -1,4 +1,4 @@
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess;

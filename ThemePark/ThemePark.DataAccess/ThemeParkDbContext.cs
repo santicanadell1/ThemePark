@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 
 namespace ThemePark.DataAccess;
 

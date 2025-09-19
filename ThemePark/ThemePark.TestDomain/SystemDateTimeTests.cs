@@ -1,4 +1,4 @@
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 
 namespace ThemePark.TestDomain;
 

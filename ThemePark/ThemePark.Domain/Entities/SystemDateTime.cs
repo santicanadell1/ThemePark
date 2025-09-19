@@ -1,4 +1,4 @@
-namespace ThemePark.Domain.Entities;
+namespace ThemePark.Entities;
 
 public class SystemDateTime
 {
