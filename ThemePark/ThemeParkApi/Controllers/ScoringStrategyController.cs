@@ -25,12 +25,12 @@ public class ScoringStrategyController : ControllerBase
     [HttpGet("{nombre}")]
     public IActionResult GetStrategy(string nombre)
     {
-        var strategies = _scoringStrategyService.GetByName(nombre);
-        return Ok(strategies);
+        var strategy = _scoringStrategyService.GetByName(nombre);
+        return Ok(strategy);
     }
 
     [HttpPost]
-    public IActionResult CreateStrategy([FromBody]CreateScoringStrategyDto createDto)
+    public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
         var strategy = _scoringStrategyService.Create(createDto);
         return CreatedAtAction(nameof(GetStrategy), new { nombre = strategy.Name }, strategy);
