@@ -65,4 +65,16 @@ public class AttractionTests
 
         Assert.AreEqual(1, attraction.AforoActual);
     }
+
+    [TestMethod]
+    public void DecrementarAforo_ShouldDecreaseAforoActual_WhenAforoIsGreaterThanZero()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        attraction.IncrementarAforo();
+        attraction.IncrementarAforo();
+
+        attraction.DecrementarAforo();
+
+        Assert.AreEqual(1, attraction.AforoActual);
+    }
 }
