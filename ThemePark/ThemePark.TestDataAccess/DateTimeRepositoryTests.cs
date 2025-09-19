@@ -1,27 +1,29 @@
-using Microsoft.EntityFrameworkCore;
-using Moq;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Utils;
 
 namespace ThemePark.TestDataAccess;
 
 [TestClass]
 public class DateTimeRepositoryTests
 {
-    private Mock<DbContext> _mockContext = null!;
-    private DateTimeRepository _repository = null!;
+    private readonly ThemeParkDbContext _context = DbContextBuilder.BuildTestDbContext();
+    private readonly DateTimeRepository _repository;
+
+    public DateTimeRepositoryTests()
+    {
+        _repository = new DateTimeRepository(_context);
+    }
 
     [TestInitialize]
     public void Setup()
     {
-        _mockContext = new Mock<DbContext>(MockBehavior.Strict);
-        _repository = new DateTimeRepository(_mockContext.Object);
+        _context.Database.EnsureCreated();
     }
 
     [TestCleanup]
     public void Cleanup()
     {
-        _mockContext = null!;
-        _repository = null!;
+        _context.Database.EnsureDeleted();
     }
 
     [TestMethod]
