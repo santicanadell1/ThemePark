@@ -12,7 +12,10 @@ public class User
         set
         {
             if (string.IsNullOrWhiteSpace(value))
+            {
                 throw new ArgumentException("Nombre cannot be null, empty or whitespace", nameof(Nombre));
+            }
+
             _nombre = value;
         }
     }
