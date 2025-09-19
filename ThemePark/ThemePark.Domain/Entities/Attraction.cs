@@ -64,4 +64,34 @@ public class Attraction
     {
         TieneIncidenciaActiva = false;
     }
+
+    public void UpdateInfo(string? descripcion = null, int? capacidadMaxima = null, int? edadMinima = null, DateTime? fechaModificacion = null)
+    {
+        if (!string.IsNullOrWhiteSpace(descripcion))
+        {
+            Descripcion = descripcion;
+        }
+
+        if (capacidadMaxima.HasValue)
+        {
+            if (capacidadMaxima.Value <= 0)
+            {
+                throw new ArgumentException("La capacidad máxima debe ser mayor a 0");
+            }
+
+            CapacidadMaxima = capacidadMaxima.Value;
+        }
+
+        if (edadMinima.HasValue)
+        {
+            if (edadMinima.Value < 0)
+            {
+                throw new ArgumentException("La edad mínima no puede ser negativa");
+            }
+
+            EdadMinima = edadMinima.Value;
+        }
+
+        FechaModificacion = fechaModificacion ?? DateTime.Now;
+    }
 }

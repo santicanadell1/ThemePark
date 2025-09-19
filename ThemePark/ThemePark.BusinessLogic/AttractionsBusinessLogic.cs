@@ -116,6 +116,32 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public object UpdateAttraction(string nombre, object request)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+        var fechaModificacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+
+        var requestDict = request.GetType().GetProperties()
+            .ToDictionary(prop => prop.Name, prop => prop.GetValue(request));
+
+        string? descripcion = requestDict.TryGetValue("descripcion", out var desc) ? desc?.ToString() : null;
+        int? capacidadMaxima = requestDict.TryGetValue("capacidadMaxima", out var cap) ? (int?)cap : null;
+        int? edadMinima = requestDict.TryGetValue("edadMinima", out var edad) ? (int?)edad : null;
+
+        attraction.UpdateInfo(descripcion, capacidadMaxima, edadMinima, fechaModificacion);
+        _attractionRepository.Save(attraction);
+
+        return new
+        {
+            nombre = attraction.Nombre,
+            tipo = attraction.Tipo,
+            edadMinima = attraction.EdadMinima,
+            capacidadMaxima = attraction.CapacidadMaxima,
+            descripcion = attraction.Descripcion,
+            fechaModificacion = attraction.FechaModificacion?.ToString("yyyy-MM-ddTHH:mm:ss")
+        };
     }
 }
