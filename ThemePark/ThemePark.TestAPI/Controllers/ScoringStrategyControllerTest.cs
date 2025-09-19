@@ -159,4 +159,17 @@ public class ScoringStrategyControllerTest
         var result = _controller.DeleteStrategy(strategyName);
         Assert.IsInstanceOfType(result, typeof(NoContentResult));
     }
+
+    [TestMethod]
+    public void GetStrategy_When_NotFound_Should_Return_NotFound()
+    {
+        const string strategyName = "NonExistentStrategy";
+        _mockService.Setup(x => x.GetByName(strategyName))
+                   .Throws<KeyNotFoundException>();
+        var result = _controller.GetStrategy(strategyName);
+        Assert.IsInstanceOfType(result, typeof(ObjectResult));
+        var objectResult = result as ObjectResult;
+        Assert.IsNotNull(objectResult);
+        Assert.AreEqual(404, objectResult.StatusCode);
+    }
 }
