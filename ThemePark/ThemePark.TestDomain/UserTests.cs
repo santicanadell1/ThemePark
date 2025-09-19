@@ -93,6 +93,6 @@ public class UserTests
     [TestMethod]
     public void User_ShouldInitializeWithDefaultRol()
     {
-        Assert.AreEqual(Rol.Visitor, _user.Rol);
+        Assert.AreEqual(Rol.Visitante, _user.Rol);
     }
 }
