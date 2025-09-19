@@ -17,7 +17,6 @@
         <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
         <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
         <ProjectReference Include="..\ThemePark.DataAccess\ThemePark.DataAccess.csproj" />
-        <ProjectReference Include="..\ThemePark.ServiceFactory\ThemePark.ServiceFactory.csproj" />
     </ItemGroup>
 
 </Project>
