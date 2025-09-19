@@ -36,9 +36,10 @@ public class ScoringStrategyController : ControllerBase
         return CreatedAtAction(nameof(GetStrategy), new { nombre = strategy.Name }, strategy);
     }
 
-    [HttpPut("{nombre}")]
+    [HttpPatch("{nombre}/activate")]
     public IActionResult ToggleActiveStrategy(string nombre)
     {
-        throw new NotImplementedException();
+        var strategy = _scoringStrategyService.ToggleActive(nombre);
+        return Ok(strategy);
     }
 }
