@@ -32,7 +32,12 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public void DeleteAttraction(string nombre)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        _attractionRepository.Delete(nombre);
     }
 
     public object RegisterVisitByNFC(string nombre, object request)
