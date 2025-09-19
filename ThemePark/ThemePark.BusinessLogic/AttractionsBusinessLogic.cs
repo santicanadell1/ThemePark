@@ -86,7 +86,14 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public void ResolveIncident(string nombre, string id)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+        attraction.DesactivarIncidencia();
+        _attractionRepository.Save(attraction);
     }
 
     public object UpdateAttraction(string nombre, object request)
