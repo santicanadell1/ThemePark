@@ -125,4 +125,22 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
     }
+
+    [TestMethod]
+    public void ResolveIncident_ShouldResolveIncident_WhenAttractionExistsAndHasActiveIncident()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var incidentId = "inc-123";
+        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        attraction.ActivarIncidencia();
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+
+        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId);
+
+        Assert.IsFalse(attraction.TieneIncidenciaActiva);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
 }
