@@ -82,4 +82,10 @@ public class UserTests
     {
         _user.FechaNacimiento = DateTime.Now.AddDays(1);
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithDefaultNivelMembresia()
+    {
+        Assert.AreEqual(NivelMembresia.Estándar, _user.NivelMembresia);
+    }
 }
