@@ -55,4 +55,14 @@ public class AttractionTests
 
         Assert.AreEqual("La capacidad máxima debe ser mayor a cero", exception.Message);
     }
+
+    [TestMethod]
+    public void IncrementarAforo_ShouldIncreaseAforoActual_WhenCalled()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+
+        attraction.IncrementarAforo();
+
+        Assert.AreEqual(1, attraction.AforoActual);
+    }
 }
