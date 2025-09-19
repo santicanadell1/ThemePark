@@ -40,6 +40,17 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             {
                 StatusCode = (int)HttpStatusCode.NotFound
             }
+        },
+        {
+            typeof(InvalidOperationException),
+            new ObjectResult(new
+            {
+                InnerCode = "Conflict",
+                Message = "The operation conflicts with the current state"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.Conflict
+            }
         }
     };
 
