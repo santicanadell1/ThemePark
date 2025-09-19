@@ -58,4 +58,6 @@ public class User
             _apellido = value;
         }
     }
+
+    public string Contraseña { get; set; } = string.Empty;
 }
