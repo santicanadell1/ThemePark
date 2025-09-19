@@ -60,4 +60,6 @@ public class User
     }
 
     public string Contraseña { get; set; } = string.Empty;
+
+    public DateTime FechaNacimiento { get; set; }
 }
