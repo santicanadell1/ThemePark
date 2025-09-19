@@ -1,3 +1,4 @@
+using ThemePark.Domain.Entities;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess;
@@ -5,7 +6,6 @@ namespace ThemePark.DataAccess;
 public class DateTimeRepository : IDateTimeRepository
 {
     private readonly ThemeParkDbContext _context;
-    private DateTime? _customDateTime;
 
     public DateTimeRepository(ThemeParkDbContext context)
     {
@@ -14,11 +14,24 @@ public class DateTimeRepository : IDateTimeRepository
 
     public DateTime? GetCurrentDateTime()
     {
-        return _customDateTime;
+        var systemDateTime = _context.SystemDateTimes.FirstOrDefault();
+        return systemDateTime?.CurrentDateTime;
     }
 
     public void SetCurrentDateTime(DateTime? dateTime)
     {
-        _customDateTime = dateTime;
+        var systemDateTime = _context.SystemDateTimes.FirstOrDefault();
+
+        if (systemDateTime == null)
+        {
+            systemDateTime = new SystemDateTime { CurrentDateTime = dateTime };
+            _context.SystemDateTimes.Add(systemDateTime);
+        }
+        else
+        {
+            systemDateTime.CurrentDateTime = dateTime;
+        }
+
+        _context.SaveChanges();
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ThemePark.Domain.Entities;
 
 namespace ThemePark.DataAccess;
 
@@ -9,9 +10,16 @@ public class ThemeParkDbContext : DbContext
     {
     }
 
+    public DbSet<SystemDateTime> SystemDateTimes { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // aquí van las entidades mapeadas a la base de datos
+        modelBuilder.Entity<SystemDateTime>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.CurrentDateTime).IsRequired(false);
+        });
+
         base.OnModelCreating(modelBuilder);
     }
 }
