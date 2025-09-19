@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.DateTime;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
 
@@ -57,14 +58,14 @@ public class DateTimeControllerTests
     public void PostDateTime_ShouldUpdateDateTime_WhenValidDateTimeProvided()
     {
         var newDateTime = "2025-09-17T15:45";
-        var request = new { fechaHora = newDateTime };
-        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(request))
+        var request = new DateTimeRequest { FechaHora = newDateTime };
+        _mockDateTimeBusinessLogic.Setup(x => x.SetCurrentDateTime(newDateTime))
             .Returns(newDateTime);
 
         var result = _controller.PostDateTime(request);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
-        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(request), Times.Once);
+        _mockDateTimeBusinessLogic.Verify(x => x.SetCurrentDateTime(newDateTime), Times.Once);
     }
 
     [TestMethod]
