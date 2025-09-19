@@ -47,6 +47,11 @@ public class Attraction
 
     public void DecrementarAforo()
     {
+        if (AforoActual <= 0)
+        {
+            throw new InvalidOperationException("No se puede decrementar el aforo cuando está en cero");
+        }
+
         AforoActual--;
     }
 }
