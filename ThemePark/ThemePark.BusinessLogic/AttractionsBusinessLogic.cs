@@ -42,6 +42,12 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public object RegisterVisitByNFC(string nombre, object request)
     {
+        // TODO: Implementar cuando tengamos IUserRepository para buscar usuario por codigoIdentificacion
+        // TODO: Implementar cuando tengamos IVisitRepository para registrar la visita
+        // TODO: Implementar validación de edad del usuario vs atracción
+        // TODO: Implementar validación de aforo máximo
+        // TODO: Implementar validación de incidencias activas
+        // TODO: Implementar cálculo de puntos según estrategia
         throw new NotImplementedException();
     }
 
