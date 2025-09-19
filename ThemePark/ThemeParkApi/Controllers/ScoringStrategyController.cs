@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic.Services;
 using ThemePark.Models.DTOs.ScoringStrategy;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring/strategies")]
+[ExceptionFilter]
 public class ScoringStrategyController : ControllerBase
 {
     private readonly IScoringStrategyService _scoringStrategyService;

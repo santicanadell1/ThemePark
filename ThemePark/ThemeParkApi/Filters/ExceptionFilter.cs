@@ -29,6 +29,17 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             {
                 StatusCode = (int)HttpStatusCode.UnprocessableEntity
             }
+        },
+        {
+            typeof(KeyNotFoundException),
+            new ObjectResult(new
+            {
+                InnerCode = "NotFound",
+                Message = "The requested resource was not found"
+            })
+            {
+                StatusCode = (int)HttpStatusCode.NotFound
+            }
         }
     };
 

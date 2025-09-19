@@ -1,9 +1,15 @@
+using System.Net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using ThemePark.IBusinessLogic.Services;
 using ThemePark.Models.DTOs.ScoringStrategy;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI.Controllers;
 
@@ -161,15 +167,36 @@ public class ScoringStrategyControllerTest
     }
 
     [TestMethod]
-    public void GetStrategy_When_NotFound_Should_Return_NotFound()
+    public void ExceptionFilter_Should_Return_NotFound_When_KeyNotFoundException_Occurs()
     {
-        const string strategyName = "NonExistentStrategy";
-        _mockService.Setup(x => x.GetByName(strategyName))
-                   .Throws<KeyNotFoundException>();
-        var result = _controller.GetStrategy(strategyName);
-        Assert.IsInstanceOfType(result, typeof(ObjectResult));
-        var objectResult = result as ObjectResult;
-        Assert.IsNotNull(objectResult);
-        Assert.AreEqual(404, objectResult.StatusCode);
+        var exception = new KeyNotFoundException("Strategy not found");
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(404, response.StatusCode);
+        Assert.AreEqual("NotFound", GetInnerCode(response.Value!));
+        Assert.AreEqual("The requested resource was not found", GetMessage(response.Value!));
+    }
+
+    private string GetInnerCode(object value)
+    {
+        return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetMessage(object value)
+    {
+        return value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }
