@@ -1,0 +1,53 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using ThemePark.BusinessLogic;
+using ThemePark.Domain.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestBusinessLogic;
+
+[TestClass]
+public class AttractionsBusinessLogicTests
+{
+    private Mock<IAttractionRepository> _mockAttractionRepository = null!;
+    private Mock<IDateTimeRepository> _mockDateTimeRepository = null!;
+    private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockAttractionRepository = new Mock<IAttractionRepository>(MockBehavior.Strict);
+        _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
+        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object);
+    }
+
+    [TestMethod]
+    public void CreateAttraction_ShouldCreateAndSaveAttraction_WhenValidDataProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var tipo = "montaña rusa";
+        var edadMinima = 12;
+        var capacidadMaxima = 50;
+        var descripcion = "Emocionante montaña rusa temática de dinosaurios";
+        var fechaCreacion = new DateTime(2025, 9, 18, 14, 30, 0);
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaCreacion);
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+
+        _mockAttractionRepository.Verify(x => x.Save(It.Is<Attraction>(a =>
+            a.Nombre == nombre &&
+            a.Tipo == tipo &&
+            a.EdadMinima == edadMinima &&
+            a.CapacidadMaxima == capacidadMaxima &&
+            a.Descripcion == descripcion &&
+            a.FechaCreacion == fechaCreacion)), Times.Once);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(nombre, result.Nombre);
+        Assert.AreEqual(tipo, result.Tipo);
+    }
+}
