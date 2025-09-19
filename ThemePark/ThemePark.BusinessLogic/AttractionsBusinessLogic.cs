@@ -63,7 +63,20 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public object GetCapacity(string nombre)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+
+        return new
+        {
+            capacidadMaxima = attraction.CapacidadMaxima,
+            aforoActual = attraction.AforoActual,
+            espaciosDisponibles = attraction.CapacidadMaxima - attraction.AforoActual,
+            porcentajeOcupacion = Math.Round((double)attraction.AforoActual / attraction.CapacidadMaxima * 100, 2)
+        };
     }
 
     public object CreateIncident(string nombre, object request)
