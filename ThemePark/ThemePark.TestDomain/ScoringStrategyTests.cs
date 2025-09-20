@@ -65,4 +65,11 @@ public class ScoringStrategyTests
     {
         _scoringStrategy.Configuration = string.Empty;
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidActive()
+    {
+        _scoringStrategy.Active = true;
+        Assert.AreEqual(true, _scoringStrategy.Active);
+    }
 }
