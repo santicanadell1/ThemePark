@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.Enums;
 
 namespace ThemePark.TestDataAccess;
