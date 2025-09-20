@@ -10,4 +10,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
+    </ItemGroup>
+
 </Project>
