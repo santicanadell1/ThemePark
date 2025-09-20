@@ -18,6 +18,8 @@ public class ScoringStrategy
         }
     }
 
+    public string Description { get; set; } = string.Empty;
+
     public ScoringStrategy()
     {
     }
