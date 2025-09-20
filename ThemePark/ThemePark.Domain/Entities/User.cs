@@ -1,6 +1,5 @@
-using ThemePark.Domain.Enums;
-
-namespace ThemePark.Domain;
+using ThemePark.Enums;
+namespace ThemePark.Entities;
 
 public class User
 {
@@ -13,7 +12,7 @@ public class User
         get => _id;
         set
         {
-            if (value == Guid.Empty)
+            if(value == Guid.Empty)
             {
                 throw new ArgumentException("El Id no puede ser un Guid vacío", nameof(Id));
             }
@@ -27,7 +26,7 @@ public class User
         get => _nombre;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new ArgumentException("Nombre cannot be null, empty or whitespace", nameof(Nombre));
             }
@@ -37,19 +36,18 @@ public class User
     }
 
     private string _email = string.Empty;
-
     public string Email
     {
         get => _email;
         set
         {
-            if (!string.IsNullOrEmpty(value))
+            if(!string.IsNullOrEmpty(value))
             {
                 try
                 {
                     var mailAddress = new System.Net.Mail.MailAddress(value);
                 }
-                catch (FormatException)
+                catch(FormatException)
                 {
                     throw new ArgumentException("Email format is invalid", nameof(Email));
                 }
@@ -60,13 +58,12 @@ public class User
     }
 
     private string _apellido = string.Empty;
-
     public string Apellido
     {
         get => _apellido;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new ArgumentException("Apellido cannot be null, empty or whitespace", nameof(Apellido));
             }
@@ -76,13 +73,12 @@ public class User
     }
 
     private string _contraseña = string.Empty;
-
     public string Contraseña
     {
         get => _contraseña;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new ArgumentException("La contraseña no puede ser nula, vacía o contener solo espacios en blanco", nameof(Contraseña));
             }
@@ -92,13 +88,12 @@ public class User
     }
 
     private DateTime _fechaNacimiento;
-
     public DateTime FechaNacimiento
     {
         get => _fechaNacimiento;
         set
         {
-            if (value > DateTime.Now)
+            if(value > DateTime.Now)
             {
                 throw new ArgumentException("FechaNacimiento cannot be in the future", nameof(FechaNacimiento));
             }
@@ -108,8 +103,6 @@ public class User
     }
 
     public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
-
     public Rol Rol { get; set; } = Rol.Visitante;
-
     public DateTime FechaRegistro { get; set; }
 }

@@ -1,5 +1,5 @@
-using ThemePark.Domain;
-using ThemePark.Domain.Enums;
+using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.TestDomain;
 

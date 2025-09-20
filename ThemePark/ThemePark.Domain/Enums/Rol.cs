@@ -1,4 +1,4 @@
-namespace ThemePark.Domain.Enums;
+namespace ThemePark.Enums;
 
 public enum Rol
 {
