@@ -92,4 +92,17 @@ public class UserRepositoryTests
         Assert.IsTrue(result.Any(u => u.Email == "juan@email.com"));
         Assert.IsTrue(result.Any(u => u.Email == "maria@email.com"));
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnUser_WhenUserExists()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetById(_testUser.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Email, result.Email);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+    }
 }
