@@ -31,7 +31,13 @@ public class UserRepository : IUserRepository
 
     public User? GetById(Guid id)
     {
-        return _context.Users.FirstOrDefault(u => u.Id == id);
+        var user = _context.Users.FirstOrDefault(u => u.Id == id);
+        if (user == null)
+        {
+            throw new ArgumentException($"Usuario con ID {id} no encontrado", nameof(id));
+        }
+
+        return user;
     }
 
     public User Update(User user)
