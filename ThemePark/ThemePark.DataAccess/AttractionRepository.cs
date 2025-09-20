@@ -19,7 +19,16 @@ public class AttractionRepository : IAttractionRepository
 
     public void Save(Attraction attraction)
     {
-        throw new NotImplementedException();
+        var existing = _context.Attractions.Find(attraction.Nombre);
+        if (existing == null)
+        {
+            _context.Attractions.Add(attraction);
+        }
+        else
+        {
+            _context.Entry(existing).CurrentValues.SetValues(attraction);
+        }
+        _context.SaveChanges();
     }
 
     public Attraction GetByName(string nombre)
