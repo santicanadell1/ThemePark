@@ -5,4 +5,9 @@
         <Nullable>enable</Nullable>
         <RootNamespace>ThemePark</RootNamespace>
     </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Exceptions\" />
+    </ItemGroup>
+
 </Project>
