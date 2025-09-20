@@ -1,6 +1,7 @@
 using ThemePark.Domain.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
+using ThemePark.Models.Attractions;
 
 namespace ThemePark.BusinessLogic;
 
@@ -15,7 +16,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         _dateTimeRepository = dateTimeRepository;
     }
 
-    public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public AttractionResponseModel CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
         if (_attractionRepository.ExistsByName(nombre))
         {
@@ -27,7 +28,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
         _attractionRepository.Save(attraction);
 
-        return attraction;
+        return AttractionResponseModel.FromAttraction(attraction);
     }
 
     public void DeleteAttraction(string nombre)
@@ -61,7 +62,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         throw new NotImplementedException();
     }
 
-    public object GetCapacity(string nombre)
+    public CapacityInfoModel GetCapacity(string nombre)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -70,16 +71,10 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        return new
-        {
-            capacidadMaxima = attraction.CapacidadMaxima,
-            aforoActual = attraction.AforoActual,
-            espaciosDisponibles = attraction.CapacidadMaxima - attraction.AforoActual,
-            porcentajeOcupacion = Math.Round((double)attraction.AforoActual / attraction.CapacidadMaxima * 100, 2)
-        };
+        return CapacityInfoModel.FromAttraction(attraction);
     }
 
-    public object CreateIncident(string nombre, object request)
+    public IncidentResponseModel CreateIncident(string nombre, CreateIncidentRequest request)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -92,13 +87,13 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         attraction.ActivarIncidencia();
         _attractionRepository.Save(attraction);
 
-        return new
+        return new IncidentResponseModel
         {
-            id = Guid.NewGuid().ToString(),
-            atraccion = nombre,
-            descripcion = "Incidencia registrada",
-            fechaCreacion = fechaIncidente.ToString("yyyy-MM-ddTHH:mm:ss"),
-            estado = "Activa"
+            Id = Guid.NewGuid().ToString(),
+            Atraccion = nombre,
+            Descripcion = request.Descripcion,
+            FechaCreacion = fechaIncidente.ToString("yyyy-MM-ddTHH:mm:ss"),
+            Estado = "Activa"
         };
     }
 
@@ -114,7 +109,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         _attractionRepository.Save(attraction);
     }
 
-    public object UpdateAttraction(string nombre, object request)
+    public AttractionResponseModel UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -124,24 +119,9 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         var attraction = _attractionRepository.GetByName(nombre);
         var fechaModificacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
 
-        var requestDict = request.GetType().GetProperties()
-            .ToDictionary(prop => prop.Name, prop => prop.GetValue(request));
-
-        string? descripcion = requestDict.TryGetValue("descripcion", out var desc) ? desc?.ToString() : null;
-        int? capacidadMaxima = requestDict.TryGetValue("capacidadMaxima", out var cap) ? (int?)cap : null;
-        int? edadMinima = requestDict.TryGetValue("edadMinima", out var edad) ? (int?)edad : null;
-
-        attraction.UpdateInfo(descripcion, capacidadMaxima, edadMinima, fechaModificacion);
+        attraction.UpdateInfo(request.Descripcion, request.CapacidadMaxima, request.EdadMinima, fechaModificacion);
         _attractionRepository.Save(attraction);
 
-        return new
-        {
-            nombre = attraction.Nombre,
-            tipo = attraction.Tipo,
-            edadMinima = attraction.EdadMinima,
-            capacidadMaxima = attraction.CapacidadMaxima,
-            descripcion = attraction.Descripcion,
-            fechaModificacion = attraction.FechaModificacion?.ToString("yyyy-MM-ddTHH:mm:ss")
-        };
+        return AttractionResponseModel.FromAttraction(attraction);
     }
 }
