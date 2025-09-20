@@ -1,12 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ThemePark.Entities;
-using ThemePark.Enums;
 
 namespace ThemeParkApi.Filters;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public sealed class AuthorizationFilterAttribute(params Rol[] requiredRoles)
+public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
     : Attribute,
     IAuthorizationFilter
 {
@@ -36,7 +35,7 @@ public sealed class AuthorizationFilterAttribute(params Rol[] requiredRoles)
         if(requiredRoles.Length > 0)
         {
             var userLoggedMapped = (User)userLogged;
-            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Contains(role));
+            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Any(userRole => userRole.ToString() == role));
 
             if(!userHasRequiredRole)
             {

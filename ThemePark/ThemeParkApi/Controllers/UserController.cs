@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Filters;
@@ -34,7 +33,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpGet]
     [AuthenticationFilter]
-    [AuthorizationFilter(Rol.AdministradorParque)]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult GetAllUsers()
     {
         var result = _userService.GetAllUsers();
@@ -44,7 +43,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpGet("{id}")]
     [AuthenticationFilter]
-    [AuthorizationFilter(Rol.AdministradorParque)]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult GetUserById(Guid id)
     {
         var result = _userService.GetUserById(id);
@@ -54,7 +53,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpPut("{id}/admin")]
     [AuthenticationFilter]
-    [AuthorizationFilter(Rol.AdministradorParque)]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult UpdateUserAdmin(Guid id, [FromBody] UserAdminUpdateRequest request)
     {
         var user = request.ToEntity(id);

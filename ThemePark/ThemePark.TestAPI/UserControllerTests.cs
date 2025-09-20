@@ -270,8 +270,8 @@ public class UserControllerTests
     {
         var adminRequest = new UserAdminUpdateRequest
         {
-            Roles = [Rol.Visitante, Rol.AdministradorParque],
-            NivelMembresia = NivelMembresia.Premium
+            Roles = [Models.Enums.RolModel.Visitante, Models.Enums.RolModel.AdministradorParque],
+            NivelMembresia = Models.Enums.NivelMembresiaModel.Premium
         };
 
         _mockUserService.Setup(x => x.UpdateUserPrivileges(It.IsAny<User>()))

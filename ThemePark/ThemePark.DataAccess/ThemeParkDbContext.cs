@@ -29,10 +29,9 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.NivelMembresia).IsRequired();
             entity.Property(e => e.Roles)
                 .HasConversion(
-                    v => string.Join(',', v.Select(r => (int)r)),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                        .Select(r => (Rol)int.Parse(r)).ToList())
-                .HasColumnName("Roles");
+                    v => string.Join(",", v.Select(r => r.ToString())),
+                    v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
+                        .Select(r => Enum.Parse<Rol>(r)).ToList());
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
