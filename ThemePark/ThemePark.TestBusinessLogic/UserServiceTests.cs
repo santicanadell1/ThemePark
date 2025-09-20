@@ -134,4 +134,17 @@ public class UserServiceTests
         Assert.AreEqual(_testUser2.Id, result[1].Id);
         _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
     }
+
+    [TestMethod]
+    public void UserService_GetUserById_ShouldReturnUser()
+    {
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+
+        var result = _userService.GetUserById(_testUser.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+    }
 }
