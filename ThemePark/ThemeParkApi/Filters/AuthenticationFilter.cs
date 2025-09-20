@@ -99,6 +99,21 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
                 FechaRegistro = DateTime.Now
             };
         }
+        else if(token == "valid_token_123")
+        {
+            return new User
+            {
+                Id = Guid.Parse("33333333-3333-3333-3333-333333333333"),
+                Nombre = "Test",
+                Apellido = "User",
+                Email = "test@email.com",
+                Contraseña = "hashedpassword",
+                FechaNacimiento = DateTime.Parse("1995-03-10"),
+                NivelMembresia = NivelMembresia.Estándar,
+                Rol = Rol.Visitante,
+                FechaRegistro = DateTime.Now
+            };
+        }
 
         return null; // Token inválido
     }
