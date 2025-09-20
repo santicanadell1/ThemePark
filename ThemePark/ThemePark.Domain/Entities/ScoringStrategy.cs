@@ -18,7 +18,21 @@ public class ScoringStrategy
         }
     }
 
-    public string Description { get; set; } = string.Empty;
+    private string _description = string.Empty;
+
+    public string Description
+    {
+        get => _description;
+        set
+        {
+            if (value == string.Empty)
+            {
+                throw new ArgumentException();
+            }
+
+            _description = value;
+        }
+    }
 
     public ScoringStrategy()
     {
