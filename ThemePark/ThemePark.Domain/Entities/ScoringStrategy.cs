@@ -58,6 +58,8 @@ public class ScoringStrategy
 
     public TipoEstrategia Type { get; set; } = TipoEstrategia.PuntuacionPorAtraccion;
 
+    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+
     public ScoringStrategy()
     {
     }
