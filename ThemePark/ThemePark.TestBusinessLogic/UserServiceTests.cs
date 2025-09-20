@@ -147,4 +147,14 @@ public class UserServiceTests
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_GetUserById_ShouldThrowArgumentException_WhenUserNotExists()
+    {
+        var nonExistentId = Guid.NewGuid();
+        _mockUserRepository.Setup(r => r.GetById(nonExistentId)).Returns((User)null!);
+
+        _userService.GetUserById(nonExistentId);
+    }
 }
