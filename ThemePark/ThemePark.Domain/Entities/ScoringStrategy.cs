@@ -34,7 +34,21 @@ public class ScoringStrategy
         }
     }
 
-    public string Configuration { get; set; } = string.Empty;
+    private string _configuration = string.Empty;
+
+    public string Configuration
+    {
+        get => _configuration;
+        set
+        {
+            if (value == string.Empty)
+            {
+                throw new ArgumentException();
+            }
+
+            _configuration = value;
+        }
+    }
 
     public ScoringStrategy()
     {
