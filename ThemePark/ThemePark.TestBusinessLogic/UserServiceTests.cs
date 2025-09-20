@@ -61,4 +61,28 @@ public class UserServiceTests
 
         _userService.Register(_testUser);
     }
+
+    [TestMethod]
+    public void UserService_UpdateProfile_ShouldReturnUpdatedUser()
+    {
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Carlos",
+            Apellido = "González",
+            Email = _testUser.Email,
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            FechaRegistro = _testUser.FechaRegistro
+        };
+
+        _mockUserRepository.Setup(r => r.Update(updatedUser)).Returns(updatedUser);
+
+        var result = _userService.UpdateProfile(updatedUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(updatedUser.Nombre, result.Nombre);
+        Assert.AreEqual(updatedUser.Apellido, result.Apellido);
+        _mockUserRepository.Verify(r => r.Update(updatedUser), Times.Once);
+    }
 }
