@@ -105,4 +105,13 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetById_ShouldThrowArgumentException_WhenUserNotFound()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        _repository.GetById(nonExistentId);
+    }
 }
