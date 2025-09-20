@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.Attractions;
 using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
@@ -13,9 +14,10 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
 
     [HttpPost]
-    public IActionResult CreateAttraction(object request)
+    public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
-        var response = _attractionsBusinessLogic.CreateAttraction(request);
+        var response = _attractionsBusinessLogic.CreateAttraction(
+            request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion);
         return Created(string.Empty, response);
     }
 
@@ -55,7 +57,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/incidents")]
-    public IActionResult CreateIncident(string nombre, object request)
+    public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
         var response = _attractionsBusinessLogic.CreateIncident(nombre, request);
         return Created(string.Empty, response);
@@ -69,7 +71,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPut("{nombre}")]
-    public IActionResult UpdateAttraction(string nombre, object request)
+    public IActionResult UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
         var response = _attractionsBusinessLogic.UpdateAttraction(nombre, request);
         return Ok(response);

@@ -27,6 +27,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
+        <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
         <ProjectReference Include="..\ThemeParkApi\ThemeParkApi.csproj" />
     </ItemGroup>
 
