@@ -50,6 +50,8 @@ public class ScoringStrategy
         }
     }
 
+    public bool Active { get; set; } = false;
+
     public ScoringStrategy()
     {
     }
