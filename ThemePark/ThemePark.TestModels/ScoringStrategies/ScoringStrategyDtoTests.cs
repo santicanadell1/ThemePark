@@ -1,6 +1,7 @@
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.Models.ScoringStrategy;
+using ThemePark.Models.Enums;
 
 namespace ThemePark.TestModels.ScoringStrategies;
 
@@ -32,7 +33,7 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(_entity.Name, dto.Name);
         Assert.AreEqual(_entity.Description, dto.Description);
         Assert.AreEqual(_entity.Active, dto.Active);
-        Assert.AreEqual(_entity.Type.ToString(), dto.Algorithm);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Algorithm);
         Assert.AreEqual(_entity.Configuration, dto.Configuration);
     }
 
@@ -45,7 +46,7 @@ public class ScoringStrategyDtoTests
             Name = "Test Strategy",
             Description = "Test Description",
             Active = true,
-            Algorithm = "PuntuacionCombo",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"test\": \"config\"}"
         };
 
