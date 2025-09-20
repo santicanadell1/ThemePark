@@ -23,4 +23,18 @@ public class ScoringStrategyTests
     {
         Assert.AreEqual(string.Empty, _scoringStrategy.Name);
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidName()
+    {
+        _scoringStrategy.Name = "Estrategia Verano";
+        Assert.AreEqual("Estrategia Verano", _scoringStrategy.Name);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenNameIsEmpty()
+    {
+        _scoringStrategy.Name = string.Empty;
+    }
 }
