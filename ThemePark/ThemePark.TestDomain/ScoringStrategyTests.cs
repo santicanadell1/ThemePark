@@ -86,4 +86,10 @@ public class ScoringStrategyTests
     {
         Assert.AreEqual(Guid.Empty, _scoringStrategy.Id);
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldInitializeWithCreatedDate()
+    {
+        Assert.IsTrue(_scoringStrategy.CreatedDate > DateTime.MinValue);
+    }
 }
