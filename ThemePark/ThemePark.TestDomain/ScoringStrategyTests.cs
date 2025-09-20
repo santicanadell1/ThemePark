@@ -51,4 +51,11 @@ public class ScoringStrategyTests
     {
         _scoringStrategy.Description = string.Empty;
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidConfiguration()
+    {
+        _scoringStrategy.Configuration = "{\"points\": 100}";
+        Assert.AreEqual("{\"points\": 100}", _scoringStrategy.Configuration);
+    }
 }
