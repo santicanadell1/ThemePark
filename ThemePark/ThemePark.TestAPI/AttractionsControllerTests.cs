@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
 
@@ -53,26 +54,27 @@ public class AttractionsControllerTests
     [TestMethod]
     public void CreateAttraction_ShouldReturnCreated_WhenValidRequestProvided()
     {
-        var request = new
+        var request = new CreateAttractionRequest
         {
-            nombre = "Montaña Rusa T-Rex",
-            tipo = "montaña rusa",
-            edadMinima = 12,
-            capacidadMaxima = 50,
-            descripcion = "Emocionante montaña rusa temática de dinosaurios"
+            Nombre = "Montaña Rusa T-Rex",
+            Tipo = "montaña rusa",
+            EdadMinima = 12,
+            CapacidadMaxima = 50,
+            Descripcion = "Emocionante montaña rusa temática de dinosaurios"
         };
 
-        var expectedResponse = new
+        var expectedResponse = new AttractionResponseModel
         {
-            nombre = "Montaña Rusa T-Rex",
-            tipo = "montaña rusa",
-            edadMinima = 12,
-            capacidadMaxima = 50,
-            descripcion = "Emocionante montaña rusa temática de dinosaurios",
-            fechaCreacion = "2025-09-18T14:30:00"
+            Nombre = "Montaña Rusa T-Rex",
+            Tipo = "montaña rusa",
+            EdadMinima = 12,
+            CapacidadMaxima = 50,
+            Descripcion = "Emocionante montaña rusa temática de dinosaurios",
+            FechaCreacion = "2025-09-18T14:30:00"
         };
 
-        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(
+            request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion))
             .Returns(expectedResponse);
 
         var result = _controller.CreateAttraction(request);
@@ -80,26 +82,29 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-        _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(
+            request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion), Times.Once);
     }
 
     [TestMethod]
     public void CreateAttraction_ShouldThrowArgumentException_WhenAttractionNameAlreadyExists()
     {
-        var request = new
+        var request = new CreateAttractionRequest
         {
-            nombre = "Montaña Rusa T-Rex",
-            tipo = "montaña rusa",
-            edadMinima = 12,
-            capacidadMaxima = 50,
-            descripcion = "Emocionante montaña rusa temática de dinosaurios"
+            Nombre = "Montaña Rusa T-Rex",
+            Tipo = "montaña rusa",
+            EdadMinima = 12,
+            CapacidadMaxima = 50,
+            Descripcion = "Emocionante montaña rusa temática de dinosaurios"
         };
 
-        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(request))
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(
+            request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion))
             .Throws(new ArgumentException("Attraction name already exists"));
 
         Assert.ThrowsException<ArgumentException>(() => _controller.CreateAttraction(request));
-        _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(
+            request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion), Times.Once);
     }
 
     [TestMethod]
@@ -237,12 +242,12 @@ public class AttractionsControllerTests
     {
         var nombre = "Montaña Rusa T-Rex";
 
-        var expectedResponse = new
+        var expectedResponse = new CapacityInfoModel
         {
-            capacidadMaxima = 50,
-            aforoActual = 35,
-            capacidadRestante = 15,
-            completo = false
+            CapacidadMaxima = 50,
+            AforoActual = 35,
+            EspaciosDisponibles = 15,
+            PorcentajeOcupacion = 70.0
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.GetCapacity(nombre))
@@ -260,19 +265,19 @@ public class AttractionsControllerTests
     public void CreateIncident_ShouldReturnCreated_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new CreateIncidentRequest
         {
-            descripcion = "Fuera de servicio por mantenimiento",
-            tipo = "mantenimiento"
+            Descripcion = "Fuera de servicio por mantenimiento",
+            Prioridad = "mantenimiento"
         };
 
-        var expectedResponse = new
+        var expectedResponse = new IncidentResponseModel
         {
-            id = "987fcdeb-51a2-43d7-8f9e-123456789abc",
-            descripcion = "Fuera de servicio por mantenimiento",
-            tipo = "mantenimiento",
-            fechaCreacion = "2025-09-18T17:00:00",
-            activa = true
+            Id = "987fcdeb-51a2-43d7-8f9e-123456789abc",
+            Descripcion = "Fuera de servicio por mantenimiento",
+            Atraccion = "Montaña Rusa T-Rex",
+            FechaCreacion = "2025-09-18T17:00:00",
+            Estado = "Activa"
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.CreateIncident(nombre, request))
@@ -304,23 +309,21 @@ public class AttractionsControllerTests
     public void UpdateAttraction_ShouldReturnOk_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new UpdateAttractionRequest
         {
-            nombre = "Montaña Rusa T-Rex",
-            tipo = "simulador",
-            edadMinima = 8,
-            capacidadMaxima = 30,
-            descripcion = "Emocionante simulador temático de dinosaurios"
+            Descripcion = "Emocionante simulador temático de dinosaurios",
+            EdadMinima = 8,
+            CapacidadMaxima = 30
         };
 
-        var expectedResponse = new
+        var expectedResponse = new AttractionResponseModel
         {
-            nombre = "Montaña Rusa T-Rex",
-            tipo = "simulador",
-            edadMinima = 8,
-            capacidadMaxima = 30,
-            descripcion = "Emocionante simulador temático de dinosaurios",
-            fechaModificacion = "2025-09-18T17:30:00"
+            Nombre = "Montaña Rusa T-Rex",
+            Tipo = "simulador",
+            EdadMinima = 8,
+            CapacidadMaxima = 30,
+            Descripcion = "Emocionante simulador temático de dinosaurios",
+            FechaModificacion = "2025-09-18T17:30:00"
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, request))
