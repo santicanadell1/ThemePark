@@ -21,7 +21,7 @@ public class UserRepository : IUserRepository
 
     public bool ExistsByEmail(string email)
     {
-        throw new NotImplementedException();
+        return _context.Users.Any(u => u.Email == email);
     }
 
     public List<User> GetAll()
