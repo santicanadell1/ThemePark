@@ -34,4 +34,9 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         return _userRepository.GetById(id); // Repository ya lanza excepción si no existe
     }
+
+    public User UpdateUserPrivileges(User user)
+    {
+        return user;
+    }
 }

@@ -47,7 +47,7 @@ public class UserControllerTests
             Email = "juan@email.com",
             FechaNacimiento = "1990-01-15",
             NivelMembresia = "Estándar",
-            Rol = "Visitante",
+            Roles = ["Visitante"],
             FechaRegistro = "2025-09-19T10:30:00"
         };
 
@@ -81,7 +81,7 @@ public class UserControllerTests
                 Email = "juan@email.com",
                 FechaNacimiento = "1990-01-15",
                 NivelMembresia = "Estándar",
-                Rol = "Visitante"
+                Roles = ["Visitante"]
             },
             new UserWithAllResponse
             {
@@ -91,7 +91,7 @@ public class UserControllerTests
                 Email = "maria@email.com",
                 FechaNacimiento = "1985-03-20",
                 NivelMembresia = "Premium",
-                Rol = "AdministradorParque"
+                Roles = ["AdministradorParque"]
             }
 
         ];
@@ -104,7 +104,7 @@ public class UserControllerTests
             Email = "pedro@email.com",
             FechaNacimiento = "1988-07-10",
             NivelMembresia = "Premium",
-            Rol = "Visitante",
+            Roles = ["Visitante"],
             FechaRegistro = "2025-09-18T15:20:00"
         };
 
@@ -116,7 +116,7 @@ public class UserControllerTests
             Email = "pedro@email.com",
             FechaNacimiento = DateTime.Parse("1988-07-10"),
             NivelMembresia = NivelMembresia.Premium,
-            Rol = Rol.Visitante,
+            Roles = [Rol.Visitante],
             FechaRegistro = DateTime.Parse("2025-09-18T15:20:00")
         };
 
@@ -129,7 +129,7 @@ public class UserControllerTests
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
             NivelMembresia = NivelMembresia.Estándar,
-            Rol = Rol.Visitante,
+            Roles = [Rol.Visitante],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
         };
 
@@ -141,7 +141,7 @@ public class UserControllerTests
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1985-05-20"),
             NivelMembresia = NivelMembresia.Estándar,
-            Rol = Rol.Visitante,
+            Roles = [Rol.Visitante],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
         };
     }
@@ -177,7 +177,7 @@ public class UserControllerTests
         var response = (UserWithAllResponse)createdResult.Value!;
         Assert.AreEqual(_expectedResponse.Nombre, response.Nombre);
         Assert.AreEqual("Estándar", response.NivelMembresia);
-        Assert.AreEqual("Visitante", response.Rol);
+        Assert.AreEqual("Visitante", response.Roles[0]);
 
         _mockUserService.Verify(x => x.Register(It.IsAny<User>()), Times.Once);
     }
@@ -188,7 +188,7 @@ public class UserControllerTests
         _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
                        .Returns(_mockUpdateUser);
 
-        var result = _controller.UpdateProfile(_profileUpdateRequest);
+        var result = _controller.UpdateProfile(_testUserId, _profileUpdateRequest);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
@@ -212,7 +212,7 @@ public class UserControllerTests
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
             NivelMembresia = NivelMembresia.Estándar,
-            Rol = Rol.Visitante,
+            Roles = [Rol.Visitante],
             FechaRegistro = DateTime.Now
         };
 
@@ -224,7 +224,7 @@ public class UserControllerTests
             Email = "maria@email.com",
             FechaNacimiento = DateTime.Parse("1985-03-20"),
             NivelMembresia = NivelMembresia.Premium,
-            Rol = Rol.AdministradorParque,
+            Roles = [Rol.AdministradorParque],
             FechaRegistro = DateTime.Now
         };
 
@@ -240,7 +240,7 @@ public class UserControllerTests
         var response = (List<UserWithAllResponse>)okResult.Value!;
         Assert.AreEqual(2, response.Count);
         Assert.AreEqual(_expectedUsersList[0].Nombre, response[0].Nombre);
-        Assert.AreEqual(_expectedUsersList[1].Rol, response[1].Rol);
+        Assert.AreEqual(_expectedUsersList[1].Roles[0], response[1].Roles[0]);
 
         _mockUserService.Verify(x => x.GetAllUsers(), Times.Once);
     }

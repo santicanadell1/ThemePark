@@ -21,16 +21,12 @@ public class UserController(IUserService userService) : ControllerBase
         return Created(string.Empty, response);
     }
 
-    [HttpPut("profile")]
+    [HttpPut("{id}")]
     [AuthenticationFilter]
     [AuthorizationFilter]
-    public IActionResult UpdateProfile([FromBody] UserProfileUpdateRequest request)
+    public IActionResult UpdateProfile(Guid id, [FromBody] UserProfileUpdateRequest request)
     {
-        // TODO: Obtener userId del usuario logueado desde el contexto de autenticación
-        // Por ahora usamos un GUID temporal para que compile
-        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
-
-        var user = request.ToEntity(userId);
+        var user = request.ToEntity(id);
         var result = _userService.UpdateProfile(user);
         var response = UserProfileUpdateResponse.FromEntity(result);
         return Ok(response);
@@ -52,6 +48,17 @@ public class UserController(IUserService userService) : ControllerBase
     public IActionResult GetUserById(Guid id)
     {
         var result = _userService.GetUserById(id);
+        var response = UserWithAllResponse.FromEntity(result);
+        return Ok(response);
+    }
+
+    [HttpPut("{id}/admin")]
+    [AuthenticationFilter]
+    [AuthorizationFilter(Rol.AdministradorParque)]
+    public IActionResult UpdateUserAdmin(Guid id, [FromBody] UserAdminUpdateRequest request)
+    {
+        var user = request.ToEntity(id);
+        var result = _userService.UpdateUserPrivileges(user);
         var response = UserWithAllResponse.FromEntity(result);
         return Ok(response);
     }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
 
@@ -26,7 +27,12 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Contraseña).IsRequired().HasMaxLength(255);
             entity.Property(e => e.FechaNacimiento).IsRequired();
             entity.Property(e => e.NivelMembresia).IsRequired();
-            entity.Property(e => e.Rol).IsRequired();
+            entity.Property(e => e.Roles)
+                .HasConversion(
+                    v => string.Join(',', v.Select(r => (int)r)),
+                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(r => (Rol)int.Parse(r)).ToList())
+                .HasColumnName("Roles");
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
