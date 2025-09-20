@@ -76,6 +76,7 @@ public class UserServiceTests
             FechaRegistro = _testUser.FechaRegistro
         };
 
+        _mockUserRepository.Setup(r => r.GetById(updatedUser.Id)).Returns(updatedUser);
         _mockUserRepository.Setup(r => r.Update(updatedUser)).Returns(updatedUser);
 
         var result = _userService.UpdateProfile(updatedUser);
@@ -84,5 +85,25 @@ public class UserServiceTests
         Assert.AreEqual(updatedUser.Nombre, result.Nombre);
         Assert.AreEqual(updatedUser.Apellido, result.Apellido);
         _mockUserRepository.Verify(r => r.Update(updatedUser), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_UpdateProfile_ShouldThrowArgumentException_WhenUserNotExists()
+    {
+        var nonExistentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "NoExiste",
+            Apellido = "Usuario",
+            Email = "noexiste@example.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id)).Returns((User)null!);
+
+        _userService.UpdateProfile(nonExistentUser);
     }
 }
