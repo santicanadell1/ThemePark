@@ -92,4 +92,18 @@ public class ScoringStrategyTests
     {
         Assert.IsTrue(_scoringStrategy.CreatedDate > DateTime.MinValue);
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldCreateWithValidParameters()
+    {
+        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", "{\"config\": \"test\"}");
+
+        Assert.AreEqual("Estrategia Test", strategy.Name);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, strategy.Type);
+        Assert.AreEqual("Descripción test", strategy.Description);
+        Assert.AreEqual("{\"config\": \"test\"}", strategy.Configuration);
+        Assert.AreEqual(false, strategy.Active);
+        Assert.AreEqual(Guid.Empty, strategy.Id);
+        Assert.IsTrue(strategy.CreatedDate > DateTime.MinValue);
+    }
 }
