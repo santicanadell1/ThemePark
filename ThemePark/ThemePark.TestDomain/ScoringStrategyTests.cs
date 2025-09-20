@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 namespace ThemePark.TestDomain;
 
 [TestClass]
@@ -71,5 +72,12 @@ public class ScoringStrategyTests
     {
         _scoringStrategy.Active = true;
         Assert.AreEqual(true, _scoringStrategy.Active);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidType()
+    {
+        _scoringStrategy.Type = TipoEstrategia.PuntuacionCombo;
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _scoringStrategy.Type);
     }
 }
