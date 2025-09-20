@@ -31,7 +31,7 @@ public class UserRepository : IUserRepository
 
     public User? GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Users.FirstOrDefault(u => u.Id == id);
     }
 
     public User Update(User user)
