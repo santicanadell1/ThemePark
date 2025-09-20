@@ -80,4 +80,10 @@ public class ScoringStrategyTests
         _scoringStrategy.Type = TipoEstrategia.PuntuacionCombo;
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _scoringStrategy.Type);
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldInitializeWithDefaultId()
+    {
+        Assert.AreEqual(Guid.Empty, _scoringStrategy.Id);
+    }
 }
