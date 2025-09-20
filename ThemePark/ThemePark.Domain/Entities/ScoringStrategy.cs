@@ -34,6 +34,8 @@ public class ScoringStrategy
         }
     }
 
+    public string Configuration { get; set; } = string.Empty;
+
     public ScoringStrategy()
     {
     }
