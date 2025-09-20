@@ -23,7 +23,6 @@ public class AttractionResponseModel
             Descripcion = attraction.Descripcion,
             FechaCreacion = attraction.FechaCreacion.ToString("yyyy-MM-ddTHH:mm:ss"),
             FechaModificacion = attraction.FechaModificacion?.ToString("yyyy-MM-ddTHH:mm:ss")
-            
         };
     }
 }
