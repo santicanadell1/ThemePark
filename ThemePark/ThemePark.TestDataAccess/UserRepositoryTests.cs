@@ -32,7 +32,7 @@ public class UserRepositoryTests
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
             NivelMembresia = NivelMembresia.Estándar,
-            Rol = Rol.Visitante,
+            Roles = [Rol.Visitante],
             FechaRegistro = DateTime.Now
         };
     }
@@ -129,7 +129,7 @@ public class UserRepositoryTests
             Contraseña = "nuevapassword123",
             FechaNacimiento = DateTime.Parse("1985-03-10"),
             NivelMembresia = NivelMembresia.Premium, // Esto NO debería cambiar
-            Rol = Rol.AdministradorParque, // Esto NO debería cambiar
+            Roles = [Rol.AdministradorParque], // Esto NO debería cambiar
             FechaRegistro = DateTime.Now // Esto NO debería cambiar
         };
 
@@ -147,7 +147,31 @@ public class UserRepositoryTests
 
         // Campos que NO deben cambiar (mantienen valores originales)
         Assert.AreEqual(_testUser.NivelMembresia, result.NivelMembresia); // Debe ser Estándar
-        Assert.AreEqual(_testUser.Rol, result.Rol); // Debe ser Visitante
+        Assert.AreEqual(_testUser.Roles[0], result.Roles[0]); // Debe ser Visitante
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
+    }
+
+    [TestMethod]
+    public void Add_ShouldPersistMultipleRoles_WhenUserHasMultipleRoles()
+    {
+        var userWithMultipleRoles = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Admin",
+            Apellido = "Operador",
+            Email = "admin.operador@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1980-01-01"),
+            NivelMembresia = NivelMembresia.Premium,
+            Roles = [Rol.AdministradorParque, Rol.OperadorAtraccion],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(userWithMultipleRoles);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.IsTrue(result.Roles.Contains(Rol.AdministradorParque));
+        Assert.IsTrue(result.Roles.Contains(Rol.OperadorAtraccion));
     }
 }
