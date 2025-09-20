@@ -19,8 +19,8 @@ public class UserRegisterRequest
             Apellido = this.Apellido,
             Email = this.Email,
             Contraseña = this.Contraseña,
-            FechaNacimiento = DateTime.Parse(this.FechaNacimiento),
-            FechaRegistro = DateTime.Now
+            FechaNacimiento = System.DateTime.Parse(this.FechaNacimiento),
+            FechaRegistro = System.DateTime.Now
         };
     }
 }

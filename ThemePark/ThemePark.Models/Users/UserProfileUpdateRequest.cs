@@ -16,7 +16,7 @@ public class UserProfileUpdateRequest
             Id = this.Id,
             Nombre = this.Nombre,
             Apellido = this.Apellido,
-            FechaNacimiento = DateTime.Parse(this.FechaNacimiento)
+            FechaNacimiento = System.DateTime.Parse(this.FechaNacimiento)
         };
     }
 }
