@@ -79,7 +79,7 @@ public class UserRepositoryTests
             Contraseña = "password456",
             FechaNacimiento = DateTime.Parse("1988-03-20"),
             NivelMembresia = NivelMembresia.Premium,
-            Rol = Rol.AdministradorParque,
+            Roles = [Rol.AdministradorParque],
             FechaRegistro = DateTime.Now
         };
 
