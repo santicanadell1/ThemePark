@@ -15,11 +15,11 @@ public class UserRegisterRequest
         return new User
         {
             Id = Guid.NewGuid(),
-            Nombre = this.Nombre,
-            Apellido = this.Apellido,
-            Email = this.Email,
-            Contraseña = this.Contraseña,
-            FechaNacimiento = System.DateTime.Parse(this.FechaNacimiento),
+            Nombre = Nombre,
+            Apellido = Apellido,
+            Email = Email,
+            Contraseña = Contraseña,
+            FechaNacimiento = System.DateTime.Parse(FechaNacimiento),
             FechaRegistro = System.DateTime.Now
         };
     }

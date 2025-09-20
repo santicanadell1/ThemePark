@@ -13,10 +13,10 @@ public class UserProfileUpdateRequest
     {
         return new User
         {
-            Id = this.Id,
-            Nombre = this.Nombre,
-            Apellido = this.Apellido,
-            FechaNacimiento = System.DateTime.Parse(this.FechaNacimiento)
+            Id = Id,
+            Nombre = Nombre,
+            Apellido = Apellido,
+            FechaNacimiento = System.DateTime.Parse(FechaNacimiento)
         };
     }
 }
