@@ -5,7 +5,7 @@ namespace ThemePark.IBusinessLogic;
 public interface IUserService
 {
     User Register(User user);
-    object UpdateProfile(object request);
+    User UpdateProfile(User user);
     object GetAllUsers();
     object GetUserById(object id);
 }

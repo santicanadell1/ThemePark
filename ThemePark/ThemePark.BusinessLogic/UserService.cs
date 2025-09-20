@@ -18,9 +18,9 @@ public class UserService(IUserRepository userRepository) : IUserService
         return _userRepository.Add(user);
     }
 
-    public object UpdateProfile(object request)
+    public User UpdateProfile(User user)
     {
-        throw new NotImplementedException();
+        return _userRepository.Update(user);
     }
 
     public object GetAllUsers()
