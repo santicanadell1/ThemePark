@@ -3,14 +3,9 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
 
-public class UserRepository : IUserRepository
+public class UserRepository(ThemeParkDbContext context) : IUserRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public UserRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public User Add(User user)
     {
@@ -32,7 +27,7 @@ public class UserRepository : IUserRepository
     public User? GetById(Guid id)
     {
         var user = _context.Users.FirstOrDefault(u => u.Id == id);
-        if (user == null)
+        if(user == null)
         {
             throw new ArgumentException($"Usuario con ID {id} no encontrado", nameof(id));
         }
