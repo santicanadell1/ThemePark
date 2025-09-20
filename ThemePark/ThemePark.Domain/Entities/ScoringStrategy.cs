@@ -4,6 +4,8 @@ namespace ThemePark.Entities;
 
 public class ScoringStrategy
 {
+    public Guid Id { get; set; } = Guid.Empty;
+
     private string _name = string.Empty;
 
     public string Name
