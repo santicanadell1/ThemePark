@@ -1,3 +1,5 @@
+using ThemePark.Enums;
+
 namespace ThemePark.Entities;
 
 public class ScoringStrategy
@@ -51,6 +53,8 @@ public class ScoringStrategy
     }
 
     public bool Active { get; set; } = false;
+
+    public TipoEstrategia Type { get; set; } = TipoEstrategia.PuntuacionPorAtraccion;
 
     public ScoringStrategy()
     {
