@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Models.Enums;
 
 namespace ThemePark.Models.ScoringStrategy;
