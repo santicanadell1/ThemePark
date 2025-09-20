@@ -10,6 +10,11 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User Register(User user)
     {
+        if (_userRepository.ExistsByEmail(user.Email))
+        {
+            throw new ArgumentException($"Ya existe un usuario registrado con el email: {user.Email}", nameof(user.Email));
+        }
+
         return _userRepository.Add(user);
     }
 
