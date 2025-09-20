@@ -42,6 +42,9 @@ public class UserRepository : IUserRepository
 
     public User Update(User user)
     {
-        throw new NotImplementedException();
+        var existingUser = GetById(user.Id);
+        _context.Entry(existingUser).CurrentValues.SetValues(user);
+        _context.SaveChanges();
+        return user;
     }
 }
