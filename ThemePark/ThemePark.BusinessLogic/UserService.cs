@@ -20,6 +20,12 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User UpdateProfile(User user)
     {
+        var existingUser = _userRepository.GetById(user.Id);
+        if (existingUser == null)
+        {
+            throw new ArgumentException($"No existe un usuario con el ID: {user.Id}", nameof(user.Id));
+        }
+
         return _userRepository.Update(user);
     }
 
