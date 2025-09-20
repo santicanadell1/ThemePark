@@ -10,7 +10,10 @@ public class ScoringStrategy
         set
         {
             if (value == string.Empty)
+            {
                 throw new ArgumentException();
+            }
+
             _name = value;
         }
     }
