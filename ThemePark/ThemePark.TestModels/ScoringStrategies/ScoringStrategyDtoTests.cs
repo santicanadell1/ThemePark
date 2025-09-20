@@ -35,4 +35,27 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(_entity.Type.ToString(), dto.Algorithm);
         Assert.AreEqual(_entity.Configuration, dto.Configuration);
     }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldConvertToEntity()
+    {
+        var dto = new ScoringStrategyDto
+        {
+            Id = Guid.NewGuid(),
+            Name = "Test Strategy",
+            Description = "Test Description",
+            Active = true,
+            Algorithm = "PuntuacionCombo",
+            Configuration = "{\"test\": \"config\"}"
+        };
+
+        var entity = dto.ToEntity();
+
+        Assert.AreEqual(dto.Id, entity.Id);
+        Assert.AreEqual(dto.Name, entity.Name);
+        Assert.AreEqual(dto.Description, entity.Description);
+        Assert.AreEqual(dto.Active, entity.Active);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, entity.Type);
+        Assert.AreEqual(dto.Configuration, entity.Configuration);
+    }
 }
