@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Moq;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.Enums;
 using ThemePark.Models.ScoringStrategy;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -83,7 +84,7 @@ public class ScoringStrategyControllerTest
         {
             Name = "PuntuacionCombo",
             Description = "Bonifica cadenas de atracciones diferentes",
-            Algorithm = "PuntuacionCombo",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
         };
         var expectedStrategy = new ScoringStrategyDto
@@ -92,7 +93,7 @@ public class ScoringStrategyControllerTest
             Name = "PuntuacionCombo",
             Description = "Bonifica cadenas de atracciones diferentes",
             Active = false,
-            Algorithm = "PuntuacionCombo",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
         };
         _mockService.Setup(x => x.Create(createDto))
@@ -116,7 +117,7 @@ public class ScoringStrategyControllerTest
             Name = "PuntuacionPorAtraccion",
             Description = "Otorga puntos fijos por tipo de atracción",
             Active = true,
-            Algorithm = "PuntosFijos",
+            Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion,
             Configuration = "{\"montanaRusa\": 50, \"carrusel\": 20}"
         };
         _mockService.Setup(x => x.ToggleActive(strategyName))
@@ -135,7 +136,7 @@ public class ScoringStrategyControllerTest
         var updateDto = new UpdateScoringStrategyDto
         {
             Description = "Nueva descripción actualizada",
-            Algorithm = "PuntuacionCombo",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
         };
         var expectedStrategy = new ScoringStrategyDto
@@ -144,7 +145,7 @@ public class ScoringStrategyControllerTest
             Name = "PuntuacionCombo",
             Description = "Nueva descripción actualizada",
             Active = false,
-            Algorithm = "PuntuacionCombo",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
         };
         _mockService.Setup(x => x.Update(strategyName, updateDto))
