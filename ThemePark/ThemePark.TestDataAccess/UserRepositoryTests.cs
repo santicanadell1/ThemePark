@@ -125,20 +125,29 @@ public class UserRepositoryTests
             Id = _testUser.Id,
             Nombre = "Juan Carlos",
             Apellido = "Pérez González",
-            Email = _testUser.Email,
-            Contraseña = _testUser.Contraseña,
-            FechaNacimiento = _testUser.FechaNacimiento,
-            NivelMembresia = NivelMembresia.Premium,
-            Rol = _testUser.Rol,
-            FechaRegistro = _testUser.FechaRegistro
+            Email = "nuevo@email.com",
+            Contraseña = "nuevapassword123",
+            FechaNacimiento = DateTime.Parse("1985-03-10"),
+            NivelMembresia = NivelMembresia.Premium, // Esto NO debería cambiar
+            Rol = Rol.AdministradorParque, // Esto NO debería cambiar
+            FechaRegistro = DateTime.Now // Esto NO debería cambiar
         };
 
         var result = _repository.Update(updatedUser);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(updatedUser.Id, result.Id);
+
+        // Campos que SÍ deben actualizarse
         Assert.AreEqual("Juan Carlos", result.Nombre);
         Assert.AreEqual("Pérez González", result.Apellido);
-        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+        Assert.AreEqual("nuevo@email.com", result.Email);
+        Assert.AreEqual("nuevapassword123", result.Contraseña);
+        Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
+
+        // Campos que NO deben cambiar (mantienen valores originales)
+        Assert.AreEqual(_testUser.NivelMembresia, result.NivelMembresia); // Debe ser Estándar
+        Assert.AreEqual(_testUser.Rol, result.Rol); // Debe ser Visitante
+        Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
     }
 }

@@ -26,7 +26,11 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthorizationFilter]
     public IActionResult UpdateProfile([FromBody] UserProfileUpdateRequest request)
     {
-        var user = request.ToEntity();
+        // TODO: Obtener userId del usuario logueado desde el contexto de autenticación
+        // Por ahora usamos un GUID temporal para que compile
+        var userId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+
+        var user = request.ToEntity(userId);
         var result = _userService.UpdateProfile(user);
         var response = UserProfileUpdateResponse.FromEntity(result);
         return Ok(response);

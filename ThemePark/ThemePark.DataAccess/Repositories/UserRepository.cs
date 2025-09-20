@@ -43,8 +43,16 @@ public class UserRepository : IUserRepository
     public User Update(User user)
     {
         var existingUser = GetById(user.Id);
-        _context.Entry(existingUser).CurrentValues.SetValues(user);
+
+        // Solo actualizar campos que el usuario puede modificar según especificación
+        // NO actualizar: Id, NivelMembresia, Rol, FechaRegistro
+        existingUser.Nombre = user.Nombre;
+        existingUser.Apellido = user.Apellido;
+        existingUser.Email = user.Email;
+        existingUser.Contraseña = user.Contraseña;
+        existingUser.FechaNacimiento = user.FechaNacimiento;
+
         _context.SaveChanges();
-        return user;
+        return existingUser;
     }
 }
