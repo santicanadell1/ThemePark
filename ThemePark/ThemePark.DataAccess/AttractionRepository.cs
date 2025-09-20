@@ -33,7 +33,7 @@ public class AttractionRepository : IAttractionRepository
 
     public Attraction GetByName(string nombre)
     {
-        throw new NotImplementedException();
+        return _context.Attractions.First(a => a.Nombre == nombre);
     }
 
     public void Delete(string nombre)
