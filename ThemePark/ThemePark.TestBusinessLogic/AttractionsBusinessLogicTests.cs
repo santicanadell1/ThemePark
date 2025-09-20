@@ -1,7 +1,6 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 using ThemePark.Models.Attractions;

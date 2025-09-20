@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;

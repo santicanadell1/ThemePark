@@ -1,6 +1,6 @@
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Utils;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 
 namespace ThemePark.TestDataAccess;
 
@@ -32,7 +32,7 @@ public class AttractionRepositoryTests
     {
         var nombre = "Atraccion Inexistente";
 
-        bool result = _repository.ExistsByName(nombre);
+        var result = _repository.ExistsByName(nombre);
 
         Assert.IsFalse(result);
     }
@@ -44,7 +44,7 @@ public class AttractionRepositoryTests
 
         _repository.Save(attraction);
 
-        bool exists = _repository.ExistsByName("Montaña Rusa");
+        var exists = _repository.ExistsByName("Montaña Rusa");
         Assert.IsTrue(exists);
     }
 
@@ -71,7 +71,7 @@ public class AttractionRepositoryTests
 
         _repository.Delete("Casa Embrujada");
 
-        bool exists = _repository.ExistsByName("Casa Embrujada");
+        var exists = _repository.ExistsByName("Casa Embrujada");
         Assert.IsFalse(exists);
     }
 }

@@ -1,4 +1,4 @@
-namespace ThemePark.Domain.Entities;
+namespace ThemePark.Entities;
 
 public class Attraction
 {
@@ -14,17 +14,17 @@ public class Attraction
 
     public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion)
     {
-        if (string.IsNullOrWhiteSpace(nombre))
+        if(string.IsNullOrWhiteSpace(nombre))
         {
             throw new ArgumentException("El nombre no puede estar vacío");
         }
 
-        if (edadMinima < 0)
+        if(edadMinima < 0)
         {
             throw new ArgumentException("La edad mínima no puede ser negativa");
         }
 
-        if (capacidadMaxima <= 0)
+        if(capacidadMaxima <= 0)
         {
             throw new ArgumentException("La capacidad máxima debe ser mayor a cero");
         }
@@ -47,7 +47,7 @@ public class Attraction
 
     public void DecrementarAforo()
     {
-        if (AforoActual <= 0)
+        if(AforoActual <= 0)
         {
             throw new InvalidOperationException("No se puede decrementar el aforo cuando está en cero");
         }
@@ -67,14 +67,14 @@ public class Attraction
 
     public void UpdateInfo(string? descripcion = null, int? capacidadMaxima = null, int? edadMinima = null, DateTime? fechaModificacion = null)
     {
-        if (!string.IsNullOrWhiteSpace(descripcion))
+        if(!string.IsNullOrWhiteSpace(descripcion))
         {
             Descripcion = descripcion;
         }
 
-        if (capacidadMaxima.HasValue)
+        if(capacidadMaxima.HasValue)
         {
-            if (capacidadMaxima.Value <= 0)
+            if(capacidadMaxima.Value <= 0)
             {
                 throw new ArgumentException("La capacidad máxima debe ser mayor a 0");
             }
@@ -82,9 +82,9 @@ public class Attraction
             CapacidadMaxima = capacidadMaxima.Value;
         }
 
-        if (edadMinima.HasValue)
+        if(edadMinima.HasValue)
         {
-            if (edadMinima.Value < 0)
+            if(edadMinima.Value < 0)
             {
                 throw new ArgumentException("La edad mínima no puede ser negativa");
             }

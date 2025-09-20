@@ -1,16 +1,11 @@
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess;
 
-public class AttractionRepository : IAttractionRepository
+public class AttractionRepository(ThemeParkDbContext context) : IAttractionRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public AttractionRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public bool ExistsByName(string nombre)
     {
@@ -20,7 +15,7 @@ public class AttractionRepository : IAttractionRepository
     public void Save(Attraction attraction)
     {
         var existing = _context.Attractions.Find(attraction.Nombre);
-        if (existing == null)
+        if(existing == null)
         {
             _context.Attractions.Add(attraction);
         }
@@ -28,6 +23,7 @@ public class AttractionRepository : IAttractionRepository
         {
             _context.Entry(existing).CurrentValues.SetValues(attraction);
         }
+
         _context.SaveChanges();
     }
 

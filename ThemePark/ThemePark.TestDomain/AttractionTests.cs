@@ -1,5 +1,4 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 
 namespace ThemePark.TestDomain;
 
@@ -83,8 +82,7 @@ public class AttractionTests
     {
         var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
 
-        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            attraction.DecrementarAforo());
+        var exception = Assert.ThrowsException<InvalidOperationException>(attraction.DecrementarAforo);
 
         Assert.AreEqual("No se puede decrementar el aforo cuando está en cero", exception.Message);
     }

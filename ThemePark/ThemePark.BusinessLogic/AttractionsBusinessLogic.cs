@@ -1,23 +1,17 @@
-using ThemePark.Domain.Entities;
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository) : IAttractionsBusinessLogic
 {
-    private readonly IAttractionRepository _attractionRepository;
-    private readonly IDateTimeRepository _dateTimeRepository;
-
-    public AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository)
-    {
-        _attractionRepository = attractionRepository;
-        _dateTimeRepository = dateTimeRepository;
-    }
+    private readonly IAttractionRepository _attractionRepository = attractionRepository;
+    private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
-        if (_attractionRepository.ExistsByName(nombre))
+        if(_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"Ya existe una atracción con el nombre '{nombre}'");
         }
@@ -32,7 +26,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public void DeleteAttraction(string nombre)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
@@ -63,7 +57,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public Attraction GetCapacity(string nombre)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
@@ -75,7 +69,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public string CreateIncident(string nombre, object request)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
@@ -90,7 +84,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public void ResolveIncident(string nombre, string id)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
@@ -102,7 +96,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
     public Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }

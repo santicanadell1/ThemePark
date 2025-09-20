@@ -16,7 +16,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpPost]
     public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
-        AttractionResponseModel response = AttractionResponseModel.FromAttraction(
+        var response = AttractionResponseModel.FromAttraction(
             _attractionsBusinessLogic.CreateAttraction(request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion));
         return Created(string.Empty, response);
     }
@@ -52,7 +52,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpGet("{nombre}/capacity")]
     public IActionResult GetCapacity(string nombre)
     {
-        CapacityInfoModel response = CapacityInfoModel.FromAttraction(
+        var response = CapacityInfoModel.FromAttraction(
             _attractionsBusinessLogic.GetCapacity(nombre));
         return Ok(response);
     }
@@ -60,8 +60,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpPost("{nombre}/incidents")]
     public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
-        string incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
-        IncidentResponseModel response = IncidentResponseModel.FromIncidentData(
+        var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
+        var response = IncidentResponseModel.FromIncidentData(
             incidentId, nombre, request.Descripcion, System.DateTime.Now);
         return Created(string.Empty, response);
     }
@@ -76,7 +76,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpPut("{nombre}")]
     public IActionResult UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
-        AttractionResponseModel response = AttractionResponseModel.FromAttraction(
+        var response = AttractionResponseModel.FromAttraction(
             _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion ?? string.Empty, request.CapacidadMaxima, request.EdadMinima));
         return Ok(response);
     }
