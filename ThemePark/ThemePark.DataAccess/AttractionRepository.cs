@@ -38,6 +38,8 @@ public class AttractionRepository : IAttractionRepository
 
     public void Delete(string nombre)
     {
-        throw new NotImplementedException();
+        var attraction = _context.Attractions.First(a => a.Nombre == nombre);
+        _context.Attractions.Remove(attraction);
+        _context.SaveChanges();
     }
 }
