@@ -36,6 +36,12 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User GetUserById(Guid id)
     {
-        return _userRepository.GetById(id);
+        var user = _userRepository.GetById(id);
+        if (user == null)
+        {
+            throw new ArgumentException($"No existe un usuario con el ID: {id}", nameof(id));
+        }
+
+        return user;
     }
 }
