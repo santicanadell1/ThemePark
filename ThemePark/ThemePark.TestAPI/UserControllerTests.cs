@@ -264,4 +264,25 @@ public class UserControllerTests
 
         _mockUserService.Verify(x => x.GetUserById(_testUserId), Times.Once);
     }
+
+    [TestMethod]
+    public void UpdateUserAdmin_ShouldReturnOk_WhenValidRequest()
+    {
+        var adminRequest = new UserAdminUpdateRequest
+        {
+            Roles = [Rol.Visitante, Rol.AdministradorParque],
+            NivelMembresia = NivelMembresia.Premium
+        };
+
+        _mockUserService.Setup(x => x.UpdateUserPrivileges(It.IsAny<User>()))
+                       .Returns(_mockUser);
+
+        var result = _controller.UpdateUserAdmin(_testUserId, adminRequest);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+
+        _mockUserService.Verify(x => x.UpdateUserPrivileges(It.IsAny<User>()), Times.Once);
+    }
 }
