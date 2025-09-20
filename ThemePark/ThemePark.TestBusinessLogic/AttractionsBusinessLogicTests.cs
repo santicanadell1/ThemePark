@@ -223,7 +223,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaModificacion);
 
-        var result = _attractionsBusinessLogic.UpdateAttraction(nombre, request);
+        var result = _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion, request.CapacidadMaxima, request.EdadMinima);
 
         Assert.IsNotNull(result);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
@@ -242,7 +242,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.UpdateAttraction(nombre, request));
+            _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion, request.CapacidadMaxima, request.EdadMinima));
 
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);

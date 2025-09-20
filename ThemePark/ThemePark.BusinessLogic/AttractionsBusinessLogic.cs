@@ -1,7 +1,6 @@
 using ThemePark.Domain.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
-using ThemePark.Models.Attractions;
 
 namespace ThemePark.BusinessLogic;
 
@@ -16,7 +15,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         _dateTimeRepository = dateTimeRepository;
     }
 
-    public AttractionResponseModel CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
         if (_attractionRepository.ExistsByName(nombre))
         {
@@ -28,7 +27,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
         _attractionRepository.Save(attraction);
 
-        return AttractionResponseModel.FromAttraction(attraction);
+        return attraction;
     }
 
     public void DeleteAttraction(string nombre)
@@ -62,7 +61,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         throw new NotImplementedException();
     }
 
-    public CapacityInfoModel GetCapacity(string nombre)
+    public Attraction GetCapacity(string nombre)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -71,10 +70,10 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        return CapacityInfoModel.FromAttraction(attraction);
+        return attraction;
     }
 
-    public IncidentResponseModel CreateIncident(string nombre, CreateIncidentRequest request)
+    public string CreateIncident(string nombre, object request)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -82,19 +81,11 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
-        var fechaIncidente = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
 
         attraction.ActivarIncidencia();
         _attractionRepository.Save(attraction);
 
-        return new IncidentResponseModel
-        {
-            Id = Guid.NewGuid().ToString(),
-            Atraccion = nombre,
-            Descripcion = request.Descripcion,
-            FechaCreacion = fechaIncidente.ToString("yyyy-MM-ddTHH:mm:ss"),
-            Estado = "Activa"
-        };
+        return Guid.NewGuid().ToString();
     }
 
     public void ResolveIncident(string nombre, string id)
@@ -109,7 +100,7 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         _attractionRepository.Save(attraction);
     }
 
-    public AttractionResponseModel UpdateAttraction(string nombre, UpdateAttractionRequest request)
+    public Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima)
     {
         if (!_attractionRepository.ExistsByName(nombre))
         {
@@ -119,9 +110,9 @@ public class AttractionsBusinessLogic : IAttractionsBusinessLogic
         var attraction = _attractionRepository.GetByName(nombre);
         var fechaModificacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
 
-        attraction.UpdateInfo(request.Descripcion, request.CapacidadMaxima, request.EdadMinima, fechaModificacion);
+        attraction.UpdateInfo(descripcion, capacidadMaxima, edadMinima, fechaModificacion);
         _attractionRepository.Save(attraction);
 
-        return AttractionResponseModel.FromAttraction(attraction);
+        return attraction;
     }
 }
