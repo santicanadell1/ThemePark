@@ -36,4 +36,15 @@ public class AttractionRepositoryTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void Save_ShouldStoreAttraction_WhenValidAttractionProvided()
+    {
+        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante", DateTime.Now);
+
+        _repository.Save(attraction);
+
+        bool exists = _repository.ExistsByName("Montaña Rusa");
+        Assert.IsTrue(exists);
+    }
 }
