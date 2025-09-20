@@ -6,6 +6,6 @@ public interface IUserService
 {
     User Register(User user);
     User UpdateProfile(User user);
-    object GetAllUsers();
+    List<User> GetAllUsers();
     object GetUserById(object id);
 }

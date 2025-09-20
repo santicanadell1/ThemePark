@@ -29,9 +29,9 @@ public class UserService(IUserRepository userRepository) : IUserService
         return _userRepository.Update(user);
     }
 
-    public object GetAllUsers()
+    public List<User> GetAllUsers()
     {
-        throw new NotImplementedException();
+        return _userRepository.GetAll();
     }
 
     public object GetUserById(object id)
