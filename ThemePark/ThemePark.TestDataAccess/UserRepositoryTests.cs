@@ -174,4 +174,33 @@ public class UserRepositoryTests
         Assert.IsTrue(result.Roles.Contains(Rol.AdministradorParque));
         Assert.IsTrue(result.Roles.Contains(Rol.OperadorAtraccion));
     }
+
+    [TestMethod]
+    public void UpdateAdmin_ShouldUpdateRolesAndMembership_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var adminUpdate = new User
+        {
+            Id = _testUser.Id,
+            Roles = [Rol.AdministradorParque, Rol.OperadorAtraccion],
+            NivelMembresia = NivelMembresia.VIP
+        };
+
+        var result = _repository.UpdateAdmin(adminUpdate);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+
+        // Admin puede cambiar roles y membresía
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.IsTrue(result.Roles.Contains(Rol.AdministradorParque));
+        Assert.IsTrue(result.Roles.Contains(Rol.OperadorAtraccion));
+        Assert.AreEqual(NivelMembresia.VIP, result.NivelMembresia);
+
+        // Otros campos no deben cambiar
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        Assert.AreEqual(_testUser.Email, result.Email);
+        Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
+    }
 }
