@@ -50,4 +50,16 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         _context.SaveChanges();
         return existingUser;
     }
+
+    public User UpdateAdmin(User user)
+    {
+        var existingUser = GetById(user.Id);
+
+        // Admin puede actualizar roles y nivel de membresía
+        existingUser.Roles = user.Roles;
+        existingUser.NivelMembresia = user.NivelMembresia;
+
+        _context.SaveChanges();
+        return existingUser;
+    }
 }
