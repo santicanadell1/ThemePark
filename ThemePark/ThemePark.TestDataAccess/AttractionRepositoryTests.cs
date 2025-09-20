@@ -62,4 +62,16 @@ public class AttractionRepositoryTests
         Assert.AreEqual(30, result.CapacidadMaxima);
         Assert.AreEqual("Tecnología avanzada", result.Descripcion);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", "terror", 16, 20, "Experiencia aterradora", DateTime.Now);
+        _repository.Save(attraction);
+
+        _repository.Delete("Casa Embrujada");
+
+        bool exists = _repository.ExistsByName("Casa Embrujada");
+        Assert.IsFalse(exists);
+    }
 }
