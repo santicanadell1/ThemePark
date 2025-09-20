@@ -7,5 +7,5 @@ public interface IUserService
     User Register(User user);
     User UpdateProfile(User user);
     List<User> GetAllUsers();
-    object GetUserById(object id);
+    User GetUserById(Guid id);
 }

@@ -34,8 +34,8 @@ public class UserService(IUserRepository userRepository) : IUserService
         return _userRepository.GetAll();
     }
 
-    public object GetUserById(object id)
+    public User GetUserById(Guid id)
     {
-        throw new NotImplementedException();
+        return _userRepository.GetById(id);
     }
 }
