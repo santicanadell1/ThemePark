@@ -28,7 +28,8 @@ public class UserWithAllResponseTests
         Assert.AreEqual(string.Empty, _response.Email);
         Assert.AreEqual(string.Empty, _response.FechaNacimiento);
         Assert.AreEqual(string.Empty, _response.NivelMembresia);
-        Assert.AreEqual(string.Empty, _response.Rol);
+        Assert.IsNotNull(_response.Roles);
+        Assert.AreEqual(0, _response.Roles.Count);
         Assert.AreEqual(string.Empty, _response.FechaRegistro);
     }
 }
