@@ -51,4 +51,13 @@ public class UserServiceTests
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         _mockUserRepository.Verify(r => r.Add(_testUser), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_Register_ShouldThrowArgumentException_WhenEmailAlreadyExists()
+    {
+        _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(true);
+
+        _userService.Register(_testUser);
+    }
 }
