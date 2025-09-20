@@ -1,4 +1,4 @@
-namespace ThemePark.Models.DTOs.ScoringStrategy;
+namespace ThemePark.Models.ScoringStrategy;
 
 public class UpdateScoringStrategyDto
 {

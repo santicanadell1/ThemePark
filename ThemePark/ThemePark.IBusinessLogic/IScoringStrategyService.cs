@@ -1,6 +1,6 @@
-using ThemePark.Models.DTOs.ScoringStrategy;
+using ThemePark.Models.ScoringStrategy;
 
-namespace ThemePark.IBusinessLogic.Services;
+namespace ThemePark.IBusinessLogic;
 
 public interface IScoringStrategyService
 {

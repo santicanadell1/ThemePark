@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
-using ThemePark.Domain.Exceptions;
-using ThemePark.IBusinessLogic.Services;
-using ThemePark.Models.DTOs.ScoringStrategy;
+using ThemePark.Exceptions;
+using ThemePark.IBusinessLogic;
+using ThemePark.Models.ScoringStrategy;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
 

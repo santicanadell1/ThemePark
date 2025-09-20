@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using ThemePark.Domain.Exceptions;
+using ThemePark.Exceptions;
 
 namespace ThemeParkApi.Filters;
 
