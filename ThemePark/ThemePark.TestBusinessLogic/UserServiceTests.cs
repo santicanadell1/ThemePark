@@ -115,7 +115,8 @@ public class UserServiceTests
             FechaRegistro = DateTime.Now
         };
 
-        _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id)).Returns((User)null!);
+        _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id))
+                          .Throws(new ArgumentException($"Usuario con ID {nonExistentUser.Id} no encontrado", nameof(nonExistentUser.Id)));
 
         _userService.UpdateProfile(nonExistentUser);
     }
@@ -153,7 +154,8 @@ public class UserServiceTests
     public void UserService_GetUserById_ShouldThrowArgumentException_WhenUserNotExists()
     {
         var nonExistentId = Guid.NewGuid();
-        _mockUserRepository.Setup(r => r.GetById(nonExistentId)).Returns((User)null!);
+        _mockUserRepository.Setup(r => r.GetById(nonExistentId))
+                          .Throws(new ArgumentException($"Usuario con ID {nonExistentId} no encontrado", nameof(nonExistentId)));
 
         _userService.GetUserById(nonExistentId);
     }

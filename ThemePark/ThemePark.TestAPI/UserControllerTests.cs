@@ -53,9 +53,10 @@ public class UserControllerTests
 
         _profileUpdateRequest = new UserProfileUpdateRequest
         {
-            Id = _testUserId,
             Nombre = "Carlos",
             Apellido = "González",
+            Email = "carlos@email.com",
+            Contraseña = "newpassword123",
             FechaNacimiento = "1985-05-20"
         };
 
