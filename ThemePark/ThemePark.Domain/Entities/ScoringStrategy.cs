@@ -2,7 +2,18 @@ namespace ThemePark.Entities;
 
 public class ScoringStrategy
 {
-    public string Name { get; set; } = string.Empty;
+    private string _name = string.Empty;
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            if (value == string.Empty)
+                throw new ArgumentException();
+            _name = value;
+        }
+    }
 
     public ScoringStrategy()
     {
