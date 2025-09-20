@@ -4,6 +4,7 @@ using ThemePark.BusinessLogic;
 using ThemePark.Domain.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
+using ThemePark.Models.Attractions;
 
 namespace ThemePark.TestBusinessLogic;
 
@@ -164,10 +165,10 @@ public class AttractionsBusinessLogicTests
     public void CreateIncident_ShouldCreateIncident_WhenAttractionExists()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new CreateIncidentRequest
         {
-            descripcion = "Falla en el sistema de frenos",
-            prioridad = "Alta"
+            Descripcion = "Falla en el sistema de frenos",
+            Prioridad = "Alta"
         };
         var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
         var fechaIncident = new DateTime(2025, 9, 18, 16, 0, 0);
@@ -188,10 +189,10 @@ public class AttractionsBusinessLogicTests
     public void CreateIncident_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
-        var request = new
+        var request = new CreateIncidentRequest
         {
-            descripcion = "Falla en el sistema",
-            prioridad = "Alta"
+            Descripcion = "Falla en el sistema",
+            Prioridad = "Alta"
         };
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
@@ -208,11 +209,11 @@ public class AttractionsBusinessLogicTests
     public void UpdateAttraction_ShouldUpdateAttraction_WhenAttractionExistsAndValidDataProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new UpdateAttractionRequest
         {
-            descripcion = "Nueva descripción actualizada",
-            capacidadMaxima = 60,
-            edadMinima = 14
+            Descripcion = "Nueva descripción actualizada",
+            CapacidadMaxima = 60,
+            EdadMinima = 14
         };
         var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Descripción original", DateTime.Now);
         var fechaModificacion = new DateTime(2025, 9, 18, 17, 0, 0);
@@ -232,10 +233,10 @@ public class AttractionsBusinessLogicTests
     public void UpdateAttraction_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
-        var request = new
+        var request = new UpdateAttractionRequest
         {
-            descripcion = "Nueva descripción",
-            capacidadMaxima = 60
+            Descripcion = "Nueva descripción",
+            CapacidadMaxima = 60
         };
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
