@@ -1,0 +1,531 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# CLAUDE Context - ThemePark Project
+
+## Project Overview
+**System**: Virtual Interactive Theme Park with gamification, NFC/QR access, and complete management system.  
+**Technologies**: .NET 8.0, ASP.NET Core Web API, Entity Framework Core, SQL Server, TDD with MSTest, Postman  
+**Architecture**: Clean Architecture with layered separation (Domain, Business Logic, Data Access, API)  
+**Delivery Date**: October 9th, 2025 at 21:00  
+
+## Project Structure
+```
+305108-282542-281987/ThemePark/
+├── ThemeParkApi/                        # Web API (Main entry point)
+├── ThemePark.Domain/                    # Domain entities & business rules
+├── ThemePark.IBusinessLogic/            # Business logic interfaces
+├── ThemePark.BusinessLogic/             # Business logic implementation
+├── ThemePark.IDataAccess/               # Data access interfaces
+├── ThemePark.DataAccess/                # Entity Framework + Repositories
+├── ThemePark.Models/                    # DTOs/Models for API
+├── ThemePark.ServiceFactory/            # Dependency injection setup
+├── ThemePark/                           # Legacy project (to be removed)
+├── ThemePark.TestAPI/                   # API integration tests
+├── ThemePark.TestBusinessLogic/         # Business logic unit tests
+├── ThemePark.TestDataAccess/            # Data access unit tests
+├── ThemePark.TestDomain/                # Domain unit tests
+└── ThemePark.TestModels/                # Models unit tests
+```
+
+## Detailed Project Architecture
+
+### Source Projects
+
+#### **ThemeParkApi/**
+- **Purpose**: Main Web API project (entry point)
+- **Content**: Controllers, middleware, Program.cs, configuration
+- **Responsibilities**: HTTP endpoints, authentication, request/response handling
+- **Dependencies**: References Models, ServiceFactory
+- **Key Files**: Controllers for each domain area, authentication middleware
+
+#### **ThemePark.Domain/**
+- **Purpose**: Core business entities and domain logic
+- **Content**: Entity classes, domain exceptions, business rules
+- **Responsibilities**: Define business objects and their behavior
+- **Dependencies**: No external dependencies (pure domain)
+- **Key Components**: User, Attraction, Event, Ticket, VisitRecord, ScoringStrategy entities
+
+#### **ThemePark.IBusinessLogic/**
+- **Purpose**: Business logic service interfaces (contracts)
+- **Content**: Service interfaces defining business operations
+- **Responsibilities**: Define contracts for business operations
+- **Dependencies**: References Domain
+- **Key Interfaces**: IUserService, IAttractionService, IEventService, etc.
+
+#### **ThemePark.BusinessLogic/**
+- **Purpose**: Business logic implementation
+- **Content**: Service implementations, business rules, strategy pattern
+- **Responsibilities**: Execute business operations, apply business rules
+- **Dependencies**: References Domain, IBusinessLogic, IDataAccess
+- **Key Components**: Service classes, scoring strategies (Strategy pattern)
+
+#### **ThemePark.IDataAccess/**
+- **Purpose**: Data access interfaces (repository contracts)
+- **Content**: Repository interfaces
+- **Responsibilities**: Define contracts for data operations
+- **Dependencies**: References Domain
+- **Key Interfaces**: IUserRepository, IAttractionRepository, etc.
+
+#### **ThemePark.DataAccess/**
+- **Purpose**: Data persistence layer using Entity Framework
+- **Content**: DbContext, repositories, EF configurations, migrations
+- **Responsibilities**: Database operations, data mapping, persistence
+- **Dependencies**: References Domain, IDataAccess, EF Core packages
+- **Key Components**: DbContext, repository implementations, entity configurations
+
+#### **ThemePark.Models/**
+- **Purpose**: Data Transfer Objects (DTOs) for API communication
+- **Content**: Request/Response models, API-specific models
+- **Responsibilities**: Define API contracts, data serialization
+- **Dependencies**: May reference Domain for mapping
+- **Key Components**: Request DTOs, Response DTOs, common API models
+
+#### **ThemePark.ServiceFactory/**
+- **Purpose**: Dependency injection configuration
+- **Content**: DI container setup, service registrations
+- **Responsibilities**: Configure and register all services and dependencies
+- **Dependencies**: References all other projects for registration
+- **Key Components**: Extension methods for service registration
+
+### Test Projects
+
+#### **ThemePark.TestAPI/**
+- **Purpose**: Integration tests for API endpoints
+- **Content**: Controller tests, API integration tests
+- **Responsibilities**: Test HTTP endpoints, authentication, API contracts
+- **Dependencies**: References API project and test frameworks
+- **Key Components**: Controller test classes, API integration test scenarios
+
+#### **ThemePark.TestBusinessLogic/**
+- **Purpose**: Unit tests for business logic
+- **Content**: Service tests, business rule tests, strategy tests
+- **Responsibilities**: Test business operations, strategy pattern, business rules
+- **Dependencies**: References BusinessLogic, test frameworks, mocking libraries
+- **Key Components**: Service test classes, strategy test classes
+
+#### **ThemePark.TestDataAccess/**
+- **Purpose**: Unit tests for data access layer
+- **Content**: Repository tests, database operation tests
+- **Responsibilities**: Test data operations, repository implementations
+- **Dependencies**: References DataAccess, EF Core SQLite for testing
+- **Key Components**: Repository test classes, database test scenarios
+
+#### **ThemePark.TestDomain/**
+- **Purpose**: Unit tests for domain entities and business rules
+- **Content**: Entity tests, domain logic tests
+- **Responsibilities**: Test domain entities, business rules, domain exceptions
+- **Dependencies**: References Domain, test frameworks
+- **Key Components**: Entity test classes, domain logic test scenarios
+
+#### **ThemePark.TestModels/**
+- **Purpose**: Unit tests for DTOs and API models
+- **Content**: Model validation tests, serialization tests
+- **Responsibilities**: Test API models, data transfer objects
+- **Dependencies**: References Models, test frameworks
+- **Key Components**: Model test classes, validation test scenarios
+
+## Key Requirements
+
+### Core Entities
+1. **User** (Administrator, Visitor, Operator roles)
+2. **Attraction** (Name, type, min age, max capacity, description)
+3. **Event** (Special themed events with date, time, capacity, additional cost)
+4. **Ticket** (QR code, visit date, type - general/special event)
+5. **VisitRecord** (Access logs via NFC/QR, points calculation)
+6. **ScoringStrategy** (Strategy pattern: PuntuacionPorAtraccion, PuntuacionCombo, PuntuacionPorEvento)
+7. **Incident** (Attraction incidents - blocks access when active)
+8. **Ranking** (Daily top 10 visitors by points)
+
+### Critical Features Marked with (*) - Require TDD Evidence
+- Attraction maintenance (CRUD)
+- Special event management (CRUD)
+- Visitor registration and profile
+- Ticket purchasing
+- Automatic visit registration
+- Daily ranking system
+
+### API Endpoints Categories
+1. **Public Endpoints**: Registration, login, datetime configuration/query
+2. **Private Endpoints**: All others (require authentication with API token in header)
+3. **Role-based Authorization**: Admin, Visitor, Operator permissions
+
+### Authentication & Security
+- JWT/API Key authentication via header
+- Role-based authorization (Administrator, Visitor, Operator)
+- Public endpoints: visitor registration, login, datetime management
+- All other endpoints require authentication
+
+### Gamification System (Strategy Pattern)
+- **PuntuacionPorAtraccion**: Fixed points per attraction type
+- **PuntuacionCombo**: Bonus for different attractions within N minutes
+- **PuntuacionPorEvento**: Multiplied points during special events
+- Only ONE strategy active at a time
+- Strategy change impacts immediately on points calculation and daily ranking
+
+### DateTime Management
+- Configurable system datetime via public endpoint (format: "YYYY-MM-DDTHH:MM")
+- Used throughout the application for testing purposes
+- Defaults to OS datetime if never configured
+
+### Access Control
+- **NFC Access**: GUID identifies user (different from QR GUID)
+- **QR Access**: Ticket QR code scanning
+- **Validation**: ticket type, date, time, included attractions (special events), capacity, minimum age
+- **Incident Blocking**: Active incidents prevent attraction access
+
+### Data Persistence
+- Entity Framework Code First approach
+- SQL Server database
+- Two database backups required: empty + with test data
+- Include .sql scripts for both versions
+
+## Development Methodology
+
+### TDD Requirements (MANDATORY)
+- **Scope**: Backend and API REST only (not frontend)
+- **Evidence**: Show TDD cycle evolution through documented commits for (*) features
+- **Coverage**: 90-100% line coverage expected for priority features
+- **Tools**: MSTest, Moq for mocking, EF Core SQLite for data access tests
+
+#### Strict TDD Process (RED-GREEN-REFACTOR)
+
+**IMPORTANT**: Follow this exact TDD cycle for all development:
+
+1. **RED Phase**: Write failing test
+   - Start with test creation
+   - Create safe test environment (TestInitialize, TestCleanup, initialized variables)
+   - Determine mocking strategy (see Mocking Guidelines below)
+   - Write test method for the functionality to be implemented
+   - Test MUST fail (functionality not implemented yet)
+   - **Commit**: "Red: [brief reason why it fails]"
+   - Example: "Red: falla porque UserController.CreateUser no está implementado"
+
+2. **GREEN Phase**: Implement minimal code to pass test
+   - Implement only the minimum code required to make the test pass
+   - No extra functionality, just enough to turn the test green
+   - **Commit**: "Green: [brief reason why it passes now]"
+   - Example: "Green: UserController.CreateUser retorna Created con usuario básico"
+
+3. **REFACTOR Phase**: Clean and improve code
+   - Apply `dotnet format --verify-no-changes` for consistent formatting
+   - Apply Clean Code principles (chapters 1-10, 12)
+   - Improve code structure without changing behavior
+   - Ensure all tests still pass
+   - **Commit**: "Refactor: [brief description of improvements]"
+   - Example: "Refactor: mejora legibilidad en UserController y extrae validaciones"
+
+#### Commit Approval Process
+
+**CRITICAL**: Before any commit is made:
+1. Ask for explicit approval: "¿Puedo hacer el commit '[commit message]'?"
+2. Wait for "Sí" response before executing the commit
+3. If no "Sí" is received, DO NOT make any commits or repository changes
+4. This applies to ALL commits (Red, Green, Refactor phases)
+
+#### Mocking Guidelines
+
+**Outside-In Development Strategy**:
+- Start with API layer (controllers) and work inward
+- Mock dependencies that are not yet implemented
+- Use Moq with MockBehavior.Strict for unit tests (not integration tests)
+- Use EF Core SQLite for repository testing (in-memory database)
+
+**When to Mock**:
+- **API Controllers**: Mock business logic services (IUserService, IAttractionService, etc.)
+- **Business Logic Services**: Mock data access repositories (IUserRepository, etc.)
+- **External Dependencies**: Always mock external APIs, file systems, datetime providers
+
+**When NOT to Mock**:
+- **Domain Entities**: Test real domain objects and their behavior
+- **DTOs/Models**: Test real data transfer objects
+- **Value Objects**: Test real value objects and their validations
+
+**Mock Setup Example**:
+```csharp
+[TestInitialize]
+public void TestInitialize()
+{
+    _mockUserService = new Mock<IUserService>(MockBehavior.Strict);
+    _controller = new UserController(_mockUserService.Object);
+}
+```
+
+### Clean Code Principles
+- Chapters 1-10 and 12 compliance required
+- Code must be readable by third parties (professors)
+- Clear abstractions, high cohesion, low coupling, proper encapsulation
+- No AI-generated code without review, adaptation, and technical justification
+
+### GitFlow Usage
+- Repository: Must belong to "IngSoft-DA2" GitHub organization
+- All team members must be in the organization
+- Use GitFlow branching model
+- Release to main branch before delivery deadline
+- Pull Requests and GitHub Actions required (self-hosted runners)
+
+## Deliverables Structure
+
+### Repository Structure
+```
+├── ThemePark/                          # Source code
+├── Aplicacion/                         # Compiled release version
+├── Datos/                             # Database scripts + Postman collection
+│   ├── ThemePark_Empty.sql
+│   ├── ThemePark_WithTestData.sql
+│   └── ThemePark_Postman.json
+└── Documentacion/                      # 4 PDF documents (max pages specified)
+```
+
+### Documentation Requirements (4 PDFs)
+1. **Design Description** (max 20 pages) - Architecture, UML diagrams, design justification
+2. **API Design & Specification** (max 15 pages) - REST API documentation, authentication
+3. **TDD & Clean Code Evidence** (max 15 pages) - Test evolution, coverage reports
+4. **Postman Testing Evidence** (max 15 pages) - API testing with video evidence
+
+## Testing Strategy
+- **Postman Collection**: All endpoints with parameterization (URL, tokens, etc.)
+- **Test Cases**: Invalid values, boundary values, wrong data types, empty/null data, business rule validations
+- **Video Evidence**: Single 15-minute YouTube video showing all API tests execution
+
+## Current Status
+✅ **Project Structure**: Complete
+✅ **GitIgnore**: Updated for Rider + .NET development
+✅ **Scoring Strategies - API Layer**: Complete (Outside-In TDD approach)
+✅ **Exception Handling**: Complete (Centralized error management with TDD)
+✅ **All TDD Cycles**: 10 cycles completed (6 endpoints + 4 exception types)
+✅ **Test Coverage**: 10/10 tests passing in ScoringStrategyControllerTest
+✅ **HTTP Status Codes**: Complete mapping (400, 401, 403, 404, 409, 422, 500)
+🔄 **Next Steps**: Implement Business Logic and Data Access layers for Scoring Strategies
+
+## Scoring Strategies Implementation Details
+
+### Team Division
+- **Scope**: Scoring Strategies functionality only (Outside-In TDD approach)
+- **Responsible**: Individual team member focused on scoring system
+- **Development Method**: TDD with strict RED-GREEN-REFACTOR cycle
+
+### Architecture Design for Scoring Strategies
+
+#### **ScoringStrategy Entity** (Single entity with flexible configuration)
+```csharp
+public class ScoringStrategy
+{
+    public string Name { get; set; }              // "Estrategia Verano 2025"
+    public string Type { get; set; }              // "PuntuacionPorAtraccion"
+    public string Description { get; set; }      // "Puntos especiales para verano"
+    public bool Active { get; set; }             // Solo una activa
+    public string Configuration { get; set; }    // JSON con configuración específica
+    public DateTime CreatedDate { get; set; }
+    public DateTime? ModifiedDate { get; set; }
+}
+```
+
+#### **Strategy Pattern Implementation** (Algorithms that interpret JSON configuration)
+```csharp
+public interface IScoringAlgorithm
+{
+    string Type { get; }
+    int CalculatePoints(VisitRecord visit, string configuration, List<VisitRecord> userVisits);
+}
+```
+
+#### **Three Algorithm Types**
+1. **PuntuacionPorAtraccion**: Fixed points per attraction type
+   - Config: `{"attractionPoints": {"montaña rusa": 100, "simulador": 50}}`
+2. **PuntuacionCombo**: Bonus for different attractions within N minutes
+   - Config: `{"timeWindowMinutes": 15, "bonusMultiplier": 1.5, "minimumAttractions": 3}`
+3. **PuntuacionPorEvento**: Multiplied points during special events
+   - Config: `{"eventMultiplier": 2.0, "applicableEvents": ["Noche de Dinosaurios"]}`
+
+### API Endpoints Implemented
+
+#### **Scoring Strategies Endpoints**
+- **GET /scoring/strategies** - List all strategies ✅ COMPLETED
+- **GET /scoring/strategies/{nombre}** - Get specific strategy ✅ COMPLETED
+- **POST /scoring/strategies** - Create new strategy ✅ COMPLETED
+- **PATCH /scoring/strategies/{nombre}/activate** - Toggle strategy active status ✅ COMPLETED
+- **PATCH /scoring/strategies/{nombre}** - Update strategy (description, algorithm, config) ✅ COMPLETED
+- **DELETE /scoring/strategies/{nombre}** - Delete strategy ✅ COMPLETED
+
+### TDD Progress Status - API Layer Complete ✅
+
+#### **All TDD Cycles Completed Successfully**
+
+**Cycle 1: GET /scoring/strategies ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller returns Ok with service call
+- Commit: "RED/GREEN: GetStrategies retorna OK con todas las estrategias"
+
+**Cycle 2: GET /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller returns Ok with specific strategy
+- Commit: "RED/GREEN: GetStrategy llama al service por nombre y retorna OK con estrategia específica"
+
+**Cycle 3: POST /scoring/strategies ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller creates strategy and returns CreatedAtAction
+- Commit: "RED/GREEN: CreateStrategy llama al service Create y retorna Created con ubicación"
+
+**Cycle 4: PATCH /scoring/strategies/{nombre}/activate ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller toggles active status and returns Ok
+- Commit: "RED/GREEN: ToggleActiveStrategy llama al service ToggleActive y retorna OK con estrategia actualizada"
+
+**Cycle 5: PATCH /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller updates strategy with body data and returns Ok
+- Commit: "RED/GREEN: UpdateStrategy llama al service Update con body y retorna OK con estrategia modificada"
+
+**Cycle 6: DELETE /scoring/strategies/{nombre} ✅**
+- RED: Test failed with NotImplementedException
+- GREEN: Controller deletes strategy and returns NoContent
+- Commit: "RED/GREEN: DeleteStrategy llama al service Delete y retorna NoContent"
+
+#### **REFACTOR Phase ✅**
+- Fixed variable naming inconsistency (`strategies` → `strategy` in GetStrategy method)
+- Standardized spacing in `[FromBody]` attributes
+- All tests passing: 7/7 tests successful
+
+### Project Structure for Scoring Strategies
+
+#### **Completed - API Layer ✅**
+```
+ThemeParkApi/Controllers/
+└── ScoringStrategyController.cs ✅ (6 endpoints implemented + [ExceptionFilter] applied)
+
+ThemeParkApi/Filters/
+└── ExceptionFilter.cs ✅ (Handles 7 exception types with proper HTTP status codes)
+
+ThemePark.Models/DTOs/ScoringStrategy/
+├── ScoringStrategyDto.cs ✅ (Response DTO with Id, Name, Description, Active, Algorithm, Configuration)
+├── CreateScoringStrategyDto.cs ✅ (Request DTO for POST)
+└── UpdateScoringStrategyDto.cs ✅ (Request DTO for PATCH)
+
+ThemePark.IBusinessLogic/Services/
+└── IScoringStrategyService.cs ✅ (Interface with 6 methods: GetAllStrategies, GetByName, Create, ToggleActive, Update, Delete)
+
+ThemePark.Domain/Exceptions/
+└── ForbiddenException.cs ✅ (Custom exception for 403 Forbidden responses)
+
+ThemePark.TestAPI/Controllers/
+└── ScoringStrategyControllerTest.cs ✅ (10 test methods, all passing - includes exception filter tests)
+```
+
+#### **Pending Implementation - Business Logic & Data Access 🔄**
+```
+ThemePark.BusinessLogic/Services/
+├── ScoringStrategyService.cs
+└── Algorithms/
+    ├── IScoringAlgorithm.cs
+    ├── PuntuacionPorAtraccionAlgorithm.cs
+    ├── PuntuacionComboAlgorithm.cs
+    └── PuntuacionPorEventoAlgorithm.cs
+
+ThemePark.IDataAccess/Repositories/
+└── IScoringStrategyRepository.cs
+
+ThemePark.DataAccess/Repositories/
+└── ScoringStrategyRepository.cs
+
+ThemePark.Domain/Entities/
+└── ScoringStrategy.cs
+```
+
+### Design Principles Compliance
+- ✅ **SOLID Principles**: Single Responsibility, Open/Closed, Interface Segregation, Dependency Inversion
+- ✅ **GRASP Principles**: Information Expert, Creator, Controller, Low Coupling, High Cohesion
+- ✅ **Strategy Pattern**: Correctly implemented with algorithm selection at runtime
+- ✅ **Clean Architecture**: Proper layer separation and dependency direction
+
+### Exception Handling Strategy ✅ **COMPLETAMENTE IMPLEMENTADA**
+
+#### **ExceptionFilter - Manejo Centralizado de Errores**
+- ✅ **Implementado con TDD**: 5 ciclos RED-GREEN-REFACTOR completados
+- ✅ **Controllers limpios**: Sin try-catch blocks, manejo automático via filter
+- ✅ **Aplicado a ScoringStrategyController**: `[ExceptionFilter]` attribute
+
+#### **Tipos de Excepciones Manejadas**
+- ✅ `ArgumentException` → **400 Bad Request** - Argumentos inválidos
+- ✅ `FormatException` → **422 Unprocessable Entity** - Formato inválido  
+- ✅ `KeyNotFoundException` → **404 Not Found** - Recurso no encontrado
+- ✅ `InvalidOperationException` → **409 Conflict** - Conflicto de estado
+- ✅ `UnauthorizedAccessException` → **401 Unauthorized** - Autenticación requerida
+- ✅ `ForbiddenException` (custom) → **403 Forbidden** - Sin permisos
+- ✅ **Cualquier otra excepción** → **500 Internal Server Error**
+
+#### **TDD Evidence - Exception Filter**
+**Cycle 1: KeyNotFoundException → 404 ✅**
+- RED: "Red: ExceptionFilter deberia retornar 404 not found cuando no encuentra estrategia"
+- GREEN: "Green: ExceptionFilter maneja KeyNotFoundException retornando 404 NotFound"
+
+**Cycle 2: InvalidOperationException → 409 ✅**
+- RED: "Red: ExceptionFilter deberia retornar 409 conflict cuando InvalidOperationException ocurre"
+- GREEN: "Green: ExceptionFilter maneja InvalidOperationException retornando 409 Conflict"
+
+**Cycle 3: UnauthorizedAccessException → 401 ✅**
+- RED: "Red: ExceptionFilter deberia retornar 401 unauthorized cuando UnauthorizedAccessException ocurre"
+- GREEN: "Green: ExceptionFilter maneja UnauthorizedAccessException retornando 401 Unauthorized"
+
+**Cycle 4: ForbiddenException → 403 ✅**
+- RED: "Red: ExceptionFilter deberia retornar 403 forbidden cuando ForbiddenException ocurre"
+- GREEN: "Green: ExceptionFilter maneja ForbiddenException retornando 403 Forbidden"
+
+#### **Custom Exceptions Created**
+```
+ThemePark.Domain/Exceptions/
+└── ForbiddenException.cs ✅ (Custom exception for authorization errors)
+```
+
+#### **Test Coverage - Exception Filter**
+- ✅ **10/10 tests passing** in `ScoringStrategyControllerTest.cs`
+- ✅ **5 exception filter tests**: Cada tipo de excepción verificado
+- ✅ **Pattern consistency**: Todos los tests siguen el mismo patrón de ExceptionContext
+
+## Important Notes
+- Follow MovieRecommender example structure exactly
+- Strategy Pattern is mandatory for scoring system
+- Entity Framework migrations will be generated during development
+- All commits for (*) features must show TDD evolution
+- API must be fully testable via Postman without frontend
+
+## Commands for Development
+
+**Working Directory**: Change to `305108-282542-281987/ThemePark/` before running commands
+
+```bash
+# Navigate to project directory
+cd 305108-282542-281987/ThemePark/
+
+# Build solution
+dotnet build
+
+# Run all tests
+dotnet test
+
+# Run specific test project
+dotnet test ThemePark.TestDomain/
+dotnet test ThemePark.TestAPI/
+dotnet test ThemePark.TestBusinessLogic/
+dotnet test ThemePark.TestDataAccess/
+dotnet test ThemePark.TestModels/
+
+# Run API
+dotnet run --project ThemeParkApi
+
+# Entity Framework commands
+dotnet ef migrations add InitialCreate --project ThemePark.DataAccess
+dotnet ef database update --project ThemePark.DataAccess
+
+# Test coverage (if configured)
+dotnet test --collect:"XPlat Code Coverage"
+```
+
+## Quality Standards
+- **Test Coverage**: 90-100% for priority features marked with (*)
+- **Clean Code**: Must be readable by professors without difficulty
+- **Architecture**: Clean separation between layers, proper dependency injection
+- **REST API**: Follow industry best practices (Spotify, Microsoft Azure guidelines referenced)
+- **Error Handling**: Proper HTTP status codes and error responses
+- **Documentation**: All endpoints documented with parameters, responses, errors
