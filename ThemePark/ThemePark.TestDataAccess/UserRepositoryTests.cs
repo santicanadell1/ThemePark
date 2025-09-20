@@ -114,4 +114,31 @@ public class UserRepositoryTests
 
         _repository.GetById(nonExistentId);
     }
+
+    [TestMethod]
+    public void Update_ShouldReturnUpdatedUser_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Carlos",
+            Apellido = "Pérez González",
+            Email = _testUser.Email,
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            NivelMembresia = NivelMembresia.Premium,
+            Rol = _testUser.Rol,
+            FechaRegistro = _testUser.FechaRegistro
+        };
+
+        var result = _repository.Update(updatedUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(updatedUser.Id, result.Id);
+        Assert.AreEqual("Juan Carlos", result.Nombre);
+        Assert.AreEqual("Pérez González", result.Apellido);
+        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+    }
 }
