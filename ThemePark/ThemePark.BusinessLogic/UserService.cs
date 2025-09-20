@@ -10,7 +10,7 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User Register(User user)
     {
-        if (_userRepository.ExistsByEmail(user.Email))
+        if(_userRepository.ExistsByEmail(user.Email))
         {
             throw new ArgumentException($"Ya existe un usuario registrado con el email: {user.Email}", nameof(user.Email));
         }
@@ -21,7 +21,7 @@ public class UserService(IUserRepository userRepository) : IUserService
     public User UpdateProfile(User user)
     {
         var existingUser = _userRepository.GetById(user.Id);
-        if (existingUser == null)
+        if(existingUser == null)
         {
             throw new ArgumentException($"No existe un usuario con el ID: {user.Id}", nameof(user.Id));
         }
@@ -37,7 +37,7 @@ public class UserService(IUserRepository userRepository) : IUserService
     public User GetUserById(Guid id)
     {
         var user = _userRepository.GetById(id);
-        if (user == null)
+        if(user == null)
         {
             throw new ArgumentException($"No existe un usuario con el ID: {id}", nameof(id));
         }

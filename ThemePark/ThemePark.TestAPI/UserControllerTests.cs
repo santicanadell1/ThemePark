@@ -228,7 +228,7 @@ public class UserControllerTests
         };
 
         _mockUserService.Setup(x => x.GetAllUsers())
-                       .Returns(new List<User> { mockUser1, mockUser2 });
+                       .Returns([mockUser1, mockUser2]);
 
         var result = _controller.GetAllUsers();
 
