@@ -37,4 +37,11 @@ public class ScoringStrategyTests
     {
         _scoringStrategy.Name = string.Empty;
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidDescription()
+    {
+        _scoringStrategy.Description = "Estrategia especial para eventos";
+        Assert.AreEqual("Estrategia especial para eventos", _scoringStrategy.Description);
+    }
 }
