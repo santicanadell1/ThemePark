@@ -40,12 +40,24 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var existingUser = GetById(user.Id);
 
         // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, NivelMembresia, Rol, FechaRegistro
+        // NO actualizar: Id, NivelMembresia, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
         existingUser.Email = user.Email;
         existingUser.Contraseña = user.Contraseña;
         existingUser.FechaNacimiento = user.FechaNacimiento;
+
+        _context.SaveChanges();
+        return existingUser;
+    }
+
+    public User UpdateAdmin(User user)
+    {
+        var existingUser = GetById(user.Id);
+
+        // Admin puede actualizar roles y nivel de membresía
+        existingUser.Roles = user.Roles;
+        existingUser.NivelMembresia = user.NivelMembresia;
 
         _context.SaveChanges();
         return existingUser;

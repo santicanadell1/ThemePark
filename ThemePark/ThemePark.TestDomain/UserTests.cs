@@ -112,9 +112,11 @@ public class UserTests
     }
 
     [TestMethod]
-    public void User_ShouldInitializeWithDefaultRol()
+    public void User_ShouldInitializeWithDefaultRoles()
     {
-        Assert.AreEqual(Rol.Visitante, _user.Rol);
+        Assert.IsNotNull(_user.Roles);
+        Assert.AreEqual(1, _user.Roles.Count);
+        Assert.AreEqual(Rol.Visitante, _user.Roles[0]);
     }
 
     [TestMethod]
@@ -158,5 +160,15 @@ public class UserTests
         var validDate = DateTime.Now.AddYears(-25);
         _user.FechaNacimiento = validDate;
         Assert.AreEqual(validDate, _user.FechaNacimiento);
+    }
+
+    [TestMethod]
+    public void User_ShouldAllowMultipleRoles()
+    {
+        _user.Roles = [Rol.Visitante, Rol.OperadorAtraccion];
+
+        Assert.AreEqual(2, _user.Roles.Count);
+        Assert.IsTrue(_user.Roles.Contains(Rol.Visitante));
+        Assert.IsTrue(_user.Roles.Contains(Rol.OperadorAtraccion));
     }
 }

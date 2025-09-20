@@ -159,4 +159,30 @@ public class UserServiceTests
 
         _userService.GetUserById(nonExistentId);
     }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldCallRepositoryUpdateAdmin_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [Enums.Rol.AdministradorParque, Enums.Rol.OperadorAtraccion],
+            NivelMembresia = Enums.NivelMembresia.VIP
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(privilegeUser.Id, result.Id);
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.AreEqual(Enums.NivelMembresia.VIP, result.NivelMembresia);
+
+        _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
+    }
 }

@@ -35,7 +35,7 @@ namespace ThemePark.DataAccess.Migrations
                     Contraseña = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     FechaNacimiento = table.Column<DateTime>(type: "datetime2", nullable: false),
                     NivelMembresia = table.Column<int>(type: "int", nullable: false),
-                    Rol = table.Column<int>(type: "int", nullable: false),
+                    Roles = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FechaRegistro = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>

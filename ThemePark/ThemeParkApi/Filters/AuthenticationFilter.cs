@@ -80,7 +80,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
                 Contraseña = "hashedpassword",
                 FechaNacimiento = DateTime.Parse("1980-01-01"),
                 NivelMembresia = NivelMembresia.Premium,
-                Rol = Rol.AdministradorParque,
+                Roles = [Rol.AdministradorParque],
                 FechaRegistro = DateTime.Now
             };
         }
@@ -95,7 +95,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
                 Contraseña = "hashedpassword",
                 FechaNacimiento = DateTime.Parse("1990-05-15"),
                 NivelMembresia = NivelMembresia.Estándar,
-                Rol = Rol.Visitante,
+                Roles = [Rol.Visitante],
                 FechaRegistro = DateTime.Now
             };
         }
@@ -110,7 +110,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
                 Contraseña = "hashedpassword",
                 FechaNacimiento = DateTime.Parse("1995-03-10"),
                 NivelMembresia = NivelMembresia.Estándar,
-                Rol = Rol.Visitante,
+                Roles = [Rol.Visitante],
                 FechaRegistro = DateTime.Now
             };
         }
