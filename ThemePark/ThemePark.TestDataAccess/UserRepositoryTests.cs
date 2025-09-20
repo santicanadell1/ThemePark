@@ -66,4 +66,30 @@ public class UserRepositoryTests
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllUsers_WhenUsersExist()
+    {
+        var user2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            Contraseña = "password456",
+            FechaNacimiento = DateTime.Parse("1988-03-20"),
+            NivelMembresia = NivelMembresia.Premium,
+            Rol = Rol.AdministradorParque,
+            FechaRegistro = DateTime.Now
+        };
+
+        _repository.Add(_testUser);
+        _repository.Add(user2);
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(u => u.Email == "juan@email.com"));
+        Assert.IsTrue(result.Any(u => u.Email == "maria@email.com"));
+    }
 }
