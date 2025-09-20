@@ -44,4 +44,11 @@ public class ScoringStrategyTests
         _scoringStrategy.Description = "Estrategia especial para eventos";
         Assert.AreEqual("Estrategia especial para eventos", _scoringStrategy.Description);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenDescriptionIsEmpty()
+    {
+        _scoringStrategy.Description = string.Empty;
+    }
 }
