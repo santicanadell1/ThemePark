@@ -26,7 +26,7 @@ public class UserRepository : IUserRepository
 
     public List<User> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.Users.ToList();
     }
 
     public User? GetById(Guid id)
