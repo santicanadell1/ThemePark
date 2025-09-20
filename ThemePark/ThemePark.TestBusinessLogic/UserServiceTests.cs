@@ -12,6 +12,7 @@ public class UserServiceTests
     private Mock<IUserRepository> _mockUserRepository = null!;
     private IUserService _userService = null!;
     private User _testUser = null!;
+    private User _testUser2 = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -29,6 +30,17 @@ public class UserServiceTests
             FechaNacimiento = DateTime.Now.AddYears(-25),
             FechaRegistro = DateTime.Now
         };
+
+        _testUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "González",
+            Email = "maria@example.com",
+            Contraseña = "password456",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = DateTime.Now
+        };
     }
 
     [TestCleanup]
@@ -37,6 +49,7 @@ public class UserServiceTests
         _mockUserRepository = null!;
         _userService = null!;
         _testUser = null!;
+        _testUser2 = null!;
     }
 
     [TestMethod]
@@ -105,5 +118,20 @@ public class UserServiceTests
         _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id)).Returns((User)null!);
 
         _userService.UpdateProfile(nonExistentUser);
+    }
+
+    [TestMethod]
+    public void UserService_GetAllUsers_ShouldReturnListOfUsers()
+    {
+        var userList = new List<User> { _testUser, _testUser2 };
+        _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
+
+        var result = _userService.GetAllUsers();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(_testUser.Id, result[0].Id);
+        Assert.AreEqual(_testUser2.Id, result[1].Id);
+        _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
     }
 }
