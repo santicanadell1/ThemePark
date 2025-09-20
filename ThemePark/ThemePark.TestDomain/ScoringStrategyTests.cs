@@ -58,4 +58,11 @@ public class ScoringStrategyTests
         _scoringStrategy.Configuration = "{\"points\": 100}";
         Assert.AreEqual("{\"points\": 100}", _scoringStrategy.Configuration);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenConfigurationIsEmpty()
+    {
+        _scoringStrategy.Configuration = string.Empty;
+    }
 }
