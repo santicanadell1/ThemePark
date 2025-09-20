@@ -63,4 +63,12 @@ public class ScoringStrategy
     public ScoringStrategy()
     {
     }
+
+    public ScoringStrategy(string name, TipoEstrategia type, string description, string configuration)
+    {
+        Name = name;
+        Type = type;
+        Description = description;
+        Configuration = configuration;
+    }
 }
