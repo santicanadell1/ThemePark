@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
@@ -18,6 +20,9 @@ public class UserControllerTests
     private List<UserWithAllResponse> _expectedUsersList = null!;
     private UserWithAllResponse _expectedUserById = null!;
     private readonly Guid _testUserId = Guid.NewGuid();
+    private User _mockUser = null!;
+    private User _mockRegisterUser = null!;
+    private User _mockUpdateUser = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -48,6 +53,7 @@ public class UserControllerTests
 
         _profileUpdateRequest = new UserProfileUpdateRequest
         {
+            Id = _testUserId,
             Nombre = "Carlos",
             Apellido = "González",
             FechaNacimiento = "1985-05-20"
@@ -84,7 +90,7 @@ public class UserControllerTests
                 Email = "maria@email.com",
                 FechaNacimiento = "1985-03-20",
                 NivelMembresia = "Premium",
-                Rol = "Administrador"
+                Rol = "AdministradorParque"
             }
 
         ];
@@ -100,6 +106,43 @@ public class UserControllerTests
             Rol = "Visitante",
             FechaRegistro = "2025-09-18T15:20:00"
         };
+
+        _mockUser = new User
+        {
+            Id = _testUserId,
+            Nombre = "Pedro",
+            Apellido = "Martínez",
+            Email = "pedro@email.com",
+            FechaNacimiento = DateTime.Parse("1988-07-10"),
+            NivelMembresia = NivelMembresia.Premium,
+            Rol = Rol.Visitante,
+            FechaRegistro = DateTime.Parse("2025-09-18T15:20:00")
+        };
+
+        _mockRegisterUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Rol = Rol.Visitante,
+            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
+        };
+
+        _mockUpdateUser = new User
+        {
+            Id = _testUserId,
+            Nombre = "Carlos",
+            Apellido = "González",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1985-05-20"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Rol = Rol.Visitante,
+            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
+        };
     }
 
     [TestCleanup]
@@ -109,6 +152,9 @@ public class UserControllerTests
         _mockUserService = null!;
         _validRequest = null!;
         _expectedResponse = null!;
+        _mockUser = null!;
+        _mockRegisterUser = null!;
+        _mockUpdateUser = null!;
         _profileUpdateRequest = null!;
         _expectedProfileResponse = null!;
         _expectedUsersList = null!;
@@ -118,8 +164,8 @@ public class UserControllerTests
     [TestMethod]
     public void Register_ShouldReturnCreated_WhenValidRequest()
     {
-        _mockUserService.Setup(x => x.Register(It.IsAny<UserRegisterRequest>()))
-                       .Returns(_expectedResponse);
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Returns(_mockRegisterUser);
 
         var result = _controller.Register(_validRequest);
 
@@ -132,14 +178,14 @@ public class UserControllerTests
         Assert.AreEqual("Estándar", response.NivelMembresia);
         Assert.AreEqual("Visitante", response.Rol);
 
-        _mockUserService.Verify(x => x.Register(It.IsAny<UserRegisterRequest>()), Times.Once);
+        _mockUserService.Verify(x => x.Register(It.IsAny<User>()), Times.Once);
     }
 
     [TestMethod]
     public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
     {
-        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<UserProfileUpdateRequest>()))
-                       .Returns(_expectedProfileResponse);
+        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
+                       .Returns(_mockUpdateUser);
 
         var result = _controller.UpdateProfile(_profileUpdateRequest);
 
@@ -151,14 +197,38 @@ public class UserControllerTests
         Assert.AreEqual(_expectedProfileResponse.Nombre, response.Nombre);
         Assert.AreEqual(_expectedProfileResponse.Apellido, response.Apellido);
 
-        _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<UserProfileUpdateRequest>()), Times.Once);
+        _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<User>()), Times.Once);
     }
 
     [TestMethod]
     public void GetAllUsers_ShouldReturnOk_WhenRequestedByAdmin()
     {
+        var mockUser1 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Rol = Rol.Visitante,
+            FechaRegistro = DateTime.Now
+        };
+
+        var mockUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            FechaNacimiento = DateTime.Parse("1985-03-20"),
+            NivelMembresia = NivelMembresia.Premium,
+            Rol = Rol.AdministradorParque,
+            FechaRegistro = DateTime.Now
+        };
+
         _mockUserService.Setup(x => x.GetAllUsers())
-                       .Returns(_expectedUsersList);
+                       .Returns([mockUser1, mockUser2]);
 
         var result = _controller.GetAllUsers();
 
@@ -178,7 +248,7 @@ public class UserControllerTests
     public void GetUserById_ShouldReturnOk_WhenRequestedByAdmin()
     {
         _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
-                       .Returns(_expectedUserById);
+                       .Returns(_mockUser);
 
         var result = _controller.GetUserById(_testUserId);
 

@@ -1,0 +1,12 @@
+using ThemePark.Entities;
+
+namespace ThemePark.IDataAccess;
+
+public interface IUserRepository
+{
+    User Add(User user);
+    User Update(User user);
+    User GetById(Guid id);
+    List<User> GetAll();
+    bool ExistsByEmail(string email);
+}
