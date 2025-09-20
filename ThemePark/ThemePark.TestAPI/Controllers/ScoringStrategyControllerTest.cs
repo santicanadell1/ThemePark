@@ -88,7 +88,7 @@ public class ScoringStrategyControllerTest
         };
         var expectedStrategy = new ScoringStrategyDto
         {
-            Id = 1,
+            Id = Guid.NewGuid(),
             Name = "PuntuacionCombo",
             Description = "Bonifica cadenas de atracciones diferentes",
             Active = false,
@@ -112,7 +112,7 @@ public class ScoringStrategyControllerTest
         const string strategyName = "PuntuacionPorAtraccion";
         var expectedStrategy = new ScoringStrategyDto
         {
-            Id = 1,
+            Id = Guid.NewGuid(),
             Name = "PuntuacionPorAtraccion",
             Description = "Otorga puntos fijos por tipo de atracción",
             Active = true,
@@ -140,7 +140,7 @@ public class ScoringStrategyControllerTest
         };
         var expectedStrategy = new ScoringStrategyDto
         {
-            Id = 2,
+            Id = Guid.NewGuid(),
             Name = "PuntuacionCombo",
             Description = "Nueva descripción actualizada",
             Active = false,
