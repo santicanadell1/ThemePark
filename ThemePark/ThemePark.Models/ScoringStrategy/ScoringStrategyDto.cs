@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.Models.ScoringStrategy;
 
@@ -22,5 +23,16 @@ public class ScoringStrategyDto
             Algorithm = entity.Type.ToString(),
             Configuration = entity.Configuration
         };
+    }
+
+    public Entities.ScoringStrategy ToEntity()
+    {
+        var type = Enum.Parse<TipoEstrategia>(Algorithm);
+        var entity = new Entities.ScoringStrategy(Name, type, Description, Configuration)
+        {
+            Id = Id,
+            Active = Active
+        };
+        return entity;
     }
 }
