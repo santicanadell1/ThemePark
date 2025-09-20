@@ -36,15 +36,16 @@ public sealed class AuthorizationFilterAttribute(params Rol[] requiredRoles)
         if(requiredRoles.Length > 0)
         {
             var userLoggedMapped = (User)userLogged;
-            var userHasRequiredRole = requiredRoles.Contains(userLoggedMapped.Rol);
+            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Contains(role));
 
             if(!userHasRequiredRole)
             {
                 var requiredRolesText = string.Join(", ", requiredRoles.Select(r => r.ToString()));
+                var currentRolesText = string.Join(", ", userLoggedMapped.Roles.Select(r => r.ToString()));
                 context.Result = new ObjectResult(new
                 {
                     InnerCode = "Forbidden",
-                    Message = $"Missing required role. Required: {requiredRolesText}, Current: {userLoggedMapped.Rol}"
+                    Message = $"Missing required role. Required: {requiredRolesText}, Current: {currentRolesText}"
                 })
                 {
                     StatusCode = StatusCodes.Status403Forbidden
