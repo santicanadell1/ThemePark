@@ -47,4 +47,19 @@ public class AttractionRepositoryTests
         bool exists = _repository.ExistsByName("Montaña Rusa");
         Assert.IsTrue(exists);
     }
+
+    [TestMethod]
+    public void GetByName_ShouldReturnAttraction_WhenAttractionExists()
+    {
+        var originalAttraction = new Attraction("Simulador", "simulador", 8, 30, "Tecnología avanzada", DateTime.Now);
+        _repository.Save(originalAttraction);
+
+        Attraction result = _repository.GetByName("Simulador");
+
+        Assert.AreEqual("Simulador", result.Nombre);
+        Assert.AreEqual("simulador", result.Tipo);
+        Assert.AreEqual(8, result.EdadMinima);
+        Assert.AreEqual(30, result.CapacidadMaxima);
+        Assert.AreEqual("Tecnología avanzada", result.Descripcion);
+    }
 }
