@@ -56,4 +56,14 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
+
+    [TestMethod]
+    public void ExistsByEmail_ShouldReturnTrue_WhenEmailExists()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.ExistsByEmail("juan@email.com");
+
+        Assert.IsTrue(result);
+    }
 }
