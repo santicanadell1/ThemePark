@@ -44,4 +44,10 @@ public class SessionTests
     {
         Assert.AreEqual(DateTime.MinValue, _session.ExpirationDate);
     }
+
+    [TestMethod]
+    public void Session_ShouldInitializeWithDefaultCreatedAt()
+    {
+        Assert.AreEqual(DateTime.MinValue, _session.CreatedAt);
+    }
 }
