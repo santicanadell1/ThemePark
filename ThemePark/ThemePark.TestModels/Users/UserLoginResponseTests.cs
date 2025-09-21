@@ -24,4 +24,10 @@ public class UserLoginResponseTests
     {
         Assert.AreEqual(string.Empty, _response.Token);
     }
+
+    [TestMethod]
+    public void UserLoginResponse_ShouldInitializeWithNullUser()
+    {
+        Assert.IsNull(_response.User);
+    }
 }
