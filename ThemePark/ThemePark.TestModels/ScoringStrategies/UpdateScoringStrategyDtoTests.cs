@@ -25,7 +25,7 @@ public class UpdateScoringStrategyDtoTests
     }
 
     [TestMethod]
-    public void UpdateScoringStrategyDto_ShouldApplyChangesToEntity()
+    public void UpdateScoringStrategyDto_ShouldCreatePartialEntity()
     {
         var updateDto = new UpdateScoringStrategyDto
         {
@@ -34,12 +34,12 @@ public class UpdateScoringStrategyDtoTests
             Configuration = "{\"new\": \"config\"}"
         };
 
-        updateDto.ToEntity(_existingEntity);
+        var partialEntity = updateDto.ToEntity();
 
-        Assert.AreEqual("Original Strategy", _existingEntity.Name);
-        Assert.AreEqual("Nueva descripción", _existingEntity.Description);
-        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _existingEntity.Type);
-        Assert.AreEqual("{\"new\": \"config\"}", _existingEntity.Configuration);
-        Assert.AreEqual(true, _existingEntity.Active);
+        Assert.AreEqual(string.Empty, partialEntity.Name);
+        Assert.AreEqual("Nueva descripción", partialEntity.Description);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, partialEntity.Type);
+        Assert.AreEqual("{\"new\": \"config\"}", partialEntity.Configuration);
+        Assert.AreEqual(false, partialEntity.Active);
     }
 }

@@ -34,47 +34,38 @@ public class ScoringStrategyControllerTest
     [TestMethod]
     public void GetStrategies_Should_Return_OkResult_With_All_Strategies()
     {
-        var expectedStrategies = new List<ScoringStrategyDto>
+        var expectedEntities = new List<Entities.ScoringStrategy>
         {
-            new ScoringStrategyDto
-            {
-                Name = "PuntuacionPorAtraccion",
-                Description = "Otorga puntos fijos por tipo de atracción",
-                Active = true
-            },
-            new ScoringStrategyDto
-            {
-                Name = "PuntuacionCombo",
-                Description = "Bonifica cadenas de atracciones diferentes",
-                Active = false
-            }
+            new Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{}") { Active = true },
+            new Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", "{}") { Active = false }
         };
         _mockService.Setup(x => x.GetAllStrategies())
-            .Returns(expectedStrategies);
+            .Returns(expectedEntities);
         var result = _controller.GetStrategies();
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        Assert.AreEqual(expectedStrategies, okResult.Value);
+        var strategiesDto = okResult.Value as List<ScoringStrategyDto>;
+        Assert.IsNotNull(strategiesDto);
+        Assert.AreEqual(2, strategiesDto.Count);
+        Assert.AreEqual("PuntuacionPorAtraccion", strategiesDto[0].Name);
+        Assert.AreEqual("PuntuacionCombo", strategiesDto[1].Name);
     }
 
     [TestMethod]
     public void GetStrategy_Should_Return_OkResult_With_Specific_Strategy()
     {
         const string strategyName = "PuntuacionPorAtraccion";
-        var expectedStrategy = new ScoringStrategyDto
-        {
-            Name = "PuntuacionPorAtraccion",
-            Description = "Otorga puntos fijos por tipo de atracción",
-            Active = true
-        };
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{}") { Active = true };
         _mockService.Setup(x => x.GetByName(strategyName))
-                   .Returns(expectedStrategy);
+                   .Returns(expectedEntity);
         var result = _controller.GetStrategy(strategyName);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        Assert.AreEqual(expectedStrategy, okResult.Value);
+        var strategyDto = okResult.Value as ScoringStrategyDto;
+        Assert.IsNotNull(strategyDto);
+        Assert.AreEqual("PuntuacionPorAtraccion", strategyDto.Name);
     }
 
     [TestMethod]
@@ -87,46 +78,34 @@ public class ScoringStrategyControllerTest
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
         };
-        var expectedStrategy = new ScoringStrategyDto
-        {
-            Id = Guid.NewGuid(),
-            Name = "PuntuacionCombo",
-            Description = "Bonifica cadenas de atracciones diferentes",
-            Active = false,
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
-        };
-        _mockService.Setup(x => x.Create(createDto))
-                   .Returns(expectedStrategy);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", "{\"multiplier\": 1.5, \"minChain\": 3}") { Id = Guid.NewGuid(), Active = false };
+        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
+                   .Returns(expectedEntity);
         var result = _controller.CreateStrategy(createDto);
         Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
         var createdResult = result as CreatedAtActionResult;
         Assert.IsNotNull(createdResult);
         Assert.AreEqual("GetStrategy", createdResult.ActionName);
-        Assert.AreEqual(expectedStrategy.Name, createdResult.RouteValues!["nombre"]);
-        Assert.AreEqual(expectedStrategy, createdResult.Value);
+        Assert.AreEqual(expectedEntity.Name, createdResult.RouteValues!["nombre"]);
+        var createdDto = createdResult.Value as ScoringStrategyDto;
+        Assert.IsNotNull(createdDto);
+        Assert.AreEqual("PuntuacionCombo", createdDto.Name);
     }
 
     [TestMethod]
     public void ToggleActiveStrategy_Should_Return_OkResult_With_Updated_Strategy()
     {
         const string strategyName = "PuntuacionPorAtraccion";
-        var expectedStrategy = new ScoringStrategyDto
-        {
-            Id = Guid.NewGuid(),
-            Name = "PuntuacionPorAtraccion",
-            Description = "Otorga puntos fijos por tipo de atracción",
-            Active = true,
-            Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion,
-            Configuration = "{\"montanaRusa\": 50, \"carrusel\": 20}"
-        };
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{\"montanaRusa\": 50, \"carrusel\": 20}") { Id = Guid.NewGuid(), Active = true };
         _mockService.Setup(x => x.ToggleActive(strategyName))
-                   .Returns(expectedStrategy);
+                   .Returns(expectedEntity);
         var result = _controller.ToggleActiveStrategy(strategyName);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        Assert.AreEqual(expectedStrategy, okResult.Value);
+        var toggledDto = okResult.Value as ScoringStrategyDto;
+        Assert.IsNotNull(toggledDto);
+        Assert.AreEqual("PuntuacionPorAtraccion", toggledDto.Name);
     }
 
     [TestMethod]
@@ -139,22 +118,16 @@ public class ScoringStrategyControllerTest
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
             Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
         };
-        var expectedStrategy = new ScoringStrategyDto
-        {
-            Id = Guid.NewGuid(),
-            Name = "PuntuacionCombo",
-            Description = "Nueva descripción actualizada",
-            Active = false,
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
-        };
-        _mockService.Setup(x => x.Update(strategyName, updateDto))
-                   .Returns(expectedStrategy);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", "{\"multiplier\": 2.0, \"minChain\": 2}") { Id = Guid.NewGuid(), Active = false };
+        _mockService.Setup(x => x.Update(strategyName, It.IsAny<ThemePark.Entities.ScoringStrategy>()))
+                   .Returns(expectedEntity);
         var result = _controller.UpdateStrategy(strategyName, updateDto);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        Assert.AreEqual(expectedStrategy, okResult.Value);
+        var updatedDto = okResult.Value as ScoringStrategyDto;
+        Assert.IsNotNull(updatedDto);
+        Assert.AreEqual("PuntuacionCombo", updatedDto.Name);
     }
 
     [TestMethod]

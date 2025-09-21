@@ -9,8 +9,10 @@ public class UpdateScoringStrategyDto
     public TipoAlgoritmoDto? Algorithm { get; set; }
     public string? Configuration { get; set; }
 
-    public void ToEntity(Entities.ScoringStrategy entity)
+    public Entities.ScoringStrategy ToEntity()
     {
+        var entity = new Entities.ScoringStrategy();
+
         if(Description != null)
         {
             entity.Description = Description;
@@ -25,6 +27,8 @@ public class UpdateScoringStrategyDto
         {
             entity.Configuration = Configuration;
         }
+
+        return entity;
     }
 
     private static TipoEstrategia MapToEntity(TipoAlgoritmoDto dtoType)
