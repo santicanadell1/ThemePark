@@ -22,4 +22,14 @@ public class VisitTests
         Assert.IsTrue(visit.IsActive);
         Assert.AreNotEqual(Guid.Empty, visit.Id);
     }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenUserIdIsEmpty()
+    {
+        var userId = Guid.Empty;
+        var attractionName = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+
+        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+    }
 }
