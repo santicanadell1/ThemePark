@@ -1,0 +1,13 @@
+using ThemePark.Entities;
+
+namespace ThemePark.IDataAccess;
+
+public interface IVisitRepository
+{
+    Visit Save(Visit visit);
+    Visit Update(Visit visit);
+    Visit GetById(Guid visitId);
+    List<Visit> GetByUserId(Guid userId);
+    List<Visit> GetActiveVisitsByAttraction(string attractionName);
+    Visit? GetActiveVisitByUserAndAttraction(Guid userId, string attractionName);
+}

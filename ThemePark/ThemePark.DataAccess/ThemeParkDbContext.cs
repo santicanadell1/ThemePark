@@ -8,6 +8,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
 {
     public DbSet<SystemDateTime> SystemDateTimes { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Visit> Visits { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +34,16 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
                     v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
                         .Select(r => Enum.Parse<Rol>(r)).ToList());
             entity.Property(e => e.FechaRegistro).IsRequired();
+        });
+
+        modelBuilder.Entity<Visit>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired();
+            entity.Property(e => e.AttractionName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.EntryTime).IsRequired();
+            entity.Property(e => e.ExitTime).IsRequired(false);
+            entity.Property(e => e.IsActive).IsRequired();
         });
 
         base.OnModelCreating(modelBuilder);
