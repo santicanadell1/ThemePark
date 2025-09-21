@@ -1,13 +1,13 @@
-using ThemePark.Models.ScoringStrategy;
+using ThemePark.Entities;
 
 namespace ThemePark.IBusinessLogic;
 
 public interface IScoringStrategyService
 {
-    List<ScoringStrategyDto> GetAllStrategies();
-    ScoringStrategyDto GetByName(string name);
-    ScoringStrategyDto Create(CreateScoringStrategyDto createDto);
-    ScoringStrategyDto ToggleActive(string name);
-    ScoringStrategyDto Update(string name, UpdateScoringStrategyDto updateDto);
+    List<ScoringStrategy> GetAllStrategies();
+    ScoringStrategy GetByName(string name);
+    ScoringStrategy Create(ScoringStrategy entity);
+    ScoringStrategy ToggleActive(string name);
+    ScoringStrategy Update(string name, ScoringStrategy partialUpdate);
     void Delete(string name);
 }
