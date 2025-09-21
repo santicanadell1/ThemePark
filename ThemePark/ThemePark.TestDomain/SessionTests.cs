@@ -31,4 +31,11 @@ public class SessionTests
     {
         Assert.AreEqual(string.Empty, _session.Token);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Session_ShouldThrowException_WhenTokenIsEmpty()
+    {
+        _session.Token = string.Empty;
+    }
 }
