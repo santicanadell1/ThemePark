@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("auth")]
+[ExceptionFilter]
 public class AuthController(IAuthService authService) : ControllerBase
 {
     private readonly IAuthService _authService = authService;

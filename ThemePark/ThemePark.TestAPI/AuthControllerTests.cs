@@ -60,6 +60,9 @@ public class AuthControllerTests
             Password = "wrongpassword"
         };
 
+        _mockAuthService.Setup(x => x.Login(request))
+            .Throws(new UnauthorizedAccessException("Invalid credentials"));
+
         _controller.Login(request);
     }
 }
