@@ -32,6 +32,12 @@ public class AuthService : IAuthService
         return session;
     }
 
+    public bool ValidateToken(string token)
+    {
+        var session = _sessionRepository.GetByToken(token);
+        return session != null && session.ExpirationDate > DateTime.Now;
+    }
+
     private string GenerateToken()
     {
         return Guid.NewGuid().ToString();
