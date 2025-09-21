@@ -1,0 +1,25 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using ThemePark.Entities;
+
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class VisitTests
+{
+    [TestMethod]
+    public void Constructor_ShouldCreateVisit_WhenValidParametersProvided()
+    {
+        var userId = Guid.NewGuid();
+        var attractionName = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+
+        var visit = new Visit(userId, attractionName, entryTime);
+
+        Assert.AreEqual(userId, visit.UserId);
+        Assert.AreEqual(attractionName, visit.AttractionName);
+        Assert.AreEqual(entryTime, visit.EntryTime);
+        Assert.IsNull(visit.ExitTime);
+        Assert.IsTrue(visit.IsActive);
+        Assert.AreNotEqual(Guid.Empty, visit.Id);
+    }
+}
