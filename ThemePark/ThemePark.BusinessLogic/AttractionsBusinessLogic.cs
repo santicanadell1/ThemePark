@@ -50,6 +50,11 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new InvalidOperationException("La atracción está fuera de servicio");
         }
 
+        if (attraction.AforoActual >= attraction.CapacidadMaxima)
+        {
+            throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
+        }
+
         var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
         var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
