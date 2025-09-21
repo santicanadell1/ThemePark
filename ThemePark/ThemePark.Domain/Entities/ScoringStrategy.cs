@@ -13,7 +13,7 @@ public class ScoringStrategy
         get => _name;
         set
         {
-            if (value == string.Empty)
+            if(value == string.Empty)
             {
                 throw new ArgumentException();
             }
@@ -29,7 +29,7 @@ public class ScoringStrategy
         get => _description;
         set
         {
-            if (value == string.Empty)
+            if(value == string.Empty)
             {
                 throw new ArgumentException();
             }
@@ -45,7 +45,7 @@ public class ScoringStrategy
         get => _configuration;
         set
         {
-            if (value == string.Empty)
+            if(value == string.Empty)
             {
                 throw new ArgumentException();
             }

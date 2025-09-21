@@ -35,7 +35,7 @@ public sealed class AuthorizationFilterAttribute(params Rol[] requiredRoles)
 
         if(requiredRoles.Length > 0)
         {
-            var userLoggedMapped = (User)userLogged;
+            var userLoggedMapped = (User)userLogged!;
             var userHasRequiredRole = requiredRoles.Contains(userLoggedMapped.Rol);
 
             if(!userHasRequiredRole)
