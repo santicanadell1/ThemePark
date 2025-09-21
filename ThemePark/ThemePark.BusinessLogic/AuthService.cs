@@ -18,6 +18,10 @@ public class AuthService : IAuthService
     public Session Login(string email, string password)
     {
         var user = _userRepository.GetByEmailAndPassword(email, password);
+        if (user == null)
+        {
+            throw new InvalidOperationException("Credenciales inválidas");
+        }
 
         var session = new Session
         {
