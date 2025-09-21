@@ -42,4 +42,14 @@ public class VisitTests
 
         Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
     }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenAttractionNameIsEmpty()
+    {
+        var userId = Guid.NewGuid();
+        var attractionName = string.Empty;
+        var entryTime = DateTime.Now;
+
+        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+    }
 }
