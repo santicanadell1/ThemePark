@@ -1,4 +1,3 @@
-using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.Models.Enums;
 
@@ -12,17 +11,17 @@ public class UpdateScoringStrategyDto
 
     public void ToEntity(Entities.ScoringStrategy entity)
     {
-        if (Description != null)
+        if(Description != null)
         {
             entity.Description = Description;
         }
 
-        if (Algorithm != null)
+        if(Algorithm != null)
         {
             entity.Type = MapToEntity(Algorithm.Value);
         }
 
-        if (Configuration != null)
+        if(Configuration != null)
         {
             entity.Configuration = Configuration;
         }

@@ -1,4 +1,3 @@
-using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.Models.Enums;
 
@@ -24,6 +23,11 @@ public class ScoringStrategyDto
             Algorithm = MapToDto(entity.Type),
             Configuration = entity.Configuration
         };
+    }
+
+    public static List<ScoringStrategyDto> FromEntities(List<Entities.ScoringStrategy> entities)
+    {
+        return entities.Select(FromEntity).ToList();
     }
 
     public Entities.ScoringStrategy ToEntity()
