@@ -98,4 +98,14 @@ public class AuthServiceTests
 
         _authService.Login(emptyEmail, password);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Login_ShouldThrowException_WhenPasswordIsEmpty()
+    {
+        string email = "test@example.com";
+        string emptyPassword = string.Empty;
+
+        _authService.Login(email, emptyPassword);
+    }
 }

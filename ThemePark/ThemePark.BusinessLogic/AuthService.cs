@@ -17,10 +17,7 @@ public class AuthService : IAuthService
 
     public Session Login(string email, string password)
     {
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("El email no puede estar vacío", nameof(email));
-        }
+        ValidateLoginParameters(email, password);
 
         var user = _userRepository.GetByEmailAndPassword(email, password);
         if (user == null)
@@ -45,6 +42,14 @@ public class AuthService : IAuthService
     {
         var session = _sessionRepository.GetByToken(token);
         return session != null && session.ExpirationDate > DateTime.Now;
+    }
+
+    private void ValidateLoginParameters(string email, string password)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException("El email no puede estar vacío o nulo", nameof(email));
+        }
     }
 
     private string GenerateToken()
