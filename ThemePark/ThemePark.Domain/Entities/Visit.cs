@@ -11,6 +11,11 @@ public class Visit
 
     public Visit(Guid userId, string attractionName, DateTime entryTime)
     {
+        if(userId == Guid.Empty)
+        {
+            throw new ArgumentException("UserId no puede ser vacío", nameof(userId));
+        }
+
         Id = Guid.NewGuid();
         UserId = userId;
         AttractionName = attractionName;
