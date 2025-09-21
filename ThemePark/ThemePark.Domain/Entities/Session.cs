@@ -19,4 +19,6 @@ public class Session
     }
 
     public DateTime ExpirationDate { get; set; }
+
+    public DateTime CreatedAt { get; set; }
 }
