@@ -327,4 +327,39 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
     }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenAttractionIsAtMaxCapacity()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new RegisterVisitByNFCRequest
+        {
+            CodigoIdentificacion = "ID123456"
+        };
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 10, 2, "Emocionante montaña rusa", DateTime.Now);
+        attraction.IncrementarAforo();
+        attraction.IncrementarAforo();
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
+
+        Assert.AreEqual("La atracción ha alcanzado su capacidad máxima", exception.Message);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
+    }
 }
