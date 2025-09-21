@@ -8,6 +8,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
 {
     public DbSet<SystemDateTime> SystemDateTimes { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Visit> Visits { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
