@@ -12,6 +12,8 @@ public class AttractionsBusinessLogicTests
 {
     private Mock<IAttractionRepository> _mockAttractionRepository = null!;
     private Mock<IDateTimeRepository> _mockDateTimeRepository = null!;
+    private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<IVisitRepository> _mockVisitRepository = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
 
     [TestInitialize]
@@ -19,7 +21,9 @@ public class AttractionsBusinessLogicTests
     {
         _mockAttractionRepository = new Mock<IAttractionRepository>(MockBehavior.Strict);
         _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
-        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object);
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
+        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object);
     }
 
     [TestMethod]
