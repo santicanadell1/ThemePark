@@ -18,7 +18,33 @@ public class Session
         }
     }
 
-    public DateTime ExpirationDate { get; set; }
+    private DateTime _expirationDate;
+    public DateTime ExpirationDate
+    {
+        get => _expirationDate;
+        set
+        {
+            ValidateDateIntegrity(_createdAt, value);
+            _expirationDate = value;
+        }
+    }
 
-    public DateTime CreatedAt { get; set; }
+    private DateTime _createdAt;
+    public DateTime CreatedAt
+    {
+        get => _createdAt;
+        set
+        {
+            ValidateDateIntegrity(value, _expirationDate);
+            _createdAt = value;
+        }
+    }
+
+    private void ValidateDateIntegrity(DateTime createdAt, DateTime expirationDate)
+    {
+        if (createdAt != DateTime.MinValue && expirationDate != DateTime.MinValue && createdAt > expirationDate)
+        {
+            throw new ArgumentException("La fecha de creación no puede ser posterior a la fecha de expiración");
+        }
+    }
 }

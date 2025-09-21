@@ -61,4 +61,10 @@ public class SessionTests
         _session.ExpirationDate = pastDate;
         _session.CreatedAt = futureDate;
     }
+
+    [TestMethod]
+    public void Session_ShouldInitializeWithEmptyId()
+    {
+        Assert.AreEqual(Guid.Empty, _session.Id);
+    }
 }
