@@ -16,6 +16,11 @@ public class Visit
             throw new ArgumentException("UserId no puede ser vacío", nameof(userId));
         }
 
+        if(string.IsNullOrWhiteSpace(attractionName))
+        {
+            throw new ArgumentException("AttractionName no puede ser vacío", nameof(attractionName));
+        }
+
         Id = Guid.NewGuid();
         UserId = userId;
         AttractionName = attractionName;
