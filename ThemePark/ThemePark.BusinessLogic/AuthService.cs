@@ -40,6 +40,11 @@ public class AuthService : IAuthService
 
     public bool ValidateToken(string token)
     {
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return false;
+        }
+
         var session = _sessionRepository.GetByToken(token);
         return session != null && session.ExpirationDate > DateTime.Now;
     }
