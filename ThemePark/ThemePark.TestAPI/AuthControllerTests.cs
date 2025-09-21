@@ -4,7 +4,7 @@ using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
 
-namespace ThemePark.TestAPI.Controllers;
+namespace ThemePark.TestAPI;
 
 [TestClass]
 public class AuthControllerTests
