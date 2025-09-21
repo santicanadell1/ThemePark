@@ -36,6 +36,16 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
+        modelBuilder.Entity<Visit>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired();
+            entity.Property(e => e.AttractionName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.EntryTime).IsRequired();
+            entity.Property(e => e.ExitTime).IsRequired(false);
+            entity.Property(e => e.IsActive).IsRequired();
+        });
+
         base.OnModelCreating(modelBuilder);
     }
 }

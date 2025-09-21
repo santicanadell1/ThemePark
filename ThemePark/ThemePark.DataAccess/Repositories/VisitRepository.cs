@@ -28,6 +28,7 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
         {
             throw new ArgumentException($"Visit con ID {visitId} no encontrada", nameof(visitId));
         }
+
         return visit;
     }
 
