@@ -2,6 +2,7 @@ namespace ThemePark.Entities;
 
 public class Session
 {
+    public Guid Id { get; set; }
     public Guid UserId { get; set; }
     private string _token = string.Empty;
     public string Token
