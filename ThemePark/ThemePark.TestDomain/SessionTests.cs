@@ -50,4 +50,15 @@ public class SessionTests
     {
         Assert.AreEqual(DateTime.MinValue, _session.CreatedAt);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Session_ShouldThrowException_WhenCreatedAtIsAfterExpirationDate()
+    {
+        var futureDate = DateTime.Now.AddDays(1);
+        var pastDate = DateTime.Now;
+
+        _session.ExpirationDate = pastDate;
+        _session.CreatedAt = futureDate;
+    }
 }
