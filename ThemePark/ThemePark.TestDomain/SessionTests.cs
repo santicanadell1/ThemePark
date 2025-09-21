@@ -25,4 +25,10 @@ public class SessionTests
         _session.UserId = Guid.NewGuid();
         Assert.AreNotEqual(Guid.Empty, _session.UserId);
     }
+
+    [TestMethod]
+    public void Session_ShouldInitializeWithEmptyToken()
+    {
+        Assert.AreEqual(string.Empty, _session.Token);
+    }
 }
