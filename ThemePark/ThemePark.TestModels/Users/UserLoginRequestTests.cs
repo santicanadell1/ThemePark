@@ -24,4 +24,10 @@ public class UserLoginRequestTests
     {
         Assert.AreEqual(string.Empty, _request.Email);
     }
+
+    [TestMethod]
+    public void UserLoginRequest_ShouldInitializeWithEmptyPassword()
+    {
+        Assert.AreEqual(string.Empty, _request.Password);
+    }
 }
