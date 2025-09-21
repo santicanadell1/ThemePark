@@ -38,4 +38,10 @@ public class SessionTests
     {
         _session.Token = string.Empty;
     }
+
+    [TestMethod]
+    public void Session_ShouldInitializeWithDefaultExpirationDate()
+    {
+        Assert.AreEqual(DateTime.MinValue, _session.ExpirationDate);
+    }
 }
