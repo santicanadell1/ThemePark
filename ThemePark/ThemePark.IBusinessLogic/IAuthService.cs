@@ -4,6 +4,6 @@ namespace ThemePark.IBusinessLogic;
 
 public interface IAuthService
 {
-    Session Login(string email, string password);
+    (Session Session, User User) Login(string email, string password);
     bool ValidateToken(string token);
 }

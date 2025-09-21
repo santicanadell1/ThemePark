@@ -48,12 +48,14 @@ public class AuthServiceTests
                           .Returns(_testUser);
         _mockSessionRepository.Setup(r => r.Add(It.IsAny<Session>()));
 
-        var result = _authService.Login(email, password);
+        var (session, user) = _authService.Login(email, password);
 
-        Assert.IsNotNull(result);
-        Assert.IsNotNull(result.Token);
-        Assert.AreNotEqual(string.Empty, result.Token);
-        Assert.AreEqual(_testUser.Id, result.UserId);
+        Assert.IsNotNull(session);
+        Assert.IsNotNull(session.Token);
+        Assert.AreNotEqual(string.Empty, session.Token);
+        Assert.AreEqual(_testUser.Id, session.UserId);
+        Assert.IsNotNull(user);
+        Assert.AreEqual(_testUser.Id, user.Id);
     }
 
     [TestMethod]

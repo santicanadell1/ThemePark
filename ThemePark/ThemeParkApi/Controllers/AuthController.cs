@@ -15,7 +15,6 @@ public class AuthController(IAuthService authService) : ControllerBase
     [HttpPost("login")]
     public IActionResult Login([FromBody] UserLoginRequest request)
     {
-        var response = _authService.Login(request);
-        return Ok(response);
+        return Ok(UserLoginResponse.FromEntity(_authService.Login(request.Email, request.Password)));
     }
 }

@@ -15,7 +15,7 @@ public class AuthService : IAuthService
         _sessionRepository = sessionRepository;
     }
 
-    public Session Login(string email, string password)
+    public (Session Session, User User) Login(string email, string password)
     {
         ValidateLoginParameters(email, password);
 
@@ -35,7 +35,7 @@ public class AuthService : IAuthService
         };
 
         _sessionRepository.Add(session);
-        return session;
+        return (session, user);
     }
 
     public bool ValidateToken(string token)
