@@ -17,6 +17,11 @@ public class AuthService : IAuthService
 
     public Session Login(string email, string password)
     {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            throw new ArgumentException("El email no puede estar vacío", nameof(email));
+        }
+
         var user = _userRepository.GetByEmailAndPassword(email, password);
         if (user == null)
         {
