@@ -41,8 +41,8 @@ public class AuthServiceTests
     [TestMethod]
     public void Login_ShouldReturnSession_WhenCredentialsAreValid()
     {
-        string email = "test@example.com";
-        string password = "password123";
+        var email = "test@example.com";
+        var password = "password123";
 
         _mockUserRepository.Setup(r => r.GetByEmailAndPassword(email, password))
                           .Returns(_testUser);
@@ -61,7 +61,7 @@ public class AuthServiceTests
     [TestMethod]
     public void ValidateToken_ShouldReturnTrue_WhenTokenIsValid()
     {
-        string validToken = "valid-token-123";
+        var validToken = "valid-token-123";
         var session = new Session
         {
             Id = Guid.NewGuid(),
@@ -82,8 +82,8 @@ public class AuthServiceTests
     [ExpectedException(typeof(InvalidOperationException))]
     public void Login_ShouldThrowException_WhenCredentialsAreInvalid()
     {
-        string email = "invalid@example.com";
-        string password = "wrongpassword";
+        var email = "invalid@example.com";
+        var password = "wrongpassword";
 
         _mockUserRepository.Setup(r => r.GetByEmailAndPassword(email, password))
                           .Returns((User?)null);
@@ -95,8 +95,8 @@ public class AuthServiceTests
     [ExpectedException(typeof(ArgumentException))]
     public void Login_ShouldThrowException_WhenEmailIsEmpty()
     {
-        string emptyEmail = string.Empty;
-        string password = "password123";
+        var emptyEmail = string.Empty;
+        var password = "password123";
 
         _authService.Login(emptyEmail, password);
     }
@@ -105,8 +105,8 @@ public class AuthServiceTests
     [ExpectedException(typeof(ArgumentException))]
     public void Login_ShouldThrowException_WhenPasswordIsEmpty()
     {
-        string email = "test@example.com";
-        string emptyPassword = string.Empty;
+        var email = "test@example.com";
+        var emptyPassword = string.Empty;
 
         _authService.Login(email, emptyPassword);
     }
@@ -114,10 +114,33 @@ public class AuthServiceTests
     [TestMethod]
     public void ValidateToken_ShouldReturnFalse_WhenTokenIsEmpty()
     {
-        string emptyToken = string.Empty;
+        var emptyToken = string.Empty;
 
         var result = _authService.ValidateToken(emptyToken);
 
         Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void GetUserByToken_ShouldReturnUser_WhenTokenIsValid()
+    {
+        var validToken = "valid-token-123";
+        var session = new Session
+        {
+            Id = Guid.NewGuid(),
+            UserId = _testUser.Id,
+            Token = validToken,
+            ExpirationDate = DateTime.Now.AddHours(1)
+        };
+
+        _mockSessionRepository.Setup(r => r.GetByToken(validToken))
+                            .Returns(session);
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+
+        var result = _authService.GetUserByToken(validToken);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
