@@ -362,4 +362,39 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
     }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenUserIsTooYoung()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new RegisterVisitByNFCRequest
+        {
+            CodigoIdentificacion = "ID123456"
+        };
+        var userId = Guid.NewGuid();
+        var entryTime = new DateTime(2025, 9, 21, 14, 30, 0);
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(2020, 1, 1), // Menor de edad (5 años)
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
+
+        Assert.AreEqual("Edad mínima requerida: 12 años", exception.Message);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
+    }
 }
