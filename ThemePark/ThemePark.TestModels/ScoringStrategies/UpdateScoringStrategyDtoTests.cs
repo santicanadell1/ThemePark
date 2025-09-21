@@ -36,10 +36,10 @@ public class UpdateScoringStrategyDtoTests
 
         updateDto.ToEntity(_existingEntity);
 
-        Assert.AreEqual("Original Strategy", _existingEntity.Name); // No cambió
-        Assert.AreEqual("Nueva descripción", _existingEntity.Description); // Cambió
-        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _existingEntity.Type); // Cambió
-        Assert.AreEqual("{\"new\": \"config\"}", _existingEntity.Configuration); // Cambió
-        Assert.AreEqual(true, _existingEntity.Active); // No cambió
+        Assert.AreEqual("Original Strategy", _existingEntity.Name);
+        Assert.AreEqual("Nueva descripción", _existingEntity.Description);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _existingEntity.Type);
+        Assert.AreEqual("{\"new\": \"config\"}", _existingEntity.Configuration);
+        Assert.AreEqual(true, _existingEntity.Active);
     }
 }

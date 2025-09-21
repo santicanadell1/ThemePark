@@ -59,4 +59,28 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, entity.Type);
         Assert.AreEqual(dto.Configuration, entity.Configuration);
     }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldConvertListFromEntities()
+    {
+        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Description 1", "{\"config1\": \"value1\"}");
+        entity1.Id = Guid.NewGuid();
+        entity1.Active = true;
+
+        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Description 2", "{\"config2\": \"value2\"}");
+        entity2.Id = Guid.NewGuid();
+        entity2.Active = false;
+
+        var entities = new List<ScoringStrategy> { entity1, entity2 };
+
+        var dtos = ScoringStrategyDto.FromEntities(entities);
+
+        Assert.AreEqual(2, dtos.Count);
+        Assert.AreEqual(entity1.Id, dtos[0].Id);
+        Assert.AreEqual(entity1.Name, dtos[0].Name);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dtos[0].Algorithm);
+        Assert.AreEqual(entity2.Id, dtos[1].Id);
+        Assert.AreEqual(entity2.Name, dtos[1].Name);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dtos[1].Algorithm);
+    }
 }
