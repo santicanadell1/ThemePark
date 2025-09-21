@@ -17,10 +17,13 @@ builder.Services.AddDbContext<ThemeParkDbContext>(options =>
 
 builder.Services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Data Access
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+// builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
 var app = builder.Build();
 

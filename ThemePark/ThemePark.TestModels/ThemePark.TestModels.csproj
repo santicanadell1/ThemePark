@@ -24,4 +24,8 @@
         <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="ScoringStrategies\" />
+    </ItemGroup>
+
 </Project>

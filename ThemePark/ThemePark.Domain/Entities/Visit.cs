@@ -1,0 +1,37 @@
+namespace ThemePark.Entities;
+
+public class Visit
+{
+    public Guid Id { get; private set; }
+    public Guid UserId { get; private set; }
+    public string AttractionName { get; private set; }
+    public DateTime EntryTime { get; private set; }
+    public DateTime? ExitTime { get; private set; }
+    public bool IsActive { get; private set; }
+
+    public Visit(Guid userId, string attractionName, DateTime entryTime)
+    {
+        if(userId == Guid.Empty)
+        {
+            throw new ArgumentException("UserId no puede ser vacío", nameof(userId));
+        }
+
+        if(string.IsNullOrWhiteSpace(attractionName))
+        {
+            throw new ArgumentException("AttractionName no puede ser vacío", nameof(attractionName));
+        }
+
+        Id = Guid.NewGuid();
+        UserId = userId;
+        AttractionName = attractionName;
+        EntryTime = entryTime;
+        ExitTime = null;
+        IsActive = true;
+    }
+
+    public void MarkExit(DateTime exitTime)
+    {
+        ExitTime = exitTime;
+        IsActive = false;
+    }
+}

@@ -1,0 +1,125 @@
+using Microsoft.EntityFrameworkCore;
+using ThemePark.DataAccess;
+using ThemePark.DataAccess.Repositories;
+using ThemePark.Entities;
+
+namespace ThemePark.TestDataAccess;
+
+[TestClass]
+public class VisitRepositoryTests
+{
+    private ThemeParkDbContext _context = null!;
+    private VisitRepository _repository = null!;
+    private Visit _testVisit = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        var options = new DbContextOptionsBuilder<ThemeParkDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        _context = new ThemeParkDbContext(options);
+        _repository = new VisitRepository(_context);
+
+        _testVisit = new Visit(Guid.NewGuid(), "Montaña Rusa", DateTime.Now);
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _context.Dispose();
+        _context = null!;
+        _repository = null!;
+        _testVisit = null!;
+    }
+
+    [TestMethod]
+    public void Save_ShouldReturnVisit_WhenValidVisitProvided()
+    {
+        var result = _repository.Save(_testVisit);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testVisit.Id, result.Id);
+        Assert.AreEqual(_testVisit.UserId, result.UserId);
+        Assert.AreEqual(_testVisit.AttractionName, result.AttractionName);
+        Assert.AreEqual(_testVisit.EntryTime, result.EntryTime);
+        Assert.IsTrue(result.IsActive);
+    }
+
+    [TestMethod]
+    public void GetById_ShouldReturnVisit_WhenVisitExists()
+    {
+        _repository.Save(_testVisit);
+
+        var result = _repository.GetById(_testVisit.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testVisit.Id, result.Id);
+        Assert.AreEqual(_testVisit.UserId, result.UserId);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetById_ShouldThrowException_WhenVisitNotFound()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        _repository.GetById(nonExistentId);
+    }
+
+    [TestMethod]
+    public void Update_ShouldReturnUpdatedVisit_WhenValidVisitProvided()
+    {
+        _repository.Save(_testVisit);
+        var exitTime = DateTime.Now.AddHours(1);
+        _testVisit.MarkExit(exitTime);
+
+        var result = _repository.Update(_testVisit);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testVisit.Id, result.Id);
+        Assert.AreEqual(exitTime, result.ExitTime);
+        Assert.IsFalse(result.IsActive);
+    }
+
+    [TestMethod]
+    public void GetByUserId_ShouldReturnVisits_WhenUserHasVisits()
+    {
+        var visit2 = new Visit(_testVisit.UserId, "Rueda de la Fortuna", DateTime.Now.AddMinutes(30));
+        _repository.Save(_testVisit);
+        _repository.Save(visit2);
+
+        var result = _repository.GetByUserId(_testVisit.UserId);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Montaña Rusa"));
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Rueda de la Fortuna"));
+    }
+
+    [TestMethod]
+    public void GetActiveVisitsByAttraction_ShouldReturnActiveVisits_WhenAttractionHasActiveVisits()
+    {
+        var visit2 = new Visit(Guid.NewGuid(), "Montaña Rusa", DateTime.Now.AddMinutes(15));
+        _repository.Save(_testVisit);
+        _repository.Save(visit2);
+
+        var result = _repository.GetActiveVisitsByAttraction("Montaña Rusa");
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.All(v => v.IsActive));
+        Assert.IsTrue(result.All(v => v.AttractionName == "Montaña Rusa"));
+    }
+
+    [TestMethod]
+    public void GetActiveVisitByUserAndAttraction_ShouldReturnVisit_WhenActiveVisitExists()
+    {
+        _repository.Save(_testVisit);
+
+        var result = _repository.GetActiveVisitByUserAndAttraction(_testVisit.UserId, "Montaña Rusa");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testVisit.Id, result.Id);
+        Assert.IsTrue(result.IsActive);
+    }
+}
