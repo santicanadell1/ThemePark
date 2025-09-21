@@ -28,4 +28,10 @@ public class Visit
         ExitTime = null;
         IsActive = true;
     }
+
+    public void MarkExit(DateTime exitTime)
+    {
+        ExitTime = exitTime;
+        IsActive = false;
+    }
 }
