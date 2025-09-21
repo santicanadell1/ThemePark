@@ -10,8 +10,13 @@ public class Session
         set
         {
             if (string.IsNullOrEmpty(value))
+            {
                 throw new ArgumentException("El token no puede estar vacío o nulo");
+            }
+
             _token = value;
         }
     }
+
+    public DateTime ExpirationDate { get; set; }
 }
