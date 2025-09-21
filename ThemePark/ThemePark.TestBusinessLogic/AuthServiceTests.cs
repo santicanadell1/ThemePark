@@ -55,4 +55,24 @@ public class AuthServiceTests
         Assert.AreNotEqual(string.Empty, result.Token);
         Assert.AreEqual(_testUser.Id, result.UserId);
     }
+
+    [TestMethod]
+    public void ValidateToken_ShouldReturnTrue_WhenTokenIsValid()
+    {
+        string validToken = "valid-token-123";
+        var session = new Session
+        {
+            Id = Guid.NewGuid(),
+            UserId = _testUser.Id,
+            Token = validToken,
+            ExpirationDate = DateTime.Now.AddHours(1)
+        };
+
+        _mockSessionRepository.Setup(r => r.GetByToken(validToken))
+                            .Returns(session);
+
+        var result = _authService.ValidateToken(validToken);
+
+        Assert.IsTrue(result);
+    }
 }
