@@ -1,0 +1,9 @@
+namespace ThemePark.Models.ScoringStrategy;
+
+public class CreateScoringStrategyDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Algorithm { get; set; } = string.Empty;
+    public string Configuration { get; set; } = string.Empty;
+}

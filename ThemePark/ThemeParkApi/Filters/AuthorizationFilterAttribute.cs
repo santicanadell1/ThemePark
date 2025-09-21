@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using ThemePark.Entities;
 
 namespace ThemeParkApi.Filters;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public sealed class AuthorizationFilterAttribute(string? permission = null)
+public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
     : Attribute,
     IAuthorizationFilter
 {
@@ -15,7 +16,7 @@ public sealed class AuthorizationFilterAttribute(string? permission = null)
             return;
         }
 
-        var userLogged = context.HttpContext.Items["UserLogged"];
+        var userLogged = context.HttpContext.Items["User"];
 
         var userIsNotIdentified = userLogged == null;
         if(userIsNotIdentified)
@@ -31,24 +32,24 @@ public sealed class AuthorizationFilterAttribute(string? permission = null)
             return;
         }
 
-        // TODO: Implement permission checking when User domain entity is available
-        // var userLoggedMapped = (User)userLogged;
-        // var requiredPermission = BuildPermission(context);
-        // var hasNotPermission = !userLoggedMapped.HasPermission(requiredPermission);
-        //
-        // if (hasNotPermission)
-        // {
-        //     context.Result = new ObjectResult(new
-        //     {
-        //         InnerCode = "Forbidden",
-        //         Message = $"Missing permission {requiredPermission}"
-        //     })
-        //     {
-        //         StatusCode = StatusCodes.Status403Forbidden
-        //     };
-        // }
+        if(requiredRoles.Length > 0)
+        {
+            var userLoggedMapped = (User)userLogged;
+            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Any(userRole => userRole.ToString() == role));
 
-        // Temporary: Use permission parameter to avoid warning
-        _ = permission;
+            if(!userHasRequiredRole)
+            {
+                var requiredRolesText = string.Join(", ", requiredRoles.Select(r => r.ToString()));
+                var currentRolesText = string.Join(", ", userLoggedMapped.Roles.Select(r => r.ToString()));
+                context.Result = new ObjectResult(new
+                {
+                    InnerCode = "Forbidden",
+                    Message = $"Missing required role. Required: {requiredRolesText}, Current: {currentRolesText}"
+                })
+                {
+                    StatusCode = StatusCodes.Status403Forbidden
+                };
+            }
+        }
     }
 }

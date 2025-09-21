@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
 
@@ -7,6 +8,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
 {
     public DbSet<SystemDateTime> SystemDateTimes { get; set; }
     public DbSet<Attraction> Attractions { get; set; }
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +30,24 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.FechaCreacion).IsRequired();
             entity.Property(e => e.FechaModificacion).IsRequired(false);
             entity.Property(e => e.TieneIncidenciaActiva).IsRequired();
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Nombre).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Apellido).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+            entity.HasIndex(e => e.Email).IsUnique();
+            entity.Property(e => e.Contraseña).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.FechaNacimiento).IsRequired();
+            entity.Property(e => e.NivelMembresia).IsRequired();
+            entity.Property(e => e.Roles)
+                .HasConversion(
+                    v => string.Join(",", v.Select(r => r.ToString())),
+                    v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
+                        .Select(r => Enum.Parse<Rol>(r)).ToList());
+            entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
         base.OnModelCreating(modelBuilder);

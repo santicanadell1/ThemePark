@@ -1,0 +1,188 @@
+using Moq;
+using ThemePark.BusinessLogic;
+using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestBusinessLogic;
+
+[TestClass]
+public class UserServiceTests
+{
+    private Mock<IUserRepository> _mockUserRepository = null!;
+    private IUserService _userService = null!;
+    private User _testUser = null!;
+    private User _testUser2 = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _userService = new UserService(_mockUserRepository.Object);
+
+        _testUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@example.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now
+        };
+
+        _testUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "González",
+            Email = "maria@example.com",
+            Contraseña = "password456",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = DateTime.Now
+        };
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _mockUserRepository = null!;
+        _userService = null!;
+        _testUser = null!;
+        _testUser2 = null!;
+    }
+
+    [TestMethod]
+    public void UserService_Register_ShouldReturnUserWithValidId()
+    {
+        _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(false);
+        _mockUserRepository.Setup(r => r.Add(_testUser)).Returns(_testUser);
+
+        var result = _userService.Register(_testUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        _mockUserRepository.Verify(r => r.Add(_testUser), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_Register_ShouldThrowArgumentException_WhenEmailAlreadyExists()
+    {
+        _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(true);
+
+        _userService.Register(_testUser);
+    }
+
+    [TestMethod]
+    public void UserService_UpdateProfile_ShouldReturnUpdatedUser()
+    {
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Carlos",
+            Apellido = "González",
+            Email = _testUser.Email,
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            FechaRegistro = _testUser.FechaRegistro
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(updatedUser.Id)).Returns(updatedUser);
+        _mockUserRepository.Setup(r => r.Update(updatedUser)).Returns(updatedUser);
+
+        var result = _userService.UpdateProfile(updatedUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(updatedUser.Nombre, result.Nombre);
+        Assert.AreEqual(updatedUser.Apellido, result.Apellido);
+        _mockUserRepository.Verify(r => r.Update(updatedUser), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_UpdateProfile_ShouldThrowArgumentException_WhenUserNotExists()
+    {
+        var nonExistentUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "NoExiste",
+            Apellido = "Usuario",
+            Email = "noexiste@example.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id))
+                          .Throws(new ArgumentException($"Usuario con ID {nonExistentUser.Id} no encontrado", nameof(nonExistentUser.Id)));
+
+        _userService.UpdateProfile(nonExistentUser);
+    }
+
+    [TestMethod]
+    public void UserService_GetAllUsers_ShouldReturnListOfUsers()
+    {
+        var userList = new List<User> { _testUser, _testUser2 };
+        _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
+
+        var result = _userService.GetAllUsers();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(_testUser.Id, result[0].Id);
+        Assert.AreEqual(_testUser2.Id, result[1].Id);
+        _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    public void UserService_GetUserById_ShouldReturnUser()
+    {
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+
+        var result = _userService.GetUserById(_testUser.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void UserService_GetUserById_ShouldThrowArgumentException_WhenUserNotExists()
+    {
+        var nonExistentId = Guid.NewGuid();
+        _mockUserRepository.Setup(r => r.GetById(nonExistentId))
+                          .Throws(new ArgumentException($"Usuario con ID {nonExistentId} no encontrado", nameof(nonExistentId)));
+
+        _userService.GetUserById(nonExistentId);
+    }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldCallRepositoryUpdateAdmin_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [Enums.Rol.AdministradorParque, Enums.Rol.OperadorAtraccion],
+            NivelMembresia = Enums.NivelMembresia.VIP
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(privilegeUser.Id, result.Id);
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.AreEqual(Enums.NivelMembresia.VIP, result.NivelMembresia);
+
+        _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
+    }
+}

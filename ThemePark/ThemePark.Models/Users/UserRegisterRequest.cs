@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+
 namespace ThemePark.Models.Users;
 
 public class UserRegisterRequest
@@ -7,4 +9,18 @@ public class UserRegisterRequest
     public string Email { get; set; } = string.Empty;
     public string Contraseña { get; set; } = string.Empty;
     public string FechaNacimiento { get; set; } = string.Empty;
+
+    public User ToEntity()
+    {
+        return new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = Nombre,
+            Apellido = Apellido,
+            Email = Email,
+            Contraseña = Contraseña,
+            FechaNacimiento = System.DateTime.Parse(FechaNacimiento),
+            FechaRegistro = System.DateTime.Now
+        };
+    }
 }

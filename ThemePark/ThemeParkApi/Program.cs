@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.BusinessLogic;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Repositories;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -15,9 +16,11 @@ builder.Services.AddDbContext<ThemeParkDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Data Access
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 var app = builder.Build();
 

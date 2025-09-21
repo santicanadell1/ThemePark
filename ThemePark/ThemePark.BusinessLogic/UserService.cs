@@ -1,0 +1,44 @@
+using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.BusinessLogic;
+
+public class UserService(IUserRepository userRepository) : IUserService
+{
+    private readonly IUserRepository _userRepository = userRepository;
+
+    public User Register(User user)
+    {
+        if(_userRepository.ExistsByEmail(user.Email))
+        {
+            throw new ArgumentException($"Ya existe un usuario registrado con el email: {user.Email}", nameof(user.Email));
+        }
+
+        return _userRepository.Add(user);
+    }
+
+    public User UpdateProfile(User user)
+    {
+        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
+
+        return _userRepository.Update(user);
+    }
+
+    public List<User> GetAllUsers()
+    {
+        return _userRepository.GetAll();
+    }
+
+    public User GetUserById(Guid id)
+    {
+        return _userRepository.GetById(id); // Repository ya lanza excepción si no existe
+    }
+
+    public User UpdateUserPrivileges(User user)
+    {
+        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
+
+        return _userRepository.UpdateAdmin(user);
+    }
+}

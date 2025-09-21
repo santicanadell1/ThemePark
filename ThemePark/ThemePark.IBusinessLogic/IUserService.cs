@@ -1,9 +1,12 @@
+using ThemePark.Entities;
+
 namespace ThemePark.IBusinessLogic;
 
 public interface IUserService
 {
-    object Register(object request);
-    object UpdateProfile(object request);
-    object GetAllUsers();
-    object GetUserById(object id);
+    User Register(User user);
+    User UpdateProfile(User user);
+    User UpdateUserPrivileges(User user);
+    List<User> GetAllUsers();
+    User GetUserById(Guid id);
 }
