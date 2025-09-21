@@ -1,6 +1,6 @@
 using ThemePark.Entities;
 
-namespace ThemePark.TestDomain.Entities;
+namespace ThemePark.TestDomain;
 
 [TestClass]
 public class SessionTests

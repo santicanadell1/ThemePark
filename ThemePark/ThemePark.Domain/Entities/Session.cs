@@ -10,7 +10,7 @@ public class Session
         get => _token;
         set
         {
-            if (string.IsNullOrEmpty(value))
+            if(string.IsNullOrEmpty(value))
             {
                 throw new ArgumentException("El token no puede estar vacío o nulo");
             }
@@ -43,7 +43,7 @@ public class Session
 
     private void ValidateDateIntegrity(DateTime createdAt, DateTime expirationDate)
     {
-        if (createdAt != DateTime.MinValue && expirationDate != DateTime.MinValue && createdAt > expirationDate)
+        if(createdAt != DateTime.MinValue && expirationDate != DateTime.MinValue && createdAt > expirationDate)
         {
             throw new ArgumentException("La fecha de creación no puede ser posterior a la fecha de expiración");
         }
