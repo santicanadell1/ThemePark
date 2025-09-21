@@ -24,7 +24,7 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
     public Visit GetById(Guid visitId)
     {
         var visit = _context.Visits.FirstOrDefault(v => v.Id == visitId);
-        if (visit == null)
+        if(visit == null)
         {
             throw new ArgumentException($"Visit con ID {visitId} no encontrada", nameof(visitId));
         }

@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using ThemePark.Entities;
 
 namespace ThemePark.TestDomain;
