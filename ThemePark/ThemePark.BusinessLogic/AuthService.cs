@@ -50,6 +50,11 @@ public class AuthService : IAuthService
         {
             throw new ArgumentException("El email no puede estar vacío o nulo", nameof(email));
         }
+
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            throw new ArgumentException("La contraseña no puede estar vacía o nula", nameof(password));
+        }
     }
 
     private string GenerateToken()
