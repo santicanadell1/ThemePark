@@ -52,4 +52,19 @@ public class VisitTests
 
         Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
     }
+
+    [TestMethod]
+    public void MarkExit_ShouldSetExitTimeAndDeactivateVisit()
+    {
+        var userId = Guid.NewGuid();
+        var attractionName = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+        var exitTime = DateTime.Now.AddHours(1);
+
+        var visit = new Visit(userId, attractionName, entryTime);
+        visit.MarkExit(exitTime);
+
+        Assert.AreEqual(exitTime, visit.ExitTime);
+        Assert.IsFalse(visit.IsActive);
+    }
 }
