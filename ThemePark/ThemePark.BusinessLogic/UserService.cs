@@ -20,11 +20,7 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User UpdateProfile(User user)
     {
-        var existingUser = _userRepository.GetById(user.Id);
-        if(existingUser == null)
-        {
-            throw new ArgumentException($"No existe un usuario con el ID: {user.Id}", nameof(user.Id));
-        }
+        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
         return _userRepository.Update(user);
     }
@@ -36,12 +32,13 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User GetUserById(Guid id)
     {
-        var user = _userRepository.GetById(id);
-        if(user == null)
-        {
-            throw new ArgumentException($"No existe un usuario con el ID: {id}", nameof(id));
-        }
+        return _userRepository.GetById(id); // Repository ya lanza excepción si no existe
+    }
 
-        return user;
+    public User UpdateUserPrivileges(User user)
+    {
+        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
+
+        return _userRepository.UpdateAdmin(user);
     }
 }

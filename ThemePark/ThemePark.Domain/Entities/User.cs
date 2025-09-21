@@ -103,6 +103,6 @@ public class User
     }
 
     public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
-    public Rol Rol { get; set; } = Rol.Visitante;
+    public List<Rol> Roles { get; set; } = [Rol.Visitante];
     public DateTime FechaRegistro { get; set; }
 }
