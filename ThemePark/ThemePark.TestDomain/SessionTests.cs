@@ -1,0 +1,28 @@
+using ThemePark.Entities;
+
+namespace ThemePark.TestDomain.Entities;
+
+[TestClass]
+public class SessionTests
+{
+    private Session _session = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _session = new Session();
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _session = null!;
+    }
+
+    [TestMethod]
+    public void Session_ShouldInitializeWithValidUserId()
+    {
+        _session.UserId = Guid.NewGuid();
+        Assert.AreNotEqual(Guid.Empty, _session.UserId);
+    }
+}
