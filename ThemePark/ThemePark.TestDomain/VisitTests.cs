@@ -32,4 +32,14 @@ public class VisitTests
 
         Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
     }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenAttractionNameIsNull()
+    {
+        var userId = Guid.NewGuid();
+        string attractionName = null!;
+        var entryTime = DateTime.Now;
+
+        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+    }
 }
