@@ -1,0 +1,58 @@
+using Moq;
+using ThemePark.BusinessLogic;
+using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestBusinessLogic;
+
+[TestClass]
+public class AuthServiceTests
+{
+    private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<ISessionRepository> _mockSessionRepository = null!;
+    private IAuthService _authService = null!;
+    private User _testUser = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _authService = new AuthService(_mockUserRepository.Object, _mockSessionRepository.Object);
+
+        _testUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Email = "test@example.com",
+            Name = "Test User"
+        };
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _mockUserRepository = null!;
+        _mockSessionRepository = null!;
+        _authService = null!;
+        _testUser = null!;
+    }
+
+    [TestMethod]
+    public void Login_ShouldReturnSession_WhenCredentialsAreValid()
+    {
+        string email = "test@example.com";
+        string password = "password123";
+
+        _mockUserRepository.Setup(r => r.GetByEmailAndPassword(email, password))
+                          .Returns(_testUser);
+        _mockSessionRepository.Setup(r => r.Add(It.IsAny<Session>()));
+
+        var result = _authService.Login(email, password);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Token);
+        Assert.AreNotEqual(string.Empty, result.Token);
+        Assert.AreEqual(_testUser.Id, result.UserId);
+    }
+}
