@@ -44,6 +44,12 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
+
+        if (attraction.TieneIncidenciaActiva)
+        {
+            throw new InvalidOperationException("La atracción está fuera de servicio");
+        }
+
         var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
         var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
