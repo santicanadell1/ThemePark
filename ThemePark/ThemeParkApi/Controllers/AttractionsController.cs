@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Filters;
@@ -29,9 +30,10 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/visits")]
-    public IActionResult RegisterVisit(string nombre, object request)
+    public IActionResult RegisterVisit(string nombre, RegisterVisitByNFCRequest request)
     {
-        var response = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+        var response = VisitResponseModel.FromVisit(
+            (Visit)_attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
         return Created(string.Empty, response);
     }
 

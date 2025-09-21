@@ -203,4 +203,18 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
     }
+
+    [TestMethod]
+    public void GetByCodigoIdentificacion_ShouldReturnUser_WhenUserExists()
+    {
+        var user = CreateValidUser();
+        user.CodigoIdentificacion = "ID123456";
+        _repository.Add(user);
+
+        var result = _repository.GetByCodigoIdentificacion("ID123456");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("ID123456", result.CodigoIdentificacion);
+        Assert.AreEqual(user.Id, result.Id);
+    }
 }
