@@ -108,4 +108,14 @@ public class AuthServiceTests
 
         _authService.Login(email, emptyPassword);
     }
+
+    [TestMethod]
+    public void ValidateToken_ShouldReturnFalse_WhenTokenIsEmpty()
+    {
+        string emptyToken = string.Empty;
+
+        var result = _authService.ValidateToken(emptyToken);
+
+        Assert.IsFalse(result);
+    }
 }
