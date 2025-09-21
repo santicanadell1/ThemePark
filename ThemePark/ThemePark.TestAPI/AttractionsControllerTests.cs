@@ -140,10 +140,9 @@ public class AttractionsControllerTests
     public void RegisterVisit_ShouldReturnCreated_WhenValidNFCRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new RegisterVisitByNFCRequest
         {
-            metodoAcceso = "NFC",
-            codigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+            CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
         var expectedResponse = new
@@ -171,10 +170,9 @@ public class AttractionsControllerTests
     public void RegisterVisit_ShouldThrowArgumentException_WhenAttractionNotFound()
     {
         var nombre = "Atraccion Inexistente";
-        var request = new
+        var request = new RegisterVisitByNFCRequest
         {
-            metodoAcceso = "NFC",
-            codigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+            CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
