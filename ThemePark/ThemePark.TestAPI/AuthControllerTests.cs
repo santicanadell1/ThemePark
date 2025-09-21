@@ -49,4 +49,17 @@ public class AuthControllerTests
         Assert.IsNotNull(okResult);
         Assert.AreEqual(expectedResponse, okResult.Value);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(UnauthorizedAccessException))]
+    public void Login_ShouldThrowUnauthorizedAccessException_WhenCredentialsAreInvalid()
+    {
+        var request = new UserLoginRequest
+        {
+            Email = "wrong@example.com",
+            Password = "wrongpassword"
+        };
+
+        _controller.Login(request);
+    }
 }
