@@ -1,8 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.Users;
 
 namespace ThemeParkApi.Filters;
 
@@ -42,9 +42,9 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
         }
 
         var token = authorizationHeader.Substring("Bearer ".Length);
-        var user = GetUserFromToken(token, context);
+        var userModel = GetUserFromToken(token, context);
 
-        if(user == null)
+        if(userModel == null)
         {
             context.Result = new ObjectResult(new
             {
@@ -57,7 +57,7 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
             return;
         }
 
-        context.HttpContext.Items["User"] = user;
+        context.HttpContext.Items["User"] = userModel;
     }
 
     private bool IsValidTokenFormat(string token)
@@ -65,9 +65,10 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
         return token.StartsWith("Bearer ");
     }
 
-    private User? GetUserFromToken(string token, AuthorizationFilterContext context)
+    private UserWithAllResponse? GetUserFromToken(string token, AuthorizationFilterContext context)
     {
         var authService = context.HttpContext.RequestServices.GetService<IAuthService>();
-        return authService?.GetUserByToken(token);
+        var user = authService?.GetUserByToken(token);
+        return user != null ? UserWithAllResponse.FromEntity(user) : null;
     }
 }

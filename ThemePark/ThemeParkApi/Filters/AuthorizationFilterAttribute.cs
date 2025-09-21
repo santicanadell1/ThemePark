@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using ThemePark.Entities;
+using ThemePark.Models.Users;
 
 namespace ThemeParkApi.Filters;
 
@@ -34,13 +34,13 @@ public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
 
         if(requiredRoles.Length > 0)
         {
-            var userLoggedMapped = (User)userLogged;
-            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Any(userRole => userRole.ToString() == role));
+            var userLoggedMapped = (UserWithAllResponse)userLogged;
+            var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Any(userRole => userRole == role));
 
             if(!userHasRequiredRole)
             {
-                var requiredRolesText = string.Join(", ", requiredRoles.Select(r => r.ToString()));
-                var currentRolesText = string.Join(", ", userLoggedMapped.Roles.Select(r => r.ToString()));
+                var requiredRolesText = string.Join(", ", requiredRoles);
+                var currentRolesText = string.Join(", ", userLoggedMapped.Roles);
                 context.Result = new ObjectResult(new
                 {
                     InnerCode = "Forbidden",
