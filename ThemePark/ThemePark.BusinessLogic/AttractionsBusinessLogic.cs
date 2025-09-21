@@ -4,10 +4,14 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository) : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository) : IAttractionsBusinessLogic
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
+#pragma warning disable CA1823
+    private readonly IUserRepository _userRepository = userRepository;
+    private readonly IVisitRepository _visitRepository = visitRepository;
+#pragma warning restore CA1823
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
