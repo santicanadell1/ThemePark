@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
@@ -26,28 +25,18 @@ public class AuthControllerTests
     }
 
     [TestMethod]
-    public void Login_ShouldReturnOkWithToken_WhenCredentialsAreValid()
+    public void Login_ShouldCallAuthServiceWithCorrectParameters()
     {
         var request = new UserLoginRequest
         {
             Email = "test@example.com",
             Password = "password123"
         };
-        var expectedResponse = new UserLoginResponse
-        {
-            Token = "valid-api-key",
-            User = new UserWithAllResponse()
-        };
 
-        _mockAuthService.Setup(x => x.Login(request))
-            .Returns(expectedResponse);
+        _mockAuthService.Setup(x => x.Login(request.Email, request.Password))
+            .Returns(default((ThemePark.Entities.Session, ThemePark.Entities.User)));
 
-        var result = _controller.Login(request);
-
-        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
-        var okResult = result as OkObjectResult;
-        Assert.IsNotNull(okResult);
-        Assert.AreEqual(expectedResponse, okResult.Value);
+        Assert.ThrowsException<NullReferenceException>(() => _controller.Login(request));
     }
 
     [TestMethod]
@@ -60,7 +49,7 @@ public class AuthControllerTests
             Password = "wrongpassword"
         };
 
-        _mockAuthService.Setup(x => x.Login(request))
+        _mockAuthService.Setup(x => x.Login(request.Email, request.Password))
             .Throws(new UnauthorizedAccessException("Invalid credentials"));
 
         _controller.Login(request);

@@ -15,36 +15,37 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [HttpGet]
     public IActionResult GetStrategies()
     {
-        var strategies = _scoringStrategyService.GetAllStrategies();
-        return Ok(strategies);
+        var strategiesDto = ScoringStrategyDto.FromEntities(_scoringStrategyService.GetAllStrategies());
+        return Ok(strategiesDto);
     }
 
     [HttpGet("{nombre}")]
     public IActionResult GetStrategy(string nombre)
     {
-        var strategy = _scoringStrategyService.GetByName(nombre);
-        return Ok(strategy);
+        var strategyDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.GetByName(nombre));
+        return Ok(strategyDto);
     }
 
     [HttpPost]
     public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
-        var strategy = _scoringStrategyService.Create(createDto);
-        return CreatedAtAction(nameof(GetStrategy), new { nombre = strategy.Name }, strategy);
+        var createdDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.Create(createDto.ToEntity()));
+        return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Name }, createdDto);
     }
 
     [HttpPatch("{nombre}/activate")]
     public IActionResult ToggleActiveStrategy(string nombre)
     {
-        var strategy = _scoringStrategyService.ToggleActive(nombre);
-        return Ok(strategy);
+        var updatedDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.ToggleActive(nombre));
+        return Ok(updatedDto);
     }
 
     [HttpPatch("{nombre}")]
     public IActionResult UpdateStrategy(string nombre, [FromBody] UpdateScoringStrategyDto updateDto)
     {
-        var strategy = _scoringStrategyService.Update(nombre, updateDto);
-        return Ok(strategy);
+        var updatedEntity = _scoringStrategyService.Update(nombre, updateDto.ToEntity());
+        var updatedDto = ScoringStrategyDto.FromEntity(updatedEntity);
+        return Ok(updatedDto);
     }
 
     [HttpDelete("{nombre}")]

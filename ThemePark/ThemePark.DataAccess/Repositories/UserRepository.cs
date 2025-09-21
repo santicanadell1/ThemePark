@@ -19,6 +19,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         return _context.Users.Any(u => u.Email == email);
     }
 
+    public User GetByEmailAndPassword(string email, string password)
+    {
+        throw new NotImplementedException();
+    }
+
     public List<User> GetAll()
     {
         return _context.Users.ToList();

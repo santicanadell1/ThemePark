@@ -1,0 +1,109 @@
+using ThemePark.Entities;
+using ThemePark.Enums;
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class ScoringStrategyTests
+{
+    private ScoringStrategy _scoringStrategy = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _scoringStrategy = new ScoringStrategy();
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _scoringStrategy = null!;
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldInitializeWithEmptyName()
+    {
+        Assert.AreEqual(string.Empty, _scoringStrategy.Name);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidName()
+    {
+        _scoringStrategy.Name = "Estrategia Verano";
+        Assert.AreEqual("Estrategia Verano", _scoringStrategy.Name);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenNameIsEmpty()
+    {
+        _scoringStrategy.Name = string.Empty;
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidDescription()
+    {
+        _scoringStrategy.Description = "Estrategia especial para eventos";
+        Assert.AreEqual("Estrategia especial para eventos", _scoringStrategy.Description);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenDescriptionIsEmpty()
+    {
+        _scoringStrategy.Description = string.Empty;
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidConfiguration()
+    {
+        _scoringStrategy.Configuration = "{\"points\": 100}";
+        Assert.AreEqual("{\"points\": 100}", _scoringStrategy.Configuration);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenConfigurationIsEmpty()
+    {
+        _scoringStrategy.Configuration = string.Empty;
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidActive()
+    {
+        _scoringStrategy.Active = true;
+        Assert.AreEqual(true, _scoringStrategy.Active);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidType()
+    {
+        _scoringStrategy.Type = TipoEstrategia.PuntuacionCombo;
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _scoringStrategy.Type);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldInitializeWithDefaultId()
+    {
+        Assert.AreEqual(Guid.Empty, _scoringStrategy.Id);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldInitializeWithCreatedDate()
+    {
+        Assert.IsTrue(_scoringStrategy.CreatedDate > DateTime.MinValue);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldCreateWithValidParameters()
+    {
+        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", "{\"config\": \"test\"}");
+
+        Assert.AreEqual("Estrategia Test", strategy.Name);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, strategy.Type);
+        Assert.AreEqual("Descripción test", strategy.Description);
+        Assert.AreEqual("{\"config\": \"test\"}", strategy.Configuration);
+        Assert.AreEqual(false, strategy.Active);
+        Assert.AreEqual(Guid.Empty, strategy.Id);
+        Assert.IsTrue(strategy.CreatedDate > DateTime.MinValue);
+    }
+}

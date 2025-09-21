@@ -1,13 +1,13 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using ThemePark.Entities;
-using ThemePark.Enums;
+using ThemePark.IBusinessLogic;
+using ThemePark.Models.Users;
 
 namespace ThemeParkApi.Filters;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
+public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
 {
     public void OnAuthorization(AuthorizationFilterContext context)
     {
@@ -42,9 +42,9 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
         }
 
         var token = authorizationHeader.Substring("Bearer ".Length);
-        var user = GetUserFromToken(token);
+        var userModel = GetUserFromToken(token, context);
 
-        if(user == null)
+        if(userModel == null)
         {
             context.Result = new ObjectResult(new
             {
@@ -57,7 +57,7 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
             return;
         }
 
-        context.HttpContext.Items["User"] = user;
+        context.HttpContext.Items["User"] = userModel;
     }
 
     private bool IsValidTokenFormat(string token)
@@ -65,56 +65,10 @@ public sealed class AuthenticationFilter : Attribute, IAuthorizationFilter
         return token.StartsWith("Bearer ");
     }
 
-    private User? GetUserFromToken(string token)
+    private UserWithAllResponse? GetUserFromToken(string token, AuthorizationFilterContext context)
     {
-        // TODO: Implementar validación real de JWT/API Key
-        // Por ahora devolvemos un usuario mock para testing
-        if(token == "admin-token")
-        {
-            return new User
-            {
-                Id = Guid.Parse("11111111-1111-1111-1111-111111111111"),
-                Nombre = "Admin",
-                Apellido = "Sistema",
-                Email = "admin@themepark.com",
-                Contraseña = "hashedpassword",
-                FechaNacimiento = DateTime.Parse("1980-01-01"),
-                NivelMembresia = NivelMembresia.Premium,
-                Roles = [Rol.AdministradorParque],
-                FechaRegistro = DateTime.Now
-            };
-        }
-        else if(token == "visitor-token")
-        {
-            return new User
-            {
-                Id = Guid.Parse("22222222-2222-2222-2222-222222222222"),
-                Nombre = "Juan",
-                Apellido = "Visitante",
-                Email = "juan@email.com",
-                Contraseña = "hashedpassword",
-                FechaNacimiento = DateTime.Parse("1990-05-15"),
-                NivelMembresia = NivelMembresia.Estándar,
-                Roles = [Rol.Visitante],
-                FechaRegistro = DateTime.Now
-            };
-        }
-        else if(token == "valid_token_123")
-        {
-            return new User
-            {
-                Id = Guid.Parse("33333333-3333-3333-3333-333333333333"),
-                Nombre = "Test",
-                Apellido = "User",
-                Email = "test@email.com",
-                Contraseña = "hashedpassword",
-                FechaNacimiento = DateTime.Parse("1995-03-10"),
-                NivelMembresia = NivelMembresia.Estándar,
-                Roles = [Rol.Visitante],
-                FechaRegistro = DateTime.Now
-            };
-        }
-
-        return null; // Token inválido
+        var authService = context.HttpContext.RequestServices.GetService<IAuthService>();
+        var user = authService?.GetUserByToken(token);
+        return user != null ? UserWithAllResponse.FromEntity(user) : null;
     }
 }

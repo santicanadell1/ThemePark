@@ -433,9 +433,18 @@ public class AttractionsControllerTests
     public void AuthenticationFilter_ShouldSetUserInContext_WhenValidToken()
     {
         var mockItems = new Mock<IDictionary<object, object?>>();
+        var mockAuthService = new Mock<IAuthService>();
+        var mockServiceProvider = new Mock<IServiceProvider>();
+
+        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
+                          .Returns(mockAuthService.Object);
+        mockAuthService.Setup(auth => auth.GetUserByToken("valid_token_123"))
+                      .Returns(new ThemePark.Entities.User { Id = Guid.NewGuid(), Nombre = "Test" });
+
         _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
             new Dictionary<string, StringValues> { { "Authorization", "Bearer valid_token_123" } }));
         _httpContextMock.Setup(h => h.Items).Returns(mockItems.Object);
+        _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
