@@ -10,7 +10,7 @@ using ThemePark.Models.ScoringStrategy;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
 
-namespace ThemePark.TestAPI.Controllers;
+namespace ThemePark.TestAPI;
 
 [TestClass]
 public class ScoringStrategyControllerTest
