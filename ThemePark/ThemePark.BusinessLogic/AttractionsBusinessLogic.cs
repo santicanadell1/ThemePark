@@ -8,10 +8,8 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
-#pragma warning disable CA1823
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
-#pragma warning restore CA1823
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
@@ -40,13 +38,29 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object RegisterVisitByNFC(string nombre, object request)
     {
-        // TODO: Implementar cuando tengamos IUserRepository para buscar usuario por codigoIdentificacion
-        // TODO: Implementar cuando tengamos IVisitRepository para registrar la visita
-        // TODO: Implementar validación de edad del usuario vs atracción
-        // TODO: Implementar validación de aforo máximo
-        // TODO: Implementar validación de incidencias activas
-        // TODO: Implementar cálculo de puntos según estrategia
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
+        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+
+        var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
+        if (existingVisit != null)
+        {
+            throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
+        }
+
+        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var visit = new Visit(user.Id, nombre, entryTime);
+
+        _visitRepository.Save(visit);
+        attraction.IncrementarAforo();
+        _attractionRepository.Save(attraction);
+
+        return visit;
     }
 
     public object ValidateTicketAndRegisterAccess(string nombre, object request)
