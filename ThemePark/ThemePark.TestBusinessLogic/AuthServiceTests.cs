@@ -75,4 +75,17 @@ public class AuthServiceTests
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidOperationException))]
+    public void Login_ShouldThrowException_WhenCredentialsAreInvalid()
+    {
+        string email = "invalid@example.com";
+        string password = "wrongpassword";
+
+        _mockUserRepository.Setup(r => r.GetByEmailAndPassword(email, password))
+                          .Returns((User?)null);
+
+        _authService.Login(email, password);
+    }
 }
