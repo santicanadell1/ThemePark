@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ThemePark.Entities;
-using ThemePark.Enums;
 
 namespace ThemeParkApi.Filters;
 
