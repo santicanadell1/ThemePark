@@ -1,8 +1,8 @@
-using ThemePark.Models.Users;
+using ThemePark.Entities;
 
 namespace ThemePark.IBusinessLogic;
 
 public interface IAuthService
 {
-    UserLoginResponse Login(UserLoginRequest request);
+    Session Login(string email, string password);
 }

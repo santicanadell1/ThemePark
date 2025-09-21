@@ -25,7 +25,7 @@ public class AuthServiceTests
         {
             Id = Guid.NewGuid(),
             Email = "test@example.com",
-            Name = "Test User"
+            Nombre = "Test User"
         };
     }
 

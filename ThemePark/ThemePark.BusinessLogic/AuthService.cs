@@ -1,0 +1,39 @@
+using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.BusinessLogic;
+
+public class AuthService : IAuthService
+{
+    private readonly IUserRepository _userRepository;
+    private readonly ISessionRepository _sessionRepository;
+
+    public AuthService(IUserRepository userRepository, ISessionRepository sessionRepository)
+    {
+        _userRepository = userRepository;
+        _sessionRepository = sessionRepository;
+    }
+
+    public Session Login(string email, string password)
+    {
+        var user = _userRepository.GetByEmailAndPassword(email, password);
+
+        var session = new Session
+        {
+            Id = Guid.NewGuid(),
+            UserId = user.Id,
+            Token = GenerateToken(),
+            CreatedAt = DateTime.Now,
+            ExpirationDate = DateTime.Now.AddDays(1)
+        };
+
+        _sessionRepository.Add(session);
+        return session;
+    }
+
+    private string GenerateToken()
+    {
+        return Guid.NewGuid().ToString();
+    }
+}
