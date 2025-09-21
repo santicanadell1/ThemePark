@@ -207,14 +207,13 @@ public class UserRepositoryTests
     [TestMethod]
     public void GetByCodigoIdentificacion_ShouldReturnUser_WhenUserExists()
     {
-        var user = CreateValidUser();
-        user.CodigoIdentificacion = "ID123456";
-        _repository.Add(user);
+        _testUser.CodigoIdentificacion = "ID123456";
+        _repository.Add(_testUser);
 
         var result = _repository.GetByCodigoIdentificacion("ID123456");
 
         Assert.IsNotNull(result);
         Assert.AreEqual("ID123456", result.CodigoIdentificacion);
-        Assert.AreEqual(user.Id, result.Id);
+        Assert.AreEqual(_testUser.Id, result.Id);
     }
 }
