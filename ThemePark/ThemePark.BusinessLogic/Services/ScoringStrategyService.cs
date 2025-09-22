@@ -13,7 +13,8 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy GetByName(string name)
     {
-        throw new NotImplementedException();
+        var strategies = repository.GetAll();
+        return strategies.First(s => s.Name == name);
     }
 
     public ScoringStrategy Create(ScoringStrategy entity)
