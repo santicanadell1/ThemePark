@@ -49,4 +49,20 @@ public class ScoringStrategyServiceTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(_testStrategy.Name, result[0].Name);
     }
+
+    [TestMethod]
+    public void GetByName_ShouldReturnSpecificStrategyFromRepository()
+    {
+        // Arrange
+        var strategyName = "Estrategia Test";
+        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+
+        // Act
+        var result = _service.GetByName(strategyName);
+
+        // Assert
+        Assert.AreEqual(_testStrategy, result);
+        Assert.AreEqual(strategyName, result.Name);
+    }
 }

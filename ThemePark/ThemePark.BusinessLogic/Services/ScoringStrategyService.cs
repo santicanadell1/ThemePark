@@ -4,18 +4,11 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic.Services;
 
-public class ScoringStrategyService : IScoringStrategyService
+public class ScoringStrategyService(IScoringStrategyRepository repository) : IScoringStrategyService
 {
-    private readonly IScoringStrategyRepository _repository;
-
-    public ScoringStrategyService(IScoringStrategyRepository repository)
-    {
-        _repository = repository;
-    }
-
     public List<ScoringStrategy> GetAllStrategies()
     {
-        return _repository.GetAll();
+        return repository.GetAll();
     }
 
     public ScoringStrategy GetByName(string name)
