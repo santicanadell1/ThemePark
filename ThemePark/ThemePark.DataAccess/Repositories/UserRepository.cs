@@ -74,4 +74,15 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         _context.SaveChanges();
         return existingUser;
     }
+
+    public User GetByCodigoIdentificacion(string codigoIdentificacion)
+    {
+        var user = _context.Users.FirstOrDefault(u => u.CodigoIdentificacion == codigoIdentificacion);
+        if(user == null)
+        {
+            throw new ArgumentException($"Usuario con código identificación {codigoIdentificacion} no encontrado", nameof(codigoIdentificacion));
+        }
+
+        return user;
+    }
 }

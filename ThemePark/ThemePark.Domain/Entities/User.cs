@@ -105,4 +105,5 @@ public class User
     public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
     public List<Rol> Roles { get; set; } = [Rol.Visitante];
     public DateTime FechaRegistro { get; set; }
+    public string CodigoIdentificacion { get; set; } = string.Empty;
 }

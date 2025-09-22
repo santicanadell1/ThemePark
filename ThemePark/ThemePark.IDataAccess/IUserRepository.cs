@@ -11,4 +11,5 @@ public interface IUserRepository
     List<User> GetAll();
     bool ExistsByEmail(string email);
     User GetByEmailAndPassword(string email, string password);
+    User GetByCodigoIdentificacion(string codigoIdentificacion);
 }

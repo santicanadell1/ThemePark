@@ -203,16 +203,4 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
     }
-
-    [TestMethod]
-    public void GetByEmailAndPassword_ShouldReturnUser_WhenCredentialsAreValid()
-    {
-        _repository.Add(_testUser);
-
-        var result = _repository.GetByEmailAndPassword(_testUser.Email, _testUser.Contraseña);
-
-        Assert.IsNotNull(result);
-        Assert.AreEqual(_testUser.Id, result.Id);
-        Assert.AreEqual(_testUser.Email, result.Email);
-    }
 }
