@@ -938,4 +938,164 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldHandleRequestWithoutCodigoIdentificacionProperty()
+    {
+        var nombre = "Carrusel";
+        var request = new { QRCode = "QR789456" }; // Sin propiedad CodigoIdentificacion
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "TestUser",
+            Apellido = "TestLastName",
+            Email = "test@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(2000, 5, 15),
+            CodigoIdentificacion = string.Empty
+        };
+        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithoutCodigoIdentificacionProperty()
+    {
+        var nombre = "Torre de Caída";
+        var request = new { QRCode = "QR987654" }; // Sin propiedad CodigoIdentificacion
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(1990, 3, 10),
+            CodigoIdentificacion = string.Empty
+        };
+        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+
+        Assert.IsNotNull(result);
+        var visit = result as Visit;
+        Assert.IsNotNull(visit);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserIsTooYoung()
+    {
+        var nombre = "Torre de Caída";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Niño",
+            Apellido = "Pequeño",
+            Email = "nino@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(2020, 1, 1), // Muy joven para la atracción
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(new DateTime(2025, 6, 15));
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+
+        Assert.AreEqual("Edad mínima requerida: 15 años", exception.Message);
+    }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldHandleRequestWithNullPropertyValue()
+    {
+        var nombre = "Montaña Rusa";
+        var request = new { QRCode = "QR555777", CodigoIdentificacion = (string?)null };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Usuario",
+            Apellido = "Null",
+            Email = "null@email.com",
+            Contraseña = "password456",
+            FechaNacimiento = new DateTime(1995, 8, 20),
+            CodigoIdentificacion = string.Empty
+        };
+        var attraction = new Attraction(nombre, "extrema", 12, 20, "Montaña rusa emocionante", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithNullPropertyValue()
+    {
+        var nombre = "Rueda Gigante";
+        var request = new { QRCode = "QR111222", CodigoIdentificacion = (string?)null };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Maria",
+            Apellido = "López",
+            Email = "maria@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(1985, 12, 25),
+            CodigoIdentificacion = string.Empty
+        };
+        var attraction = new Attraction(nombre, "familiar", 5, 40, "Rueda gigante panorámica", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+
+        Assert.IsNotNull(result);
+        var visit = result as Visit;
+        Assert.IsNotNull(visit);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
 }

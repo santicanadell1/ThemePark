@@ -213,7 +213,7 @@ var assemblies = [
   {
     "name": "ThemePark.BusinessLogic",
     "classes": [
-      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 130, "ucl": 6, "cal": 136, "tl": 220, "cb": 56, "tb": 66, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 132, "ucl": 4, "cal": 136, "tl": 220, "cb": 61, "tb": 66, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.AuthService", "rp": "ThemePark.BusinessLogic_AuthService.html", "cl": 46, "ucl": 2, "cal": 48, "tl": 79, "cb": 13, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.DateTimeBusinessLogic", "rp": "ThemePark.BusinessLogic_DateTimeBusinessLogic.html", "cl": 19, "ucl": 2, "cal": 21, "tl": 39, "cb": 3, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.UserService", "rp": "ThemePark.BusinessLogic_UserService.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 50, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -255,9 +255,9 @@ var assemblies = [
       { "name": "ThemePark.Models.DateTime.DateTimePostResponse", "rp": "ThemePark.Models_DateTimePostResponse.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.DateTime.DateTimeRequest", "rp": "ThemePark.Models_DateTimeRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.DateTime.DateTimeResponse", "rp": "ThemePark.Models_DateTimeResponse.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.ScoringStrategy.CreateScoringStrategyDto", "rp": "ThemePark.Models_CreateScoringStrategyDto.html", "cl": 15, "ucl": 2, "cal": 17, "tl": 29, "cb": 1, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.ScoringStrategy.ScoringStrategyDto", "rp": "ThemePark.Models_ScoringStrategyDto.html", "cl": 42, "ucl": 5, "cal": 47, "tl": 65, "cb": 5, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.ScoringStrategy.UpdateScoringStrategyDto", "rp": "ThemePark.Models_UpdateScoringStrategyDto.html", "cl": 25, "ucl": 3, "cal": 28, "tl": 44, "cb": 7, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.CreateScoringStrategyDto", "rp": "ThemePark.Models_CreateScoringStrategyDto.html", "cl": 17, "ucl": 0, "cal": 17, "tl": 29, "cb": 4, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.ScoringStrategyDto", "rp": "ThemePark.Models_ScoringStrategyDto.html", "cl": 47, "ucl": 0, "cal": 47, "tl": 65, "cb": 10, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.UpdateScoringStrategyDto", "rp": "ThemePark.Models_UpdateScoringStrategyDto.html", "cl": 28, "ucl": 0, "cal": 28, "tl": 44, "cb": 10, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.Users.UserAdminUpdateRequest", "rp": "ThemePark.Models_UserAdminUpdateRequest.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 21, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.Users.UserLoginRequest", "rp": "ThemePark.Models_UserLoginRequest.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.Users.UserLoginResponse", "rp": "ThemePark.Models_UserLoginResponse.html", "cl": 8, "ucl": 1, "cal": 9, "tl": 18, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
@@ -300,7 +300,7 @@ var riskHotspots = [
   {
     "assembly": "ThemePark.BusinessLogic", "class": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "reportPath": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "methodName": "ValidateTicketAndRegisterAccess(System.String,System.Object)", "methodShortName": "ValidateTicketAndRegisterAccess(...)", "fileIndex": 0, "line": 84,
     "metrics": [
-      { "value": 19, "exceeded": false },
+      { "value": 18, "exceeded": false },
       { "value": 18, "exceeded": true },
     ]},
 ];
