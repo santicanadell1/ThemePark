@@ -30,7 +30,15 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy Update(string name, ScoringStrategy partialUpdate)
     {
-        throw new NotImplementedException();
+        var existingStrategy = repository.GetAll().First(s => s.Name == name);
+
+        if (!string.IsNullOrEmpty(partialUpdate.Description))
+            existingStrategy.Description = partialUpdate.Description;
+
+        if (!string.IsNullOrEmpty(partialUpdate.Configuration))
+            existingStrategy.Configuration = partialUpdate.Configuration;
+
+        return repository.Update(existingStrategy);
     }
 
     public void Delete(string name)
