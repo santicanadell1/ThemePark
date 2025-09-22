@@ -171,4 +171,39 @@ public class AuthServiceTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void GetUserByToken_ShouldReturnNull_WhenTokenIsInvalid()
+    {
+        var invalidToken = "invalid-token-123";
+
+        _mockSessionRepository.Setup(r => r.GetByToken(invalidToken))
+                            .Returns((Session?)null);
+
+        var result = _authService.GetUserByToken(invalidToken);
+
+        Assert.IsNull(result);
+        _mockUserRepository.Verify(r => r.GetById(It.IsAny<Guid>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void GetUserByToken_ShouldReturnNull_WhenTokenIsExpired()
+    {
+        var expiredToken = "expired-token-456";
+        var expiredSession = new Session
+        {
+            Id = Guid.NewGuid(),
+            UserId = _testUser.Id,
+            Token = expiredToken,
+            ExpirationDate = DateTime.Now.AddHours(-2)
+        };
+
+        _mockSessionRepository.Setup(r => r.GetByToken(expiredToken))
+                            .Returns(expiredSession);
+
+        var result = _authService.GetUserByToken(expiredToken);
+
+        Assert.IsNull(result);
+        _mockUserRepository.Verify(r => r.GetById(It.IsAny<Guid>()), Times.Never);
+    }
 }
