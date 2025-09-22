@@ -664,6 +664,37 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserIsTooYoungForAttraction()
+    {
+        var nombre = "Montaña Rusa Extrema";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var userId = Guid.NewGuid();
+        var entryTime = new DateTime(2025, 9, 21, 14, 30, 0);
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(2020, 1, 1), // 5 años
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 16, 50, "Solo para mayores de 16", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+
+        Assert.AreEqual("Edad mínima requerida: 16 años", exception.Message);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+    }
+
+    [TestMethod]
     public void CreateAttraction_ShouldUseDateTimeNow_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Carrusel Clásico";
