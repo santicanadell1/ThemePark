@@ -163,4 +163,12 @@ public class AuthServiceTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void ValidateToken_ShouldReturnFalse_WhenTokenIsNull()
+    {
+        var result = _authService.ValidateToken("");
+
+        Assert.IsFalse(result);
+    }
 }
