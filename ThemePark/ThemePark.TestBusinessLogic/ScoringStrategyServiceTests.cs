@@ -87,6 +87,21 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
+    public void Create_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
+    {
+        // Arrange
+        var invalidStrategy = new ScoringStrategy(
+            "Estrategia Inválida",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Descripción test",
+            "invalid json format"
+        );
+
+        // Act & Assert
+        Assert.ThrowsException<FormatException>(() => _service.Create(invalidStrategy));
+    }
+
+    [TestMethod]
     public void ToggleActive_ShouldChangeActiveStatusAndUpdateRepository()
     {
         // Arrange
