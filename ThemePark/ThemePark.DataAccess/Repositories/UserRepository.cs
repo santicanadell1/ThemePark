@@ -11,9 +11,9 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public User Add(User user)
     {
         // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
-        if (!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
+        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
         {
-            user.Roles = new List<Rol> { Rol.AdministradorParque };
+            user.Roles = [Rol.AdministradorParque];
             user.NivelMembresia = NivelMembresia.Premium;
         }
 
