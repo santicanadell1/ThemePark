@@ -213,7 +213,7 @@ var assemblies = [
   {
     "name": "ThemePark.BusinessLogic",
     "classes": [
-      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 128, "ucl": 8, "cal": 136, "tl": 220, "cb": 51, "tb": 66, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 130, "ucl": 6, "cal": 136, "tl": 220, "cb": 56, "tb": 66, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.AuthService", "rp": "ThemePark.BusinessLogic_AuthService.html", "cl": 46, "ucl": 2, "cal": 48, "tl": 79, "cb": 13, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.DateTimeBusinessLogic", "rp": "ThemePark.BusinessLogic_DateTimeBusinessLogic.html", "cl": 19, "ucl": 2, "cal": 21, "tl": 39, "cb": 3, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.UserService", "rp": "ThemePark.BusinessLogic_UserService.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 50, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },

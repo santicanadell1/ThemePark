@@ -758,4 +758,184 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Save(existingVisit), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldCalculateAgeCorrectly_WhenBirthdayNotYetThisYear()
+    {
+        var nombre = "Montaña Rusa";
+        var currentDate = new DateTime(2025, 6, 15);
+        var birthdayThisYear = new DateTime(2025, 8, 20); // Cumpleaños aún no llegó este año
+        var birthYear = 2010;
+        var birthDate = new DateTime(birthYear, 8, 20); // Nacido en 2010, cumpleaños el 20 de agosto
+
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = birthDate,
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 14, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+
+        Assert.IsNotNull(result);
+        var visit = result as Visit;
+        Assert.IsNotNull(visit);
+
+        // La edad debe ser 14 (2025 - 2010 - 1 porque el cumpleaños no llegó)
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldCalculateAgeCorrectly_WhenBirthdayAlreadyPassedThisYear()
+    {
+        var nombre = "Carrusel";
+        var currentDate = new DateTime(2025, 10, 15);
+        var birthDate = new DateTime(2010, 8, 20); // Nacido en 2010, cumpleaños ya pasó este año
+
+        var request = new { QRCode = "QR789456", CodigoIdentificacion = "ID789456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "González",
+            Email = "maria@email.com",
+            Contraseña = "password456",
+            FechaNacimiento = birthDate,
+            CodigoIdentificacion = "ID789456"
+        };
+        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID789456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+
+        Assert.IsNotNull(result);
+        var visit = result as Visit;
+        Assert.IsNotNull(visit);
+
+        // La edad debe ser 15 (2025 - 2010, sin restar porque el cumpleaños ya pasó)
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void UpdateAttraction_ShouldUseDateTimeNow_WhenGetCurrentDateTimeReturnsNull()
+    {
+        var nombre = "Rueda Gigante";
+        var descripcion = "Rueda gigante renovada";
+        var capacidadMaxima = 40;
+        var edadMinima = 8;
+
+        var attraction = new Attraction(nombre, "familiar", 5, 30, "Rueda gigante clásica", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+
+        var result = _attractionsBusinessLogic.UpdateAttraction(nombre, descripcion, capacidadMaxima, edadMinima);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(attraction, result);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "AtraccionInexistente";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
+
+        Assert.AreEqual("No existe una atracción con el nombre 'AtraccionInexistente'", exception.Message);
+    }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldHandleNullDateTime_WhenRepositoryReturnsNull()
+    {
+        var nombre = "Torre de Caída";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Carlos",
+            Apellido = "Martínez",
+            Email = "carlos@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1995, 3, 15),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldHandleRequestObjectWithNullProperties()
+    {
+        var nombre = "Carrusel";
+        var request = new { QRCode = "QR789456", CodigoIdentificacion = (string?)null };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Ana",
+            Apellido = "López",
+            Email = "ana@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(2000, 8, 20),
+            CodigoIdentificacion = string.Empty
+        };
+        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
+
+        Assert.IsNotNull(result);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
 }

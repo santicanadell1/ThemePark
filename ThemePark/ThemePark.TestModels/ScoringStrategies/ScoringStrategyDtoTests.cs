@@ -83,4 +83,75 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(entity2.Name, dtos[1].Name);
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dtos[1].Algorithm);
     }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToDto()
+    {
+        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Desc 1", "{}");
+        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Desc 2", "{}");
+        var entity3 = new ScoringStrategy("Strategy 3", TipoEstrategia.PuntuacionPorEvento, "Desc 3", "{}");
+
+        var dto1 = ScoringStrategyDto.FromEntity(entity1);
+        var dto2 = ScoringStrategyDto.FromEntity(entity2);
+        var dto3 = ScoringStrategyDto.FromEntity(entity3);
+
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto1.Algorithm);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto2.Algorithm);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorEvento, dto3.Algorithm);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToEntity()
+    {
+        var dto1 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion, Name = "Test1", Description = "Desc1" };
+        var dto2 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionCombo, Name = "Test2", Description = "Desc2" };
+        var dto3 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento, Name = "Test3", Description = "Desc3" };
+
+        var entity1 = dto1.ToEntity();
+        var entity2 = dto2.ToEntity();
+        var entity3 = dto3.ToEntity();
+
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, entity1.Type);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, entity2.Type);
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, entity3.Type);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldUseDefaultForInvalidEntityType()
+    {
+        var entity = new ScoringStrategy("Test", (TipoEstrategia)999, "Description", "{}");
+
+        var dto = ScoringStrategyDto.FromEntity(entity);
+
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Algorithm);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldUseDefaultForInvalidDtoType()
+    {
+        var dto = new ScoringStrategyDto
+        {
+            Name = "Test",
+            Description = "Description",
+            Algorithm = (TipoAlgoritmoDto)999,
+            Configuration = "{}"
+        };
+
+        var entity = dto.ToEntity();
+
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, entity.Type);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldInitializeWithDefaultValues()
+    {
+        var dto = new ScoringStrategyDto();
+
+        Assert.AreEqual(Guid.Empty, dto.Id);
+        Assert.AreEqual(string.Empty, dto.Name);
+        Assert.AreEqual(string.Empty, dto.Description);
+        Assert.IsFalse(dto.Active);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Algorithm);
+        Assert.AreEqual(string.Empty, dto.Configuration);
+    }
 }
