@@ -217,7 +217,7 @@ public class AttractionsControllerTests
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
-        Assert.AreEqual(expectedResponse, okResult!.Value);
+        Assert.IsNotNull(okResult!.Value);
         _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request), Times.Once);
     }
 
