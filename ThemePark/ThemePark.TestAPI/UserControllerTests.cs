@@ -302,6 +302,36 @@ public class UserControllerTests
         Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
     }
 
+    [TestMethod]
+    public void AuthorizationFilter_ShouldAllowAccess_WhenUserHasOneOfMultipleRequiredRoles()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque", "OperadorAtraccion");
+        var context = CreateAuthorizationFilterContext();
+        var user = new UserWithAllResponse
+        {
+            Id = Guid.NewGuid(),
+            Roles = ["OperadorAtraccion", "Visitante"]
+        };
+        context.HttpContext.Items["User"] = user;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsNull(context.Result);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldNotExecute_WhenResultIsAlreadySet()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque");
+        var context = CreateAuthorizationFilterContext();
+        var existingResult = new OkResult();
+        context.Result = existingResult;
+
+        filter.OnAuthorization(context);
+
+        Assert.AreSame(existingResult, context.Result);
+    }
+
     private AuthorizationFilterContext CreateAuthorizationFilterContext()
     {
         var httpContext = new DefaultHttpContext();
