@@ -38,19 +38,19 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object RegisterVisitByNFC(string nombre, object request)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        if (attraction.TieneIncidenciaActiva)
+        if(attraction.TieneIncidenciaActiva)
         {
             throw new InvalidOperationException("La atracción está fuera de servicio");
         }
 
-        if (attraction.AforoActual >= attraction.CapacidadMaxima)
+        if(attraction.AforoActual >= attraction.CapacidadMaxima)
         {
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
@@ -60,13 +60,13 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
-        if (edad < attraction.EdadMinima)
+        if(edad < attraction.EdadMinima)
         {
             throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
-        if (existingVisit != null)
+        if(existingVisit != null)
         {
             throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
         }
@@ -82,19 +82,19 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object ValidateTicketAndRegisterAccess(string nombre, object request)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        if (attraction.TieneIncidenciaActiva)
+        if(attraction.TieneIncidenciaActiva)
         {
             throw new InvalidOperationException("La atracción está fuera de servicio");
         }
 
-        if (attraction.AforoActual >= attraction.CapacidadMaxima)
+        if(attraction.AforoActual >= attraction.CapacidadMaxima)
         {
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
@@ -104,13 +104,13 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
-        if (edad < attraction.EdadMinima)
+        if(edad < attraction.EdadMinima)
         {
             throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
-        if (existingVisit != null)
+        if(existingVisit != null)
         {
             throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
         }
@@ -126,7 +126,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object RegisterExit(string nombre, object request)
     {
-        if (!_attractionRepository.ExistsByName(nombre))
+        if(!_attractionRepository.ExistsByName(nombre))
         {
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
@@ -137,7 +137,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
-        if (activeVisit == null)
+        if(activeVisit == null)
         {
             throw new InvalidOperationException("No se encontró una visita activa para este usuario en esta atracción");
         }
@@ -210,7 +210,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     private static int CalculateAge(DateTime birthDate, DateTime currentDate)
     {
         var age = currentDate.Year - birthDate.Year;
-        if (currentDate.Date < birthDate.AddYears(age))
+        if(currentDate.Date < birthDate.AddYears(age))
         {
             age--;
         }
