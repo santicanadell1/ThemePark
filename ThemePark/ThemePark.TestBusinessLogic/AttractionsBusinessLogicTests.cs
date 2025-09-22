@@ -511,4 +511,70 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
     }
+
+    [TestMethod]
+    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenUserAlreadyHasActiveVisit()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new RegisterVisitByNFCRequest
+        {
+            CodigoIdentificacion = "ID123456"
+        };
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var existingVisit = new Visit(userId, nombre, DateTime.Now.AddMinutes(-30));
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns(existingVisit);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
+
+        Assert.AreEqual("El usuario ya tiene una visita activa en esta atracción", exception.Message);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
+    }
+
+    [TestMethod]
+    public void RegisterExit_ShouldThrowInvalidOperationException_WhenNoActiveVisitFound()
+    {
+        var nombre = "Montaña Rusa";
+        var request = new { CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.RegisterExit(nombre, request));
+
+        Assert.AreEqual("No se encontró una visita activa para este usuario en esta atracción", exception.Message);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
+    }
 }
