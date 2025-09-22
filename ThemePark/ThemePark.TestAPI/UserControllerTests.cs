@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 
@@ -283,5 +286,19 @@ public class UserControllerTests
         Assert.AreEqual(200, okResult.StatusCode);
 
         _mockUserService.Verify(x => x.UpdateUserPrivileges(It.IsAny<User>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldReturn401_WhenUserNotAuthenticated()
+    {
+        var filter = new AuthorizationFilterAttribute();
+        var context = CreateAuthorizationFilterContext();
+        context.HttpContext.Items["User"] = null;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var result = (ObjectResult)context.Result;
+        Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
     }
 }
