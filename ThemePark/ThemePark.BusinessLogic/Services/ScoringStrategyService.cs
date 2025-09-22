@@ -13,8 +13,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy GetByName(string name)
     {
-        var strategies = repository.GetAll();
-        return strategies.First(s => s.Name == name);
+        return repository.GetAll().First(s => s.Name == name);
     }
 
     public ScoringStrategy Create(ScoringStrategy entity)
