@@ -103,9 +103,9 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToEntity()
     {
-        var dto1 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion, Name = "Test1", Description = "Desc1" };
-        var dto2 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionCombo, Name = "Test2", Description = "Desc2" };
-        var dto3 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento, Name = "Test3", Description = "Desc3" };
+        var dto1 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion, Name = "Test1", Description = "Desc1", Configuration = "{\"base\": 10}" };
+        var dto2 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionCombo, Name = "Test2", Description = "Desc2", Configuration = "{\"combo\": 5}" };
+        var dto3 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento, Name = "Test3", Description = "Desc3", Configuration = "{\"event\": 2}" };
 
         var entity1 = dto1.ToEntity();
         var entity2 = dto2.ToEntity();
@@ -134,7 +134,7 @@ public class ScoringStrategyDtoTests
             Name = "Test",
             Description = "Description",
             Algorithm = (TipoAlgoritmoDto)999,
-            Configuration = "{}"
+            Configuration = "{\"test\": true}"
         };
 
         var entity = dto.ToEntity();
