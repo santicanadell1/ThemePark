@@ -65,4 +65,24 @@ public class ScoringStrategyServiceTests
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual(strategyName, result.Name);
     }
+
+    [TestMethod]
+    public void Create_ShouldAddNewStrategyToRepository()
+    {
+        // Arrange
+        var newStrategy = new ScoringStrategy(
+            "Nueva Estrategia",
+            TipoEstrategia.PuntuacionCombo,
+            "Descripción nueva",
+            "{\"timeWindowMinutes\": 10}"
+        );
+        _mockRepository.Setup(r => r.Add(newStrategy)).Returns(newStrategy);
+
+        // Act
+        var result = _service.Create(newStrategy);
+
+        // Assert
+        Assert.AreEqual(newStrategy, result);
+        Assert.AreEqual("Nueva Estrategia", result.Name);
+    }
 }
