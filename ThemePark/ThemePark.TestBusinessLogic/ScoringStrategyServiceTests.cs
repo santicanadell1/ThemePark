@@ -1,0 +1,52 @@
+using Moq;
+using ThemePark.BusinessLogic.Services;
+using ThemePark.Entities;
+using ThemePark.Enums;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestBusinessLogic;
+
+[TestClass]
+public class ScoringStrategyServiceTests
+{
+    private Mock<IScoringStrategyRepository> _mockRepository = null!;
+    private IScoringStrategyService _service = null!;
+    private ScoringStrategy _testStrategy = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _mockRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
+        _service = new ScoringStrategyService(_mockRepository.Object);
+
+        _testStrategy = new ScoringStrategy(
+            "Estrategia Test",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Descripción test",
+            "{\"attractionPoints\": {\"montaña rusa\": 100}}"
+        );
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _mockRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetAllStrategies_ShouldReturnAllStrategiesFromRepository()
+    {
+        // Arrange
+        var expectedStrategies = new List<ScoringStrategy> { _testStrategy };
+        _mockRepository.Setup(r => r.GetAll()).Returns(expectedStrategies);
+
+        // Act
+        var result = _service.GetAllStrategies();
+
+        // Assert
+        Assert.AreEqual(expectedStrategies, result);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(_testStrategy.Name, result[0].Name);
+    }
+}

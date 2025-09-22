@@ -304,7 +304,7 @@ public void TestInitialize()
 ✅ **HTTP Status Codes**: Complete mapping (400, 401, 403, 404, 409, 422, 500)
 ✅ **Type Safety**: Enum-based algorithm types instead of strings
 ✅ **Code Quality**: All formatting issues resolved, documentation added to enums
-🔄 **Next Steps**: Implement Business Logic Service with TDD using repository interface
+🔄 **Next Steps**: Implement Strategy Pattern algorithms first, then Business Logic Service with TDD
 
 ## Scoring Strategies Implementation Details
 
@@ -442,25 +442,69 @@ Test Projects (100% passing):
 └── ThemePark.TestAPI/Controllers/ScoringStrategyControllerTest.cs ✅ (39 tests - endpoints + exception handling)
 ```
 
-#### **Pending Implementation - Business Logic & Data Access 🔄**
+#### **Pending Implementation - Orden Optimizado 🔄**
+
+**Prioridad 1: Strategy Pattern (Algoritmos de Scoring)**
+```
+ThemePark.Domain/Interfaces/
+└── IScoringAlgorithm.cs
+
+ThemePark.BusinessLogic/Algorithms/
+├── PuntuacionPorAtraccionAlgorithm.cs
+├── PuntuacionComboAlgorithm.cs
+└── PuntuacionPorEventoAlgorithm.cs
+```
+
+**Prioridad 2: Business Logic Service**
 ```
 ThemePark.BusinessLogic/Services/
-├── ScoringStrategyService.cs
-└── Algorithms/
-    ├── IScoringAlgorithm.cs
-    ├── PuntuacionPorAtraccionAlgorithm.cs
-    ├── PuntuacionComboAlgorithm.cs
-    └── PuntuacionPorEventoAlgorithm.cs
+└── ScoringStrategyService.cs
+```
 
+**Prioridad 3: Data Access**
+```
 ThemePark.IDataAccess/Repositories/
 └── IScoringStrategyRepository.cs ✅ (Complete interface with CRUD operations)
 
 ThemePark.DataAccess/Repositories/
 └── ScoringStrategyRepository.cs
-
-ThemePark.Domain/Entities/
-└── ScoringStrategy.cs
 ```
+
+**Prioridad 4: Infrastructure**
+```
+ThemePark.ServiceFactory/
+└── Dependency Injection setup
+
+ThemePark.DataAccess/
+└── DbContext configuration
+```
+
+### Strategy Pattern Implementation Plan 🔄
+
+#### **Fase 1: IScoringAlgorithm Interface (Domain)**
+- **Ubicación**: `ThemePark.Domain/Interfaces/IScoringAlgorithm.cs`
+- **Propósito**: Definir contrato común para todos los algoritmos de puntuación
+- **Dependencias**: Solo Domain entities (VisitRecord)
+- **TDD**: Tests unitarios para validar interface contract
+
+#### **Fase 2: Algoritmos Concretos (Business Logic)**
+1. **PuntuacionPorAtraccionAlgorithm**
+   - JSON Config: `{"attractionPoints": {"montaña rusa": 100, "simulador": 50}}`
+   - Lógica: Puntos fijos según tipo de atracción
+
+2. **PuntuacionComboAlgorithm**
+   - JSON Config: `{"timeWindowMinutes": 15, "bonusMultiplier": 1.5, "minimumAttractions": 3}`
+   - Lógica: Bonus por visitar N atracciones diferentes en X minutos
+
+3. **PuntuacionPorEventoAlgorithm**
+   - JSON Config: `{"eventMultiplier": 2.0, "applicableEvents": ["Noche de Dinosaurios"]}`
+   - Lógica: Multiplicador durante eventos especiales
+
+#### **TDD Strategy para Algoritmos**
+- **Mocking Strategy**: Crear VisitRecord objects reales (no mock domain entities)
+- **JSON Parsing**: Tests para configuraciones válidas e inválidas
+- **Edge Cases**: Configuraciones vacías, valores negativos, formatos incorrectos
+- **Cálculos**: Verificar matemática correcta de puntuación
 
 ### Design Principles Compliance
 - ✅ **SOLID Principles**: Single Responsibility, Open/Closed, Interface Segregation, Dependency Inversion
