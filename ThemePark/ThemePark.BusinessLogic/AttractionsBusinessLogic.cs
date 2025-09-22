@@ -58,13 +58,19 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
         var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
+        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var edad = CalculateAge(user.FechaNacimiento, entryTime);
+        if (edad < attraction.EdadMinima)
+        {
+            throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+        }
+
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if (existingVisit != null)
         {
             throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
         }
 
-        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var visit = new Visit(user.Id, nombre, entryTime);
 
         _visitRepository.Save(visit);
@@ -137,5 +143,16 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         _attractionRepository.Save(attraction);
 
         return attraction;
+    }
+
+    private static int CalculateAge(DateTime birthDate, DateTime currentDate)
+    {
+        var age = currentDate.Year - birthDate.Year;
+        if (currentDate.Date < birthDate.AddYears(age))
+        {
+            age--;
+        }
+
+        return age;
     }
 }
