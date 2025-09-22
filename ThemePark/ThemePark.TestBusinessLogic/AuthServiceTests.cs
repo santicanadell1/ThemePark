@@ -143,4 +143,24 @@ public class AuthServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
     }
+
+    [TestMethod]
+    public void ValidateToken_ShouldReturnFalse_WhenTokenIsExpired()
+    {
+        var expiredToken = "expired-token-123";
+        var expiredSession = new Session
+        {
+            Id = Guid.NewGuid(),
+            User = _testUser.Id,
+            Token = expiredToken,
+            ExpirationDate = DateTime.Now.AddHours(-1) // Token expirado
+        };
+
+        _mockSessionRepository.Setup(r => r.GetByToken(expiredToken))
+                            .Returns(expiredSession);
+
+        var result = _authService.ValidateToken(expiredToken);
+
+        Assert.IsFalse(result);
+    }
 }
