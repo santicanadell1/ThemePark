@@ -607,4 +607,59 @@ public class AttractionsBusinessLogicTests
             a.CapacidadMaxima == capacidadMaxima &&
             a.Descripcion == descripcion)), Times.Once);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "Atracción Inexistente";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+
+        Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
+        _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenAttractionHasActiveIncident()
+    {
+        var nombre = "Montaña Rusa";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        attraction.ActivarIncidencia();
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+
+        Assert.AreEqual("La atracción está fuera de servicio", exception.Message);
+        _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenAttractionIsAtMaxCapacity()
+    {
+        var nombre = "Montaña Rusa";
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var attraction = new Attraction(nombre, "montaña rusa", 10, 2, "Emocionante montaña rusa", DateTime.Now);
+        attraction.IncrementarAforo();
+        attraction.IncrementarAforo();
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+
+        Assert.AreEqual("La atracción ha alcanzado su capacidad máxima", exception.Message);
+        _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
+    }
 }
