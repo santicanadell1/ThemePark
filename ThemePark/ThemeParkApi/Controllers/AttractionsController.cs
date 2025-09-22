@@ -8,13 +8,13 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("attractions")]
-[ExceptionFilter]
-[AuthenticationFilter]
 public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
 
     [HttpPost]
+    [AuthorizationFilter("AdministradorParque")]
+    [AuthenticationFilter]
     public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(
@@ -23,6 +23,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpDelete("{nombre}")]
+    [AuthorizationFilter("AdministradorParque")]
+    [AuthenticationFilter]
     public IActionResult DeleteAttraction(string nombre)
     {
         _attractionsBusinessLogic.DeleteAttraction(nombre);
@@ -30,6 +32,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/visits")]
+    [AuthorizationFilter("OperadorAtraccion")]
+    [AuthenticationFilter]
     public IActionResult RegisterVisit(string nombre, RegisterVisitByNFCRequest request)
     {
         var response = VisitResponseModel.FromVisit(
@@ -38,6 +42,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/access")]
+    [AuthenticationFilter]
     public IActionResult ValidateTicketAndAccess(string nombre, object request)
     {
         var response = VisitResponseModel.FromVisit(
@@ -46,6 +51,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/exit")]
+    [AuthenticationFilter]
     public IActionResult RegisterExit(string nombre, object request)
     {
         var response = VisitResponseModel.FromVisit(
@@ -54,6 +60,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpGet("{nombre}/capacity")]
+    [AuthenticationFilter]
     public IActionResult GetCapacity(string nombre)
     {
         var response = CapacityInfoModel.FromAttraction(
@@ -62,6 +69,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/incidents")]
+    [AuthorizationFilter("OperadorAtraccion")]
+    [AuthenticationFilter]
     public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
         var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
@@ -71,6 +80,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpDelete("{nombre}/incidents/{id}")]
+    [AuthorizationFilter("OperadorAtraccion")]
+    [AuthenticationFilter]
     public IActionResult ResolveIncident(string nombre, string id)
     {
         _attractionsBusinessLogic.ResolveIncident(nombre, id);
@@ -78,6 +89,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPut("{nombre}")]
+    [AuthorizationFilter("AdministradorParque")]
+    [AuthenticationFilter]
     public IActionResult UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(
