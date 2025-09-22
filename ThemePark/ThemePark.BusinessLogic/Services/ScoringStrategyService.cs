@@ -47,6 +47,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public void Delete(string name)
     {
-        throw new NotImplementedException();
+        var strategy = repository.GetAll().First(s => s.Name == name);
+        repository.Delete(strategy.Id);
     }
 }
