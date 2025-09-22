@@ -484,6 +484,7 @@ public class AttractionsBusinessLogicTests
         var edadMinima = 15;
         var birthDate = new DateTime(2008, 6, 15); // Nacido el 15 de junio 2008
         var currentDate = new DateTime(2024, 3, 10); // Fecha actual antes del cumpleaños
+
         // Usuario tiene 15 años pero aún no cumplió 16
 
         var user = new User
@@ -502,7 +503,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(codigoIdentificacion)).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
-        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>()));
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
         var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
