@@ -107,4 +107,29 @@ public class ScoringStrategyServiceTests
         Assert.AreEqual(updatedStrategy, result);
         Assert.AreNotEqual(_testStrategy.Active, result.Active);
     }
+
+    [TestMethod]
+    public void Update_ShouldMergePartialUpdateAndUpdateRepository()
+    {
+        // Arrange
+        var strategyName = "Estrategia Test";
+        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var partialUpdate = new ScoringStrategy
+        {
+            Description = "Nueva descripción actualizada",
+            Configuration = "{\"newConfig\": true}"
+        };
+        var expectedUpdated = new ScoringStrategy(_testStrategy.Name, _testStrategy.Type, partialUpdate.Description, partialUpdate.Configuration);
+
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns(expectedUpdated);
+
+        // Act
+        var result = _service.Update(strategyName, partialUpdate);
+
+        // Assert
+        Assert.AreEqual(expectedUpdated, result);
+        Assert.AreEqual("Nueva descripción actualizada", result.Description);
+        Assert.AreEqual("{\"newConfig\": true}", result.Configuration);
+    }
 }
