@@ -82,7 +82,46 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object ValidateTicketAndRegisterAccess(string nombre, object request)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+
+        if (attraction.TieneIncidenciaActiva)
+        {
+            throw new InvalidOperationException("La atracción está fuera de servicio");
+        }
+
+        if (attraction.AforoActual >= attraction.CapacidadMaxima)
+        {
+            throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
+        }
+
+        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
+        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+
+        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var edad = CalculateAge(user.FechaNacimiento, entryTime);
+        if (edad < attraction.EdadMinima)
+        {
+            throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+        }
+
+        var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
+        if (existingVisit != null)
+        {
+            throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
+        }
+
+        var visit = new Visit(user.Id, nombre, entryTime);
+
+        _visitRepository.Save(visit);
+        attraction.IncrementarAforo();
+        _attractionRepository.Save(attraction);
+
+        return visit;
     }
 
     public object RegisterExit(string nombre, object request)
