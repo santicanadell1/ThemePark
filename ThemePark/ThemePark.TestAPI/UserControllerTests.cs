@@ -306,6 +306,6 @@ public class UserControllerTests
     {
         var httpContext = new DefaultHttpContext();
         var actionContext = new ActionContext(httpContext, new(), new());
-        return new AuthorizationFilterContext(actionContext, new List<IFilterMetadata>());
+        return new AuthorizationFilterContext(actionContext, []);
     }
 }
