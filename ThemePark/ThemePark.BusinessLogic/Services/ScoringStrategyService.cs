@@ -32,11 +32,15 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
     {
         var existingStrategy = repository.GetAll().First(s => s.Name == name);
 
-        if (!string.IsNullOrEmpty(partialUpdate.Description))
+        if(!string.IsNullOrEmpty(partialUpdate.Description))
+        {
             existingStrategy.Description = partialUpdate.Description;
+        }
 
-        if (!string.IsNullOrEmpty(partialUpdate.Configuration))
+        if(!string.IsNullOrEmpty(partialUpdate.Configuration))
+        {
             existingStrategy.Configuration = partialUpdate.Configuration;
+        }
 
         return repository.Update(existingStrategy);
     }
