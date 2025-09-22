@@ -184,17 +184,10 @@ public class AttractionsControllerTests
             tipo = "QR"
         };
 
-        var expectedResponse = new
-        {
-            registroId = "987fcdeb-51a2-43d7-8f9e-123456789abc",
-            usuario = new { nombre = "Juan", apellido = "Pérez", edad = 25 },
-            fechaIngreso = "2025-09-18T16:00:00",
-            puntos = 50,
-            ticket = new { tipo = "general", fechaVisita = "2025-09-18" }
-        };
+        var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
         _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, request))
-            .Returns(expectedResponse);
+            .Returns(expectedVisit);
 
         var result = _controller.ValidateTicketAndAccess(nombre, request);
 
@@ -214,14 +207,11 @@ public class AttractionsControllerTests
             tipo = "QR"
         };
 
-        var expectedResponse = new
-        {
-            registroId = "987fcdeb-51a2-43d7-8f9e-123456789abc",
-            fechaSalida = "2025-09-18T16:30:00"
-        };
+        var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now.AddHours(-1));
+        expectedVisit.MarkExit(DateTime.Now);
 
         _mockAttractionsBusinessLogic.Setup(x => x.RegisterExit(nombre, request))
-            .Returns(expectedResponse);
+            .Returns(expectedVisit);
 
         var result = _controller.RegisterExit(nombre, request);
 
