@@ -145,18 +145,10 @@ public class AttractionsControllerTests
             CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
-        var expectedResponse = new
-        {
-            id = "987fcdeb-51a2-43d7-8f9e-123456789abc",
-            atraccion = "Montaña Rusa T-Rex",
-            usuario = new { id = "guid", nombre = "Juan", apellido = "Pérez" },
-            metodoAcceso = "NFC",
-            fechaIngreso = "2025-09-18T15:30:00",
-            puntos = 50
-        };
+        var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
         _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
-            .Returns(expectedResponse);
+            .Returns(expectedVisit);
 
         var result = _controller.RegisterVisit(nombre, request);
 

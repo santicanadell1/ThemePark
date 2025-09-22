@@ -40,14 +40,16 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpPost("{nombre}/access")]
     public IActionResult ValidateTicketAndAccess(string nombre, object request)
     {
-        var response = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var response = VisitResponseModel.FromVisit(
+            (Visit)_attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
         return Created(string.Empty, response);
     }
 
     [HttpPost("{nombre}/exit")]
     public IActionResult RegisterExit(string nombre, object request)
     {
-        var response = _attractionsBusinessLogic.RegisterExit(nombre, request);
+        var response = VisitResponseModel.FromVisit(
+            (Visit)_attractionsBusinessLogic.RegisterExit(nombre, request));
         return Ok(response);
     }
 
