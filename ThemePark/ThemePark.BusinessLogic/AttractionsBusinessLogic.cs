@@ -126,7 +126,30 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
     public object RegisterExit(string nombre, object request)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(nombre))
+        {
+            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+        }
+
+        var attraction = _attractionRepository.GetByName(nombre);
+
+        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
+        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+
+        var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
+        if (activeVisit == null)
+        {
+            throw new InvalidOperationException("No se encontró una visita activa para este usuario en esta atracción");
+        }
+
+        var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        activeVisit.MarkExit(exitTime);
+
+        _visitRepository.Save(activeVisit);
+        attraction.DecrementarAforo();
+        _attractionRepository.Save(attraction);
+
+        return activeVisit;
     }
 
     public Attraction GetCapacity(string nombre)
