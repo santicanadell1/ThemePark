@@ -301,4 +301,11 @@ public class UserControllerTests
         var result = (ObjectResult)context.Result;
         Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
     }
+
+    private AuthorizationFilterContext CreateAuthorizationFilterContext()
+    {
+        var httpContext = new DefaultHttpContext();
+        var actionContext = new ActionContext(httpContext, new(), new());
+        return new AuthorizationFilterContext(actionContext, new List<IFilterMetadata>());
+    }
 }
