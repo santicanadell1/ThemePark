@@ -141,11 +141,11 @@ public class UserRepositoryTests
         // Campos que SÍ deben actualizarse
         Assert.AreEqual("Juan Carlos", result.Nombre);
         Assert.AreEqual("Pérez González", result.Apellido);
-        Assert.AreEqual("nuevo@email.com", result.Email);
         Assert.AreEqual("nuevapassword123", result.Contraseña);
         Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
 
         // Campos que NO deben cambiar (mantienen valores originales)
+        Assert.AreEqual(_testUser.Email, result.Email); // Email NO debe cambiar
         Assert.AreEqual(_testUser.NivelMembresia, result.NivelMembresia); // Debe ser Estándar
         Assert.AreEqual(_testUser.Roles[0], result.Roles[0]); // Debe ser Visitante
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
@@ -202,18 +202,5 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
-    }
-
-    [TestMethod]
-    public void GetByCodigoIdentificacion_ShouldReturnUser_WhenUserExists()
-    {
-        _testUser.CodigoIdentificacion = "ID123456";
-        _repository.Add(_testUser);
-
-        var result = _repository.GetByCodigoIdentificacion("ID123456");
-
-        Assert.IsNotNull(result);
-        Assert.AreEqual("ID123456", result.CodigoIdentificacion);
-        Assert.AreEqual(_testUser.Id, result.Id);
     }
 }

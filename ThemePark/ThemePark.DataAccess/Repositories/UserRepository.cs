@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
@@ -9,6 +10,13 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User Add(User user)
     {
+        // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
+        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
+        {
+            user.Roles = [Rol.AdministradorParque];
+            user.NivelMembresia = NivelMembresia.Premium;
+        }
+
         _context.Users.Add(user);
         _context.SaveChanges();
         return user;
@@ -21,7 +29,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User GetByEmailAndPassword(string email, string password)
     {
-        throw new NotImplementedException();
+        return _context.Users.FirstOrDefault(u => u.Email == email && u.Contraseña == password);
     }
 
     public List<User> GetAll()
@@ -45,10 +53,9 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var existingUser = GetById(user.Id);
 
         // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, NivelMembresia, Roles, FechaRegistro
+        // NO actualizar: Id, Email, NivelMembresia, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
-        existingUser.Email = user.Email;
         existingUser.Contraseña = user.Contraseña;
         existingUser.FechaNacimiento = user.FechaNacimiento;
 
