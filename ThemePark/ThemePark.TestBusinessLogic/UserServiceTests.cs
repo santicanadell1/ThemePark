@@ -186,4 +186,55 @@ public class UserServiceTests
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
     }
+
+    [TestMethod]
+    public void UpdateProfile_ShouldNotValidateEmail_WhenEmailIsEmpty()
+    {
+        var userWithEmptyEmail = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Updated",
+            Apellido = "Pérez Updated",
+            Email = string.Empty,
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            FechaRegistro = _testUser.FechaRegistro
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(userWithEmptyEmail.Id)).Returns(userWithEmptyEmail);
+        _mockUserRepository.Setup(r => r.Update(userWithEmptyEmail)).Returns(userWithEmptyEmail);
+
+        var result = _userService.UpdateProfile(userWithEmptyEmail);
+
+        Assert.IsNotNull(result);
+        _mockUserRepository.Verify(r => r.GetById(userWithEmptyEmail.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.Update(userWithEmptyEmail), Times.Once);
+        _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void UpdateProfile_ShouldThrowInvalidOperationException_WhenEmailAlreadyInUseByAnotherUser()
+    {
+        var userWithDuplicateEmail = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Updated",
+            Apellido = "Pérez Updated",
+            Email = "maria@example.com", // Email que ya existe en otro usuario
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            FechaRegistro = _testUser.FechaRegistro
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(userWithDuplicateEmail.Id)).Returns(userWithDuplicateEmail);
+        _mockUserRepository.Setup(r => r.ExistsByEmailExcludingUser(userWithDuplicateEmail.Email, userWithDuplicateEmail.Id)).Returns(true);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _userService.UpdateProfile(userWithDuplicateEmail));
+
+        Assert.AreEqual($"El email {userWithDuplicateEmail.Email} ya está en uso por otro usuario", exception.Message);
+        _mockUserRepository.Verify(r => r.GetById(userWithDuplicateEmail.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(userWithDuplicateEmail.Email, userWithDuplicateEmail.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
+    }
 }
