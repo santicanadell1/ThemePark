@@ -397,4 +397,41 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Never);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldReturnVisit_WhenValidTicketProvided()
+    {
+        var nombre = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+
+        Assert.IsNotNull(result);
+        var visit = result as Visit;
+        Assert.IsNotNull(visit);
+        Assert.AreEqual(user.Id, visit.UserId);
+        Assert.AreEqual(nombre, visit.AttractionName);
+        Assert.AreEqual(entryTime, visit.EntryTime);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
 }
