@@ -203,4 +203,14 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
     }
+
+    [TestMethod]
+    public void ExistsByEmailExcludingUser_ShouldReturnFalse_WhenEmailBelongsToSameUser()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.ExistsByEmailExcludingUser(_testUser.Email, _testUser.Id);
+
+        Assert.IsFalse(result);
+    }
 }
