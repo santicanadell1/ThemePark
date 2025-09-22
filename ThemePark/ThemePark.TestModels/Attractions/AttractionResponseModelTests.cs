@@ -61,8 +61,7 @@ public class AttractionResponseModelTests
             15,
             10,
             "Una torre de caída libre",
-            new System.DateTime(2025, 1, 1, 10, 0, 0)
-        );
+            new System.DateTime(2025, 1, 1, 10, 0, 0));
 
         var model = AttractionResponseModel.FromAttraction(attraction);
 
@@ -84,8 +83,7 @@ public class AttractionResponseModelTests
             3,
             30,
             "Un carrusel clásico",
-            new System.DateTime(2025, 1, 1, 10, 0, 0)
-        );
+            new System.DateTime(2025, 1, 1, 10, 0, 0));
 
         var model = AttractionResponseModel.FromAttraction(attraction);
 

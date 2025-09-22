@@ -308,7 +308,7 @@ public class UserRepositoryTests
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
             NivelMembresia = NivelMembresia.Estándar,
-            Roles = new List<Rol>(), // Lista vacía
+            Roles = [], // Lista vacía
             FechaRegistro = DateTime.Now
         };
 
@@ -362,7 +362,7 @@ public class UserRepositoryTests
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
             NivelMembresia = NivelMembresia.Estándar,
-            Roles = new List<Rol>(), // Lista vacía
+            Roles = [], // Lista vacía
             FechaRegistro = DateTime.Now
         };
 
