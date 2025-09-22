@@ -147,6 +147,23 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
+    public void Update_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
+    {
+        // Arrange
+        var strategyName = "Estrategia Test";
+        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var invalidPartialUpdate = new ScoringStrategy
+        {
+            Configuration = "invalid json format"
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+
+        // Act & Assert
+        Assert.ThrowsException<FormatException>(() => _service.Update(strategyName, invalidPartialUpdate));
+    }
+
+    [TestMethod]
     public void Delete_ShouldRemoveStrategyFromRepository()
     {
         // Arrange
