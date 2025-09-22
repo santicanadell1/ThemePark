@@ -41,6 +41,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
         if(!string.IsNullOrEmpty(partialUpdate.Configuration))
         {
+            ValidateJsonFormat(partialUpdate);
             existingStrategy.Configuration = partialUpdate.Configuration;
         }
 
