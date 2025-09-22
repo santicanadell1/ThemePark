@@ -11,7 +11,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
+        <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
+        <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
     </ItemGroup>
-
 </Project>

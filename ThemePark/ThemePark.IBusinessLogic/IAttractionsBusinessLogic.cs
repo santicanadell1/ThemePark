@@ -1,14 +1,16 @@
+using ThemePark.Entities;
+
 namespace ThemePark.IBusinessLogic;
 
 public interface IAttractionsBusinessLogic
 {
-    object CreateAttraction(object request);
+    Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion);
     void DeleteAttraction(string nombre);
     object RegisterVisitByNFC(string nombre, object request);
     object ValidateTicketAndRegisterAccess(string nombre, object request);
     object RegisterExit(string nombre, object request);
-    object GetCapacity(string nombre);
-    object CreateIncident(string nombre, object request);
+    Attraction GetCapacity(string nombre);
+    string CreateIncident(string nombre, object request);
     void ResolveIncident(string nombre, string id);
-    object UpdateAttraction(string nombre, object request);
+    Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima);
 }

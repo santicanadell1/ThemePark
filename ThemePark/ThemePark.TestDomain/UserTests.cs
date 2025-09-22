@@ -171,4 +171,10 @@ public class UserTests
         Assert.IsTrue(_user.Roles.Contains(Rol.Visitante));
         Assert.IsTrue(_user.Roles.Contains(Rol.OperadorAtraccion));
     }
+
+    [TestMethod]
+    public void User_ShouldInitializeWithEmptyCodigoIdentificacion()
+    {
+        Assert.AreEqual(string.Empty, _user.CodigoIdentificacion);
+    }
 }
