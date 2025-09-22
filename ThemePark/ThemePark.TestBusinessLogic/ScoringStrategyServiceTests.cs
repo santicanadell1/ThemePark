@@ -132,4 +132,20 @@ public class ScoringStrategyServiceTests
         Assert.AreEqual("Nueva descripción actualizada", result.Description);
         Assert.AreEqual("{\"newConfig\": true}", result.Configuration);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveStrategyFromRepository()
+    {
+        // Arrange
+        var strategyName = "Estrategia Test";
+        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+        _mockRepository.Setup(r => r.Delete(_testStrategy.Id)).Returns(true);
+
+        // Act
+        _service.Delete(strategyName);
+
+        // Assert
+        _mockRepository.Verify(r => r.Delete(_testStrategy.Id), Times.Once);
+    }
 }
