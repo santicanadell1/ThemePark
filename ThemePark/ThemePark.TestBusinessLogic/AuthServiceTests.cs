@@ -151,7 +151,7 @@ public class AuthServiceTests
         var expiredSession = new Session
         {
             Id = Guid.NewGuid(),
-            User = _testUser.Id,
+            UserId = _testUser.Id,
             Token = expiredToken,
             ExpirationDate = DateTime.Now.AddHours(-1) // Token expirado
         };
