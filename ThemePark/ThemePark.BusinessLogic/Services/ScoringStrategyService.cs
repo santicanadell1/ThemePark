@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -18,6 +19,15 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy Create(ScoringStrategy entity)
     {
+        try
+        {
+            JsonDocument.Parse(entity.Configuration);
+        }
+        catch (JsonException)
+        {
+            throw new FormatException("Configuration must be valid JSON format");
+        }
+
         return repository.Add(entity);
     }
 
