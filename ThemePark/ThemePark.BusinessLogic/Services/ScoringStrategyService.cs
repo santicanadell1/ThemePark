@@ -18,7 +18,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy Create(ScoringStrategy entity)
     {
-        throw new NotImplementedException();
+        return repository.Add(entity);
     }
 
     public ScoringStrategy ToggleActive(string name)
