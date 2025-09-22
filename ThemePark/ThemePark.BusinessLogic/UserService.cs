@@ -22,6 +22,12 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
+        // Validar que el email no esté en uso por otro usuario
+        if(!string.IsNullOrEmpty(user.Email) && _userRepository.ExistsByEmailExcludingUser(user.Email, user.Id))
+        {
+            throw new InvalidOperationException($"El email {user.Email} ya está en uso por otro usuario");
+        }
+
         return _userRepository.Update(user);
     }
 

@@ -90,6 +90,7 @@ public class UserServiceTests
         };
 
         _mockUserRepository.Setup(r => r.GetById(updatedUser.Id)).Returns(updatedUser);
+        _mockUserRepository.Setup(r => r.ExistsByEmailExcludingUser(updatedUser.Email, updatedUser.Id)).Returns(false);
         _mockUserRepository.Setup(r => r.Update(updatedUser)).Returns(updatedUser);
 
         var result = _userService.UpdateProfile(updatedUser);
