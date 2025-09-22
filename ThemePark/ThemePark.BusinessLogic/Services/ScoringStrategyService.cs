@@ -19,15 +19,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy Create(ScoringStrategy entity)
     {
-        try
-        {
-            JsonDocument.Parse(entity.Configuration);
-        }
-        catch (JsonException)
-        {
-            throw new FormatException("Configuration must be valid JSON format");
-        }
-
+        ValidateJsonFormat(entity);
         return repository.Add(entity);
     }
 
@@ -59,5 +51,17 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
         repository.Delete(strategy.Id);
+    }
+
+    private void ValidateJsonFormat(ScoringStrategy strategy)
+    {
+        try
+        {
+            JsonDocument.Parse(strategy.Configuration);
+        }
+        catch(JsonException)
+        {
+            throw new FormatException("Configuration must be valid JSON format");
+        }
     }
 }
