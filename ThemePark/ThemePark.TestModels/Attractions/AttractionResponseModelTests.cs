@@ -55,16 +55,14 @@ public class AttractionResponseModelTests
     [TestMethod]
     public void FromAttraction_ShouldCreateModelFromAttraction()
     {
-        var attraction = new Attraction
-        {
-            Nombre = "Torre de Caída",
-            Tipo = "Extrema",
-            EdadMinima = 15,
-            CapacidadMaxima = 10,
-            Descripcion = "Una torre de caída libre",
-            FechaCreacion = new DateTime(2025, 1, 1, 10, 0, 0),
-            FechaModificacion = new DateTime(2025, 1, 2, 11, 0, 0)
-        };
+        var attraction = new Attraction(
+            "Torre de Caída",
+            "Extrema",
+            15,
+            10,
+            "Una torre de caída libre",
+            new System.DateTime(2025, 1, 1, 10, 0, 0)
+        );
 
         var model = AttractionResponseModel.FromAttraction(attraction);
 
@@ -74,22 +72,20 @@ public class AttractionResponseModelTests
         Assert.AreEqual(10, model.CapacidadMaxima);
         Assert.AreEqual("Una torre de caída libre", model.Descripcion);
         Assert.AreEqual("2025-01-01T10:00:00", model.FechaCreacion);
-        Assert.AreEqual("2025-01-02T11:00:00", model.FechaModificacion);
+        Assert.IsNull(model.FechaModificacion);
     }
 
     [TestMethod]
     public void FromAttraction_ShouldHandleNullFechaModificacion()
     {
-        var attraction = new Attraction
-        {
-            Nombre = "Carrusel",
-            Tipo = "Familiar",
-            EdadMinima = 3,
-            CapacidadMaxima = 30,
-            Descripcion = "Un carrusel clásico",
-            FechaCreacion = new DateTime(2025, 1, 1, 10, 0, 0),
-            FechaModificacion = null
-        };
+        var attraction = new Attraction(
+            "Carrusel",
+            "Familiar",
+            3,
+            30,
+            "Un carrusel clásico",
+            new System.DateTime(2025, 1, 1, 10, 0, 0)
+        );
 
         var model = AttractionResponseModel.FromAttraction(attraction);
 

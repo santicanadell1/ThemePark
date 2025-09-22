@@ -46,11 +46,18 @@ public class CapacityInfoModelTests
     [TestMethod]
     public void FromAttraction_ShouldCreateModelFromAttraction()
     {
-        var attraction = new Attraction
+        var attraction = new Attraction(
+            "Montaña Rusa",
+            "Adrenalina",
+            12,
+            50,
+            "Una emocionante montaña rusa",
+            System.DateTime.Now);
+        attraction.IncrementarAforo();
+        for(var i = 0; i < 24; i++)
         {
-            CapacidadMaxima = 50,
-            AforoActual = 25
-        };
+            attraction.IncrementarAforo();
+        }
 
         var model = CapacityInfoModel.FromAttraction(attraction);
 
@@ -63,11 +70,17 @@ public class CapacityInfoModelTests
     [TestMethod]
     public void FromAttraction_ShouldCalculateCorrectPorcentajeOcupacion()
     {
-        var attraction = new Attraction
+        var attraction = new Attraction(
+            "Torre",
+            "Extrema",
+            15,
+            30,
+            "Torre de caída",
+            System.DateTime.Now);
+        for(var i = 0; i < 10; i++)
         {
-            CapacidadMaxima = 30,
-            AforoActual = 10
-        };
+            attraction.IncrementarAforo();
+        }
 
         var model = CapacityInfoModel.FromAttraction(attraction);
 
@@ -80,11 +93,17 @@ public class CapacityInfoModelTests
     [TestMethod]
     public void FromAttraction_ShouldHandleFullCapacity()
     {
-        var attraction = new Attraction
+        var attraction = new Attraction(
+            "Carrusel",
+            "Familiar",
+            3,
+            20,
+            "Carrusel clásico",
+            System.DateTime.Now);
+        for(var i = 0; i < 20; i++)
         {
-            CapacidadMaxima = 20,
-            AforoActual = 20
-        };
+            attraction.IncrementarAforo();
+        }
 
         var model = CapacityInfoModel.FromAttraction(attraction);
 
@@ -97,11 +116,13 @@ public class CapacityInfoModelTests
     [TestMethod]
     public void FromAttraction_ShouldHandleEmptyCapacity()
     {
-        var attraction = new Attraction
-        {
-            CapacidadMaxima = 40,
-            AforoActual = 0
-        };
+        var attraction = new Attraction(
+            "Rueda",
+            "Familiar",
+            5,
+            40,
+            "Rueda de la fortuna",
+            System.DateTime.Now);
 
         var model = CapacityInfoModel.FromAttraction(attraction);
 
