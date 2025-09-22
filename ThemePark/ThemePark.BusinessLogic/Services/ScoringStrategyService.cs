@@ -23,7 +23,9 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
 
     public ScoringStrategy ToggleActive(string name)
     {
-        throw new NotImplementedException();
+        var strategy = repository.GetAll().First(s => s.Name == name);
+        strategy.Active = !strategy.Active;
+        return repository.Update(strategy);
     }
 
     public ScoringStrategy Update(string name, ScoringStrategy partialUpdate)
