@@ -13,7 +13,7 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
 
         var attractionType = visit.AttractionName.ToLower();
 
-        if (attractionPoints.TryGetProperty(attractionType, out var pointsElement))
+        if(attractionPoints.TryGetProperty(attractionType, out var pointsElement))
         {
             return pointsElement.GetInt32();
         }
