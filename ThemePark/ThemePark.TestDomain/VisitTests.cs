@@ -23,6 +23,22 @@ public class VisitTests
     }
 
     [TestMethod]
+    public void Constructor_ShouldCreateVisitWithAttraction_WhenAttractionProvided()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var entryTime = DateTime.Now;
+
+        // Act
+        var visit = new Visit(userId, attraction, entryTime);
+
+        // Assert
+        Assert.AreEqual(attraction, visit.Attraction);
+        Assert.AreEqual(attraction.Nombre, visit.AttractionName);
+    }
+
+    [TestMethod]
     public void Constructor_ShouldThrowArgumentException_WhenUserIdIsEmpty()
     {
         var userId = Guid.Empty;
