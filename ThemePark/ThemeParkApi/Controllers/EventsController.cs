@@ -30,4 +30,10 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
         _eventsBusinessLogic.DeleteEvent(id);
         return NoContent();
     }
+
+    [HttpGet]
+    public IActionResult GetAllEvents()
+    {
+        return Ok(_eventsBusinessLogic.GetAllEvents());
+    }
 }
