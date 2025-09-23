@@ -61,4 +61,13 @@ public class UserController(IUserService userService) : ControllerBase
         var response = UserWithAllResponse.FromEntity(result);
         return Ok(response);
     }
+
+    [HttpDelete("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult DeleteUser(Guid id)
+    {
+        _userService.Delete(id);
+        return NoContent();
+    }
 }

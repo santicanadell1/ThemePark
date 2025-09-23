@@ -237,4 +237,16 @@ public class UserServiceTests
         _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(userWithDuplicateEmail.Email, userWithDuplicateEmail.Id), Times.Once);
         _mockUserRepository.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
     }
+
+    [TestMethod]
+    public void Delete_ShouldCallRepositoryDelete_WhenValidId()
+    {
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+        _mockUserRepository.Setup(r => r.Delete(_testUser.Id));
+
+        _userService.Delete(_testUser.Id);
+
+        _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+        _mockUserRepository.Verify(r => r.Delete(_testUser.Id), Times.Once);
+    }
 }
