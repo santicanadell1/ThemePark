@@ -48,4 +48,6 @@ public class Event
             _fecha = value;
         }
     }
+
+    public TimeSpan Hora { get; set; }
 }
