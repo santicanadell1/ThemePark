@@ -76,4 +76,11 @@ public class EventTests
         _event.Hora = validTime;
         Assert.AreEqual(validTime, _event.Hora);
     }
+
+    [TestMethod]
+    public void Event_ShouldSetValidAforo()
+    {
+        _event.Aforo = 500;
+        Assert.AreEqual(500, _event.Aforo);
+    }
 }
