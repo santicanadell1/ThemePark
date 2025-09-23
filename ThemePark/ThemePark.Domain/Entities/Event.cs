@@ -54,4 +54,6 @@ public class Event
     public int Aforo { get; set; }
 
     public decimal CostoAdicional { get; set; }
+
+    public List<Attraction> Atracciones { get; set; } = new List<Attraction>();
 }
