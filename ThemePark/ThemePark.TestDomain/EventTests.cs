@@ -83,4 +83,11 @@ public class EventTests
         _event.Aforo = 500;
         Assert.AreEqual(500, _event.Aforo);
     }
+
+    [TestMethod]
+    public void Event_ShouldSetValidCostoAdicional()
+    {
+        _event.CostoAdicional = 25.50m;
+        Assert.AreEqual(25.50m, _event.CostoAdicional);
+    }
 }
