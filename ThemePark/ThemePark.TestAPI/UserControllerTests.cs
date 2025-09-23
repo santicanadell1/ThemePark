@@ -354,6 +354,22 @@ public class UserControllerTests
         Assert.IsNotNull(responseData);
     }
 
+    [TestMethod]
+    public void DeleteUser_ShouldReturnNoContent_WhenValidIdProvided()
+    {
+        var userId = Guid.NewGuid();
+
+        _mockUserService.Setup(x => x.Delete(userId));
+
+        var result = _controller.DeleteUser(userId);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+        var noContentResult = (NoContentResult)result;
+        Assert.AreEqual(204, noContentResult.StatusCode);
+
+        _mockUserService.Verify(x => x.Delete(userId), Times.Once);
+    }
+
     private AuthorizationFilterContext CreateAuthorizationFilterContext()
     {
         var httpContext = new DefaultHttpContext();
