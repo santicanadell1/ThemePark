@@ -68,4 +68,12 @@ public class EventTests
     {
         _event.Fecha = DateTime.Now.AddDays(-1);
     }
+
+    [TestMethod]
+    public void Event_ShouldSetValidHora()
+    {
+        var validTime = new TimeSpan(14, 30, 0);
+        _event.Hora = validTime;
+        Assert.AreEqual(validTime, _event.Hora);
+    }
 }
