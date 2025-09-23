@@ -13,11 +13,14 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
 
         var attractionType = visit.AttractionName.ToLower();
 
-        if(attractionPoints.TryGetProperty(attractionType, out var pointsElement))
+        try
         {
+            var pointsElement = attractionPoints.GetProperty(attractionType);
             return pointsElement.GetInt32();
         }
-
-        throw new KeyNotFoundException($"Attraction type '{attractionType}' not found in configuration");
+        catch (KeyNotFoundException)
+        {
+            throw new KeyNotFoundException($"Attraction type '{attractionType}' not found in configuration");
+        }
     }
 }
