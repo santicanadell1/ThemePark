@@ -1,36 +1,35 @@
 using System.Text.Json;
-using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
-namespace ThemePark.BusinessLogic.Services;
+namespace ThemePark.BusinessLogic.ScoringStrategy;
 
 public class ScoringStrategyService(IScoringStrategyRepository repository) : IScoringStrategyService
 {
-    public List<ScoringStrategy> GetAllStrategies()
+    public List<Entities.ScoringStrategy> GetAllStrategies()
     {
         return repository.GetAll();
     }
 
-    public ScoringStrategy GetByName(string name)
+    public Entities.ScoringStrategy GetByName(string name)
     {
         return repository.GetAll().First(s => s.Name == name);
     }
 
-    public ScoringStrategy Create(ScoringStrategy entity)
+    public Entities.ScoringStrategy Create(Entities.ScoringStrategy entity)
     {
         ValidateJsonFormat(entity);
         return repository.Add(entity);
     }
 
-    public ScoringStrategy ToggleActive(string name)
+    public Entities.ScoringStrategy ToggleActive(string name)
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
         strategy.Active = !strategy.Active;
         return repository.Update(strategy);
     }
 
-    public ScoringStrategy Update(string name, ScoringStrategy partialUpdate)
+    public Entities.ScoringStrategy Update(string name, Entities.ScoringStrategy partialUpdate)
     {
         var existingStrategy = repository.GetAll().First(s => s.Name == name);
 
@@ -54,7 +53,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
         repository.Delete(strategy.Id);
     }
 
-    private void ValidateJsonFormat(ScoringStrategy strategy)
+    private void ValidateJsonFormat(Entities.ScoringStrategy strategy)
     {
         try
         {

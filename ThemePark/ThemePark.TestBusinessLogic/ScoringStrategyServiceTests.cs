@@ -1,5 +1,5 @@
 using Moq;
-using ThemePark.BusinessLogic.Services;
+using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
