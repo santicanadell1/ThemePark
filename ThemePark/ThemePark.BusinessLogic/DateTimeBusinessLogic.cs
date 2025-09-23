@@ -35,6 +35,14 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
         ValidateDateTimeFormat(fechaHora);
 
         var parsedDateTime = DateTime.ParseExact(fechaHora, ["yyyy-MM-ddTHH:mm", "yyyy-M-dd HH:mm"], null, System.Globalization.DateTimeStyles.None);
+
+        // Validar que la nueva fecha no sea anterior a la fecha actual del sistema
+        var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
+        if (currentSystemDateTime.HasValue && parsedDateTime < currentSystemDateTime.Value)
+        {
+            throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
+        }
+
         _dateTimeRepository.SetCurrentDateTime(parsedDateTime);
         return fechaHora;
     }
