@@ -32,8 +32,8 @@ public class EventsControllerTests
         var request = new CreateEventRequest
         {
             Nombre = "Noche de Dinosaurios",
-            Fecha = DateTime.Parse("2025-10-31"),
-            Hora = TimeSpan.Parse("20:00"),
+            Fecha = System.DateTime.Parse("2025-10-31"),
+            Hora = System.TimeSpan.Parse("20:00"),
             Aforo = 100,
             CostoAdicional = 50.0m,
             AtraccionesIncluidas = ["Jurassic Adventure", "T-Rex Simulator"]
