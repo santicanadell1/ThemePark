@@ -61,4 +61,11 @@ public class EventTests
         _event.Fecha = validDate;
         Assert.AreEqual(validDate, _event.Fecha);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Event_ShouldThrowArgumentException_WhenFechaIsInPast()
+    {
+        _event.Fecha = DateTime.Now.AddDays(-1);
+    }
 }
