@@ -36,12 +36,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
 
         var parsedDateTime = DateTime.ParseExact(fechaHora, ["yyyy-MM-ddTHH:mm", "yyyy-M-dd HH:mm"], null, System.Globalization.DateTimeStyles.None);
 
-        // Validar que la nueva fecha no sea anterior a la fecha actual del sistema
-        var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
-        if (currentSystemDateTime.HasValue && parsedDateTime < currentSystemDateTime.Value)
-        {
-            throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
-        }
+        ValidateNotInThePast(parsedDateTime);
 
         _dateTimeRepository.SetCurrentDateTime(parsedDateTime);
         return fechaHora;
@@ -54,6 +49,15 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
         if(!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
         {
             throw new FormatException("Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd HH:mm");
+        }
+    }
+
+    private void ValidateNotInThePast(DateTime newDateTime)
+    {
+        var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
+        if (currentSystemDateTime.HasValue && newDateTime < currentSystemDateTime.Value)
+        {
+            throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
         }
     }
 }
