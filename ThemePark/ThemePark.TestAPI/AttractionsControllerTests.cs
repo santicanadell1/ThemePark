@@ -322,6 +322,36 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
+    public void UpdateAttraction_ShouldUseEmptyString_WhenDescripcionIsNull()
+    {
+        var nombre = "Carrusel Clásico";
+        var request = new UpdateAttractionRequest
+        {
+            Descripcion = null, // Descripcion nula para probar rama ??
+            EdadMinima = 5,
+            CapacidadMaxima = 25
+        };
+
+        var domainAttraction = new Attraction("Carrusel Clásico", "familiar", 5, 25,
+            string.Empty, new DateTime(2025, 9, 18, 14, 30, 0));
+
+        _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, string.Empty, request.CapacidadMaxima, request.EdadMinima))
+            .Returns(domainAttraction);
+
+        var result = _controller.UpdateAttraction(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        var response = okResult!.Value as AttractionResponseModel;
+        Assert.AreEqual("Carrusel Clásico", response!.Nombre);
+        Assert.AreEqual("familiar", response.Tipo);
+        Assert.AreEqual(5, response.EdadMinima);
+        Assert.AreEqual(25, response.CapacidadMaxima);
+        Assert.AreEqual(string.Empty, response.Descripcion);
+        _mockAttractionsBusinessLogic.Verify(x => x.UpdateAttraction(nombre, string.Empty, request.CapacidadMaxima, request.EdadMinima), Times.Once);
+    }
+
+    [TestMethod]
     public void ExceptionFilter_ShouldReturn400BadRequest_WhenArgumentExceptionOccurs()
     {
         var exception = new ArgumentException("Invalid argument provided");
