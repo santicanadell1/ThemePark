@@ -30,4 +30,15 @@ public class PuntuacionPorAtraccionAlgorithmTests
         // Assert
         Assert.AreEqual(100, points);
     }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldThrowKeyNotFoundException_WhenAttractionTypeNotInConfiguration()
+    {
+        // Arrange
+        var configuration = "{\"attractionPoints\": {\"simulador\": 50}}";
+        var userVisits = new List<Visit>();
+
+        // Act & Assert
+        Assert.ThrowsException<KeyNotFoundException>(() => _algorithm.CalculatePoints(_testVisit, configuration, userVisits));
+    }
 }
