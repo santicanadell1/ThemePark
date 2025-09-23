@@ -375,4 +375,15 @@ public class UserRepositoryTests
         Assert.AreEqual(0, result.Roles.Count); // Mantiene lista vacía (no se asigna admin)
         Assert.AreEqual(NivelMembresia.Estándar, result.NivelMembresia); // No cambia a Premium
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveUser_WhenUserExists()
+    {
+        _repository.Add(_testUser);
+
+        _repository.Delete(_testUser.Id);
+
+        var allUsers = _repository.GetAll();
+        Assert.AreEqual(0, allUsers.Count);
+    }
 }
