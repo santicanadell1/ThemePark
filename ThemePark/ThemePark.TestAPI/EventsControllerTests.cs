@@ -57,4 +57,18 @@ public class EventsControllerTests
         Assert.AreEqual(201, createdResult.StatusCode);
         Assert.IsNotNull(createdResult.Value);
     }
+
+    [TestMethod]
+    public void DeleteEvent_ShouldReturnNoContent_WhenValidIdProvided()
+    {
+        var eventId = "event-123";
+
+        _mockEventsBusinessLogic.Setup(bl => bl.DeleteEvent(eventId));
+
+        var result = _controller.DeleteEvent(eventId);
+
+        var noContentResult = result as NoContentResult;
+        Assert.IsNotNull(noContentResult);
+        Assert.AreEqual(204, noContentResult.StatusCode);
+    }
 }
