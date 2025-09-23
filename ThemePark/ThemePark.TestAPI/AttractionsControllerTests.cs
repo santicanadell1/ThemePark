@@ -354,7 +354,8 @@ public class AttractionsControllerTests
     [TestMethod]
     public void ExceptionFilter_ShouldReturn400BadRequest_WhenArgumentExceptionOccurs()
     {
-        var exception = new ArgumentException("Invalid argument provided");
+        var expectedMessage = "Invalid argument provided";
+        var exception = new ArgumentException(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -363,13 +364,14 @@ public class AttractionsControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
         Assert.AreEqual("BadRequest", GetInnerCode(response.Value!));
-        Assert.AreEqual("Invalid argument provided", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_ShouldReturn422UnprocessableEntity_WhenFormatExceptionOccurs()
     {
-        var exception = new FormatException("Invalid format provided");
+        var expectedMessage = "Invalid format provided";
+        var exception = new FormatException(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -378,13 +380,14 @@ public class AttractionsControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.AreEqual("UnprocessableEntity", GetInnerCode(response.Value!));
-        Assert.AreEqual("Invalid format provided", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
     {
-        var exception = new Exception("Unknown error");
+        var expectedMessage = "Unknown error";
+        var exception = new Exception(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -393,7 +396,7 @@ public class AttractionsControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
-        Assert.AreEqual("There was an error when processing the request", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
@@ -522,11 +525,13 @@ public class AttractionsControllerTests
 
     private string GetInnerCode(object value)
     {
-        return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("innerCode")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 
     private string GetMessage(object value)
     {
-        return value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

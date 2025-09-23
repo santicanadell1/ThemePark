@@ -31,7 +31,7 @@ builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 var app = builder.Build();
 
 // Inicializar sistema de fecha automáticamente al arrancar
-using (var scope = app.Services.CreateScope())
+using(var scope = app.Services.CreateScope())
 {
     var dateTimeService = scope.ServiceProvider.GetRequiredService<IDateTimeBusinessLogic>();
 

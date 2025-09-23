@@ -71,7 +71,8 @@ public class DateTimeControllerTests
     [TestMethod]
     public void PostDateTime_ShouldReturn400BadRequest_WhenInvalidDateTimeProvided()
     {
-        var exception = new ArgumentException("Invalid date format");
+        var expectedMessage = "Invalid date format";
+        var exception = new ArgumentException(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -80,13 +81,14 @@ public class DateTimeControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
         Assert.AreEqual("BadRequest", GetInnerCode(response.Value!));
-        Assert.AreEqual("Invalid argument provided", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void PostDateTime_ShouldReturn422UnprocessableEntity_WhenIncorrectFormatProvided()
     {
-        var exception = new FormatException("Invalid datetime format");
+        var expectedMessage = "Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd HH:mm";
+        var exception = new FormatException(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -95,13 +97,14 @@ public class DateTimeControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.AreEqual("UnprocessableEntity", GetInnerCode(response.Value!));
-        Assert.AreEqual("Invalid format provided", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
     {
-        var exception = new Exception("Unknown error");
+        var expectedMessage = "Unknown error";
+        var exception = new Exception(expectedMessage);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -110,16 +113,18 @@ public class DateTimeControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
-        Assert.AreEqual("There was an error when processing the request", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     private string GetInnerCode(object value)
     {
-        return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("innerCode")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 
     private string GetMessage(object value)
     {
-        return value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

@@ -13,7 +13,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
 
         // Inicializar la fecha del sistema automáticamente si no existe
         var currentDateTime = _dateTimeRepository.GetCurrentDateTime();
-        if (currentDateTime == null)
+        if(currentDateTime == null)
         {
             _dateTimeRepository.SetCurrentDateTime(DateTime.Now);
         }
@@ -55,7 +55,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
     private void ValidateNotInThePast(DateTime newDateTime)
     {
         var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
-        if (currentSystemDateTime.HasValue && newDateTime < currentSystemDateTime.Value)
+        if(currentSystemDateTime.HasValue && newDateTime < currentSystemDateTime.Value)
         {
             throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
         }
