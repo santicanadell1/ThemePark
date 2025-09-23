@@ -18,6 +18,6 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
             return pointsElement.GetInt32();
         }
 
-        return 0;
+        throw new KeyNotFoundException($"Attraction type '{attractionType}' not found in configuration");
     }
 }
