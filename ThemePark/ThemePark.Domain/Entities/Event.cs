@@ -32,4 +32,6 @@ public class Event
             _name = value;
         }
     }
+
+    public DateTime Fecha { get; set; }
 }

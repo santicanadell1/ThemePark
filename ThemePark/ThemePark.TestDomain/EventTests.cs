@@ -57,7 +57,7 @@ public class EventTests
     [TestMethod]
     public void Event_ShouldSetValidFecha()
     {
-        var validDate = new DateTime(2024, 12, 25);
+        var validDate = new DateTime(2025, 12, 25);
         _event.Fecha = validDate;
         Assert.AreEqual(validDate, _event.Fecha);
     }
