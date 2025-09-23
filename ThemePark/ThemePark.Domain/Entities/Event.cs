@@ -10,7 +10,7 @@ public class Event
         get => _id;
         set
         {
-            if (value == Guid.Empty)
+            if(value == Guid.Empty)
             {
                 throw new ArgumentException("El Id no puede ser un Guid vacío", nameof(Id));
             }
@@ -24,7 +24,7 @@ public class Event
         get => _name;
         set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new ArgumentException("Name cannot be null, empty or whitespace", nameof(Name));
             }
@@ -40,7 +40,7 @@ public class Event
         get => _fecha;
         set
         {
-            if (value < DateTime.Now.Date)
+            if(value < DateTime.Now.Date)
             {
                 throw new ArgumentException("Fecha cannot be in the past", nameof(Fecha));
             }
@@ -55,5 +55,5 @@ public class Event
 
     public decimal CostoAdicional { get; set; }
 
-    public List<Attraction> Atracciones { get; set; } = new List<Attraction>();
+    public List<Attraction> Atracciones { get; set; } = [];
 }
