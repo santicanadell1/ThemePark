@@ -332,6 +332,28 @@ public class UserControllerTests
         Assert.AreSame(existingResult, context.Result);
     }
 
+    [TestMethod]
+    public void AuthorizationFilter_ShouldReturn403_WhenUserDoesNotHaveRequiredRole()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque");
+        var context = CreateAuthorizationFilterContext();
+        var user = new UserWithAllResponse
+        {
+            Id = Guid.NewGuid(),
+            Roles = ["Visitante"] // Solo tiene rol Visitante, necesita AdministradorParque
+        };
+        context.HttpContext.Items["User"] = user;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var result = (ObjectResult)context.Result;
+        Assert.AreEqual(StatusCodes.Status403Forbidden, result.StatusCode);
+
+        var responseData = result.Value;
+        Assert.IsNotNull(responseData);
+    }
+
     private AuthorizationFilterContext CreateAuthorizationFilterContext()
     {
         var httpContext = new DefaultHttpContext();
