@@ -90,4 +90,13 @@ public class EventTests
         _event.CostoAdicional = 25.50m;
         Assert.AreEqual(25.50m, _event.CostoAdicional);
     }
+
+    [TestMethod]
+    public void Event_ShouldSetValidAtracciones()
+    {
+        var atracciones = new List<Attraction>();
+
+        _event.Atracciones = atracciones;
+        Assert.IsNotNull(_event.Atracciones);
+    }
 }
