@@ -36,4 +36,10 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     {
         return Ok(_eventsBusinessLogic.GetAllEvents());
     }
+
+    [HttpGet("{id}")]
+    public IActionResult GetEventById(string id)
+    {
+        return Ok(_eventsBusinessLogic.GetEventById(id));
+    }
 }
