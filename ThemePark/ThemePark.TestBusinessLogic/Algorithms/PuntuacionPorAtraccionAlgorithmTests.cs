@@ -1,5 +1,5 @@
 using ThemePark.BusinessLogic.Algorithms;
-using ThemePark.Domain.Interfaces;
+using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
 
 namespace ThemePark.TestBusinessLogic.Algorithms;
