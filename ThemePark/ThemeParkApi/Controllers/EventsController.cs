@@ -23,4 +23,11 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
 
         return Created(string.Empty, result);
     }
+
+    [HttpDelete("{id}")]
+    public IActionResult DeleteEvent(string id)
+    {
+        _eventsBusinessLogic.DeleteEvent(id);
+        return NoContent();
+    }
 }
