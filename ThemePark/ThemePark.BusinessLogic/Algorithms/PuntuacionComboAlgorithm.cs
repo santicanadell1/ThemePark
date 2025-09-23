@@ -26,6 +26,6 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
             return bonusPoints;
         }
 
-        return 0;
+        return visit.Attraction!.Points;
     }
 }

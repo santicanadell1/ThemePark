@@ -37,6 +37,6 @@ public class PuntuacionPorEventoAlgorithm : IScoringAlgorithm
             }
         }
 
-        return 0;
+        return visit.Attraction!.Points;
     }
 }
