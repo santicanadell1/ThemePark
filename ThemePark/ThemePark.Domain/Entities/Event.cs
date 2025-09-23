@@ -33,5 +33,19 @@ public class Event
         }
     }
 
-    public DateTime Fecha { get; set; }
+    private DateTime _fecha;
+
+    public DateTime Fecha
+    {
+        get => _fecha;
+        set
+        {
+            if (value < DateTime.Now.Date)
+            {
+                throw new ArgumentException("Fecha cannot be in the past", nameof(Fecha));
+            }
+
+            _fecha = value;
+        }
+    }
 }
