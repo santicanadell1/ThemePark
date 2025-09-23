@@ -24,4 +24,19 @@ public class EventTests
     {
         Assert.AreEqual(Guid.Empty, _event.Id);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Event_ShouldThrowArgumentException_WhenIdIsEmpty()
+    {
+        _event.Id = Guid.Empty;
+    }
+
+    [TestMethod]
+    public void Event_ShouldSetValidId()
+    {
+        var validId = Guid.NewGuid();
+        _event.Id = validId;
+        Assert.AreEqual(validId, _event.Id);
+    }
 }
