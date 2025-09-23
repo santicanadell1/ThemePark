@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
@@ -9,6 +10,13 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User Add(User user)
     {
+        // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
+        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
+        {
+            user.Roles = [Rol.AdministradorParque];
+            user.NivelMembresia = NivelMembresia.Premium;
+        }
+
         _context.Users.Add(user);
         _context.SaveChanges();
         return user;
@@ -17,6 +25,16 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public bool ExistsByEmail(string email)
     {
         return _context.Users.Any(u => u.Email == email);
+    }
+
+    public bool ExistsByEmailExcludingUser(string email, Guid userId)
+    {
+        return _context.Users.Any(u => u.Email == email && u.Id != userId);
+    }
+
+    public User GetByEmailAndPassword(string email, string password)
+    {
+        return _context.Users.FirstOrDefault(u => u.Email == email && u.Contraseña == password);
     }
 
     public List<User> GetAll()
@@ -61,5 +79,23 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
         _context.SaveChanges();
         return existingUser;
+    }
+
+    public User GetByCodigoIdentificacion(string codigoIdentificacion)
+    {
+        var user = _context.Users.FirstOrDefault(u => u.CodigoIdentificacion == codigoIdentificacion);
+        if(user == null)
+        {
+            throw new ArgumentException($"Usuario con código identificación {codigoIdentificacion} no encontrado", nameof(codigoIdentificacion));
+        }
+
+        return user;
+    }
+
+    public void Delete(Guid id)
+    {
+        var user = GetById(id);
+        _context.Users.Remove(user!);
+        _context.SaveChanges();
     }
 }

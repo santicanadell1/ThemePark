@@ -22,7 +22,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpPut("{id}")]
     [AuthenticationFilter]
-    [AuthorizationFilter]
+    [AuthorizationFilterAttribute]
     public IActionResult UpdateProfile(Guid id, [FromBody] UserProfileUpdateRequest request)
     {
         var user = request.ToEntity(id);
@@ -33,7 +33,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpGet]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetAllUsers()
     {
         var result = _userService.GetAllUsers();
@@ -43,7 +43,7 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpGet("{id}")]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetUserById(Guid id)
     {
         var result = _userService.GetUserById(id);
@@ -53,12 +53,21 @@ public class UserController(IUserService userService) : ControllerBase
 
     [HttpPut("{id}/admin")]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult UpdateUserAdmin(Guid id, [FromBody] UserAdminUpdateRequest request)
     {
         var user = request.ToEntity(id);
         var result = _userService.UpdateUserPrivileges(user);
         var response = UserWithAllResponse.FromEntity(result);
         return Ok(response);
+    }
+
+    [HttpDelete("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult DeleteUser(Guid id)
+    {
+        _userService.Delete(id);
+        return NoContent();
     }
 }

@@ -7,7 +7,10 @@ namespace ThemePark.DataAccess;
 public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : DbContext(options)
 {
     public DbSet<SystemDateTime> SystemDateTimes { get; set; }
+    public DbSet<Attraction> Attractions { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Visit> Visits { get; set; }
+    public DbSet<Session> Sessions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -15,6 +18,20 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.CurrentDateTime).IsRequired(false);
+        });
+
+        modelBuilder.Entity<Attraction>(entity =>
+        {
+            entity.HasKey(e => e.Nombre);
+            entity.Property(e => e.Nombre).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Tipo).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Descripcion).HasMaxLength(500).IsRequired();
+            entity.Property(e => e.EdadMinima).IsRequired();
+            entity.Property(e => e.CapacidadMaxima).IsRequired();
+            entity.Property(e => e.AforoActual).IsRequired();
+            entity.Property(e => e.FechaCreacion).IsRequired();
+            entity.Property(e => e.FechaModificacion).IsRequired(false);
+            entity.Property(e => e.TieneIncidenciaActiva).IsRequired();
         });
 
         modelBuilder.Entity<User>(entity =>
@@ -33,6 +50,26 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
                     v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
                         .Select(r => Enum.Parse<Rol>(r)).ToList());
             entity.Property(e => e.FechaRegistro).IsRequired();
+        });
+
+        modelBuilder.Entity<Visit>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired();
+            entity.Property(e => e.AttractionName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.EntryTime).IsRequired();
+            entity.Property(e => e.ExitTime).IsRequired(false);
+            entity.Property(e => e.IsActive).IsRequired();
+        });
+
+        modelBuilder.Entity<Session>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UserId).IsRequired();
+            entity.Property(e => e.Token).IsRequired().HasMaxLength(255);
+            entity.HasIndex(e => e.Token).IsUnique();
+            entity.Property(e => e.CreatedAt).IsRequired();
+            entity.Property(e => e.ExpirationDate).IsRequired();
         });
 
         base.OnModelCreating(modelBuilder);

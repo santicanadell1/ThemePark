@@ -10,4 +10,8 @@ public interface IUserRepository
     User GetById(Guid id);
     List<User> GetAll();
     bool ExistsByEmail(string email);
+    bool ExistsByEmailExcludingUser(string email, Guid userId);
+    User GetByEmailAndPassword(string email, string password);
+    User GetByCodigoIdentificacion(string codigoIdentificacion);
+    void Delete(Guid id);
 }
