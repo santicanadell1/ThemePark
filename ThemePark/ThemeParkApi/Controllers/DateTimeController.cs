@@ -13,6 +13,7 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     private readonly IDateTimeBusinessLogic _dateTimeBusinessLogic = dateTimeBusinessLogic;
 
     [HttpGet]
+    [AuthenticationFilter]
     public IActionResult GetDateTime()
     {
         var currentDateTime = _dateTimeBusinessLogic.GetCurrentDateTime();
@@ -21,6 +22,8 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     }
 
     [HttpPost]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult PostDateTime([FromBody] DateTimeRequest request)
     {
         var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime(request.FechaHora);

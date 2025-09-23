@@ -29,7 +29,9 @@ public class DateTimeRepositoryTests
     [TestMethod]
     public void GetCurrentDateTime_ShouldReturnNull_WhenNoCustomDateTimeSet()
     {
-        Assert.AreEqual(_repository.GetCurrentDateTime()!.Value.Date, DateTime.Now.Date);
+        var result = _repository.GetCurrentDateTime();
+
+        Assert.IsNull(result);
     }
 
     [TestMethod]
