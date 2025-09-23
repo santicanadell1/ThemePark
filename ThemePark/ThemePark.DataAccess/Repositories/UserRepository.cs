@@ -91,4 +91,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
         return user;
     }
+
+    public void Delete(Guid id)
+    {
+        var user = GetById(id);
+        _context.Users.Remove(user!);
+        _context.SaveChanges();
+    }
 }
