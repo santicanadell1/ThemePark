@@ -91,4 +91,21 @@ public class EventsControllerTests
         Assert.AreEqual(200, okResult.StatusCode);
         Assert.IsNotNull(okResult.Value);
     }
+
+    [TestMethod]
+    public void GetEventById_ShouldReturnOk_WhenValidIdProvided()
+    {
+        var eventId = "event-123";
+        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios", Fecha = "2025-10-31" };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.GetEventById(eventId))
+            .Returns(expectedEvent);
+
+        var result = _controller.GetEventById(eventId);
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(200, okResult.StatusCode);
+        Assert.IsNotNull(okResult.Value);
+    }
 }
