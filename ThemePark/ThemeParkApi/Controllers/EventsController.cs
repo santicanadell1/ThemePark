@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Events;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
@@ -11,6 +12,8 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     private readonly IEventsBusinessLogic _eventsBusinessLogic = eventsBusinessLogic;
 
     [HttpPost]
+    [AuthorizationFilter("AdministradorParque")]
+    [AuthenticationFilter]
     public IActionResult CreateEvent(CreateEventRequest request)
     {
         var result = _eventsBusinessLogic.CreateEvent(
@@ -25,6 +28,8 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     }
 
     [HttpDelete("{id}")]
+    [AuthorizationFilter("AdministradorParque")]
+    [AuthenticationFilter]
     public IActionResult DeleteEvent(string id)
     {
         _eventsBusinessLogic.DeleteEvent(id);
@@ -32,12 +37,14 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     }
 
     [HttpGet]
+    [AuthenticationFilter]
     public IActionResult GetAllEvents()
     {
         return Ok(_eventsBusinessLogic.GetAllEvents());
     }
 
     [HttpGet("{id}")]
+    [AuthenticationFilter]
     public IActionResult GetEventById(string id)
     {
         return Ok(_eventsBusinessLogic.GetEventById(id));
