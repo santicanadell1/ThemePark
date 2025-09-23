@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 
@@ -283,5 +286,78 @@ public class UserControllerTests
         Assert.AreEqual(200, okResult.StatusCode);
 
         _mockUserService.Verify(x => x.UpdateUserPrivileges(It.IsAny<User>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldReturn401_WhenUserNotAuthenticated()
+    {
+        var filter = new AuthorizationFilterAttribute();
+        var context = CreateAuthorizationFilterContext();
+        context.HttpContext.Items["User"] = null;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var result = (ObjectResult)context.Result;
+        Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldAllowAccess_WhenUserHasOneOfMultipleRequiredRoles()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque", "OperadorAtraccion");
+        var context = CreateAuthorizationFilterContext();
+        var user = new UserWithAllResponse
+        {
+            Id = Guid.NewGuid(),
+            Roles = ["OperadorAtraccion", "Visitante"]
+        };
+        context.HttpContext.Items["User"] = user;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsNull(context.Result);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldNotExecute_WhenResultIsAlreadySet()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque");
+        var context = CreateAuthorizationFilterContext();
+        var existingResult = new OkResult();
+        context.Result = existingResult;
+
+        filter.OnAuthorization(context);
+
+        Assert.AreSame(existingResult, context.Result);
+    }
+
+    [TestMethod]
+    public void AuthorizationFilter_ShouldReturn403_WhenUserDoesNotHaveRequiredRole()
+    {
+        var filter = new AuthorizationFilterAttribute("AdministradorParque");
+        var context = CreateAuthorizationFilterContext();
+        var user = new UserWithAllResponse
+        {
+            Id = Guid.NewGuid(),
+            Roles = ["Visitante"] // Solo tiene rol Visitante, necesita AdministradorParque
+        };
+        context.HttpContext.Items["User"] = user;
+
+        filter.OnAuthorization(context);
+
+        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
+        var result = (ObjectResult)context.Result;
+        Assert.AreEqual(StatusCodes.Status403Forbidden, result.StatusCode);
+
+        var responseData = result.Value;
+        Assert.IsNotNull(responseData);
+    }
+
+    private AuthorizationFilterContext CreateAuthorizationFilterContext()
+    {
+        var httpContext = new DefaultHttpContext();
+        var actionContext = new ActionContext(httpContext, new(), new());
+        return new AuthorizationFilterContext(actionContext, []);
     }
 }

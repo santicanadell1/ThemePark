@@ -6,6 +6,7 @@ public class UserProfileUpdateRequest
 {
     public string Nombre { get; set; } = string.Empty;
     public string Apellido { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
     public string Contraseña { get; set; } = string.Empty;
     public string FechaNacimiento { get; set; } = string.Empty;
 
@@ -16,6 +17,7 @@ public class UserProfileUpdateRequest
             Id = userId,
             Nombre = Nombre,
             Apellido = Apellido,
+            Email = Email,
             Contraseña = Contraseña,
             FechaNacimiento = System.DateTime.Parse(FechaNacimiento)
         };

@@ -74,4 +74,22 @@ public class AttractionRepositoryTests
         var exists = _repository.ExistsByName("Casa Embrujada");
         Assert.IsFalse(exists);
     }
+
+    [TestMethod]
+    public void Save_ShouldUpdateAttraction_WhenAttractionAlreadyExists()
+    {
+        var originalAttraction = new Attraction("Carrusel", "familiar", 5, 40, "Descripción original", DateTime.Now);
+        _repository.Save(originalAttraction);
+
+        // Crear una atracción con el mismo nombre pero propiedades diferentes
+        var updatedAttraction = new Attraction("Carrusel", "familiar", 3, 50, "Descripción actualizada", DateTime.Now);
+
+        _repository.Save(updatedAttraction);
+
+        var result = _repository.GetByName("Carrusel");
+        Assert.AreEqual("Carrusel", result.Nombre);
+        Assert.AreEqual(3, result.EdadMinima); // Verificar que se actualizó
+        Assert.AreEqual(50, result.CapacidadMaxima); // Verificar que se actualizó
+        Assert.AreEqual("Descripción actualizada", result.Descripcion); // Verificar que se actualizó
+    }
 }

@@ -141,11 +141,11 @@ public class UserRepositoryTests
         // Campos que SÍ deben actualizarse
         Assert.AreEqual("Juan Carlos", result.Nombre);
         Assert.AreEqual("Pérez González", result.Apellido);
+        Assert.AreEqual("nuevo@email.com", result.Email);
         Assert.AreEqual("nuevapassword123", result.Contraseña);
         Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
 
         // Campos que NO deben cambiar (mantienen valores originales)
-        Assert.AreEqual(_testUser.Email, result.Email); // Email NO debe cambiar
         Assert.AreEqual(_testUser.NivelMembresia, result.NivelMembresia); // Debe ser Estándar
         Assert.AreEqual(_testUser.Roles[0], result.Roles[0]); // Debe ser Visitante
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
@@ -202,5 +202,177 @@ public class UserRepositoryTests
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
+    }
+
+    [TestMethod]
+    public void ExistsByEmailExcludingUser_ShouldReturnFalse_WhenEmailBelongsToSameUser()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.ExistsByEmailExcludingUser(_testUser.Email, _testUser.Id);
+
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void GetByEmailAndPassword_ShouldReturnUser_WhenCredentialsAreValid()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByEmailAndPassword("juan@email.com", "password123");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Email, result.Email);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+    }
+
+    [TestMethod]
+    public void GetByEmailAndPassword_ShouldReturnNull_WhenCredentialsAreInvalid()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByEmailAndPassword("juan@email.com", "wrongpassword");
+
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void GetByEmailAndPassword_ShouldReturnNull_WhenEmailDoesNotExist()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByEmailAndPassword("noexiste@email.com", "password123");
+
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void GetByCodigoIdentificacion_ShouldReturnUser_WhenCodigoExists()
+    {
+        _testUser.CodigoIdentificacion = "12345678";
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByCodigoIdentificacion("12345678");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
+        Assert.AreEqual(_testUser.Email, result.Email);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetByCodigoIdentificacion_ShouldThrowArgumentException_WhenCodigoNotFound()
+    {
+        _testUser.CodigoIdentificacion = "12345678";
+        _repository.Add(_testUser);
+
+        _repository.GetByCodigoIdentificacion("87654321");
+    }
+
+    [TestMethod]
+    public void Add_ShouldAssignAdminRole_WhenFirstUserHasNoRoles()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Roles = null, // Sin roles
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Roles);
+        Assert.AreEqual(1, result.Roles.Count);
+        Assert.AreEqual(Rol.AdministradorParque, result.Roles[0]);
+        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+    }
+
+    [TestMethod]
+    public void Add_ShouldAssignAdminRole_WhenFirstUserHasEmptyRoles()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Roles = [], // Lista vacía
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Roles);
+        Assert.AreEqual(1, result.Roles.Count);
+        Assert.AreEqual(Rol.AdministradorParque, result.Roles[0]);
+        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+    }
+
+    [TestMethod]
+    public void Add_ShouldNotAssignAdminRole_WhenFirstUserHasNonVisitanteRole()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Roles = [Rol.OperadorAtraccion], // Ya tiene un rol específico
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
+        Assert.IsNotNull(result);
+        Assert.IsNotNull(result.Roles);
+        Assert.AreEqual(1, result.Roles.Count);
+        Assert.AreEqual(Rol.OperadorAtraccion, result.Roles[0]); // Mantiene el rol original
+        Assert.AreEqual(NivelMembresia.Estándar, result.NivelMembresia); // Mantiene membresía original
+    }
+
+    [TestMethod]
+    public void Add_ShouldNotAssignAdminRole_WhenUsersAlreadyExist()
+    {
+        // Agregar un usuario primero
+        _repository.Add(_testUser);
+
+        // Intentar agregar segundo usuario sin roles
+        var secondUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Segundo",
+            Apellido = "Usuario",
+            Email = "segundo@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            NivelMembresia = NivelMembresia.Estándar,
+            Roles = [], // Lista vacía
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(secondUser);
+
+        Assert.IsNotNull(result);
+
+        // Como ya existen usuarios, no debe asignar rol de admin automáticamente
+        Assert.IsNotNull(result.Roles);
+        Assert.AreEqual(0, result.Roles.Count); // Mantiene lista vacía (no se asigna admin)
+        Assert.AreEqual(NivelMembresia.Estándar, result.NivelMembresia); // No cambia a Premium
     }
 }

@@ -27,6 +27,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         return _context.Users.Any(u => u.Email == email);
     }
 
+    public bool ExistsByEmailExcludingUser(string email, Guid userId)
+    {
+        return _context.Users.Any(u => u.Email == email && u.Id != userId);
+    }
+
     public User GetByEmailAndPassword(string email, string password)
     {
         return _context.Users.FirstOrDefault(u => u.Email == email && u.Contraseña == password);
@@ -53,9 +58,10 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var existingUser = GetById(user.Id);
 
         // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, Email, NivelMembresia, Roles, FechaRegistro
+        // NO actualizar: Id, NivelMembresia, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
+        existingUser.Email = user.Email;
         existingUser.Contraseña = user.Contraseña;
         existingUser.FechaNacimiento = user.FechaNacimiento;
 

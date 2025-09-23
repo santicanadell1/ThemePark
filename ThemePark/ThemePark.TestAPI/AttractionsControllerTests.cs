@@ -322,6 +322,36 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
+    public void UpdateAttraction_ShouldUseEmptyString_WhenDescripcionIsNull()
+    {
+        var nombre = "Carrusel Clásico";
+        var request = new UpdateAttractionRequest
+        {
+            Descripcion = null, // Descripcion nula para probar rama ??
+            EdadMinima = 5,
+            CapacidadMaxima = 25
+        };
+
+        var domainAttraction = new Attraction("Carrusel Clásico", "familiar", 5, 25,
+            string.Empty, new DateTime(2025, 9, 18, 14, 30, 0));
+
+        _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, string.Empty, request.CapacidadMaxima, request.EdadMinima))
+            .Returns(domainAttraction);
+
+        var result = _controller.UpdateAttraction(nombre, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        var response = okResult!.Value as AttractionResponseModel;
+        Assert.AreEqual("Carrusel Clásico", response!.Nombre);
+        Assert.AreEqual("familiar", response.Tipo);
+        Assert.AreEqual(5, response.EdadMinima);
+        Assert.AreEqual(25, response.CapacidadMaxima);
+        Assert.AreEqual(string.Empty, response.Descripcion);
+        _mockAttractionsBusinessLogic.Verify(x => x.UpdateAttraction(nombre, string.Empty, request.CapacidadMaxima, request.EdadMinima), Times.Once);
+    }
+
+    [TestMethod]
     public void ExceptionFilter_ShouldReturn400BadRequest_WhenArgumentExceptionOccurs()
     {
         var exception = new ArgumentException("Invalid argument provided");
@@ -439,6 +469,55 @@ public class AttractionsControllerTests
         _httpContextMock.VerifyAll();
         response.Should().BeNull();
         mockItems.VerifySet(m => m["User"] = It.IsAny<object>(), Times.Once);
+    }
+
+    [TestMethod]
+    public void AuthenticationFilter_ShouldReturn401InvalidToken_WhenAuthServiceIsNull()
+    {
+        var mockServiceProvider = new Mock<IServiceProvider>();
+
+        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
+                          .Returns((IAuthService?)null);
+
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
+            new Dictionary<string, StringValues> { { "Authorization", "Bearer valid_token_123" } }));
+        _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
+        GetMessage(concreteResponse.Value!).Should().Be("Invalid or expired token");
+    }
+
+    [TestMethod]
+    public void AuthenticationFilter_ShouldReturn401InvalidToken_WhenGetUserByTokenReturnsNull()
+    {
+        var mockAuthService = new Mock<IAuthService>();
+        var mockServiceProvider = new Mock<IServiceProvider>();
+
+        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
+                          .Returns(mockAuthService.Object);
+        mockAuthService.Setup(auth => auth.GetUserByToken("invalid_token_456"))
+                      .Returns((ThemePark.Entities.User?)null);
+
+        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
+            new Dictionary<string, StringValues> { { "Authorization", "Bearer invalid_token_456" } }));
+        _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
+
+        _authenticationFilter.OnAuthorization(_authorizationContext);
+
+        var response = _authorizationContext.Result;
+        _httpContextMock.VerifyAll();
+        response.Should().NotBeNull();
+        var concreteResponse = response as ObjectResult;
+        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
+        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
+        GetMessage(concreteResponse.Value!).Should().Be("Invalid or expired token");
     }
 
     private string GetInnerCode(object value)

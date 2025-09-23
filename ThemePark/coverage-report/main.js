@@ -213,50 +213,46 @@ var assemblies = [
   {
     "name": "ThemePark.BusinessLogic",
     "classes": [
-      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 82, "ucl": 10, "cal": 92, "tl": 118, "cb": 29, "tb": 34, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "rp": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "cl": 128, "ucl": 8, "cal": 136, "tl": 220, "cb": 49, "tb": 66, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.BusinessLogic.AuthService", "rp": "ThemePark.BusinessLogic_AuthService.html", "cl": 46, "ucl": 2, "cal": 48, "tl": 79, "cb": 13, "tb": 14, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.BusinessLogic.DateTimeBusinessLogic", "rp": "ThemePark.BusinessLogic_DateTimeBusinessLogic.html", "cl": 19, "ucl": 2, "cal": 21, "tl": 39, "cb": 3, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-    ]},
-  {
-    "name": "ThemePark.DataAccess",
-    "classes": [
-      { "name": "ThemePark.DataAccess.DateTimeRepository", "rp": "ThemePark.DataAccess_DateTimeRepository.html", "cl": 22, "ucl": 3, "cal": 25, "tl": 43, "cb": 3, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.DataAccess.Migrations.Initial", "rp": "ThemePark.DataAccess_Initial.html", "cl": 0, "ucl": 18, "cal": 18, "tl": 35, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.DataAccess.ThemeParkDbContext", "rp": "ThemePark.DataAccess_ThemeParkDbContext.html", "cl": 10, "ucl": 0, "cal": 10, "tl": 20, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.DataAccess.Utils.DbContextBuilder", "rp": "ThemePark.DataAccess_DbContextBuilder.html", "cl": 9, "ucl": 0, "cal": 9, "tl": 22, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.BusinessLogic.UserService", "rp": "ThemePark.BusinessLogic_UserService.html", "cl": 25, "ucl": 0, "cal": 25, "tl": 50, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
     "name": "ThemePark.Domain",
     "classes": [
-      { "name": "ThemePark.Domain.Entities.Attraction", "rp": "ThemePark.Domain_Attraction.html", "cl": 62, "ucl": 4, "cal": 66, "tl": 97, "cb": 17, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Entities.SystemDateTime", "rp": "ThemePark.Domain_SystemDateTime.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.Attraction", "rp": "ThemePark.Domain_Attraction.html", "cl": 54, "ucl": 12, "cal": 66, "tl": 97, "cb": 13, "tb": 20, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.ScoringStrategy", "rp": "ThemePark.Domain_ScoringStrategy.html", "cl": 0, "ucl": 38, "cal": 38, "tl": 74, "cb": 0, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.Session", "rp": "ThemePark.Domain_Session.html", "cl": 20, "ucl": 5, "cal": 25, "tl": 51, "cb": 6, "tb": 8, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.SystemDateTime", "rp": "ThemePark.Domain_SystemDateTime.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.User", "rp": "ThemePark.Domain_User.html", "cl": 43, "ucl": 13, "cal": 56, "tl": 109, "cb": 7, "tb": 12, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Entities.Visit", "rp": "ThemePark.Domain_Visit.html", "cl": 21, "ucl": 4, "cal": 25, "tl": 37, "cb": 2, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Exceptions.ForbiddenException", "rp": "ThemePark.Domain_ForbiddenException.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 5, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
   {
     "name": "ThemePark.Models",
     "classes": [
-      { "name": "ThemePark.Models.Attractions.AttractionResponseModel", "rp": "ThemePark.Models_AttractionResponseModel.html", "cl": 19, "ucl": 0, "cal": 19, "tl": 28, "cb": 2, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Attractions.CapacityInfoModel", "rp": "ThemePark.Models_CapacityInfoModel.html", "cl": 13, "ucl": 0, "cal": 13, "tl": 22, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Attractions.CreateAttractionRequest", "rp": "ThemePark.Models_CreateAttractionRequest.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.AttractionResponseModel", "rp": "ThemePark.Models_AttractionResponseModel.html", "cl": 0, "ucl": 19, "cal": 19, "tl": 28, "cb": 0, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.CapacityInfoModel", "rp": "ThemePark.Models_CapacityInfoModel.html", "cl": 0, "ucl": 13, "cal": 13, "tl": 22, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.CreateAttractionRequest", "rp": "ThemePark.Models_CreateAttractionRequest.html", "cl": 0, "ucl": 5, "cal": 5, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.Attractions.CreateIncidentRequest", "rp": "ThemePark.Models_CreateIncidentRequest.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Attractions.IncidentResponseModel", "rp": "ThemePark.Models_IncidentResponseModel.html", "cl": 15, "ucl": 0, "cal": 15, "tl": 22, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.IncidentResponseModel", "rp": "ThemePark.Models_IncidentResponseModel.html", "cl": 0, "ucl": 15, "cal": 15, "tl": 22, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.RegisterVisitByNFCRequest", "rp": "ThemePark.Models_RegisterVisitByNFCRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
       { "name": "ThemePark.Models.Attractions.UpdateAttractionRequest", "rp": "ThemePark.Models_UpdateAttractionRequest.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.DateTime.DateTimePostResponse", "rp": "ThemePark.Models_DateTimePostResponse.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.DateTime.DateTimeRequest", "rp": "ThemePark.Models_DateTimeRequest.html", "cl": 1, "ucl": 0, "cal": 1, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.DateTime.DateTimeResponse", "rp": "ThemePark.Models_DateTimeResponse.html", "cl": 2, "ucl": 0, "cal": 2, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Users.UserProfileUpdateRequest", "rp": "ThemePark.Models_UserProfileUpdateRequest.html", "cl": 3, "ucl": 0, "cal": 3, "tl": 8, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Users.UserProfileUpdateResponse", "rp": "ThemePark.Models_UserProfileUpdateResponse.html", "cl": 7, "ucl": 0, "cal": 7, "tl": 12, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Users.UserRegisterRequest", "rp": "ThemePark.Models_UserRegisterRequest.html", "cl": 5, "ucl": 0, "cal": 5, "tl": 10, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemePark.Models.Users.UserWithAllResponse", "rp": "ThemePark.Models_UserWithAllResponse.html", "cl": 8, "ucl": 0, "cal": 8, "tl": 13, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-    ]},
-  {
-    "name": "ThemeParkApi",
-    "classes": [
-      { "name": "Program", "rp": "ThemeParkApi_Program.html", "cl": 0, "ucl": 18, "cal": 18, "tl": 34, "cb": 0, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Controllers.AttractionsController", "rp": "ThemeParkApi_AttractionsController.html", "cl": 50, "ucl": 0, "cal": 50, "tl": 83, "cb": 1, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Controllers.DateTimeController", "rp": "ThemeParkApi_DateTimeController.html", "cl": 12, "ucl": 0, "cal": 12, "tl": 30, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Controllers.UserController", "rp": "ThemeParkApi_UserController.html", "cl": 22, "ucl": 0, "cal": 22, "tl": 48, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Filters.AuthenticationFilter", "rp": "ThemeParkApi_AuthenticationFilter.html", "cl": 35, "ucl": 0, "cal": 35, "tl": 57, "cb": 6, "tb": 6, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Filters.AuthorizationFilterAttribute", "rp": "ThemeParkApi_AuthorizationFilterAttribute.html", "cl": 0, "ucl": 20, "cal": 20, "tl": 54, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
-      { "name": "ThemeParkApi.Filters.ExceptionFilter", "rp": "ThemeParkApi_ExceptionFilter.html", "cl": 40, "ucl": 0, "cal": 40, "tl": 54, "cb": 2, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Attractions.VisitResponseModel", "rp": "ThemePark.Models_VisitResponseModel.html", "cl": 0, "ucl": 17, "cal": 17, "tl": 26, "cb": 0, "tb": 2, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.DateTime.DateTimePostResponse", "rp": "ThemePark.Models_DateTimePostResponse.html", "cl": 0, "ucl": 3, "cal": 3, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.DateTime.DateTimeRequest", "rp": "ThemePark.Models_DateTimeRequest.html", "cl": 0, "ucl": 1, "cal": 1, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.DateTime.DateTimeResponse", "rp": "ThemePark.Models_DateTimeResponse.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 6, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.CreateScoringStrategyDto", "rp": "ThemePark.Models_CreateScoringStrategyDto.html", "cl": 0, "ucl": 17, "cal": 17, "tl": 29, "cb": 0, "tb": 4, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.ScoringStrategyDto", "rp": "ThemePark.Models_ScoringStrategyDto.html", "cl": 0, "ucl": 47, "cal": 47, "tl": 65, "cb": 0, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.ScoringStrategy.UpdateScoringStrategyDto", "rp": "ThemePark.Models_UpdateScoringStrategyDto.html", "cl": 0, "ucl": 28, "cal": 28, "tl": 44, "cb": 0, "tb": 10, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserAdminUpdateRequest", "rp": "ThemePark.Models_UserAdminUpdateRequest.html", "cl": 0, "ucl": 10, "cal": 10, "tl": 21, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserLoginRequest", "rp": "ThemePark.Models_UserLoginRequest.html", "cl": 0, "ucl": 2, "cal": 2, "tl": 7, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserLoginResponse", "rp": "ThemePark.Models_UserLoginResponse.html", "cl": 0, "ucl": 9, "cal": 9, "tl": 18, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserProfileUpdateRequest", "rp": "ThemePark.Models_UserProfileUpdateRequest.html", "cl": 0, "ucl": 16, "cal": 16, "tl": 25, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserProfileUpdateResponse", "rp": "ThemePark.Models_UserProfileUpdateResponse.html", "cl": 0, "ucl": 19, "cal": 19, "tl": 28, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserRegisterRequest", "rp": "ThemePark.Models_UserRegisterRequest.html", "cl": 0, "ucl": 17, "cal": 17, "tl": 26, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
+      { "name": "ThemePark.Models.Users.UserWithAllResponse", "rp": "ThemePark.Models_UserWithAllResponse.html", "cl": 0, "ucl": 21, "cal": 21, "tl": 30, "cb": 0, "tb": 0, "cm": 0, "fcm": 0, "tm": 0, "lch": [], "bch": [], "mch": [], "mfch": [], "hc": [], "metrics": { } },
     ]},
 ];
 
@@ -265,9 +261,29 @@ var metrics = [{ "name": "Crap Score", "abbreviation": "crp", "explanationUrl": 
 var historicCoverageExecutionTimes = [];
 
 var riskHotspotMetrics = [
+      { "name": "Crap Score", "explanationUrl": "https://googletesting.blogspot.de/2011/02/this-code-is-crap.html" },
+      { "name": "Cyclomatic complexity", "explanationUrl": "https://en.wikipedia.org/wiki/Cyclomatic_complexity" },
 ];
 
 var riskHotspots = [
+  {
+    "assembly": "ThemePark.Models", "class": "ThemePark.Models.ScoringStrategy.UpdateScoringStrategyDto", "reportPath": "ThemePark.Models_UpdateScoringStrategyDto.html", "methodName": "ToEntity()", "methodShortName": "ToEntity()", "fileIndex": 0, "line": 13,
+    "metrics": [
+      { "value": 42, "exceeded": true },
+      { "value": 6, "exceeded": false },
+    ]},
+  {
+    "assembly": "ThemePark.BusinessLogic", "class": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "reportPath": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "methodName": "RegisterVisitByNFC(System.String,System.Object)", "methodShortName": "RegisterVisitByNFC(...)", "fileIndex": 0, "line": 40,
+    "metrics": [
+      { "value": 18, "exceeded": false },
+      { "value": 18, "exceeded": true },
+    ]},
+  {
+    "assembly": "ThemePark.BusinessLogic", "class": "ThemePark.BusinessLogic.AttractionsBusinessLogic", "reportPath": "ThemePark.BusinessLogic_AttractionsBusinessLogic.html", "methodName": "ValidateTicketAndRegisterAccess(System.String,System.Object)", "methodShortName": "ValidateTicketAndRegisterAccess(...)", "fileIndex": 0, "line": 84,
+    "metrics": [
+      { "value": 19, "exceeded": false },
+      { "value": 18, "exceeded": true },
+    ]},
 ];
 
 var branchCoverageAvailable = true;
