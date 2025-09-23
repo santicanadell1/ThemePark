@@ -12,8 +12,8 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     private readonly IEventsBusinessLogic _eventsBusinessLogic = eventsBusinessLogic;
 
     [HttpPost]
-    [AuthorizationFilter("AdministradorParque")]
     [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult CreateEvent(CreateEventRequest request)
     {
         var result = _eventsBusinessLogic.CreateEvent(
@@ -28,8 +28,8 @@ public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : Contro
     }
 
     [HttpDelete("{id}")]
-    [AuthorizationFilter("AdministradorParque")]
     [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult DeleteEvent(string id)
     {
         _eventsBusinessLogic.DeleteEvent(id);
