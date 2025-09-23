@@ -47,4 +47,10 @@ public class UserService(IUserRepository userRepository) : IUserService
 
         return _userRepository.UpdateAdmin(user);
     }
+
+    public void Delete(Guid id)
+    {
+        _userRepository.GetById(id); // Solo verifica que existe, lanza excepción si no
+        _userRepository.Delete(id);
+    }
 }
