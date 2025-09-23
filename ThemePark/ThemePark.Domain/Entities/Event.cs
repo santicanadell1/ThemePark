@@ -3,6 +3,7 @@ namespace ThemePark.Entities;
 public class Event
 {
     private Guid _id;
+    private string _name = string.Empty;
 
     public Guid Id
     {
@@ -15,6 +16,20 @@ public class Event
             }
 
             _id = value;
+        }
+    }
+
+    public string Name
+    {
+        get => _name;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentException("Name cannot be null, empty or whitespace", nameof(Name));
+            }
+
+            _name = value;
         }
     }
 }
