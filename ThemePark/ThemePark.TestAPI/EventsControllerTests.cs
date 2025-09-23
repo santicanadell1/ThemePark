@@ -71,4 +71,24 @@ public class EventsControllerTests
         Assert.IsNotNull(noContentResult);
         Assert.AreEqual(204, noContentResult.StatusCode);
     }
+
+    [TestMethod]
+    public void GetAllEvents_ShouldReturnOk_WhenEventsExist()
+    {
+        var expectedEvents = new List<object>
+        {
+            new { Id = "event-1", Nombre = "Noche de Dinosaurios" },
+            new { Id = "event-2", Nombre = "Festival de Halloween" }
+        };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.GetAllEvents())
+            .Returns(expectedEvents);
+
+        var result = _controller.GetAllEvents();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(200, okResult.StatusCode);
+        Assert.IsNotNull(okResult.Value);
+    }
 }
