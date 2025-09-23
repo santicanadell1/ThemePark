@@ -1,5 +1,3 @@
-using System;
-
 namespace ThemePark.Models.Events;
 
 public class CreateEventRequest
@@ -9,5 +7,5 @@ public class CreateEventRequest
     public System.TimeSpan Hora { get; set; }
     public int Aforo { get; set; }
     public decimal CostoAdicional { get; set; }
-    public List<string> AtraccionesIncluidas { get; set; } = new();
+    public List<string> AtraccionesIncluidas { get; set; } = [];
 }

@@ -1,5 +1,3 @@
-using System;
-
 namespace ThemePark.IBusinessLogic;
 
 public interface IEventsBusinessLogic
