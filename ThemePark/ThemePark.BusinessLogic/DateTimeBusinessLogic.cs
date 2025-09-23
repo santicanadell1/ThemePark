@@ -3,9 +3,21 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDateTimeBusinessLogic
+public class DateTimeBusinessLogic : IDateTimeBusinessLogic
 {
-    private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
+    private readonly IDateTimeRepository _dateTimeRepository;
+
+    public DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository)
+    {
+        _dateTimeRepository = dateTimeRepository;
+
+        // Inicializar la fecha del sistema automáticamente si no existe
+        var currentDateTime = _dateTimeRepository.GetCurrentDateTime();
+        if(currentDateTime == null)
+        {
+            _dateTimeRepository.SetCurrentDateTime(DateTime.Now);
+        }
+    }
 
     public string GetCurrentDateTime()
     {
@@ -23,6 +35,9 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
         ValidateDateTimeFormat(fechaHora);
 
         var parsedDateTime = DateTime.ParseExact(fechaHora, ["yyyy-MM-ddTHH:mm", "yyyy-M-dd HH:mm"], null, System.Globalization.DateTimeStyles.None);
+
+        ValidateNotInThePast(parsedDateTime);
+
         _dateTimeRepository.SetCurrentDateTime(parsedDateTime);
         return fechaHora;
     }
@@ -34,6 +49,15 @@ public class DateTimeBusinessLogic(IDateTimeRepository dateTimeRepository) : IDa
         if(!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
         {
             throw new FormatException("Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd HH:mm");
+        }
+    }
+
+    private void ValidateNotInThePast(DateTime newDateTime)
+    {
+        var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
+        if(currentSystemDateTime.HasValue && newDateTime < currentSystemDateTime.Value)
+        {
+            throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
         }
     }
 }

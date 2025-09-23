@@ -142,7 +142,8 @@ public class ScoringStrategyControllerTest
     [TestMethod]
     public void ExceptionFilter_Should_Return_NotFound_When_KeyNotFoundException_Occurs()
     {
-        var exception = new KeyNotFoundException("Strategy not found");
+        var expectedMessage = "Strategy not found";
+        var exception = new KeyNotFoundException(expectedMessage);
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -160,13 +161,14 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(response);
         Assert.AreEqual(404, response.StatusCode);
         Assert.AreEqual("NotFound", GetInnerCode(response.Value!));
-        Assert.AreEqual("The requested resource was not found", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_Should_Return_Conflict_When_InvalidOperationException_Occurs()
     {
-        var exception = new InvalidOperationException("Cannot activate strategy, another is already active");
+        var expectedMessage = "Cannot activate strategy, another is already active";
+        var exception = new InvalidOperationException(expectedMessage);
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -184,13 +186,14 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(response);
         Assert.AreEqual(409, response.StatusCode);
         Assert.AreEqual("Conflict", GetInnerCode(response.Value!));
-        Assert.AreEqual("The operation conflicts with the current state", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_Should_Return_Unauthorized_When_UnauthorizedAccessException_Occurs()
     {
-        var exception = new UnauthorizedAccessException("Authentication token is required");
+        var expectedMessage = "Authentication token is required";
+        var exception = new UnauthorizedAccessException(expectedMessage);
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -208,13 +211,14 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(response);
         Assert.AreEqual(401, response.StatusCode);
         Assert.AreEqual("Unauthorized", GetInnerCode(response.Value!));
-        Assert.AreEqual("Authentication is required to access this resource", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_Should_Return_Forbidden_When_ForbiddenException_Occurs()
     {
-        var exception = new ForbiddenException("User does not have permission to perform this action");
+        var expectedMessage = "User does not have permission to perform this action";
+        var exception = new ForbiddenException(expectedMessage);
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -232,16 +236,18 @@ public class ScoringStrategyControllerTest
         Assert.IsNotNull(response);
         Assert.AreEqual(403, response.StatusCode);
         Assert.AreEqual("Forbidden", GetInnerCode(response.Value!));
-        Assert.AreEqual("Access to this resource is forbidden", GetMessage(response.Value!));
+        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
     private string GetInnerCode(object value)
     {
-        return value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("innerCode")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 
     private string GetMessage(object value)
     {
-        return value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

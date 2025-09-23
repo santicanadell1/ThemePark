@@ -14,6 +14,12 @@ public class DateTimeBusinessLogicTests
     public void Setup()
     {
         _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
+
+        // Configurar mock para la inicialización automática en el constructor
+        // Simular que ya existe una fecha en la base de datos
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime())
+            .Returns(new DateTime(2025, 9, 18, 15, 30, 0));
+
         _dateTimeBusinessLogic = new DateTimeBusinessLogic(_mockDateTimeRepository.Object);
     }
 
@@ -27,15 +33,12 @@ public class DateTimeBusinessLogicTests
     [TestMethod]
     public void GetCurrentDateTime_ShouldReturnFormattedDateTime_WhenCustomDateTimeSet()
     {
-        var customDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
         var expectedString = "2025-09-18T15:30";
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime())
-            .Returns(customDateTime);
 
         var result = _dateTimeBusinessLogic.GetCurrentDateTime();
 
         Assert.AreEqual(expectedString, result);
-        _mockDateTimeRepository.Verify(x => x.GetCurrentDateTime(), Times.Once);
+        _mockDateTimeRepository.Verify(x => x.GetCurrentDateTime(), Times.AtLeastOnce);
     }
 
     [TestMethod]
@@ -57,5 +60,34 @@ public class DateTimeBusinessLogicTests
         var invalidDateTime = "2025-13-45T25:70";
 
         Assert.ThrowsException<FormatException>(() => _dateTimeBusinessLogic.SetCurrentDateTime(invalidDateTime));
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldInitializeSystemDateTime_WhenNoDateTimeExistsInDatabase()
+    {
+        var mockRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
+
+        mockRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        mockRepository.Setup(x => x.SetCurrentDateTime(It.IsAny<DateTime>()));
+
+        var businessLogic = new DateTimeBusinessLogic(mockRepository.Object);
+
+        mockRepository.Verify(x => x.GetCurrentDateTime(), Times.Once);
+
+        mockRepository.Verify(x => x.SetCurrentDateTime(It.IsAny<DateTime>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void SetCurrentDateTime_ShouldThrowArgumentException_WhenDateTimeIsInThePast()
+    {
+        var currentDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
+        var pastDateTime = "2025-09-17T14:00"; // Un día antes
+
+        var mockRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
+        mockRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
+        var businessLogic = new DateTimeBusinessLogic(mockRepository.Object);
+
+        businessLogic.SetCurrentDateTime(pastDateTime);
     }
 }
