@@ -9,11 +9,8 @@ public class IScoringAlgorithmTests
     [TestMethod]
     public void IScoringAlgorithm_ShouldHaveCalculatePointsMethod()
     {
-        // Arrange & Act
         var algorithmType = typeof(IScoringAlgorithm);
         var calculatePointsMethod = algorithmType.GetMethod("CalculatePoints");
-
-        // Assert
         Assert.IsNotNull(calculatePointsMethod, "IScoringAlgorithm should have CalculatePoints method");
         Assert.AreEqual(typeof(int), calculatePointsMethod.ReturnType, "CalculatePoints should return int");
 

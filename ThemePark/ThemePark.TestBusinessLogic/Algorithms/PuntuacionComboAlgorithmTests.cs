@@ -20,7 +20,6 @@ public class PuntuacionComboAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnBonusPoints_WhenCompletingCombo()
     {
-        // Arrange
         var configuration = "{\"timeWindowMinutes\": 10, \"bonusPoints\": 50, \"minimumAttractions\": 2}";
         var userId = Guid.NewGuid();
         var baseTime = DateTime.Now;
@@ -29,11 +28,7 @@ public class PuntuacionComboAlgorithmTests
         {
             new Visit(userId, "Montaña Rusa", baseTime.AddMinutes(-5))
         };
-
-        // Act - Esta es la segunda atracción que completa el combo
         var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
-
-        // Assert
         Assert.AreEqual(50, points);
     }
 }

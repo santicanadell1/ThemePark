@@ -10,15 +10,13 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
     {
         var config = JsonDocument.Parse(configuration);
         var attractionPoints = config.RootElement.GetProperty("attractionPoints");
-
         var attractionType = visit.AttractionName.ToLower();
-
         try
         {
             var pointsElement = attractionPoints.GetProperty(attractionType);
             return pointsElement.GetInt32();
         }
-        catch (KeyNotFoundException)
+        catch(KeyNotFoundException)
         {
             throw new KeyNotFoundException($"Attraction type '{attractionType}' not found in configuration");
         }
