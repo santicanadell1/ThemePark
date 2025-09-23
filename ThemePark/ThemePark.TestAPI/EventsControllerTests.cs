@@ -1,0 +1,60 @@
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+using ThemePark.IBusinessLogic;
+using ThemePark.Models.Events;
+using ThemeParkApi.Controllers;
+
+namespace ThemePark.TestAPI;
+
+[TestClass]
+public class EventsControllerTests
+{
+    private Mock<IEventsBusinessLogic> _mockEventsBusinessLogic = null!;
+    private EventsController _controller = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockEventsBusinessLogic = new Mock<IEventsBusinessLogic>(MockBehavior.Strict);
+        _controller = new EventsController(_mockEventsBusinessLogic.Object);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _mockEventsBusinessLogic = null!;
+        _controller = null!;
+    }
+
+    [TestMethod]
+    public void CreateEvent_ShouldReturnCreated_WhenValidEventProvided()
+    {
+        var request = new CreateEventRequest
+        {
+            Nombre = "Noche de Dinosaurios",
+            Fecha = DateTime.Parse("2025-10-31"),
+            Hora = TimeSpan.Parse("20:00"),
+            Aforo = 100,
+            CostoAdicional = 50.0m,
+            AtraccionesIncluidas = ["Jurassic Adventure", "T-Rex Simulator"]
+        };
+
+        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios" };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.CreateEvent(
+            request.Nombre,
+            request.Fecha,
+            request.Hora,
+            request.Aforo,
+            request.CostoAdicional,
+            request.AtraccionesIncluidas))
+            .Returns(expectedEvent);
+
+        var result = _controller.CreateEvent(request);
+
+        var createdResult = result as CreatedResult;
+        Assert.IsNotNull(createdResult);
+        Assert.AreEqual(201, createdResult.StatusCode);
+        Assert.IsNotNull(createdResult.Value);
+    }
+}
