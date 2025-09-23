@@ -50,4 +50,6 @@ public class Event
     }
 
     public TimeSpan Hora { get; set; }
+
+    public int Aforo { get; set; }
 }
