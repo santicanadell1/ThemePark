@@ -1,0 +1,111 @@
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+using ThemePark.IBusinessLogic;
+using ThemePark.Models.Events;
+using ThemeParkApi.Controllers;
+
+namespace ThemePark.TestAPI;
+
+[TestClass]
+public class EventsControllerTests
+{
+    private Mock<IEventsBusinessLogic> _mockEventsBusinessLogic = null!;
+    private EventsController _controller = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockEventsBusinessLogic = new Mock<IEventsBusinessLogic>(MockBehavior.Strict);
+        _controller = new EventsController(_mockEventsBusinessLogic.Object);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _mockEventsBusinessLogic = null!;
+        _controller = null!;
+    }
+
+    [TestMethod]
+    public void CreateEvent_ShouldReturnCreated_WhenValidEventProvided()
+    {
+        var request = new CreateEventRequest
+        {
+            Nombre = "Noche de Dinosaurios",
+            Fecha = System.DateTime.Parse("2025-10-31"),
+            Hora = System.TimeSpan.Parse("20:00"),
+            Aforo = 100,
+            CostoAdicional = 50.0m,
+            AtraccionesIncluidas = ["Jurassic Adventure", "T-Rex Simulator"]
+        };
+
+        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios" };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.CreateEvent(
+            request.Nombre,
+            request.Fecha,
+            request.Hora,
+            request.Aforo,
+            request.CostoAdicional,
+            request.AtraccionesIncluidas))
+            .Returns(expectedEvent);
+
+        var result = _controller.CreateEvent(request);
+
+        var createdResult = result as CreatedResult;
+        Assert.IsNotNull(createdResult);
+        Assert.AreEqual(201, createdResult.StatusCode);
+        Assert.IsNotNull(createdResult.Value);
+    }
+
+    [TestMethod]
+    public void DeleteEvent_ShouldReturnNoContent_WhenValidIdProvided()
+    {
+        var eventId = "event-123";
+
+        _mockEventsBusinessLogic.Setup(bl => bl.DeleteEvent(eventId));
+
+        var result = _controller.DeleteEvent(eventId);
+
+        var noContentResult = result as NoContentResult;
+        Assert.IsNotNull(noContentResult);
+        Assert.AreEqual(204, noContentResult.StatusCode);
+    }
+
+    [TestMethod]
+    public void GetAllEvents_ShouldReturnOk_WhenEventsExist()
+    {
+        var expectedEvents = new List<object>
+        {
+            new { Id = "event-1", Nombre = "Noche de Dinosaurios" },
+            new { Id = "event-2", Nombre = "Festival de Halloween" }
+        };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.GetAllEvents())
+            .Returns(expectedEvents);
+
+        var result = _controller.GetAllEvents();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(200, okResult.StatusCode);
+        Assert.IsNotNull(okResult.Value);
+    }
+
+    [TestMethod]
+    public void GetEventById_ShouldReturnOk_WhenValidIdProvided()
+    {
+        var eventId = "event-123";
+        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios", Fecha = "2025-10-31" };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.GetEventById(eventId))
+            .Returns(expectedEvent);
+
+        var result = _controller.GetEventById(eventId);
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(200, okResult.StatusCode);
+        Assert.IsNotNull(okResult.Value);
+    }
+}
