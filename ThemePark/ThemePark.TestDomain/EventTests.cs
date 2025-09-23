@@ -39,4 +39,11 @@ public class EventTests
         _event.Id = validId;
         Assert.AreEqual(validId, _event.Id);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Event_ShouldThrowArgumentException_WhenNameIsEmpty()
+    {
+        _event.Name = string.Empty;
+    }
 }
