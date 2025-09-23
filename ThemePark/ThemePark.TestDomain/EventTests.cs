@@ -46,4 +46,19 @@ public class EventTests
     {
         _event.Name = string.Empty;
     }
+
+    [TestMethod]
+    public void Event_ShouldSetValidName()
+    {
+        _event.Name = "Concierto de Verano";
+        Assert.AreEqual("Concierto de Verano", _event.Name);
+    }
+
+    [TestMethod]
+    public void Event_ShouldSetValidFecha()
+    {
+        var validDate = new DateTime(2024, 12, 25);
+        _event.Fecha = validDate;
+        Assert.AreEqual(validDate, _event.Fecha);
+    }
 }
