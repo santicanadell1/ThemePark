@@ -59,4 +59,22 @@ public class EventServiceTests
         Assert.AreEqual(_testEvent, result);
         _mockRepository.Verify(r => r.GetById(_testEvent.Id), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateEvent_ShouldCreateNewEventInRepository()
+    {
+        var nombre = "Nuevo Evento";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var atracciones = new List<string> { "Montaña Rusa", "Simulador" };
+
+        _mockRepository.Setup(r => r.Add(It.IsAny<Event>())).Returns((Event e) => e);
+
+        var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
+
+        Assert.IsNotNull(result);
+        _mockRepository.Verify(r => r.Add(It.IsAny<Event>()), Times.Once);
+    }
 }
