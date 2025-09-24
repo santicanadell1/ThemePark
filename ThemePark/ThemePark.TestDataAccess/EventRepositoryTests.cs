@@ -61,4 +61,16 @@ public class EventRepositoryTests
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(_testEvent.Name, result[0].Name);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnSpecificEventFromDatabase()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        var result = _repository.GetById(_testEvent.Id);
+
+        Assert.AreEqual(_testEvent.Id, result.Id);
+        Assert.AreEqual(_testEvent.Name, result.Name);
+    }
 }
