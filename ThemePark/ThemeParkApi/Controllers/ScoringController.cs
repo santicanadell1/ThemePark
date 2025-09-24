@@ -1,18 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
-using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring")]
-[AuthenticationFilter]
+[ThemeParkApi.Filters.AuthenticationFilter]
 public class ScoringController(IRankingService rankingService) : ControllerBase
 {
     private readonly IRankingService _rankingService = rankingService;
 
     [HttpGet("ranking")]
-    [AuthorizationFilterAttribute]
+    [ThemeParkApi.Filters.AuthorizationFilterAttribute]
     public IActionResult GetRanking()
     {
         var ranking = _rankingService.GetDailyRanking();
