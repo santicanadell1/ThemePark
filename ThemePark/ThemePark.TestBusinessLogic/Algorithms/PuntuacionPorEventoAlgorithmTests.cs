@@ -22,14 +22,14 @@ public class PuntuacionPorEventoAlgorithmTests
         _algorithm = new PuntuacionPorEventoAlgorithm(_mockEventRepository.Object);
 
         _testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante", DateTime.Now, 100);
-        _testVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Now);
+        _testVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Parse("2026-03-14"));
 
         _testEvent = new Event
         {
             Id = Guid.NewGuid(),
             Name = "Noche de Dinosaurios",
-            Fecha = DateTime.Today,
-            Hora = TimeSpan.FromHours(20),
+            Fecha = DateTime.Parse("2026-03-14"),
+            Hora = TimeSpan.FromHours(00),
             Aforo = 100,
             CostoAdicional = 10.00m,
             Atracciones = [_testAttraction]
