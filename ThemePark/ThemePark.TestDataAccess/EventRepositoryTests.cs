@@ -100,4 +100,16 @@ public class EventRepositoryTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveEventFromDatabase()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        _repository.Delete(_testEvent.Id);
+
+        var deletedEvent = _context.Events.Find(_testEvent.Id);
+        Assert.IsNull(deletedEvent);
+    }
 }
