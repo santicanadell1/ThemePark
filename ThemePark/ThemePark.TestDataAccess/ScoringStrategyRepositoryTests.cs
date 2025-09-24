@@ -48,4 +48,23 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual(_testStrategy.Name, savedStrategy.Name);
         Assert.AreEqual(_testStrategy.Type, savedStrategy.Type);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllStrategiesFromDatabase()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        var secondStrategy = new ScoringStrategy(
+            "Segunda Estrategia",
+            TipoEstrategia.PuntuacionCombo,
+            "Segunda descripción",
+            "{\"timeWindowMinutes\": 10}");
+        _context.ScoringStrategies.Add(secondStrategy);
+        _context.SaveChanges();
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(s => s.Name == "Estrategia Test"));
+        Assert.IsTrue(result.Any(s => s.Name == "Segunda Estrategia"));
+    }
 }
