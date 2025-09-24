@@ -1,9 +1,9 @@
+using Moq;
+using ThemePark.BusinessLogic.Algorithms;
+using ThemePark.BusinessLogic.ScoringStrategy;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
-using ThemePark.Entities;
-using ThemePark.BusinessLogic.ScoringStrategy;
-using ThemePark.BusinessLogic.Algorithms;
-using Moq;
 
 namespace ThemePark.TestBusinessLogic;
 

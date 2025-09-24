@@ -1,6 +1,6 @@
 using ThemePark.BusinessLogic.Algorithms;
-using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
 
 namespace ThemePark.TestBusinessLogic.Algorithms;
 

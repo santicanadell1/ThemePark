@@ -1,6 +1,6 @@
 using ThemePark.Entities;
 
-namespace ThemePark.BusinessLogic.ScoringStrategy;
+namespace ThemePark.IBusinessLogic;
 
 public interface IScoringAlgorithm
 {

@@ -1,0 +1,18 @@
+using ThemePark.BusinessLogic.Algorithms;
+using ThemePark.Enums;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.BusinessLogic.ScoringStrategy;
+
+public class ScoringAlgorithmFactory(IEventRepository eventRepository) : IScoringAlgorithmFactory
+{
+    public IScoringAlgorithm CreateAlgorithm(TipoEstrategia tipoEstrategia)
+    {
+        return tipoEstrategia switch
+        {
+            TipoEstrategia.PuntuacionPorAtraccion => new PuntuacionPorAtraccionAlgorithm(),
+            _ => throw new ArgumentException($"Algorithm type {tipoEstrategia} not supported")
+        };
+    }
+}

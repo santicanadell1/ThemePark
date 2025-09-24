@@ -1,7 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic.Algorithms;
-using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic.Algorithms;

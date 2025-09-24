@@ -1,5 +1,4 @@
-using ThemePark.BusinessLogic.ScoringStrategy;
-using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.IBusinessLogic;
 

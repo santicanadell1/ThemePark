@@ -1,6 +1,6 @@
 using System.Text.Json;
-using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic.Algorithms;
