@@ -23,7 +23,7 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
 
         if(recentVisits.Count + 1 >= minimumAttractions)
         {
-            return bonusPoints;
+            return bonusPoints + visit.Attraction!.Points;
         }
 
         return visit.Attraction!.Points;
