@@ -24,5 +24,6 @@ public class CreateTicketRequestTests
     {
         Assert.AreEqual(string.Empty, _request.FechaVisita);
         Assert.AreEqual(string.Empty, _request.TipoEntrada);
+        Assert.IsNull(_request.EventoId);
     }
 }
