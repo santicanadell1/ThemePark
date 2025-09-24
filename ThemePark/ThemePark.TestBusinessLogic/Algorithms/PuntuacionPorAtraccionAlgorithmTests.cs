@@ -1,0 +1,38 @@
+using ThemePark.BusinessLogic.Algorithms;
+using ThemePark.Entities;
+using ThemePark.IBusinessLogic;
+
+namespace ThemePark.TestBusinessLogic.Algorithms;
+
+[TestClass]
+public class PuntuacionPorAtraccionAlgorithmTests
+{
+    private IScoringAlgorithm _algorithm = null!;
+    private Visit _testVisit = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _algorithm = new PuntuacionPorAtraccionAlgorithm();
+        var testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        _testVisit = new Visit(Guid.NewGuid(), testAttraction, DateTime.Now);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnPointsBasedOnAttractionType()
+    {
+        var configuration = "{\"attractionPoints\": {\"montaña rusa\": 100, \"simulador\": 50}}";
+        var userVisits = new List<Visit>();
+        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        Assert.AreEqual(100, points);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnBasePoints_WhenAttractionTypeNotInConfiguration()
+    {
+        var configuration = "{\"attractionPoints\": {\"simulador\": 50}}";
+        var userVisits = new List<Visit>();
+        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        Assert.AreEqual(100, points);
+    }
+}

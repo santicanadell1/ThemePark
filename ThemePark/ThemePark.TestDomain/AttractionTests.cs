@@ -29,6 +29,25 @@ public class AttractionTests
     }
 
     [TestMethod]
+    public void Constructor_ShouldSetPoints_WhenPointsValueProvided()
+    {
+        // Arrange
+        var nombre = "Simulador VR";
+        var tipo = "simulador";
+        var edadMinima = 8;
+        var capacidadMaxima = 20;
+        var descripcion = "Simulador de realidad virtual";
+        var fechaCreacion = DateTime.Now;
+        var points = 150;
+
+        // Act
+        var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion, points);
+
+        // Assert
+        Assert.AreEqual(points, attraction.Points);
+    }
+
+    [TestMethod]
     public void Constructor_ShouldThrowArgumentException_WhenNombreIsEmpty()
     {
         var exception = Assert.ThrowsException<ArgumentException>(() =>
