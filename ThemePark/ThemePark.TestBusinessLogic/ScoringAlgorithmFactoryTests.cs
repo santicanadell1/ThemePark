@@ -27,4 +27,12 @@ public class ScoringAlgorithmFactoryTests
 
         Assert.IsInstanceOfType(result, typeof(PuntuacionPorAtraccionAlgorithm));
     }
+
+    [TestMethod]
+    public void CreateAlgorithm_ShouldReturnPuntuacionComboAlgorithm_WhenTypeIsPuntuacionCombo()
+    {
+        var result = _factory.CreateAlgorithm(TipoEstrategia.PuntuacionCombo);
+
+        Assert.IsInstanceOfType(result, typeof(PuntuacionComboAlgorithm));
+    }
 }
