@@ -29,6 +29,9 @@ public class EventService(IEventRepository repository) : IEventsService
     public void DeleteEvent(string id)
     {
         var eventId = Guid.Parse(id);
+
+        repository.GetById(eventId);
+
         repository.Delete(eventId);
     }
 
