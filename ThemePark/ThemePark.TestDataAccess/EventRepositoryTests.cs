@@ -1,0 +1,52 @@
+using Microsoft.EntityFrameworkCore;
+using ThemePark.DataAccess;
+using ThemePark.DataAccess.Repositories;
+using ThemePark.Entities;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestDataAccess;
+
+[TestClass]
+public class EventRepositoryTests
+{
+    private ThemeParkDbContext _context = null!;
+    private IEventRepository _repository = null!;
+    private Event _testEvent = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        var options = new DbContextOptionsBuilder<ThemeParkDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        _context = new ThemeParkDbContext(options);
+        _repository = new EventRepository(_context);
+
+        _testEvent = new Event
+        {
+            Id = Guid.NewGuid(),
+            Name = "Evento Test",
+            Fecha = DateTime.Today.AddDays(1),
+            Hora = new TimeSpan(20, 0, 0),
+            Aforo = 100,
+            CostoAdicional = 50.0m
+        };
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _context.Dispose();
+    }
+
+    [TestMethod]
+    public void Add_ShouldAddEventToDatabase()
+    {
+        var result = _repository.Add(_testEvent);
+
+        Assert.AreEqual(_testEvent, result);
+        var savedEvent = _context.Events.Find(_testEvent.Id);
+        Assert.AreEqual(_testEvent.Name, savedEvent?.Name);
+    }
+}
