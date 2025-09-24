@@ -26,7 +26,7 @@ public class TicketResponseModelTests
         Assert.AreEqual(Guid.Empty, _response.CodigoQR);
         Assert.AreEqual(string.Empty, _response.FechaVisita);
         Assert.AreEqual(string.Empty, _response.TipoEntrada);
-        Assert.IsNull(_response.Usuario);
+        Assert.AreEqual(Guid.Empty, _response.UsuarioId);
         Assert.AreEqual(string.Empty, _response.FechaCompra);
     }
 }
