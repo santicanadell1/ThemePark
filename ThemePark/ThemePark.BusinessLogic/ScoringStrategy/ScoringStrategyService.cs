@@ -16,6 +16,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
         return repository.GetAll().First(s => s.Name == name);
     }
 
+    public Entities.ScoringStrategy? GetActiveStrategy()
+    {
+        return repository.GetActiveStrategy();
+    }
+
     public Entities.ScoringStrategy Create(Entities.ScoringStrategy entity)
     {
         ValidateJsonFormat(entity);
