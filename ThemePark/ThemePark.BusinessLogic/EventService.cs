@@ -23,7 +23,8 @@ public class EventService(IEventRepository repository) : IEventsService
 
     public void DeleteEvent(string id)
     {
-        throw new NotImplementedException();
+        var eventId = Guid.Parse(id);
+        repository.Delete(eventId);
     }
 
     public List<object> GetAllEvents()
