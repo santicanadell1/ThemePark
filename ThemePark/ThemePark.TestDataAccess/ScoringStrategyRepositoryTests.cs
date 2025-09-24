@@ -167,4 +167,23 @@ public class ScoringStrategyRepositoryTests
         Assert.IsTrue(result);
         Assert.AreEqual(0, _context.ScoringStrategies.Count());
     }
+
+    [TestMethod]
+    public void ExistsByName_ShouldReturnTrue_WhenStrategyWithNameExists()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        var result = _repository.ExistsByName("Estrategia Test");
+
+        Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    public void ExistsByName_ShouldReturnFalse_WhenStrategyWithNameDoesNotExist()
+    {
+        var result = _repository.ExistsByName("Estrategia Inexistente");
+
+        Assert.IsFalse(result);
+    }
 }
