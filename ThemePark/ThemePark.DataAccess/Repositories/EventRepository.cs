@@ -27,7 +27,13 @@ public class EventRepository : IEventRepository
 
     public Event GetById(Guid id)
     {
-        throw new NotImplementedException();
+        var evento = _context.Events.Find(id);
+        if (evento == null)
+        {
+            throw new KeyNotFoundException($"Event with ID '{id}' not found");
+        }
+
+        return evento;
     }
 
     public List<Event> GetAll()
