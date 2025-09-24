@@ -11,6 +11,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<User> Users { get; set; }
     public DbSet<Visit> Visits { get; set; }
     public DbSet<Session> Sessions { get; set; }
+    public DbSet<ScoringStrategy> ScoringStrategies { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,6 +71,19 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasIndex(e => e.Token).IsUnique();
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.ExpirationDate).IsRequired();
+        });
+
+        modelBuilder.Entity<ScoringStrategy>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.HasIndex(e => e.Name).IsUnique();
+            entity.Property(e => e.Type).IsRequired()
+                .HasConversion<string>();
+            entity.Property(e => e.Description).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.Configuration).IsRequired().HasColumnType("TEXT");
+            entity.Property(e => e.Active).IsRequired();
+            entity.Property(e => e.CreatedDate).IsRequired();
         });
 
         base.OnModelCreating(modelBuilder);
