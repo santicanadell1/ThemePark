@@ -81,4 +81,23 @@ public class EventRepositoryTests
 
         Assert.ThrowsException<KeyNotFoundException>(() => _repository.GetById(nonExistentId));
     }
+
+    [TestMethod]
+    public void ExistsByName_ShouldReturnTrue_WhenEventNameExists()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        var result = _repository.ExistsByName(_testEvent.Name);
+
+        Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    public void ExistsByName_ShouldReturnFalse_WhenEventNameDoesNotExist()
+    {
+        var result = _repository.ExistsByName("Evento Inexistente");
+
+        Assert.IsFalse(result);
+    }
 }
