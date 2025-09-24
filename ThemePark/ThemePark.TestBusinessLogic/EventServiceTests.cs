@@ -70,11 +70,13 @@ public class EventServiceTests
         var costoAdicional = 75.0m;
         var atracciones = new List<string> { "Montaña Rusa", "Simulador" };
 
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>())).Returns((Event e) => e);
 
         var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
 
         Assert.IsNotNull(result);
+        _mockRepository.Verify(r => r.ExistsByName(nombre), Times.Once);
         _mockRepository.Verify(r => r.Add(It.IsAny<Event>()), Times.Once);
     }
 
@@ -82,10 +84,12 @@ public class EventServiceTests
     public void DeleteEvent_ShouldDeleteEventFromRepository()
     {
         var eventId = _testEvent.Id.ToString();
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
         _mockRepository.Setup(r => r.Delete(_testEvent.Id));
 
         _service.DeleteEvent(eventId);
 
+        _mockRepository.Verify(r => r.GetById(_testEvent.Id), Times.Once);
         _mockRepository.Verify(r => r.Delete(_testEvent.Id), Times.Once);
     }
 
