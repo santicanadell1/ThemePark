@@ -4,14 +4,9 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
 
-public class EventRepository : IEventRepository
+public class EventRepository(ThemeParkDbContext context) : IEventRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public EventRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public Event Add(Event evento)
     {
@@ -30,7 +25,7 @@ public class EventRepository : IEventRepository
     public Event GetById(Guid id)
     {
         var evento = _context.Events.Find(id);
-        if (evento == null)
+        if(evento == null)
         {
             throw new KeyNotFoundException($"Event with ID '{id}' not found");
         }
@@ -51,7 +46,7 @@ public class EventRepository : IEventRepository
     public void Delete(Guid id)
     {
         var evento = _context.Events.Find(id);
-        if (evento == null)
+        if(evento == null)
         {
             throw new KeyNotFoundException($"Event with ID '{id}' not found");
         }
