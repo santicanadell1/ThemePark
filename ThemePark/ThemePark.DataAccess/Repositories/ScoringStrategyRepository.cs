@@ -23,7 +23,7 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.ScoringStrategies.First(s => s.Id == id);
     }
 
     public List<ScoringStrategy> GetAll()
