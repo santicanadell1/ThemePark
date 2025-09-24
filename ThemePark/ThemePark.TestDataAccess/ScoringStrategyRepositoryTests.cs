@@ -153,4 +153,18 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual(_testStrategy.Name, result.Name);
         Assert.AreEqual(_testStrategy.Type, result.Type);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveStrategyFromDatabase()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        Assert.AreEqual(1, _context.ScoringStrategies.Count());
+
+        var result = _repository.Delete(_testStrategy.Id);
+
+        Assert.IsTrue(result);
+        Assert.AreEqual(0, _context.ScoringStrategies.Count());
+    }
 }
