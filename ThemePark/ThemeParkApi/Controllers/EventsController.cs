@@ -7,9 +7,9 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("events")]
-public class EventsController(IEventsBusinessLogic eventsBusinessLogic) : ControllerBase
+public class EventsController(IEventsService eventsBusinessLogic) : ControllerBase
 {
-    private readonly IEventsBusinessLogic _eventsBusinessLogic = eventsBusinessLogic;
+    private readonly IEventsService _eventsBusinessLogic = eventsBusinessLogic;
 
     [HttpPost]
     [AuthenticationFilter]
