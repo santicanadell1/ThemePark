@@ -26,7 +26,7 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public List<ScoringStrategy> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.ScoringStrategies.ToList();
     }
 
     public List<ScoringStrategy> GetAllActive()
