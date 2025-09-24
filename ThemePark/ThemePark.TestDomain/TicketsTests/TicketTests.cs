@@ -32,4 +32,12 @@ public class TicketTests
         var ticket = new GeneralTicket();
         ticket.UsuarioId = Guid.Empty;
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Ticket_ShouldThrowException_WhenFechaVisitaIsInPast()
+    {
+        var ticket = new GeneralTicket();
+        ticket.FechaVisita = DateTime.Now.AddDays(-1);
+    }
 }
