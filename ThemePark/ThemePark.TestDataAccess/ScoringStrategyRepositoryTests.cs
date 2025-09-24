@@ -1,0 +1,51 @@
+using Microsoft.EntityFrameworkCore;
+using ThemePark.DataAccess;
+using ThemePark.DataAccess.Repositories;
+using ThemePark.Entities;
+using ThemePark.Enums;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestDataAccess;
+
+[TestClass]
+public class ScoringStrategyRepositoryTests
+{
+    private ThemeParkDbContext _context = null!;
+    private IScoringStrategyRepository _repository = null!;
+    private ScoringStrategy _testStrategy = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        var options = new DbContextOptionsBuilder<ThemeParkDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        _context = new ThemeParkDbContext(options);
+        _repository = new ScoringStrategyRepository(_context);
+
+        _testStrategy = new ScoringStrategy(
+            "Estrategia Test",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Descripción test",
+            "{\"attractionPoints\": {\"montaña rusa\": 100}}");
+    }
+
+    [TestCleanup]
+    public void TestCleanup()
+    {
+        _context.Dispose();
+    }
+
+    [TestMethod]
+    public void Add_ShouldAddStrategyToDatabase()
+    {
+        var result = _repository.Add(_testStrategy);
+
+        Assert.AreEqual(_testStrategy, result);
+        Assert.AreEqual(1, _context.ScoringStrategies.Count());
+        var savedStrategy = _context.ScoringStrategies.First();
+        Assert.AreEqual(_testStrategy.Name, savedStrategy.Name);
+        Assert.AreEqual(_testStrategy.Type, savedStrategy.Type);
+    }
+}
