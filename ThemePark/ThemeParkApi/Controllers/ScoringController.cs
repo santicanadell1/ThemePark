@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
-using ThemePark.Models.Scoring;
 using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
