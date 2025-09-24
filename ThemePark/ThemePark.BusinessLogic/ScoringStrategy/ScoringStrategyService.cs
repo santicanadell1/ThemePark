@@ -4,7 +4,7 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic.ScoringStrategy;
 
-public class ScoringStrategyService(IScoringStrategyRepository repository) : IScoringStrategyService
+public class ScoringStrategyService(IScoringStrategyRepository repository, IScoringAlgorithmFactory algorithmFactory) : IScoringStrategyService
 {
     public List<Entities.ScoringStrategy> GetAllStrategies()
     {
@@ -25,6 +25,18 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
     {
         ValidateJsonFormat(entity);
         return repository.Add(entity);
+    }
+
+    public int CalculateVisitPoints(Entities.Visit visit, List<Entities.Visit> userVisits)
+    {
+        var activeStrategy = repository.GetActiveStrategy();
+        if(activeStrategy == null)
+        {
+            throw new InvalidOperationException("No active scoring strategy found");
+        }
+
+        var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);
+        return algorithm.CalculatePoints(visit, activeStrategy.Configuration, userVisits);
     }
 
     public Entities.ScoringStrategy ToggleActive(string name)

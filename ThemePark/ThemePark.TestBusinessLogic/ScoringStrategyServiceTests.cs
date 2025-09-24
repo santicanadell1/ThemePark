@@ -11,6 +11,7 @@ namespace ThemePark.TestBusinessLogic;
 public class ScoringStrategyServiceTests
 {
     private Mock<IScoringStrategyRepository> _mockRepository = null!;
+    private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private IScoringStrategyService _service = null!;
     private ScoringStrategy _testStrategy = null!;
 
@@ -18,7 +19,8 @@ public class ScoringStrategyServiceTests
     public void TestInitialize()
     {
         _mockRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
-        _service = new ScoringStrategyService(_mockRepository.Object);
+        _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
+        _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object);
 
         _testStrategy = new ScoringStrategy(
             "Estrategia Test",
