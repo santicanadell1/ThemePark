@@ -73,4 +73,12 @@ public class EventRepositoryTests
         Assert.AreEqual(_testEvent.Id, result.Id);
         Assert.AreEqual(_testEvent.Name, result.Name);
     }
+
+    [TestMethod]
+    public void GetById_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        Assert.ThrowsException<KeyNotFoundException>(() => _repository.GetById(nonExistentId));
+    }
 }
