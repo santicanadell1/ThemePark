@@ -52,4 +52,18 @@ public class TicketsControllerTests
         Assert.IsNotNull(_controller);
         Assert.IsInstanceOfType(_controller, typeof(ControllerBase));
     }
+
+    [TestMethod]
+    public void CreateTicket_WithValidRequest_ShouldReturnCreatedResult()
+    {
+        _mockTicketsService.Setup(s => s.CreateTicket(It.IsAny<CreateTicketRequest>()))
+                          .Returns(_expectedResponse);
+
+        var result = _controller.CreateTicket(_validRequest);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedResult));
+        var createdResult = (CreatedResult)result;
+        Assert.AreEqual(_expectedResponse, createdResult.Value);
+        _mockTicketsService.Verify(s => s.CreateTicket(_validRequest), Times.Once);
+    }
 }
