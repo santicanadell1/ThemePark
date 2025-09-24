@@ -18,7 +18,7 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
         }
         catch(KeyNotFoundException)
         {
-            throw new KeyNotFoundException($"Attraction type '{attractionType}' not found in configuration");
+            return visit.Attraction!.Points;
         }
     }
 }
