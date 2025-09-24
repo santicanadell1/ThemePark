@@ -6,6 +6,7 @@ public interface IScoringStrategyService
 {
     List<ScoringStrategy> GetAllStrategies();
     ScoringStrategy GetByName(string name);
+    ScoringStrategy? GetActiveStrategy();
     ScoringStrategy Create(ScoringStrategy entity);
     ScoringStrategy ToggleActive(string name);
     ScoringStrategy Update(string name, ScoringStrategy partialUpdate);

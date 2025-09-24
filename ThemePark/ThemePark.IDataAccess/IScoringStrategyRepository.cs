@@ -9,6 +9,7 @@ public interface IScoringStrategyRepository
     ScoringStrategy GetById(Guid id);
     List<ScoringStrategy> GetAll();
     List<ScoringStrategy> GetAllActive();
+    ScoringStrategy? GetActiveStrategy();
     bool Delete(Guid id);
     bool ExistsByName(string name);
 }

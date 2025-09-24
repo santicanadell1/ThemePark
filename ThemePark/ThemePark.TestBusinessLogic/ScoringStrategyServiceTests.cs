@@ -160,6 +160,25 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
+    public void GetActiveStrategy_ShouldReturnActiveStrategyFromRepository()
+    {
+        // Arrange
+        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "{\"config\": true}")
+        {
+            Active = true
+        };
+
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(activeStrategy);
+
+        // Act
+        var result = _service.GetActiveStrategy();
+
+        // Assert
+        Assert.AreEqual(activeStrategy, result);
+        Assert.IsTrue(result!.Active);
+    }
+
+    [TestMethod]
     public void Delete_ShouldRemoveStrategyFromRepository()
     {
         var strategyName = "Estrategia Test";
