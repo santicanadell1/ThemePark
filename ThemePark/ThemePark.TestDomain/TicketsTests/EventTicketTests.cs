@@ -11,4 +11,12 @@ public class EventTicketTests
         var ticket = new EventTicket();
         Assert.IsInstanceOfType(ticket, typeof(Ticket));
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void EventTicket_ShouldThrowException_WhenEventoIdIsEmpty()
+    {
+        var ticket = new EventTicket();
+        ticket.EventoId = Guid.Empty;
+    }
 }
