@@ -14,6 +14,7 @@ public class PuntuacionPorEventoAlgorithmTests
     private Visit _testVisit = null!;
     private Attraction _testAttraction = null!;
     private Event _testEvent = null!;
+    private Event _testEvent2 = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -33,6 +34,16 @@ public class PuntuacionPorEventoAlgorithmTests
             Aforo = 100,
             CostoAdicional = 10.00m,
             Atracciones = [_testAttraction]
+        };
+        _testEvent2 = new Event
+        {
+            Id = Guid.NewGuid(),
+            Name = "Noche de Carreras",
+            Fecha = DateTime.Parse("2026-03-14"),
+            Hora = TimeSpan.FromHours(00),
+            Aforo = 100,
+            CostoAdicional = 10.00m,
+            Atracciones = []
         };
     }
 
@@ -54,5 +65,19 @@ public class PuntuacionPorEventoAlgorithmTests
         var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
 
         Assert.AreEqual(200, points);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnBasePoints_WhenVisitDuringEventAndAttractionNotInEvent()
+    {
+        var configuration = "{\"eventMultiplier\": 2.0, \"eventName\": \"Noche de Carreras\"}";
+        var userVisits = new List<Visit>();
+
+        _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
+            .Returns([_testEvent2]);
+
+        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+
+        Assert.AreEqual(100, points);
     }
 }
