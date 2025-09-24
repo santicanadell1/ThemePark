@@ -120,4 +120,22 @@ public class EventRepositoryTests
 
         Assert.ThrowsException<KeyNotFoundException>(() => _repository.Delete(nonExistentId));
     }
+
+    [TestMethod]
+    public void Update_ShouldUpdateExistingEventInDatabase()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        _testEvent.Name = "Evento Actualizado";
+        _testEvent.Aforo = 200;
+
+        var result = _repository.Update(_testEvent);
+
+        Assert.AreEqual(_testEvent.Name, result.Name);
+        Assert.AreEqual(_testEvent.Aforo, result.Aforo);
+        var updatedEvent = _context.Events.Find(_testEvent.Id);
+        Assert.AreEqual("Evento Actualizado", updatedEvent?.Name);
+        Assert.AreEqual(200, updatedEvent?.Aforo);
+    }
 }
