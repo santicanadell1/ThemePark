@@ -49,11 +49,13 @@ public class EventRepository : IEventRepository
     public void Delete(Guid id)
     {
         var evento = _context.Events.Find(id);
-        if (evento != null)
+        if (evento == null)
         {
-            _context.Events.Remove(evento);
-            _context.SaveChanges();
+            throw new KeyNotFoundException($"Event with ID '{id}' not found");
         }
+
+        _context.Events.Remove(evento);
+        _context.SaveChanges();
     }
 
     public List<Event> Get(Expression<Func<Event, bool>> predicate)
