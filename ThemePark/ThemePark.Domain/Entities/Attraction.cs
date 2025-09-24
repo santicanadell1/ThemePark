@@ -11,8 +11,9 @@ public class Attraction
     public DateTime? FechaModificacion { get; private set; }
     public int AforoActual { get; private set; }
     public bool TieneIncidenciaActiva { get; private set; }
+    public int Points { get; private set; }
 
-    public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion)
+    public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion, int points = 0)
     {
         if(string.IsNullOrWhiteSpace(nombre))
         {
@@ -38,6 +39,7 @@ public class Attraction
         FechaModificacion = null;
         AforoActual = 0;
         TieneIncidenciaActiva = false;
+        Points = points;
     }
 
     public void IncrementarAforo()
