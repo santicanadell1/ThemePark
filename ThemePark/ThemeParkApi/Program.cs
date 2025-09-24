@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.IBusinessLogic;
@@ -24,6 +23,7 @@ builder.Services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
+
 // TODO: Add IScoringStrategyService and IScoringAlgorithmFactory when IEventRepository is implemented
 
 // Data Access
@@ -31,6 +31,7 @@ builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
+
 // TODO: Add IEventRepository when EventRepository is implemented
 
 var app = builder.Build();
