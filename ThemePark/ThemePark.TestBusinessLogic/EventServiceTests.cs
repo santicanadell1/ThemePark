@@ -47,4 +47,16 @@ public class EventServiceTests
         Assert.AreEqual(1, ((List<object>)result).Count);
         _mockRepository.Verify(r => r.GetAll(), Times.Once);
     }
+
+    [TestMethod]
+    public void GetEventById_ShouldReturnSpecificEventFromRepository()
+    {
+        var eventId = _testEvent.Id.ToString();
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+
+        var result = _service.GetEventById(eventId);
+
+        Assert.AreEqual(_testEvent, result);
+        _mockRepository.Verify(r => r.GetById(_testEvent.Id), Times.Once);
+    }
 }
