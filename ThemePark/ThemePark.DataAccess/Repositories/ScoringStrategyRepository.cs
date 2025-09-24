@@ -51,6 +51,6 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public bool ExistsByName(string name)
     {
-        throw new NotImplementedException();
+        return _context.ScoringStrategies.Any(s => s.Name == name);
     }
 }
