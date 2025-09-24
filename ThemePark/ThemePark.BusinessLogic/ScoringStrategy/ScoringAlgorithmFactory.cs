@@ -13,6 +13,7 @@ public class ScoringAlgorithmFactory(IEventRepository eventRepository) : IScorin
         {
             TipoEstrategia.PuntuacionPorAtraccion => new PuntuacionPorAtraccionAlgorithm(),
             TipoEstrategia.PuntuacionCombo => new PuntuacionComboAlgorithm(),
+            TipoEstrategia.PuntuacionPorEvento => new PuntuacionPorEventoAlgorithm(eventRepository),
             _ => throw new ArgumentException($"Algorithm type {tipoEstrategia} not supported")
         };
     }
