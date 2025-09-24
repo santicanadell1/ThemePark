@@ -77,4 +77,15 @@ public class EventServiceTests
         Assert.IsNotNull(result);
         _mockRepository.Verify(r => r.Add(It.IsAny<Event>()), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteEvent_ShouldDeleteEventFromRepository()
+    {
+        var eventId = _testEvent.Id.ToString();
+        _mockRepository.Setup(r => r.Delete(_testEvent.Id));
+
+        _service.DeleteEvent(eventId);
+
+        _mockRepository.Verify(r => r.Delete(_testEvent.Id), Times.Once);
+    }
 }
