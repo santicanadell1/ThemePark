@@ -106,4 +106,32 @@ public class EventServiceTests
 
         _mockRepository.Verify(r => r.ExistsByName(nombre), Times.Once);
     }
+
+    [TestMethod]
+    public void GetEventById_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+        var eventId = nonExistentId.ToString();
+
+        _mockRepository.Setup(r => r.GetById(nonExistentId))
+            .Throws(new KeyNotFoundException($"Event with ID '{nonExistentId}' not found"));
+
+        Assert.ThrowsException<KeyNotFoundException>(() => _service.GetEventById(eventId));
+
+        _mockRepository.Verify(r => r.GetById(nonExistentId), Times.Once);
+    }
+
+    [TestMethod]
+    public void DeleteEvent_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+        var eventId = nonExistentId.ToString();
+
+        _mockRepository.Setup(r => r.GetById(nonExistentId))
+            .Throws(new KeyNotFoundException($"Event with ID '{nonExistentId}' not found"));
+
+        Assert.ThrowsException<KeyNotFoundException>(() => _service.DeleteEvent(eventId));
+
+        _mockRepository.Verify(r => r.GetById(nonExistentId), Times.Once);
+    }
 }

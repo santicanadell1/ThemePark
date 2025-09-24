@@ -8,7 +8,7 @@ public class EventService(IEventRepository repository) : IEventsService
 {
     public object CreateEvent(string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
     {
-        if (repository.ExistsByName(nombre))
+        if(repository.ExistsByName(nombre))
         {
             throw new InvalidOperationException($"Event with name '{nombre}' already exists");
         }
