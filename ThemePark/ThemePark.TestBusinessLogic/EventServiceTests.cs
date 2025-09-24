@@ -88,4 +88,22 @@ public class EventServiceTests
 
         _mockRepository.Verify(r => r.Delete(_testEvent.Id), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateEvent_ShouldThrowInvalidOperationException_WhenEventNameAlreadyExists()
+    {
+        var nombre = "Evento Existente";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var atracciones = new List<string>();
+
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(true);
+
+        Assert.ThrowsException<InvalidOperationException>(() =>
+            _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones));
+
+        _mockRepository.Verify(r => r.ExistsByName(nombre), Times.Once);
+    }
 }
