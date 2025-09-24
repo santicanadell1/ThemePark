@@ -186,4 +186,30 @@ public class ScoringStrategyServiceTests
 
         _mockRepository.Verify(r => r.Delete(_testStrategy.Id), Times.Once);
     }
+
+    [TestMethod]
+    public void CalculateVisitPoints_ShouldUseActiveStrategyAndFactory_WhenActiveStrategyExists()
+    {
+        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var visit = new Visit(Guid.NewGuid(), attraction, DateTime.Now);
+        var userVisits = new List<Visit>();
+
+        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "{\"attractionPoints\": {\"montaña rusa\": 150}}")
+        {
+            Active = true
+        };
+
+        var mockAlgorithm = new Mock<IScoringAlgorithm>(MockBehavior.Strict);
+        var mockFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
+
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(activeStrategy);
+        mockFactory.Setup(f => f.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
+        mockAlgorithm.Setup(a => a.CalculatePoints(visit, activeStrategy.Configuration, userVisits)).Returns(150);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, mockFactory.Object);
+        var result = service.CalculateVisitPoints(visit, userVisits);
+        Assert.AreEqual(150, result);
+        mockFactory.Verify(f => f.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion), Times.Once);
+        mockAlgorithm.Verify(a => a.CalculatePoints(visit, activeStrategy.Configuration, userVisits), Times.Once);
+    }
 }
