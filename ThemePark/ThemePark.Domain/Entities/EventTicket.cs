@@ -2,5 +2,18 @@ namespace ThemePark.Entities;
 
 public class EventTicket : Ticket
 {
-    public Guid EventoId { get; set; }
+    private Guid _eventoId;
+    public Guid EventoId
+    {
+        get => _eventoId;
+        set
+        {
+            if (value == Guid.Empty)
+            {
+                throw new ArgumentException("EventoId no puede estar vacío");
+            }
+
+            _eventoId = value;
+        }
+    }
 }
