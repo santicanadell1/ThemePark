@@ -43,7 +43,10 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public bool Delete(Guid id)
     {
-        throw new NotImplementedException();
+        var strategy = _context.ScoringStrategies.First(s => s.Id == id);
+        _context.ScoringStrategies.Remove(strategy);
+        _context.SaveChanges();
+        return true;
     }
 
     public bool ExistsByName(string name)
