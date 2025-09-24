@@ -4,7 +4,21 @@ public abstract class Ticket
 {
     public Guid Id { get; set; }
     public Guid CodigoQR { get; set; }
-    public DateTime FechaVisita { get; set; }
+    private DateTime _fechaVisita;
+    public DateTime FechaVisita
+    {
+        get => _fechaVisita;
+        set
+        {
+            if (value.Date < DateTime.Now.Date)
+            {
+                throw new ArgumentException("FechaVisita no puede estar en el pasado");
+            }
+
+            _fechaVisita = value;
+        }
+    }
+
     private Guid _usuarioId;
     public Guid UsuarioId
     {
