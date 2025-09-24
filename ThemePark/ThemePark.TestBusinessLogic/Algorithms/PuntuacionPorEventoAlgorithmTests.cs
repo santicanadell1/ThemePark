@@ -32,7 +32,7 @@ public class PuntuacionPorEventoAlgorithmTests
             Hora = TimeSpan.FromHours(20),
             Aforo = 100,
             CostoAdicional = 10.00m,
-            Atracciones = new List<Attraction> { _testAttraction }
+            Atracciones = [_testAttraction]
         };
     }
 
@@ -49,7 +49,7 @@ public class PuntuacionPorEventoAlgorithmTests
         var userVisits = new List<Visit>();
 
         _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
-                           .Returns(new List<Event> { _testEvent });
+                           .Returns([_testEvent]);
 
         var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
 

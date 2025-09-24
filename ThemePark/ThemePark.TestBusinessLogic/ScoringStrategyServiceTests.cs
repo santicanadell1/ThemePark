@@ -24,8 +24,7 @@ public class ScoringStrategyServiceTests
             "Estrategia Test",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
-            "{\"attractionPoints\": {\"montaña rusa\": 100}}"
-        );
+            "{\"attractionPoints\": {\"montaña rusa\": 100}}");
     }
 
     [TestCleanup]
@@ -74,8 +73,7 @@ public class ScoringStrategyServiceTests
             "Nueva Estrategia",
             TipoEstrategia.PuntuacionCombo,
             "Descripción nueva",
-            "{\"timeWindowMinutes\": 10}"
-        );
+            "{\"timeWindowMinutes\": 10}");
         _mockRepository.Setup(r => r.Add(newStrategy)).Returns(newStrategy);
 
         // Act
@@ -94,8 +92,7 @@ public class ScoringStrategyServiceTests
             "Estrategia Inválida",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
-            "invalid json format"
-        );
+            "invalid json format");
 
         // Act & Assert
         Assert.ThrowsException<FormatException>(() => _service.Create(invalidStrategy));
