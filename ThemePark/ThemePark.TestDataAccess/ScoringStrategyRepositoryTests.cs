@@ -67,4 +67,35 @@ public class ScoringStrategyRepositoryTests
         Assert.IsTrue(result.Any(s => s.Name == "Estrategia Test"));
         Assert.IsTrue(result.Any(s => s.Name == "Segunda Estrategia"));
     }
+
+    [TestMethod]
+    public void GetActiveStrategy_ShouldReturnActiveStrategyFromDatabase()
+    {
+        var inactiveStrategy = new ScoringStrategy(
+            "Estrategia Inactiva",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Descripción inactiva",
+            "{\"attractionPoints\": {\"montaña rusa\": 50}}")
+        {
+            Active = false
+        };
+        var activeStrategy = new ScoringStrategy(
+            "Estrategia Activa",
+            TipoEstrategia.PuntuacionCombo,
+            "Descripción activa",
+            "{\"timeWindowMinutes\": 15}")
+        {
+            Active = true
+        };
+
+        _context.ScoringStrategies.Add(inactiveStrategy);
+        _context.ScoringStrategies.Add(activeStrategy);
+        _context.SaveChanges();
+
+        var result = _repository.GetActiveStrategy();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Estrategia Activa", result.Name);
+        Assert.IsTrue(result.Active);
+    }
 }
