@@ -22,7 +22,9 @@ public class EventRepository : IEventRepository
 
     public Event Update(Event evento)
     {
-        throw new NotImplementedException();
+        _context.Events.Update(evento);
+        _context.SaveChanges();
+        return evento;
     }
 
     public Event GetById(Guid id)
