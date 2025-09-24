@@ -40,4 +40,43 @@ public class TicketTests
         var ticket = new GeneralTicket();
         ticket.FechaVisita = DateTime.Now.AddDays(-1);
     }
+
+    [TestMethod]
+    public void Ticket_ShouldSetValidUsuarioId()
+    {
+        var ticket = new GeneralTicket();
+        var validId = Guid.NewGuid();
+
+        ticket.UsuarioId = validId;
+
+        Assert.AreEqual(validId, ticket.UsuarioId);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldSetValidFechaVisita()
+    {
+        var ticket = new GeneralTicket();
+        var futureDate = DateTime.Now.AddDays(1);
+
+        ticket.FechaVisita = futureDate;
+
+        Assert.AreEqual(futureDate, ticket.FechaVisita);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldSetAndGetAllProperties()
+    {
+        var ticket = new GeneralTicket();
+        var id = Guid.NewGuid();
+        var codigoQR = Guid.NewGuid();
+        var fechaCompra = DateTime.Now;
+
+        ticket.Id = id;
+        ticket.CodigoQR = codigoQR;
+        ticket.FechaCompra = fechaCompra;
+
+        Assert.AreEqual(id, ticket.Id);
+        Assert.AreEqual(codigoQR, ticket.CodigoQR);
+        Assert.AreEqual(fechaCompra, ticket.FechaCompra);
+    }
 }

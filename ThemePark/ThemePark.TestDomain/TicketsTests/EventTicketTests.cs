@@ -19,4 +19,15 @@ public class EventTicketTests
         var ticket = new EventTicket();
         ticket.EventoId = Guid.Empty;
     }
+
+    [TestMethod]
+    public void EventTicket_ShouldSetValidEventoId()
+    {
+        var ticket = new EventTicket();
+        var validEventoId = Guid.NewGuid();
+
+        ticket.EventoId = validEventoId;
+
+        Assert.AreEqual(validEventoId, ticket.EventoId);
+    }
 }
