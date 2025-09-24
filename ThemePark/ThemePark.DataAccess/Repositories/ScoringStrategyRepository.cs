@@ -16,7 +16,9 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy Update(ScoringStrategy scoringStrategy)
     {
-        throw new NotImplementedException();
+        _context.ScoringStrategies.Update(scoringStrategy);
+        _context.SaveChanges();
+        return scoringStrategy;
     }
 
     public ScoringStrategy GetById(Guid id)
