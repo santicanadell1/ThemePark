@@ -36,7 +36,7 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy? GetActiveStrategy()
     {
-        throw new NotImplementedException();
+        return _context.ScoringStrategies.FirstOrDefault(s => s.Active);
     }
 
     public bool Delete(Guid id)
