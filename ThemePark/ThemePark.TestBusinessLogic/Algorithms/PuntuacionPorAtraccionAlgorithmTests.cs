@@ -14,7 +14,8 @@ public class PuntuacionPorAtraccionAlgorithmTests
     public void TestInitialize()
     {
         _algorithm = new PuntuacionPorAtraccionAlgorithm();
-        _testVisit = new Visit(Guid.NewGuid(), "Montaña Rusa", DateTime.Now);
+        var testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        _testVisit = new Visit(Guid.NewGuid(), testAttraction, DateTime.Now);
     }
 
     [TestMethod]
@@ -27,10 +28,11 @@ public class PuntuacionPorAtraccionAlgorithmTests
     }
 
     [TestMethod]
-    public void CalculatePoints_ShouldThrowKeyNotFoundException_WhenAttractionTypeNotInConfiguration()
+    public void CalculatePoints_ShouldReturnBasePoints_WhenAttractionTypeNotInConfiguration()
     {
         var configuration = "{\"attractionPoints\": {\"simulador\": 50}}";
         var userVisits = new List<Visit>();
-        Assert.ThrowsException<KeyNotFoundException>(() => _algorithm.CalculatePoints(_testVisit, configuration, userVisits));
+        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        Assert.AreEqual(100, points);
     }
 }
