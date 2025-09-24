@@ -112,4 +112,12 @@ public class EventRepositoryTests
         var deletedEvent = _context.Events.Find(_testEvent.Id);
         Assert.IsNull(deletedEvent);
     }
+
+    [TestMethod]
+    public void Delete_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        Assert.ThrowsException<KeyNotFoundException>(() => _repository.Delete(nonExistentId));
+    }
 }
