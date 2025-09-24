@@ -25,6 +25,16 @@ public class ScoringStrategyService(IScoringStrategyRepository repository) : ISc
     public Entities.ScoringStrategy ToggleActive(string name)
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
+        var allStrategies = repository.GetAll();
+        if(!strategy.Active)
+        {
+            var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
+            if(hasAnotherActive)
+            {
+                throw new InvalidOperationException("Cannot activate strategy: another strategy is already active");
+            }
+        }
+
         strategy.Active = !strategy.Active;
         return repository.Update(strategy);
     }
