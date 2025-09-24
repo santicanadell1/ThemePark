@@ -24,4 +24,12 @@ public class TicketTests
         Assert.IsNotNull(ticketType.GetProperty("UsuarioId"));
         Assert.IsNotNull(ticketType.GetProperty("FechaCompra"));
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Ticket_ShouldThrowException_WhenUsuarioIdIsEmpty()
+    {
+        var ticket = new GeneralTicket();
+        ticket.UsuarioId = Guid.Empty;
+    }
 }
