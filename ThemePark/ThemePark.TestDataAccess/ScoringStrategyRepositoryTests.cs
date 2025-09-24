@@ -98,4 +98,46 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual("Estrategia Activa", result.Name);
         Assert.IsTrue(result.Active);
     }
+
+    [TestMethod]
+    public void GetActiveStrategy_ShouldReturnNull_WhenNoActiveStrategyExists()
+    {
+        var inactiveStrategy = new ScoringStrategy(
+            "Estrategia Inactiva",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Descripción inactiva",
+            "{\"attractionPoints\": {\"montaña rusa\": 50}}")
+        {
+            Active = false
+        };
+
+        _context.ScoringStrategies.Add(inactiveStrategy);
+        _context.SaveChanges();
+
+        var result = _repository.GetActiveStrategy();
+
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateExistingStrategyInDatabase()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        _testStrategy.Description = "Descripción actualizada";
+        _testStrategy.Configuration = "{\"attractionPoints\": {\"montaña rusa\": 200}}";
+        _testStrategy.Active = true;
+
+        var result = _repository.Update(_testStrategy);
+
+        Assert.AreEqual(_testStrategy, result);
+        Assert.AreEqual("Descripción actualizada", result.Description);
+        Assert.AreEqual("{\"attractionPoints\": {\"montaña rusa\": 200}}", result.Configuration);
+        Assert.IsTrue(result.Active);
+
+        var updatedInDb = _context.ScoringStrategies.First(s => s.Id == _testStrategy.Id);
+        Assert.AreEqual("Descripción actualizada", updatedInDb.Description);
+        Assert.IsTrue(updatedInDb.Active);
+    }
 }
