@@ -1,0 +1,82 @@
+using ThemePark.Entities.Tickets;
+
+namespace ThemePark.TestDomain.TicketsTests;
+
+[TestClass]
+public class TicketTests
+{
+    [TestMethod]
+    public void Ticket_ShouldBeAbstractClass()
+    {
+        var ticketType = typeof(Ticket);
+
+        Assert.IsTrue(ticketType.IsAbstract);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldHaveRequiredProperties()
+    {
+        var ticketType = typeof(Ticket);
+
+        Assert.IsNotNull(ticketType.GetProperty("Id"));
+        Assert.IsNotNull(ticketType.GetProperty("CodigoQR"));
+        Assert.IsNotNull(ticketType.GetProperty("FechaVisita"));
+        Assert.IsNotNull(ticketType.GetProperty("UsuarioId"));
+        Assert.IsNotNull(ticketType.GetProperty("FechaCompra"));
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Ticket_ShouldThrowException_WhenUsuarioIdIsEmpty()
+    {
+        var ticket = new GeneralTicket();
+        ticket.UsuarioId = Guid.Empty;
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Ticket_ShouldThrowException_WhenFechaVisitaIsInPast()
+    {
+        var ticket = new GeneralTicket();
+        ticket.FechaVisita = DateTime.Now.AddDays(-1);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldSetValidUsuarioId()
+    {
+        var ticket = new GeneralTicket();
+        var validId = Guid.NewGuid();
+
+        ticket.UsuarioId = validId;
+
+        Assert.AreEqual(validId, ticket.UsuarioId);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldSetValidFechaVisita()
+    {
+        var ticket = new GeneralTicket();
+        var futureDate = DateTime.Now.AddDays(1);
+
+        ticket.FechaVisita = futureDate;
+
+        Assert.AreEqual(futureDate, ticket.FechaVisita);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldSetAndGetAllProperties()
+    {
+        var ticket = new GeneralTicket();
+        var id = Guid.NewGuid();
+        var codigoQR = Guid.NewGuid();
+        var fechaCompra = DateTime.Now;
+
+        ticket.Id = id;
+        ticket.CodigoQR = codigoQR;
+        ticket.FechaCompra = fechaCompra;
+
+        Assert.AreEqual(id, ticket.Id);
+        Assert.AreEqual(codigoQR, ticket.CodigoQR);
+        Assert.AreEqual(fechaCompra, ticket.FechaCompra);
+    }
+}
