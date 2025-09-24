@@ -36,14 +36,11 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void GetAllStrategies_ShouldReturnAllStrategiesFromRepository()
     {
-        // Arrange
         var expectedStrategies = new List<ScoringStrategy> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(expectedStrategies);
 
-        // Act
         var result = _service.GetAllStrategies();
 
-        // Assert
         Assert.AreEqual(expectedStrategies, result);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(_testStrategy.Name, result[0].Name);
@@ -52,15 +49,12 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void GetByName_ShouldReturnSpecificStrategyFromRepository()
     {
-        // Arrange
         var strategyName = "Estrategia Test";
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
-        // Act
         var result = _service.GetByName(strategyName);
 
-        // Assert
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual(strategyName, result.Name);
     }
@@ -68,7 +62,6 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void Create_ShouldAddNewStrategyToRepository()
     {
-        // Arrange
         var newStrategy = new ScoringStrategy(
             "Nueva Estrategia",
             TipoEstrategia.PuntuacionCombo,
@@ -76,10 +69,8 @@ public class ScoringStrategyServiceTests
             "{\"timeWindowMinutes\": 10}");
         _mockRepository.Setup(r => r.Add(newStrategy)).Returns(newStrategy);
 
-        // Act
         var result = _service.Create(newStrategy);
 
-        // Assert
         Assert.AreEqual(newStrategy, result);
         Assert.AreEqual("Nueva Estrategia", result.Name);
     }
@@ -87,21 +78,18 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void Create_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
     {
-        // Arrange
         var invalidStrategy = new ScoringStrategy(
             "Estrategia Inválida",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
             "invalid json format");
 
-        // Act & Assert
         Assert.ThrowsException<FormatException>(() => _service.Create(invalidStrategy));
     }
 
     [TestMethod]
     public void ToggleActive_ShouldChangeActiveStatusAndUpdateRepository()
     {
-        // Arrange
         var strategyName = "Estrategia Test";
         var originalActive = _testStrategy.Active;
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
@@ -109,19 +97,34 @@ public class ScoringStrategyServiceTests
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns((ScoringStrategy s) => s);
 
-        // Act
         var result = _service.ToggleActive(strategyName);
 
-        // Assert
         Assert.AreEqual(_testStrategy, result);
         Assert.AreNotEqual(originalActive, result.Active);
         Assert.AreEqual(!originalActive, result.Active);
     }
 
     [TestMethod]
+    public void ToggleActive_ShouldThrowInvalidOperationException_WhenActivatingAndAnotherStrategyIsActive()
+    {
+        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "{\"config\": true}")
+        {
+            Active = true
+        };
+        var inactiveStrategy = new ScoringStrategy("Estrategia Inactiva", TipoEstrategia.PuntuacionCombo, "Descripción", "{\"config\": false}")
+        {
+            Active = false
+        };
+        var allStrategies = new List<ScoringStrategy> { activeStrategy, inactiveStrategy };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+
+        Assert.ThrowsException<InvalidOperationException>(() => _service.ToggleActive("Estrategia Inactiva"));
+    }
+
+    [TestMethod]
     public void Update_ShouldMergePartialUpdateAndUpdateRepository()
     {
-        // Arrange
         var strategyName = "Estrategia Test";
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
         var partialUpdate = new ScoringStrategy
@@ -134,10 +137,8 @@ public class ScoringStrategyServiceTests
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns(expectedUpdated);
 
-        // Act
         var result = _service.Update(strategyName, partialUpdate);
 
-        // Assert
         Assert.AreEqual(expectedUpdated, result);
         Assert.AreEqual("Nueva descripción actualizada", result.Description);
         Assert.AreEqual("{\"newConfig\": true}", result.Configuration);
@@ -146,7 +147,6 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void Update_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
     {
-        // Arrange
         var strategyName = "Estrategia Test";
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
         var invalidPartialUpdate = new ScoringStrategy
@@ -156,23 +156,19 @@ public class ScoringStrategyServiceTests
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
-        // Act & Assert
         Assert.ThrowsException<FormatException>(() => _service.Update(strategyName, invalidPartialUpdate));
     }
 
     [TestMethod]
     public void Delete_ShouldRemoveStrategyFromRepository()
     {
-        // Arrange
         var strategyName = "Estrategia Test";
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Delete(_testStrategy.Id)).Returns(true);
 
-        // Act
         _service.Delete(strategyName);
 
-        // Assert
         _mockRepository.Verify(r => r.Delete(_testStrategy.Id), Times.Once);
     }
 }
