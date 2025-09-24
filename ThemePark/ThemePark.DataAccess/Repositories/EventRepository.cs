@@ -32,7 +32,7 @@ public class EventRepository : IEventRepository
 
     public List<Event> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.Events.ToList();
     }
 
     public bool ExistsByName(string name)
