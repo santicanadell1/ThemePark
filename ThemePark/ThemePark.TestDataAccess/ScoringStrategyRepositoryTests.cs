@@ -140,4 +140,17 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual("Descripción actualizada", updatedInDb.Description);
         Assert.IsTrue(updatedInDb.Active);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnStrategyWithMatchingId()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        var result = _repository.GetById(_testStrategy.Id);
+
+        Assert.AreEqual(_testStrategy.Id, result.Id);
+        Assert.AreEqual(_testStrategy.Name, result.Name);
+        Assert.AreEqual(_testStrategy.Type, result.Type);
+    }
 }
