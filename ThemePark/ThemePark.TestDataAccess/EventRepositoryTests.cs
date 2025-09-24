@@ -49,4 +49,16 @@ public class EventRepositoryTests
         var savedEvent = _context.Events.Find(_testEvent.Id);
         Assert.AreEqual(_testEvent.Name, savedEvent?.Name);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllEventsFromDatabase()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(_testEvent.Name, result[0].Name);
+    }
 }
