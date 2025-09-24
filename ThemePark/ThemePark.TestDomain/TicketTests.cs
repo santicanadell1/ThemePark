@@ -1,0 +1,27 @@
+using ThemePark.Entities;
+
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class TicketTests
+{
+    [TestMethod]
+    public void Ticket_ShouldBeAbstractClass()
+    {
+        var ticketType = typeof(Ticket);
+
+        Assert.IsTrue(ticketType.IsAbstract);
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldHaveRequiredProperties()
+    {
+        var ticketType = typeof(Ticket);
+
+        Assert.IsNotNull(ticketType.GetProperty("Id"));
+        Assert.IsNotNull(ticketType.GetProperty("CodigoQR"));
+        Assert.IsNotNull(ticketType.GetProperty("FechaVisita"));
+        Assert.IsNotNull(ticketType.GetProperty("UsuarioId"));
+        Assert.IsNotNull(ticketType.GetProperty("FechaCompra"));
+    }
+}
