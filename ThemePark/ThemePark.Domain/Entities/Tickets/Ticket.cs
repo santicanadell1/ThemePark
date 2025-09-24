@@ -1,4 +1,4 @@
-namespace ThemePark.Entities;
+namespace ThemePark.Entities.Tickets;
 
 public abstract class Ticket
 {
@@ -10,7 +10,7 @@ public abstract class Ticket
         get => _fechaVisita;
         set
         {
-            if (value.Date < DateTime.Now.Date)
+            if(value.Date < DateTime.Now.Date)
             {
                 throw new ArgumentException("FechaVisita no puede estar en el pasado");
             }
@@ -25,7 +25,7 @@ public abstract class Ticket
         get => _usuarioId;
         set
         {
-            if (value == Guid.Empty)
+            if(value == Guid.Empty)
             {
                 throw new ArgumentException("UsuarioId no puede estar vacío");
             }

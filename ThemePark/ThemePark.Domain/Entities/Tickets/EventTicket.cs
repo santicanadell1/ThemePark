@@ -1,4 +1,4 @@
-namespace ThemePark.Entities;
+namespace ThemePark.Entities.Tickets;
 
 public class EventTicket : Ticket
 {
@@ -8,7 +8,7 @@ public class EventTicket : Ticket
         get => _eventoId;
         set
         {
-            if (value == Guid.Empty)
+            if(value == Guid.Empty)
             {
                 throw new ArgumentException("EventoId no puede estar vacío");
             }

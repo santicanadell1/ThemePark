@@ -1,4 +1,4 @@
-using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 
 namespace ThemePark.TestDomain.TicketsTests;
 

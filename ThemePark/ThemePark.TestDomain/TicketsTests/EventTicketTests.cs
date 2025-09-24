@@ -1,6 +1,6 @@
-using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 
-namespace ThemePark.TestDomain;
+namespace ThemePark.TestDomain.TicketsTests;
 
 [TestClass]
 public class EventTicketTests
