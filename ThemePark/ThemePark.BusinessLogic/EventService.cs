@@ -23,6 +23,7 @@ public class EventService(IEventRepository repository) : IEventsService
 
     public object GetEventById(string id)
     {
-        throw new NotImplementedException();
+        var eventId = Guid.Parse(id);
+        return repository.GetById(eventId);
     }
 }
