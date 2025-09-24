@@ -1,3 +1,4 @@
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -7,7 +8,17 @@ public class EventService(IEventRepository repository) : IEventsService
 {
     public object CreateEvent(string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
     {
-        throw new NotImplementedException();
+        var newEvent = new Event
+        {
+            Id = Guid.NewGuid(),
+            Name = nombre,
+            Fecha = fecha,
+            Hora = hora,
+            Aforo = aforo,
+            CostoAdicional = costoAdicional
+        };
+
+        return repository.Add(newEvent);
     }
 
     public void DeleteEvent(string id)
