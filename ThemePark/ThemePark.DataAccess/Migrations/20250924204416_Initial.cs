@@ -23,11 +23,29 @@ namespace ThemePark.DataAccess.Migrations
                     FechaCreacion = table.Column<DateTime>(type: "datetime2", nullable: false),
                     FechaModificacion = table.Column<DateTime>(type: "datetime2", nullable: true),
                     AforoActual = table.Column<int>(type: "int", nullable: false),
-                    TieneIncidenciaActiva = table.Column<bool>(type: "bit", nullable: false)
+                    TieneIncidenciaActiva = table.Column<bool>(type: "bit", nullable: false),
+                    Points = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Attractions", x => x.Nombre);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ScoringStrategies",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    Configuration = table.Column<string>(type: "TEXT", nullable: false),
+                    Active = table.Column<bool>(type: "bit", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ScoringStrategies", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -85,6 +103,7 @@ namespace ThemePark.DataAccess.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AttractionName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    AttractionNombre = table.Column<string>(type: "nvarchar(100)", nullable: true),
                     EntryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ExitTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false)
@@ -92,7 +111,18 @@ namespace ThemePark.DataAccess.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Visits", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Visits_Attractions_AttractionNombre",
+                        column: x => x.AttractionNombre,
+                        principalTable: "Attractions",
+                        principalColumn: "Nombre");
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ScoringStrategies_Name",
+                table: "ScoringStrategies",
+                column: "Name",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Sessions_Token",
@@ -105,13 +135,18 @@ namespace ThemePark.DataAccess.Migrations
                 table: "Users",
                 column: "Email",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Visits_AttractionNombre",
+                table: "Visits",
+                column: "AttractionNombre");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Attractions");
+                name: "ScoringStrategies");
 
             migrationBuilder.DropTable(
                 name: "Sessions");
@@ -124,6 +159,9 @@ namespace ThemePark.DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "Visits");
+
+            migrationBuilder.DropTable(
+                name: "Attractions");
         }
     }
 }

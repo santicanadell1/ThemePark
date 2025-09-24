@@ -9,13 +9,13 @@ namespace ThemePark.TestAPI;
 [TestClass]
 public class EventsControllerTests
 {
-    private Mock<IEventsBusinessLogic> _mockEventsBusinessLogic = null!;
+    private Mock<IEventsService> _mockEventsBusinessLogic = null!;
     private EventsController _controller = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _mockEventsBusinessLogic = new Mock<IEventsBusinessLogic>(MockBehavior.Strict);
+        _mockEventsBusinessLogic = new Mock<IEventsService>(MockBehavior.Strict);
         _controller = new EventsController(_mockEventsBusinessLogic.Object);
     }
 
