@@ -43,7 +43,7 @@ public class EventRepository : IEventRepository
 
     public bool ExistsByName(string name)
     {
-        throw new NotImplementedException();
+        return _context.Events.Any(e => e.Name == name);
     }
 
     public void Delete(Guid id)
