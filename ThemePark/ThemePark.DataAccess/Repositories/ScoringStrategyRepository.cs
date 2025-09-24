@@ -31,11 +31,6 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
         return _context.ScoringStrategies.ToList();
     }
 
-    public List<ScoringStrategy> GetAllActive()
-    {
-        throw new NotImplementedException();
-    }
-
     public ScoringStrategy? GetActiveStrategy()
     {
         return _context.ScoringStrategies.FirstOrDefault(s => s.Active);
