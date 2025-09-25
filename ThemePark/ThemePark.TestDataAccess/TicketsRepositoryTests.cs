@@ -78,4 +78,29 @@ public class TicketsRepositoryTests
 
         _repository.GetById(nonExistentId);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllTickets_WhenTicketsExist()
+    {
+        var ticket2 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(2),
+            UsuarioId = Guid.NewGuid(),
+            FechaCompra = DateTime.Now,
+            EventoId = Guid.NewGuid()
+        };
+
+        _context.Tickets.Add(_testTicket);
+        _context.Tickets.Add(ticket2);
+        _context.SaveChanges();
+
+        var result = _repository.GetAll();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(t => t.Id == _testTicket.Id));
+        Assert.IsTrue(result.Any(t => t.Id == ticket2.Id));
+    }
 }
