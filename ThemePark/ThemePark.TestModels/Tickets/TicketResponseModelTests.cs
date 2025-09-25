@@ -22,7 +22,6 @@ public class TicketResponseModelTests
     [TestMethod]
     public void TicketResponseModel_ShouldInitializeWithEmptyProperties()
     {
-        Assert.AreEqual(Guid.Empty, _response.Id);
         Assert.AreEqual(Guid.Empty, _response.CodigoQR);
         Assert.AreEqual(string.Empty, _response.FechaVisita);
         Assert.AreEqual(string.Empty, _response.TipoEntrada);

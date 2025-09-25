@@ -31,6 +31,7 @@ builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
 // builder.Services.AddScoped<ITicketsRepository, TicketsRepository>(); // TODO: Implement TicketsRepository
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
 

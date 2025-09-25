@@ -4,14 +4,9 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class TicketsBusinessLogic : ITicketsBusinessLogic
+public class TicketsBusinessLogic(ITicketsRepository ticketsRepository) : ITicketsBusinessLogic
 {
-    private readonly ITicketsRepository _ticketsRepository;
-
-    public TicketsBusinessLogic(ITicketsRepository ticketsRepository)
-    {
-        _ticketsRepository = ticketsRepository;
-    }
+    private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
 
     public Ticket CreateTicket(Ticket ticket)
     {

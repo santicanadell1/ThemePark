@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities.Tickets;

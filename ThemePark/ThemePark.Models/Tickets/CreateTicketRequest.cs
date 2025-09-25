@@ -13,7 +13,7 @@ public class CreateTicketRequest
     {
         var fechaVisita = System.DateTime.Parse(FechaVisita);
 
-        if (TipoEntrada == "general")
+        if(TipoEntrada == "general")
         {
             return new GeneralTicket
             {
@@ -24,7 +24,7 @@ public class CreateTicketRequest
                 FechaCompra = System.DateTime.Now
             };
         }
-        else if (TipoEntrada == "evento" && EventoId.HasValue)
+        else if(TipoEntrada == "evento" && EventoId.HasValue)
         {
             return new EventTicket
             {
