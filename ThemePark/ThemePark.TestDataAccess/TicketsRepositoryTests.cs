@@ -55,4 +55,18 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(savedTicket);
         Assert.AreEqual(_testTicket.CodigoQR, savedTicket.CodigoQR);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnTicket_WhenTicketExists()
+    {
+        _context.Tickets.Add(_testTicket);
+        _context.SaveChanges();
+
+        var result = _repository.GetById(_testTicket.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testTicket.Id, result.Id);
+        Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
+        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+    }
 }
