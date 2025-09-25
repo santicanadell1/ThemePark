@@ -33,6 +33,6 @@ public class TicketsRepository : ITicketsRepository
 
     public List<Ticket> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.Tickets.ToList();
     }
 }
