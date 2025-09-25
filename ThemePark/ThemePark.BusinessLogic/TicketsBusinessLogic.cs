@@ -15,6 +15,7 @@ public class TicketsBusinessLogic : ITicketsBusinessLogic
 
     public Ticket CreateTicket(Ticket ticket)
     {
+        ArgumentNullException.ThrowIfNull(ticket);
         return _ticketsRepository.Create(ticket);
     }
 }
