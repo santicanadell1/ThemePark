@@ -1,8 +1,8 @@
-using ThemePark.Models.Tickets;
+using ThemePark.Entities.Tickets;
 
 namespace ThemePark.IBusinessLogic;
 
 public interface ITicketsBusinessLogic
 {
-    TicketResponseModel CreateTicket(CreateTicketRequest request);
+    Ticket CreateTicket(Ticket ticket);
 }
