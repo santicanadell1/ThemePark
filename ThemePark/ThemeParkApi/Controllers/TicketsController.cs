@@ -16,7 +16,9 @@ public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : Con
     [AuthenticationFilter]
     public IActionResult CreateTicket([FromBody] CreateTicketRequest request)
     {
-        var response = _ticketsBusinessLogic.CreateTicket(request);
+        var ticket = request.ToEntity();
+        var result = _ticketsBusinessLogic.CreateTicket(ticket);
+        var response = TicketResponseModel.FromEntity(result);
         return Created(string.Empty, response);
     }
 }

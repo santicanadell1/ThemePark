@@ -1,3 +1,5 @@
+using ThemePark.Entities.Tickets;
+
 namespace ThemePark.Models.Tickets;
 
 public class CreateTicketRequest
@@ -5,4 +7,36 @@ public class CreateTicketRequest
     public string FechaVisita { get; set; } = string.Empty;
     public string TipoEntrada { get; set; } = string.Empty;
     public Guid? EventoId { get; set; }
+    public Guid UsuarioId { get; set; }
+
+    public Ticket ToEntity()
+    {
+        var fechaVisita = System.DateTime.Parse(FechaVisita);
+
+        if (TipoEntrada == "general")
+        {
+            return new GeneralTicket
+            {
+                Id = Guid.NewGuid(),
+                CodigoQR = Guid.NewGuid(),
+                FechaVisita = fechaVisita,
+                UsuarioId = UsuarioId,
+                FechaCompra = System.DateTime.Now
+            };
+        }
+        else if (TipoEntrada == "evento" && EventoId.HasValue)
+        {
+            return new EventTicket
+            {
+                Id = Guid.NewGuid(),
+                CodigoQR = Guid.NewGuid(),
+                FechaVisita = fechaVisita,
+                UsuarioId = UsuarioId,
+                FechaCompra = System.DateTime.Now,
+                EventoId = EventoId.Value
+            };
+        }
+
+        throw new ArgumentException("Tipo de entrada inválido");
+    }
 }
