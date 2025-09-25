@@ -12,6 +12,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Visit> Visits { get; set; }
     public DbSet<Session> Sessions { get; set; }
     public DbSet<ScoringStrategy> ScoringStrategies { get; set; }
+    public DbSet<Event> Events { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +85,20 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Configuration).IsRequired().HasColumnType("TEXT");
             entity.Property(e => e.Active).IsRequired();
             entity.Property(e => e.CreatedDate).IsRequired();
+        });
+
+        modelBuilder.Entity<Event>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.HasIndex(e => e.Name).IsUnique();
+            entity.Property(e => e.Fecha).IsRequired();
+            entity.Property(e => e.Hora).IsRequired();
+            entity.Property(e => e.Aforo).IsRequired();
+            entity.Property(e => e.CostoAdicional).IsRequired().HasColumnType("decimal(18,2)");
+            entity.HasMany(e => e.Atracciones)
+                .WithMany()
+                .UsingEntity(j => j.ToTable("EventAttractions"));
         });
 
         base.OnModelCreating(modelBuilder);
