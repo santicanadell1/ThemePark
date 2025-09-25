@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.IBusinessLogic;
@@ -19,23 +20,24 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ThemeParkDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Business Logic Services
 builder.Services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IEventsService, EventService>();
+builder.Services.AddScoped<IScoringStrategyService, ScoringStrategyService>();
+builder.Services.AddScoped<IScoringAlgorithmFactory, ScoringAlgorithmFactory>();
 builder.Services.AddScoped<ITicketsBusinessLogic, TicketsBusinessLogic>();
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
 
-// TODO: Add IScoringStrategyService and IScoringAlgorithmFactory when IEventRepository is implemented
-
-// Data Access
+// Data Access Repositories
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
 // builder.Services.AddScoped<ITicketsRepository, TicketsRepository>(); // TODO: Implement TicketsRepository
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
-
-// TODO: Add IEventRepository when EventRepository is implemented
+builder.Services.AddScoped<IEventRepository, EventRepository>();
 
 var app = builder.Build();
 
