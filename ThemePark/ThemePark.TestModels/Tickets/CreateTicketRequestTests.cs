@@ -1,3 +1,4 @@
+using ThemePark.Entities.Tickets;
 using ThemePark.Models.Tickets;
 
 namespace ThemePark.TestModels.Tickets;
@@ -25,5 +26,61 @@ public class CreateTicketRequestTests
         Assert.AreEqual(string.Empty, _request.FechaVisita);
         Assert.AreEqual(string.Empty, _request.TipoEntrada);
         Assert.IsNull(_request.EventoId);
+    }
+
+    [TestMethod]
+    public void ToEntity_WithGeneralTicketType_ShouldReturnGeneralTicket()
+    {
+        var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+        var usuarioId = Guid.NewGuid();
+
+        _request.FechaVisita = fechaFutura;
+        _request.TipoEntrada = "general";
+        _request.UsuarioId = usuarioId;
+
+        var result = _request.ToEntity();
+
+        Assert.IsInstanceOfType(result, typeof(GeneralTicket));
+        Assert.AreEqual(System.DateTime.Parse(fechaFutura), result.FechaVisita);
+        Assert.AreEqual(usuarioId, result.UsuarioId);
+        Assert.AreNotEqual(Guid.Empty, result.Id);
+        Assert.AreNotEqual(Guid.Empty, result.CodigoQR);
+    }
+
+    [TestMethod]
+    public void ToEntity_WithEventTicketType_ShouldReturnEventTicket()
+    {
+        var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+        var usuarioId = Guid.NewGuid();
+        var eventoId = Guid.NewGuid();
+
+        _request.FechaVisita = fechaFutura;
+        _request.TipoEntrada = "evento";
+        _request.EventoId = eventoId;
+        _request.UsuarioId = usuarioId;
+
+        var result = _request.ToEntity();
+
+        Assert.IsInstanceOfType(result, typeof(EventTicket));
+        var eventTicket = (EventTicket)result;
+        Assert.AreEqual(System.DateTime.Parse(fechaFutura), eventTicket.FechaVisita);
+        Assert.AreEqual(usuarioId, eventTicket.UsuarioId);
+        Assert.AreEqual(eventoId, eventTicket.EventoId);
+        Assert.AreNotEqual(Guid.Empty, eventTicket.Id);
+        Assert.AreNotEqual(Guid.Empty, eventTicket.CodigoQR);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void ToEntity_WithInvalidTicketType_ShouldThrowArgumentException()
+    {
+        var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+        var usuarioId = Guid.NewGuid();
+
+        _request.FechaVisita = fechaFutura;
+        _request.TipoEntrada = "invalido";
+        _request.UsuarioId = usuarioId;
+
+        _request.ToEntity();
     }
 }
