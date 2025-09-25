@@ -22,7 +22,7 @@ public class TicketsRepository : ITicketsRepository
 
     public Ticket GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Tickets.FirstOrDefault(t => t.Id == id);
     }
 
     public List<Ticket> GetAll()
