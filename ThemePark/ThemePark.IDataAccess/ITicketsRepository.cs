@@ -5,4 +5,5 @@ namespace ThemePark.IDataAccess;
 public interface ITicketsRepository
 {
     Ticket Create(Ticket ticket);
+    Ticket GetById(Guid id);
 }

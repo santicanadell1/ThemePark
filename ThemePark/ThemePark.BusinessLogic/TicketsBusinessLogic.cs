@@ -18,4 +18,9 @@ public class TicketsBusinessLogic : ITicketsBusinessLogic
         ArgumentNullException.ThrowIfNull(ticket);
         return _ticketsRepository.Create(ticket);
     }
+
+    public Ticket GetTicketById(Guid id)
+    {
+        return _ticketsRepository.GetById(id);
+    }
 }
