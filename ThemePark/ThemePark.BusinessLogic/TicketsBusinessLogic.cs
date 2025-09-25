@@ -23,4 +23,9 @@ public class TicketsBusinessLogic : ITicketsBusinessLogic
     {
         return _ticketsRepository.GetById(id);
     }
+
+    public List<Ticket> GetAllTickets()
+    {
+        return _ticketsRepository.GetAll();
+    }
 }
