@@ -1,17 +1,11 @@
-using ThemePark.DataAccess;
 using ThemePark.Entities.Tickets;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
 
-public class TicketsRepository : ITicketsRepository
+public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public TicketsRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public Ticket Create(Ticket ticket)
     {
@@ -23,7 +17,7 @@ public class TicketsRepository : ITicketsRepository
     public Ticket GetById(Guid id)
     {
         var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
-        if (ticket == null)
+        if(ticket == null)
         {
             throw new ArgumentException("Ticket no encontrado", nameof(id));
         }
