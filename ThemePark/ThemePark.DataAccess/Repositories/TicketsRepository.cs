@@ -22,7 +22,13 @@ public class TicketsRepository : ITicketsRepository
 
     public Ticket GetById(Guid id)
     {
-        return _context.Tickets.FirstOrDefault(t => t.Id == id);
+        var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
+        if (ticket == null)
+        {
+            throw new ArgumentException("Ticket no encontrado", nameof(id));
+        }
+
+        return ticket;
     }
 
     public List<Ticket> GetAll()
