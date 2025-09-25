@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Tickets;
 using ThemeParkApi.Controllers;
@@ -12,7 +13,8 @@ public class TicketsControllerTests
     private TicketsController _controller = null!;
     private Mock<ITicketsBusinessLogic> _mockTicketsService = null!;
     private CreateTicketRequest _validRequest = null!;
-    private TicketResponseModel _expectedResponse = null!;
+    private GeneralTicket _expectedTicket = null!;
+    private Guid _usuarioId;
 
     [TestInitialize]
     public void TestInitialize()
@@ -20,20 +22,24 @@ public class TicketsControllerTests
         _mockTicketsService = new Mock<ITicketsBusinessLogic>(MockBehavior.Strict);
         _controller = new TicketsController(_mockTicketsService.Object);
 
+        _usuarioId = Guid.NewGuid();
+
+        var fechaFutura = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+
         _validRequest = new CreateTicketRequest
         {
-            FechaVisita = "2025-01-15",
-            TipoEntrada = "general"
+            FechaVisita = fechaFutura,
+            TipoEntrada = "general",
+            UsuarioId = _usuarioId
         };
 
-        _expectedResponse = new TicketResponseModel
+        _expectedTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
-            FechaVisita = "2025-01-15",
-            TipoEntrada = "general",
-            UsuarioId = Guid.NewGuid(),
-            FechaCompra = "2025-01-10T10:30:00"
+            FechaVisita = DateTime.Parse(fechaFutura),
+            UsuarioId = _usuarioId,
+            FechaCompra = DateTime.Now
         };
     }
 
@@ -43,7 +49,7 @@ public class TicketsControllerTests
         _controller = null!;
         _mockTicketsService = null!;
         _validRequest = null!;
-        _expectedResponse = null!;
+        _expectedTicket = null!;
     }
 
     [TestMethod]
@@ -56,14 +62,18 @@ public class TicketsControllerTests
     [TestMethod]
     public void CreateTicket_WithValidRequest_ShouldReturnCreatedResult()
     {
-        _mockTicketsService.Setup(s => s.CreateTicket(It.IsAny<CreateTicketRequest>()))
-                          .Returns(_expectedResponse);
+        _mockTicketsService.Setup(s => s.CreateTicket(It.IsAny<Ticket>()))
+                          .Returns(_expectedTicket);
 
         var result = _controller.CreateTicket(_validRequest);
 
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = (CreatedResult)result;
-        Assert.AreEqual(_expectedResponse, createdResult.Value);
-        _mockTicketsService.Verify(s => s.CreateTicket(_validRequest), Times.Once);
+
+        var responseModel = (TicketResponseModel)createdResult.Value!;
+        Assert.AreEqual(_expectedTicket.CodigoQR, responseModel.CodigoQR);
+        Assert.AreEqual(_expectedTicket.UsuarioId, responseModel.UsuarioId);
+
+        _mockTicketsService.Verify(s => s.CreateTicket(It.IsAny<Ticket>()), Times.Once);
     }
 }

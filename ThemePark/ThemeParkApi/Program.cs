@@ -27,11 +27,15 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEventsService, EventService>();
 builder.Services.AddScoped<IScoringStrategyService, ScoringStrategyService>();
 builder.Services.AddScoped<IScoringAlgorithmFactory, ScoringAlgorithmFactory>();
+builder.Services.AddScoped<ITicketsBusinessLogic, TicketsBusinessLogic>();
+builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
 
 // Data Access Repositories
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+
+// builder.Services.AddScoped<ITicketsRepository, TicketsRepository>(); // TODO: Implement TicketsRepository
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
 builder.Services.AddScoped<IEventRepository, EventRepository>();
 
