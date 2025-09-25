@@ -63,4 +63,19 @@ public class TicketsBusinessLogicTests
     {
         _ticketsBusinessLogic.CreateTicket(null!);
     }
+
+    [TestMethod]
+    public void GetTicketById_ShouldReturnTicket_WhenValidId()
+    {
+        var ticketId = Guid.NewGuid();
+
+        _mockTicketsRepository.Setup(r => r.GetById(ticketId))
+            .Returns(_expectedTicket);
+
+        var result = _ticketsBusinessLogic.GetTicketById(ticketId);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_expectedTicket.Id, result.Id);
+        _mockTicketsRepository.Verify(r => r.GetById(ticketId), Times.Once);
+    }
 }
