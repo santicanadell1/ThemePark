@@ -69,4 +69,13 @@ public class TicketsRepositoryTests
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
         Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetById_ShouldThrowException_WhenTicketNotFound()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        _repository.GetById(nonExistentId);
+    }
 }
