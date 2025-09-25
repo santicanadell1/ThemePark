@@ -1,0 +1,8 @@
+using ThemePark.Entities.Tickets;
+
+namespace ThemePark.IDataAccess;
+
+public interface ITicketsRepository
+{
+    Ticket Create(Ticket ticket);
+}

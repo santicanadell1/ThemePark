@@ -9,12 +9,11 @@ namespace ThemePark.TestBusinessLogic;
 [TestClass]
 public class TicketsBusinessLogicTests
 {
-    private Mock<ITicketsRepository> _mockTicketsRepository;
-    private TicketsBusinessLogic _ticketsBusinessLogic;
-    private string _fechaVisita;
-    private string _tipoEntrada;
+    private Mock<ITicketsRepository> _mockTicketsRepository = null!;
+    private TicketsBusinessLogic _ticketsBusinessLogic = null!;
+    private string _fechaVisita = null!;
+    private GeneralTicket _expectedTicket = null!;
     private Guid _usuarioId;
-    private GeneralTicket _expectedTicket;
 
     [TestInitialize]
     public void TestInitialize()
@@ -23,7 +22,6 @@ public class TicketsBusinessLogicTests
         _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object);
 
         _fechaVisita = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
-        _tipoEntrada = "General";
         _usuarioId = Guid.NewGuid();
 
         _expectedTicket = new GeneralTicket
