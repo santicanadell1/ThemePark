@@ -24,4 +24,12 @@ public class ConfiguracionTests
         Assert.AreEqual(typeof(TipoEstrategia), tipoProperty.PropertyType, "Tipo property should be of type TipoEstrategia");
         Assert.IsTrue(tipoProperty.GetGetMethod()?.IsAbstract == true, "Tipo property should be abstract");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccion_ShouldInheritFromConfiguracion()
+    {
+        var configuracionPorAtraccionType = typeof(ConfiguracionPorAtraccion);
+
+        Assert.IsTrue(configuracionPorAtraccionType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorAtraccion should inherit from Configuracion");
+    }
 }
