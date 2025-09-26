@@ -57,4 +57,21 @@ public class UserRankingRepositoryTests
         Assert.AreEqual(100, result.Puntos);
         Assert.AreEqual(today, result.Fecha);
     }
+
+    [TestMethod]
+    public void GetByDate_ShouldReturnRankings_WhenRankingsExistForDate()
+    {
+        var today = DateTime.Today;
+        var ranking1 = new UserRanking(1, _testUser, 100, today);
+        var ranking2 = new UserRanking(2, _testUser, 50, today);
+
+        _repository.Save(ranking1);
+        _repository.Save(ranking2);
+
+        var result = _repository.GetByDate(today);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(1, result[0].Posicion);
+        Assert.AreEqual(2, result[1].Posicion);
+    }
 }
