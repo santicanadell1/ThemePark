@@ -42,4 +42,14 @@ public class ConfiguracionTests
         Assert.IsNotNull(valoresProperty, "ConfiguracionPorAtraccion should have a Valores property");
         Assert.AreEqual(typeof(Dictionary<string, int>), valoresProperty.PropertyType, "Valores property should be of type Dictionary<string, int>");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccion_Constructor_ShouldSetValores()
+    {
+        var valores = new Dictionary<string, int> { { "montaña rusa", 100 }, { "simulador", 50 } };
+
+        var config = new ConfiguracionPorAtraccion(valores);
+
+        Assert.AreEqual(valores, config.Valores);
+    }
 }
