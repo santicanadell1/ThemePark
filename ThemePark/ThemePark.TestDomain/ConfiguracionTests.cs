@@ -100,4 +100,14 @@ public class ConfiguracionTests
         Assert.AreEqual(puntos, config.Puntos);
         Assert.AreEqual(evento, config.Evento);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorCombo_ShouldHaveVentanaTemporalProperty()
+    {
+        var configuracionPorComboType = typeof(ConfiguracionPorCombo);
+        var ventanaTemporalProperty = configuracionPorComboType.GetProperty("VentanaTemporalMinutos");
+
+        Assert.IsNotNull(ventanaTemporalProperty, "ConfiguracionPorCombo should have a VentanaTemporalMinutos property");
+        Assert.AreEqual(typeof(int), ventanaTemporalProperty.PropertyType, "VentanaTemporalMinutos property should be of type int");
+    }
 }
