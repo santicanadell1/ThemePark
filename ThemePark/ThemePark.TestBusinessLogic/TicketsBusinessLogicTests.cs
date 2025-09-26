@@ -9,6 +9,8 @@ namespace ThemePark.TestBusinessLogic;
 public class TicketsBusinessLogicTests
 {
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
+    private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<IEventRepository> _mockEventRepository = null!;
     private TicketsBusinessLogic _ticketsBusinessLogic = null!;
     private string _fechaVisita = null!;
     private GeneralTicket _expectedTicket = null!;
@@ -18,7 +20,9 @@ public class TicketsBusinessLogicTests
     public void TestInitialize()
     {
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
-        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object);
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
+        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object, _mockUserRepository.Object, _mockEventRepository.Object);
 
         _fechaVisita = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
         _usuarioId = Guid.NewGuid();
@@ -45,6 +49,8 @@ public class TicketsBusinessLogicTests
             FechaCompra = DateTime.Now
         };
 
+        _mockUserRepository.Setup(r => r.Exists(inputTicket.UsuarioId))
+            .Returns(true);
         _mockTicketsRepository.Setup(r => r.Create(inputTicket))
             .Returns(_expectedTicket);
 
@@ -103,5 +109,47 @@ public class TicketsBusinessLogicTests
         Assert.AreEqual(_expectedTicket.Id, result[0].Id);
         Assert.AreEqual(ticket2.Id, result[1].Id);
         _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CreateTicket_ShouldThrowException_WhenUserDoesNotExist()
+    {
+        var inputTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Parse(_fechaVisita),
+            UsuarioId = _usuarioId,
+            FechaCompra = DateTime.Now
+        };
+
+        _mockUserRepository.Setup(r => r.Exists(_usuarioId))
+            .Returns(false);
+
+        _ticketsBusinessLogic.CreateTicket(inputTicket);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CreateTicket_ShouldThrowException_WhenEventDoesNotExist()
+    {
+        var eventoId = Guid.NewGuid();
+        var inputTicket = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Parse(_fechaVisita),
+            UsuarioId = _usuarioId,
+            FechaCompra = DateTime.Now,
+            EventoId = eventoId
+        };
+
+        _mockUserRepository.Setup(r => r.Exists(_usuarioId))
+            .Returns(true);
+        _mockEventRepository.Setup(r => r.Exists(eventoId))
+            .Returns(false);
+
+        _ticketsBusinessLogic.CreateTicket(inputTicket);
     }
 }

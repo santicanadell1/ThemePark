@@ -386,4 +386,14 @@ public class UserRepositoryTests
         var allUsers = _repository.GetAll();
         Assert.AreEqual(0, allUsers.Count);
     }
+
+    [TestMethod]
+    public void Exists_ShouldReturnTrue_WhenUserExists()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.Exists(_testUser.Id);
+
+        Assert.IsTrue(result);
+    }
 }
