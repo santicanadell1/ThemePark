@@ -43,6 +43,11 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
         return _context.Events.Any(e => e.Name == name);
     }
 
+    public bool Exists(Guid id)
+    {
+        return _context.Events.Any(e => e.Id == id);
+    }
+
     public void Delete(Guid id)
     {
         var evento = _context.Events.Find(id);
