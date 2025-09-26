@@ -9,6 +9,7 @@ namespace ThemePark.TestBusinessLogic;
 public class TicketsBusinessLogicTests
 {
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
+    private Mock<IUserRepository> _mockUserRepository = null!;
     private TicketsBusinessLogic _ticketsBusinessLogic = null!;
     private string _fechaVisita = null!;
     private GeneralTicket _expectedTicket = null!;
@@ -18,7 +19,8 @@ public class TicketsBusinessLogicTests
     public void TestInitialize()
     {
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
-        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object);
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object, _mockUserRepository.Object);
 
         _fechaVisita = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
         _usuarioId = Guid.NewGuid();
@@ -45,6 +47,8 @@ public class TicketsBusinessLogicTests
             FechaCompra = DateTime.Now
         };
 
+        _mockUserRepository.Setup(r => r.Exists(inputTicket.UsuarioId))
+            .Returns(true);
         _mockTicketsRepository.Setup(r => r.Create(inputTicket))
             .Returns(_expectedTicket);
 
@@ -117,6 +121,9 @@ public class TicketsBusinessLogicTests
             UsuarioId = _usuarioId,
             FechaCompra = DateTime.Now
         };
+
+        _mockUserRepository.Setup(r => r.Exists(_usuarioId))
+            .Returns(false);
 
         _ticketsBusinessLogic.CreateTicket(inputTicket);
     }
