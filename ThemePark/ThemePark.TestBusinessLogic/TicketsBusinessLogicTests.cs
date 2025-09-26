@@ -104,4 +104,20 @@ public class TicketsBusinessLogicTests
         Assert.AreEqual(ticket2.Id, result[1].Id);
         _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CreateTicket_ShouldThrowException_WhenUserDoesNotExist()
+    {
+        var inputTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Parse(_fechaVisita),
+            UsuarioId = _usuarioId,
+            FechaCompra = DateTime.Now
+        };
+
+        _ticketsBusinessLogic.CreateTicket(inputTicket);
+    }
 }
