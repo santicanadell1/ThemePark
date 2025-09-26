@@ -93,6 +93,23 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Tickets",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CodigoQR = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    FechaVisita = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UsuarioId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    FechaCompra = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TipoTicket = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
+                    EventoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Tickets", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
@@ -182,6 +199,12 @@ namespace ThemePark.DataAccess.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Tickets_CodigoQR",
+                table: "Tickets",
+                column: "CodigoQR",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_Email",
                 table: "Users",
                 column: "Email",
@@ -207,6 +230,9 @@ namespace ThemePark.DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "SystemDateTimes");
+
+            migrationBuilder.DropTable(
+                name: "Tickets");
 
             migrationBuilder.DropTable(
                 name: "Users");

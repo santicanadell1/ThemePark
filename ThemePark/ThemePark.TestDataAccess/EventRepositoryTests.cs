@@ -138,4 +138,15 @@ public class EventRepositoryTests
         Assert.AreEqual("Evento Actualizado", updatedEvent?.Name);
         Assert.AreEqual(200, updatedEvent?.Aforo);
     }
+
+    [TestMethod]
+    public void Exists_ShouldReturnTrue_WhenEventExists()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        var result = _repository.Exists(_testEvent.Id);
+
+        Assert.IsTrue(result);
+    }
 }
