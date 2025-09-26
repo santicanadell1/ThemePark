@@ -4,10 +4,11 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRepository userRepository) : ITicketsBusinessLogic
+public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRepository userRepository, IEventRepository eventRepository) : ITicketsBusinessLogic
 {
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
     private readonly IUserRepository _userRepository = userRepository;
+    private readonly IEventRepository _eventRepository = eventRepository;
 
     public Ticket CreateTicket(Ticket ticket)
     {
@@ -16,6 +17,11 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
         if (!_userRepository.Exists(ticket.UsuarioId))
         {
             throw new ArgumentException("Usuario no existe", nameof(ticket));
+        }
+
+        if (ticket is EventTicket eventTicket && !_eventRepository.Exists(eventTicket.EventoId))
+        {
+            throw new ArgumentException("Evento no existe", nameof(ticket));
         }
 
         return _ticketsRepository.Create(ticket);

@@ -147,6 +147,8 @@ public class TicketsBusinessLogicTests
 
         _mockUserRepository.Setup(r => r.Exists(_usuarioId))
             .Returns(true);
+        _mockEventRepository.Setup(r => r.Exists(eventoId))
+            .Returns(false);
 
         _ticketsBusinessLogic.CreateTicket(inputTicket);
     }
