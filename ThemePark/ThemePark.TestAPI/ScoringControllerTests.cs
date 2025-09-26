@@ -56,10 +56,11 @@ public class ScoringControllerTests
             FechaRegistro = DateTime.Now
         };
 
+        var today = DateTime.Today;
         var expectedRanking = new List<UserRanking>
         {
-            new UserRanking(1, user1, 1250),
-            new UserRanking(2, user2, 1100)
+            new UserRanking(1, user1, 1250, today),
+            new UserRanking(2, user2, 1100, today)
         };
 
         _mockRankingService.Setup(x => x.GetDailyRanking())
