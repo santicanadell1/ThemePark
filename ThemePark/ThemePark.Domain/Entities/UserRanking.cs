@@ -5,6 +5,7 @@ public class UserRanking
     public int Posicion { get; set; }
     public User Usuario { get; set; } = null!;
     public int Puntos { get; set; }
+    public DateTime Fecha { get; set; }
 
     public UserRanking()
     {
@@ -15,5 +16,13 @@ public class UserRanking
         Posicion = posicion;
         Usuario = usuario;
         Puntos = puntos;
+    }
+
+    public UserRanking(int posicion, User usuario, int puntos, DateTime fecha)
+    {
+        Posicion = posicion;
+        Usuario = usuario;
+        Puntos = puntos;
+        Fecha = fecha;
     }
 }
