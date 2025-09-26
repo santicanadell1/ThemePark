@@ -130,4 +130,18 @@ public class ConfiguracionTests
         Assert.IsNotNull(minimoAtraccionesProperty, "ConfiguracionPorCombo should have a MinimoAtracciones property");
         Assert.AreEqual(typeof(int), minimoAtraccionesProperty.PropertyType, "MinimoAtracciones property should be of type int");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorCombo_Constructor_ShouldSetProperties()
+    {
+        var ventanaTemporalMinutos = 15;
+        var bonusMultiplicador = 2;
+        var minimoAtracciones = 3;
+
+        var config = new ConfiguracionPorCombo(ventanaTemporalMinutos, bonusMultiplicador, minimoAtracciones);
+
+        Assert.AreEqual(ventanaTemporalMinutos, config.VentanaTemporalMinutos);
+        Assert.AreEqual(bonusMultiplicador, config.BonusMultiplicador);
+        Assert.AreEqual(minimoAtracciones, config.MinimoAtracciones);
+    }
 }
