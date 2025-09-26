@@ -78,4 +78,14 @@ public class ConfiguracionTests
         Assert.IsNotNull(puntosProperty, "ConfiguracionPorEvento should have a Puntos property");
         Assert.AreEqual(typeof(int), puntosProperty.PropertyType, "Puntos property should be of type int");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEvento_ShouldHaveEventoProperty()
+    {
+        var configuracionPorEventoType = typeof(ConfiguracionPorEvento);
+        var eventoProperty = configuracionPorEventoType.GetProperty("Evento");
+
+        Assert.IsNotNull(eventoProperty, "ConfiguracionPorEvento should have an Evento property");
+        Assert.AreEqual(typeof(string), eventoProperty.PropertyType, "Evento property should be of type string");
+    }
 }
