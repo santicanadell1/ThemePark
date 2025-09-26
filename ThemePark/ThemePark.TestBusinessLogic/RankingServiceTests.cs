@@ -72,5 +72,9 @@ public class RankingServiceTests
         Assert.AreEqual(2, result.Count);
         Assert.AreEqual(1, result[0].Posicion);
         Assert.AreEqual("Juan", result[0].Usuario.Nombre);
+        Assert.AreEqual(20, result[0].Puntos);
+        Assert.AreEqual(2, result[1].Posicion);
+        Assert.AreEqual("María", result[1].Usuario.Nombre);
+        Assert.AreEqual(10, result[1].Puntos);
     }
 }
