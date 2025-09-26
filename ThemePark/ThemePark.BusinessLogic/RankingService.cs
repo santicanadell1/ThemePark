@@ -55,7 +55,7 @@ public class RankingService : IRankingService
         foreach (var userPoint in userPoints.OrderByDescending(x => x.Value).Take(10))
         {
             var user = _userRepository.GetById(userPoint.Key);
-            ranking.Add(new UserRanking(position++, user, userPoint.Value));
+            ranking.Add(new UserRanking(position++, user, userPoint.Value, today.Date));
         }
 
         return ranking;
