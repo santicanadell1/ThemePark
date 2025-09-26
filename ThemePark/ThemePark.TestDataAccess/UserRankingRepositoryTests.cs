@@ -74,4 +74,24 @@ public class UserRankingRepositoryTests
         Assert.AreEqual(1, result[0].Posicion);
         Assert.AreEqual(2, result[1].Posicion);
     }
+
+    [TestMethod]
+    public void DeleteByDate_ShouldRemoveRankings_WhenRankingsExistForDate()
+    {
+        var today = DateTime.Today;
+        var tomorrow = DateTime.Today.AddDays(1);
+        var rankingToday = new UserRanking(1, _testUser, 100, today);
+        var rankingTomorrow = new UserRanking(1, _testUser, 200, tomorrow);
+
+        _repository.Save(rankingToday);
+        _repository.Save(rankingTomorrow);
+
+        _repository.DeleteByDate(today);
+
+        var todayResults = _repository.GetByDate(today);
+        var tomorrowResults = _repository.GetByDate(tomorrow);
+
+        Assert.AreEqual(0, todayResults.Count);
+        Assert.AreEqual(1, tomorrowResults.Count);
+    }
 }
