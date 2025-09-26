@@ -8,4 +8,5 @@ public class ConfiguracionPorCombo : Configuracion
 
     public int VentanaTemporalMinutos { get; private set; }
     public int BonusMultiplicador { get; private set; }
+    public int MinimoAtracciones { get; private set; }
 }
