@@ -60,4 +60,12 @@ public class ConfiguracionTests
 
         Assert.IsTrue(configuracionPorEventoType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorEvento should inherit from Configuracion");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorCombo_ShouldInheritFromConfiguracion()
+    {
+        var configuracionPorComboType = typeof(ConfiguracionPorCombo);
+
+        Assert.IsTrue(configuracionPorComboType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorCombo should inherit from Configuracion");
+    }
 }
