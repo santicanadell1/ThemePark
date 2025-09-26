@@ -32,4 +32,14 @@ public class ConfiguracionTests
 
         Assert.IsTrue(configuracionPorAtraccionType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorAtraccion should inherit from Configuracion");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccion_ShouldHaveValoresProperty()
+    {
+        var configuracionPorAtraccionType = typeof(ConfiguracionPorAtraccion);
+        var valoresProperty = configuracionPorAtraccionType.GetProperty("Valores");
+
+        Assert.IsNotNull(valoresProperty, "ConfiguracionPorAtraccion should have a Valores property");
+        Assert.AreEqual(typeof(Dictionary<string, int>), valoresProperty.PropertyType, "Valores property should be of type Dictionary<string, int>");
+    }
 }
