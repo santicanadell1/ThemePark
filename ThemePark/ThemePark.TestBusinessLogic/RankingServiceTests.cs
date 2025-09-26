@@ -16,6 +16,7 @@ public class RankingServiceTests
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IDateTimeRepository> _mockDateTimeRepository = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
+    private Mock<IUserRankingRepository> _mockUserRankingRepository = null!;
     private IRankingService _rankingService = null!;
 
     [TestInitialize]
@@ -26,7 +27,8 @@ public class RankingServiceTests
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
-        _rankingService = new RankingService(_mockVisitRepository.Object, _mockScoringRepository.Object, _mockUserRepository.Object, _mockDateTimeRepository.Object, _mockAlgorithmFactory.Object);
+        _mockUserRankingRepository = new Mock<IUserRankingRepository>(MockBehavior.Strict);
+        _rankingService = new RankingService(_mockVisitRepository.Object, _mockScoringRepository.Object, _mockUserRepository.Object, _mockDateTimeRepository.Object, _mockAlgorithmFactory.Object, _mockUserRankingRepository.Object);
     }
 
     [TestCleanup]
@@ -37,6 +39,7 @@ public class RankingServiceTests
         _mockUserRepository.VerifyAll();
         _mockDateTimeRepository.VerifyAll();
         _mockAlgorithmFactory.VerifyAll();
+        _mockUserRankingRepository.VerifyAll();
     }
 
     [TestMethod]
@@ -57,7 +60,8 @@ public class RankingServiceTests
         var mockAlgorithm = new Mock<IScoringAlgorithm>(MockBehavior.Strict);
 
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
-        _mockVisitRepository.Setup(x => x.GetVisitsByDate(today)).Returns(visits);
+        _mockUserRankingRepository.Setup(x => x.GetByDate(today.Date)).Returns(new List<UserRanking>());
+        _mockVisitRepository.Setup(x => x.GetVisitsByDate(today.Date)).Returns(visits);
         _mockScoringRepository.Setup(x => x.GetActiveStrategy()).Returns(activeStrategy);
         _mockAlgorithmFactory.Setup(x => x.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
 
@@ -65,6 +69,7 @@ public class RankingServiceTests
 
         _mockUserRepository.Setup(x => x.GetById(user1.Id)).Returns(user1);
         _mockUserRepository.Setup(x => x.GetById(user2.Id)).Returns(user2);
+        _mockUserRankingRepository.Setup(x => x.Save(It.IsAny<UserRanking>())).Returns((UserRanking ur) => ur);
 
         var result = _rankingService.GetDailyRanking();
 

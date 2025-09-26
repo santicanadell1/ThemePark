@@ -11,21 +11,38 @@ public class RankingService : IRankingService
     private readonly IUserRepository _userRepository;
     private readonly IDateTimeRepository _dateTimeRepository;
     private readonly IScoringAlgorithmFactory _algorithmFactory;
+    private readonly IUserRankingRepository _userRankingRepository;
 
     public RankingService(IVisitRepository visitRepository, IScoringStrategyRepository scoringRepository,
-                         IUserRepository userRepository, IDateTimeRepository dateTimeRepository, IScoringAlgorithmFactory algorithmFactory)
+                         IUserRepository userRepository, IDateTimeRepository dateTimeRepository,
+                         IScoringAlgorithmFactory algorithmFactory, IUserRankingRepository userRankingRepository)
     {
         _visitRepository = visitRepository;
         _scoringRepository = scoringRepository;
         _userRepository = userRepository;
         _dateTimeRepository = dateTimeRepository;
         _algorithmFactory = algorithmFactory;
+        _userRankingRepository = userRankingRepository;
     }
 
     public List<UserRanking> GetDailyRanking()
     {
         var today = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var visits = _visitRepository.GetVisitsByDate(today.Date);
+
+        // Primero verificar si ya existe el ranking persistido para hoy
+        var existingRanking = _userRankingRepository.GetByDate(today.Date);
+        if (existingRanking.Any())
+        {
+            return existingRanking;
+        }
+
+        // Si no existe, calcularlo y persistirlo
+        return CalculateAndPersistDailyRanking(today.Date);
+    }
+
+    private List<UserRanking> CalculateAndPersistDailyRanking(DateTime date)
+    {
+        var visits = _visitRepository.GetVisitsByDate(date);
         var activeStrategy = _scoringRepository.GetActiveStrategy();
 
         if (activeStrategy == null)
@@ -55,7 +72,9 @@ public class RankingService : IRankingService
         foreach (var userPoint in userPoints.OrderByDescending(x => x.Value).Take(10))
         {
             var user = _userRepository.GetById(userPoint.Key);
-            ranking.Add(new UserRanking(position++, user, userPoint.Value, today.Date));
+            var userRanking = new UserRanking(position++, user, userPoint.Value, date);
+            _userRankingRepository.Save(userRanking);
+            ranking.Add(userRanking);
         }
 
         return ranking;
