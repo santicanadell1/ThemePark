@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
+using ThemePark.Models.Scoring;
 
 namespace ThemeParkApi.Controllers;
 
@@ -15,6 +16,7 @@ public class ScoringController(IRankingService rankingService) : ControllerBase
     public IActionResult GetRanking()
     {
         var ranking = _rankingService.GetDailyRanking();
-        return Ok(ranking);
+        var response = ranking.Select(RankingResponseModel.FromEntity).ToList();
+        return Ok(response);
     }
 }

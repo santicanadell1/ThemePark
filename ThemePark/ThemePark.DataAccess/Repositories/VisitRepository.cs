@@ -49,4 +49,9 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
         return _context.Visits
             .FirstOrDefault(v => v.UserId == userId && v.AttractionName == attractionName && v.IsActive);
     }
+
+    public List<Visit> GetVisitsByDate(DateTime date)
+    {
+        throw new NotImplementedException();
+    }
 }

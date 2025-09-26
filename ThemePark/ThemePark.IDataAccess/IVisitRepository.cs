@@ -10,4 +10,5 @@ public interface IVisitRepository
     List<Visit> GetByUserId(Guid userId);
     List<Visit> GetActiveVisitsByAttraction(string attractionName);
     Visit? GetActiveVisitByUserAndAttraction(Guid userId, string attractionName);
+    List<Visit> GetVisitsByDate(DateTime date);
 }
