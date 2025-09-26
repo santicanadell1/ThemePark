@@ -36,6 +36,11 @@ public class UserRankingRepository : IUserRankingRepository
 
     public void DeleteByDate(DateTime date)
     {
-        throw new NotImplementedException();
+        var rankingsToDelete = _context.UserRankings
+            .Where(ur => ur.Fecha.Date == date.Date)
+            .ToList();
+
+        _context.UserRankings.RemoveRange(rankingsToDelete);
+        _context.SaveChanges();
     }
 }
