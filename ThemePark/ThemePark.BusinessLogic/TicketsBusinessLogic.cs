@@ -14,12 +14,12 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
     {
         ArgumentNullException.ThrowIfNull(ticket);
 
-        if (!_userRepository.Exists(ticket.UsuarioId))
+        if(!_userRepository.Exists(ticket.UsuarioId))
         {
             throw new ArgumentException("Usuario no existe", nameof(ticket));
         }
 
-        if (ticket is EventTicket eventTicket && !_eventRepository.Exists(eventTicket.EventoId))
+        if(ticket is EventTicket eventTicket && !_eventRepository.Exists(eventTicket.EventoId))
         {
             throw new ArgumentException("Evento no existe", nameof(ticket));
         }
