@@ -52,4 +52,12 @@ public class ConfiguracionTests
 
         Assert.AreEqual(valores, config.Valores);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEvento_ShouldInheritFromConfiguracion()
+    {
+        var configuracionPorEventoType = typeof(ConfiguracionPorEvento);
+
+        Assert.IsTrue(configuracionPorEventoType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorEvento should inherit from Configuracion");
+    }
 }
