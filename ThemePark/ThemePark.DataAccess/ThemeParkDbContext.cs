@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
@@ -13,6 +14,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Session> Sessions { get; set; }
     public DbSet<ScoringStrategy> ScoringStrategies { get; set; }
     public DbSet<Event> Events { get; set; }
+    public DbSet<Ticket> Tickets { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -99,6 +101,25 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasMany(e => e.Atracciones)
                 .WithMany()
                 .UsingEntity(j => j.ToTable("EventAttractions"));
+        });
+
+        modelBuilder.Entity<Ticket>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.CodigoQR).IsRequired();
+            entity.HasIndex(e => e.CodigoQR).IsUnique();
+            entity.Property(e => e.FechaVisita).IsRequired();
+            entity.Property(e => e.UsuarioId).IsRequired();
+            entity.Property(e => e.FechaCompra).IsRequired();
+
+            entity.HasDiscriminator<string>("TipoTicket")
+                .HasValue<GeneralTicket>("General")
+                .HasValue<EventTicket>("Evento");
+        });
+
+        modelBuilder.Entity<EventTicket>(entity =>
+        {
+            entity.Property(e => e.EventoId).IsRequired();
         });
 
         base.OnModelCreating(modelBuilder);
