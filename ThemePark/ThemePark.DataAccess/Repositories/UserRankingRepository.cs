@@ -4,14 +4,9 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.DataAccess.Repositories;
 
-public class UserRankingRepository : IUserRankingRepository
+public class UserRankingRepository(ThemeParkDbContext context) : IUserRankingRepository
 {
-    private readonly ThemeParkDbContext _context;
-
-    public UserRankingRepository(ThemeParkDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ThemeParkDbContext _context = context;
 
     public UserRanking Save(UserRanking userRanking)
     {

@@ -4,26 +4,16 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class RankingService : IRankingService
+public class RankingService(IVisitRepository visitRepository, IScoringStrategyRepository scoringRepository,
+                            IUserRepository userRepository, IDateTimeRepository dateTimeRepository,
+                            IScoringAlgorithmFactory algorithmFactory, IUserRankingRepository userRankingRepository) : IRankingService
 {
-    private readonly IVisitRepository _visitRepository;
-    private readonly IScoringStrategyRepository _scoringRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly IDateTimeRepository _dateTimeRepository;
-    private readonly IScoringAlgorithmFactory _algorithmFactory;
-    private readonly IUserRankingRepository _userRankingRepository;
-
-    public RankingService(IVisitRepository visitRepository, IScoringStrategyRepository scoringRepository,
-                         IUserRepository userRepository, IDateTimeRepository dateTimeRepository,
-                         IScoringAlgorithmFactory algorithmFactory, IUserRankingRepository userRankingRepository)
-    {
-        _visitRepository = visitRepository;
-        _scoringRepository = scoringRepository;
-        _userRepository = userRepository;
-        _dateTimeRepository = dateTimeRepository;
-        _algorithmFactory = algorithmFactory;
-        _userRankingRepository = userRankingRepository;
-    }
+    private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly IScoringStrategyRepository _scoringRepository = scoringRepository;
+    private readonly IUserRepository _userRepository = userRepository;
+    private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
+    private readonly IScoringAlgorithmFactory _algorithmFactory = algorithmFactory;
+    private readonly IUserRankingRepository _userRankingRepository = userRankingRepository;
 
     public List<UserRanking> GetDailyRanking()
     {
@@ -31,7 +21,7 @@ public class RankingService : IRankingService
 
         // Primero verificar si ya existe el ranking persistido para hoy
         var existingRanking = _userRankingRepository.GetByDate(today.Date);
-        if (existingRanking.Any())
+        if(existingRanking.Count != 0)
         {
             return existingRanking;
         }
@@ -45,20 +35,20 @@ public class RankingService : IRankingService
         var visits = _visitRepository.GetVisitsByDate(date);
         var activeStrategy = _scoringRepository.GetActiveStrategy();
 
-        if (activeStrategy == null)
+        if(activeStrategy == null)
         {
-            return new List<UserRanking>();
+            return [];
         }
 
         var algorithm = _algorithmFactory.CreateAlgorithm(activeStrategy.Type);
         var userPoints = new Dictionary<Guid, int>();
 
-        foreach (var visit in visits)
+        foreach(var visit in visits)
         {
             var userVisits = visits.Where(v => v.UserId == visit.UserId).ToList();
             var points = algorithm.CalculatePoints(visit, activeStrategy.Configuration, userVisits);
 
-            if (!userPoints.ContainsKey(visit.UserId))
+            if(!userPoints.ContainsKey(visit.UserId))
             {
                 userPoints[visit.UserId] = 0;
             }
@@ -69,7 +59,7 @@ public class RankingService : IRankingService
         var ranking = new List<UserRanking>();
         var position = 1;
 
-        foreach (var userPoint in userPoints.OrderByDescending(x => x.Value).Take(10))
+        foreach(var userPoint in userPoints.OrderByDescending(x => x.Value).Take(10))
         {
             var user = _userRepository.GetById(userPoint.Key);
             var userRanking = new UserRanking(position++, user, userPoint.Value, date);

@@ -4,7 +4,6 @@ using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
-using ThemePark.Models.Scoring;
 
 namespace ThemePark.TestBusinessLogic;
 
@@ -60,7 +59,7 @@ public class RankingServiceTests
         var mockAlgorithm = new Mock<IScoringAlgorithm>(MockBehavior.Strict);
 
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
-        _mockUserRankingRepository.Setup(x => x.GetByDate(today.Date)).Returns(new List<UserRanking>());
+        _mockUserRankingRepository.Setup(x => x.GetByDate(today.Date)).Returns([]);
         _mockVisitRepository.Setup(x => x.GetVisitsByDate(today.Date)).Returns(visits);
         _mockScoringRepository.Setup(x => x.GetActiveStrategy()).Returns(activeStrategy);
         _mockAlgorithmFactory.Setup(x => x.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
