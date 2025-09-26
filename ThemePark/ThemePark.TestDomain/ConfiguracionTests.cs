@@ -110,4 +110,14 @@ public class ConfiguracionTests
         Assert.IsNotNull(ventanaTemporalProperty, "ConfiguracionPorCombo should have a VentanaTemporalMinutos property");
         Assert.AreEqual(typeof(int), ventanaTemporalProperty.PropertyType, "VentanaTemporalMinutos property should be of type int");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorCombo_ShouldHaveBonusMultiplicadorProperty()
+    {
+        var configuracionPorComboType = typeof(ConfiguracionPorCombo);
+        var bonusMultiplicadorProperty = configuracionPorComboType.GetProperty("BonusMultiplicador");
+
+        Assert.IsNotNull(bonusMultiplicadorProperty, "ConfiguracionPorCombo should have a BonusMultiplicador property");
+        Assert.AreEqual(typeof(int), bonusMultiplicadorProperty.PropertyType, "BonusMultiplicador property should be of type int");
+    }
 }
