@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
@@ -26,7 +27,11 @@ public class UserRankingRepository : IUserRankingRepository
 
     public List<UserRanking> GetByDate(DateTime date)
     {
-        throw new NotImplementedException();
+        return _context.UserRankings
+            .Where(ur => ur.Fecha.Date == date.Date)
+            .Include(ur => ur.Usuario)
+            .OrderBy(ur => ur.Posicion)
+            .ToList();
     }
 
     public void DeleteByDate(DateTime date)
