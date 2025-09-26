@@ -88,4 +88,16 @@ public class ConfiguracionTests
         Assert.IsNotNull(eventoProperty, "ConfiguracionPorEvento should have an Evento property");
         Assert.AreEqual(typeof(string), eventoProperty.PropertyType, "Evento property should be of type string");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEvento_Constructor_ShouldSetProperties()
+    {
+        var puntos = 100;
+        var evento = "Noche de Dinosaurios";
+
+        var config = new ConfiguracionPorEvento(puntos, evento);
+
+        Assert.AreEqual(puntos, config.Puntos);
+        Assert.AreEqual(evento, config.Evento);
+    }
 }
