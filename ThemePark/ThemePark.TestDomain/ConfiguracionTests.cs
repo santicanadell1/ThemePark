@@ -68,4 +68,14 @@ public class ConfiguracionTests
 
         Assert.IsTrue(configuracionPorComboType.IsSubclassOf(typeof(Configuracion)), "ConfiguracionPorCombo should inherit from Configuracion");
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEvento_ShouldHavePuntosProperty()
+    {
+        var configuracionPorEventoType = typeof(ConfiguracionPorEvento);
+        var puntosProperty = configuracionPorEventoType.GetProperty("Puntos");
+
+        Assert.IsNotNull(puntosProperty, "ConfiguracionPorEvento should have a Puntos property");
+        Assert.AreEqual(typeof(int), puntosProperty.PropertyType, "Puntos property should be of type int");
+    }
 }
