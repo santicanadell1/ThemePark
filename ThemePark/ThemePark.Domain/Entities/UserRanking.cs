@@ -2,6 +2,7 @@ namespace ThemePark.Entities;
 
 public class UserRanking
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public int Posicion { get; set; }
     public User Usuario { get; set; } = null!;
     public int Puntos { get; set; }
