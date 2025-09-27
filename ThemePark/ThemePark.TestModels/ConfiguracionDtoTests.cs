@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Models.Configuracion;
 using ThemePark.Models.Enums;
 
@@ -23,5 +25,19 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(valores, dto.Valores);
         Assert.AreEqual(100, dto.Valores["montaña rusa"]);
         Assert.AreEqual(50, dto.Valores["simulador"]);
+    }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccionDto_ToEntity_ShouldReturnConfiguracionPorAtraccion()
+    {
+        var valores = new Dictionary<string, int> { { "montaña rusa", 100 }, { "simulador", 50 } };
+        var dto = new ConfiguracionPorAtraccionDto(valores);
+
+        var entity = dto.ToEntity();
+
+        Assert.IsInstanceOfType(entity, typeof(ConfiguracionPorAtraccion));
+        var configuracionPorAtraccion = (ConfiguracionPorAtraccion)entity;
+        Assert.AreEqual(valores, configuracionPorAtraccion.Valores);
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, configuracionPorAtraccion.Tipo);
     }
 }
