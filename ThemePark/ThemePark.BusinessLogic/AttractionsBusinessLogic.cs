@@ -80,7 +80,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return visit;
     }
 
-    public object ValidateTicketAndRegisterAccess(string nombre, object request)
+    public Visit ValidateTicketAndRegisterAccess(string nombre, object request)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
