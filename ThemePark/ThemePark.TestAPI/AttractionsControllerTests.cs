@@ -200,16 +200,15 @@ public class AttractionsControllerTests
     public void RegisterExit_ShouldReturnOk_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new RegisterExitRequest
         {
-            codigo = "123e4567-e89b-12d3-a456-426614174000",
-            tipo = "QR"
+            CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now.AddHours(-1));
         expectedVisit.MarkExit(DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterExit(nombre, request))
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterExit(nombre, request.CodigoIdentificacion))
             .Returns(expectedVisit);
 
         var result = _controller.RegisterExit(nombre, request);
@@ -217,7 +216,7 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult!.Value);
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
