@@ -6,7 +6,7 @@ public interface IAttractionsBusinessLogic
 {
     Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion);
     void DeleteAttraction(string nombre);
-    Visit RegisterVisitByNFC(string nombre, object request);
+    Visit RegisterVisitByNFC(string nombre, string codigoIdentificacion);
     Visit ValidateTicketAndRegisterAccess(string nombre, object request);
     Visit RegisterExit(string nombre, object request);
     Attraction GetCapacity(string nombre);

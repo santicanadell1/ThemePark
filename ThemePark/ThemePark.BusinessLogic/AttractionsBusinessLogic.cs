@@ -36,7 +36,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         _attractionRepository.Delete(nombre);
     }
 
-    public Visit RegisterVisitByNFC(string nombre, object request)
+    public Visit RegisterVisitByNFC(string nombre, string codigoIdentificacion)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -55,7 +55,6 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
 
-        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
         var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
