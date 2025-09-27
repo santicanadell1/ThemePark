@@ -147,7 +147,7 @@ public class AttractionsControllerTests
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion))
             .Returns(expectedVisit);
 
         var result = _controller.RegisterVisit(nombre, request);
@@ -155,7 +155,7 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
@@ -167,11 +167,11 @@ public class AttractionsControllerTests
             CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request))
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion))
             .Throws(new ArgumentException("Attraction not found"));
 
         Assert.ThrowsException<ArgumentException>(() => _controller.RegisterVisit(nombre, request));
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
