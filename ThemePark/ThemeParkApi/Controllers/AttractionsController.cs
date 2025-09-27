@@ -36,9 +36,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [AuthenticationFilter]
     public IActionResult RegisterVisit(string nombre, RegisterVisitByNFCRequest request)
     {
-        var response = VisitResponseModel.FromVisit(
-            (Visit)_attractionsBusinessLogic.RegisterVisitByNFC(nombre, request));
-        return Created(string.Empty, response);
+        return Created(string.Empty, VisitResponseModel.FromVisit(
+            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.ToEntity())));
     }
 
     [HttpPost("{nombre}/access")]
