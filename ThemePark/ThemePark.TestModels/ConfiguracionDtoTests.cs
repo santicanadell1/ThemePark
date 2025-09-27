@@ -13,4 +13,15 @@ public class ConfiguracionDtoTests
 
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccionDto_ShouldHaveValoresProperty()
+    {
+        var valores = new Dictionary<string, int> { { "montaña rusa", 100 }, { "simulador", 50 } };
+        var dto = new ConfiguracionPorAtraccionDto(valores);
+
+        Assert.AreEqual(valores, dto.Valores);
+        Assert.AreEqual(100, dto.Valores["montaña rusa"]);
+        Assert.AreEqual(50, dto.Valores["simulador"]);
+    }
 }
