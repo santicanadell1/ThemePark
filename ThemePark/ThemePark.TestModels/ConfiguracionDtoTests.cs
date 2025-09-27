@@ -63,4 +63,16 @@ public class ConfiguracionDtoTests
 
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorEvento, dto.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEventoDto_ShouldHavePuntosAndEventoProperties()
+    {
+        var puntos = 200;
+        var evento = "Noche de Dinosaurios";
+        var dto = new ConfiguracionPorEventoDto(puntos, evento);
+
+        Assert.AreEqual(puntos, dto.Puntos);
+        Assert.AreEqual(evento, dto.Evento);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorEvento, dto.Tipo);
+    }
 }
