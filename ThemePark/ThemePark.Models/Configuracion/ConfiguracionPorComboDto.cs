@@ -23,6 +23,6 @@ public class ConfiguracionPorComboDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        throw new NotImplementedException();
+        return new Entities.ConfiguracionPorCombo(VentanaTemporalMinutos, BonusMultiplicador, MinimoAtracciones);
     }
 }
