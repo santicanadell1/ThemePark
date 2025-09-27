@@ -42,11 +42,10 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
 
     [HttpPost("{nombre}/access")]
     [AuthenticationFilter]
-    public IActionResult ValidateTicketAndAccess(string nombre, object request)
+    public IActionResult ValidateTicketAndAccess(string nombre, ValidateTicketAndRegisterAccessRequest request)
     {
-        var response = VisitResponseModel.FromVisit(
-            (Visit)_attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
-        return Created(string.Empty, response);
+        return Created(string.Empty, VisitResponseModel.FromVisit(
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.ToEntity())));
     }
 
     [HttpPost("{nombre}/exit")]
