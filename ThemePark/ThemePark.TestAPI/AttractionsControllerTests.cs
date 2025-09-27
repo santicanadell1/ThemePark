@@ -178,15 +178,14 @@ public class AttractionsControllerTests
     public void ValidateTicketAndAccess_ShouldReturnCreated_WhenValidTicketProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new
+        var request = new ValidateTicketAndRegisterAccessRequest
         {
-            codigo = "123e4567-e89b-12d3-a456-426614174000",
-            tipo = "QR"
+            CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, request))
+        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion))
             .Returns(expectedVisit);
 
         var result = _controller.ValidateTicketAndAccess(nombre, request);
@@ -194,7 +193,7 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
