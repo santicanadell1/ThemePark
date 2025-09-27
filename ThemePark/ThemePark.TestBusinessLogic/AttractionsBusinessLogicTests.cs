@@ -1201,4 +1201,42 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual(entryTime, result.EntryTime);
         Assert.IsTrue(result.IsActive);
     }
+
+    [TestMethod]
+    public void RegisterExit_ShouldReturnVisit_NotObject()
+    {
+        var nombre = "Simulador VR";
+        var request = new { CodigoIdentificacion = "ID999" };
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Carlos",
+            Apellido = "López",
+            Email = "carlos@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(1992, 8, 10),
+            CodigoIdentificacion = "ID999"
+        };
+        var attraction = new Attraction(nombre, "simulador", 12, 20, "Simulador de realidad virtual", DateTime.Now);
+        var entryTime = new DateTime(2025, 9, 21, 16, 0, 0);
+        var exitTime = new DateTime(2025, 9, 21, 16, 30, 0);
+        var activeVisit = new Visit(userId, nombre, entryTime);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID999")).Returns(user);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns(activeVisit);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(exitTime);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+
+        Visit result = _attractionsBusinessLogic.RegisterExit(nombre, request);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(userId, result.UserId);
+        Assert.AreEqual(nombre, result.AttractionName);
+        Assert.AreEqual(exitTime, result.ExitTime);
+        Assert.IsFalse(result.IsActive);
+    }
 }
