@@ -19,6 +19,6 @@ public class ConfiguracionPorAtraccionDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        throw new NotImplementedException();
+        return new Entities.ConfiguracionPorAtraccion(Valores);
     }
 }
