@@ -38,14 +38,14 @@ public class ScoringStrategy
         }
     }
 
-    private Configuracion? _configuration = null;
+    private string _configuration = string.Empty;
 
-    public Configuracion? Configuration
+    public string Configuration
     {
         get => _configuration;
         set
         {
-            if(value == null)
+            if(value == string.Empty)
             {
                 throw new ArgumentException();
             }
@@ -64,18 +64,7 @@ public class ScoringStrategy
     {
     }
 
-    [Obsolete("Use constructor with Configuracion object instead")]
-    public ScoringStrategy(string name, TipoEstrategia type, string description, string legacyConfig)
-    {
-        Name = name;
-        Type = type;
-        Description = description;
-
-        // Constructor legacy - temporalmente sin configuración
-        _configuration = null;
-    }
-
-    public ScoringStrategy(string name, TipoEstrategia type, string description, Configuracion configuration)
+    public ScoringStrategy(string name, TipoEstrategia type, string description, string configuration)
     {
         Name = name;
         Type = type;
