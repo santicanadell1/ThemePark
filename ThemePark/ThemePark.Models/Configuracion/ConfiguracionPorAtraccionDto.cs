@@ -21,4 +21,9 @@ public class ConfiguracionPorAtraccionDto : ConfiguracionDto
     {
         return new Entities.ConfiguracionPorAtraccion(Valores);
     }
+
+    public static ConfiguracionPorAtraccionDto FromEntity(Entities.ConfiguracionPorAtraccion entity)
+    {
+        return new ConfiguracionPorAtraccionDto(entity.Valores);
+    }
 }
