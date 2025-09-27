@@ -6,7 +6,7 @@ public class ConfiguracionPorAtraccionDto : ConfiguracionDto
 {
     public override TipoAlgoritmoDto Tipo => TipoAlgoritmoDto.PuntuacionPorAtraccion;
 
-    public Dictionary<string, int> Valores { get; set; } = new();
+    public Dictionary<string, int> Valores { get; set; } = [];
 
     public ConfiguracionPorAtraccionDto()
     {
