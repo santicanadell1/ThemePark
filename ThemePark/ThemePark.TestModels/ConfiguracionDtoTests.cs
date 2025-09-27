@@ -146,4 +146,21 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(minimoAtracciones, configuracionPorCombo.MinimoAtracciones);
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, configuracionPorCombo.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorComboDto_FromEntity_ShouldReturnCorrectDto()
+    {
+        var ventanaMinutos = 15;
+        var bonusMultiplicador = 2;
+        var minimoAtracciones = 3;
+        var entity = new ConfiguracionPorCombo(ventanaMinutos, bonusMultiplicador, minimoAtracciones);
+
+        var dto = ConfiguracionPorComboDto.FromEntity(entity);
+
+        Assert.IsNotNull(dto);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Tipo);
+        Assert.AreEqual(ventanaMinutos, dto.VentanaTemporalMinutos);
+        Assert.AreEqual(bonusMultiplicador, dto.BonusMultiplicador);
+        Assert.AreEqual(minimoAtracciones, dto.MinimoAtracciones);
+    }
 }
