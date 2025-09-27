@@ -64,7 +64,8 @@ public class ScoringStrategy
     {
     }
 
-    public ScoringStrategy(string name, TipoEstrategia type, string description, string configuration)
+    [Obsolete("Use constructor with Configuracion object instead")]
+    public ScoringStrategy(string name, TipoEstrategia type, string description, string legacyConfig)
     {
         Name = name;
         Type = type;
