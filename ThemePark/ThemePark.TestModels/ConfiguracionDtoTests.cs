@@ -114,4 +114,18 @@ public class ConfiguracionDtoTests
 
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorComboDto_ShouldHaveComboProperties()
+    {
+        var ventanaMinutos = 15;
+        var bonusMultiplicador = 2;
+        var minimoAtracciones = 3;
+        var dto = new ConfiguracionPorComboDto(ventanaMinutos, bonusMultiplicador, minimoAtracciones);
+
+        Assert.AreEqual(ventanaMinutos, dto.VentanaTemporalMinutos);
+        Assert.AreEqual(bonusMultiplicador, dto.BonusMultiplicador);
+        Assert.AreEqual(minimoAtracciones, dto.MinimoAtracciones);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Tipo);
+    }
 }
