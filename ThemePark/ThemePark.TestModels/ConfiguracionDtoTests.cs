@@ -106,4 +106,12 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(puntos, dto.Puntos);
         Assert.AreEqual(evento, dto.Evento);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorComboDto_ShouldHaveCorrectType()
+    {
+        var dto = new ConfiguracionPorComboDto();
+
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Tipo);
+    }
 }
