@@ -52,6 +52,8 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
 
     public List<Visit> GetVisitsByDate(DateTime date)
     {
-        throw new NotImplementedException();
+        return _context.Visits
+            .Where(v => v.EntryTime.Date == date.Date)
+            .ToList();
     }
 }
