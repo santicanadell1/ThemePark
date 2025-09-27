@@ -25,4 +25,9 @@ public class ConfiguracionPorComboDto : ConfiguracionDto
     {
         return new Entities.ConfiguracionPorCombo(VentanaTemporalMinutos, BonusMultiplicador, MinimoAtracciones);
     }
+
+    public static ConfiguracionPorComboDto FromEntity(Entities.ConfiguracionPorCombo entity)
+    {
+        return new ConfiguracionPorComboDto(entity.VentanaTemporalMinutos, entity.BonusMultiplicador, entity.MinimoAtracciones);
+    }
 }

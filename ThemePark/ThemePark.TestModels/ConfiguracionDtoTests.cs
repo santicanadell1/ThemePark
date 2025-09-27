@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.Models.Configuracion;
@@ -162,5 +163,22 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(ventanaMinutos, dto.VentanaTemporalMinutos);
         Assert.AreEqual(bonusMultiplicador, dto.BonusMultiplicador);
         Assert.AreEqual(minimoAtracciones, dto.MinimoAtracciones);
+    }
+
+    [TestMethod]
+    public void ConfiguracionDto_ShouldHaveJsonDerivedTypeAttributes()
+    {
+        var type = typeof(ConfiguracionDto);
+        var jsonPolymorphicAttribute = type.GetCustomAttributes(typeof(JsonPolymorphicAttribute), false).FirstOrDefault() as JsonPolymorphicAttribute;
+        var jsonDerivedTypeAttributes = type.GetCustomAttributes(typeof(JsonDerivedTypeAttribute), false).Cast<JsonDerivedTypeAttribute>().ToArray();
+
+        Assert.IsNotNull(jsonPolymorphicAttribute);
+        Assert.AreEqual("tipo", jsonPolymorphicAttribute.TypeDiscriminatorPropertyName);
+        Assert.AreEqual(3, jsonDerivedTypeAttributes.Length);
+
+        var derivedTypes = jsonDerivedTypeAttributes.Select(attr => attr.DerivedType).ToList();
+        Assert.IsTrue(derivedTypes.Contains(typeof(ConfiguracionPorAtraccionDto)));
+        Assert.IsTrue(derivedTypes.Contains(typeof(ConfiguracionPorEventoDto)));
+        Assert.IsTrue(derivedTypes.Contains(typeof(ConfiguracionPorComboDto)));
     }
 }
