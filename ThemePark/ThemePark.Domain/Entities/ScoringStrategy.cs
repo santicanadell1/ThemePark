@@ -69,6 +69,16 @@ public class ScoringStrategy
         Name = name;
         Type = type;
         Description = description;
+
+        // Constructor legacy - temporalmente sin configuración
+        _configuration = null;
+    }
+
+    public ScoringStrategy(string name, TipoEstrategia type, string description, Configuracion configuration)
+    {
+        Name = name;
+        Type = type;
+        Description = description;
         Configuration = configuration;
     }
 }

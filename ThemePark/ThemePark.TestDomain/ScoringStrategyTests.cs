@@ -56,15 +56,16 @@ public class ScoringStrategyTests
     [TestMethod]
     public void ScoringStrategy_ShouldSetValidConfiguration()
     {
-        _scoringStrategy.Configuration = "{\"points\": 100}";
-        Assert.AreEqual("{\"points\": 100}", _scoringStrategy.Configuration);
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        _scoringStrategy.Configuration = configuracion;
+        Assert.AreEqual(configuracion, _scoringStrategy.Configuration);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void ScoringStrategy_ShouldThrowArgumentException_WhenConfigurationIsEmpty()
+    public void ScoringStrategy_ShouldThrowArgumentException_WhenConfigurationIsNull()
     {
-        _scoringStrategy.Configuration = string.Empty;
+        _scoringStrategy.Configuration = null;
     }
 
     [TestMethod]
@@ -96,12 +97,13 @@ public class ScoringStrategyTests
     [TestMethod]
     public void ScoringStrategy_ShouldCreateWithValidParameters()
     {
-        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", "{\"config\": \"test\"}");
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", configuracion);
 
         Assert.AreEqual("Estrategia Test", strategy.Name);
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, strategy.Type);
         Assert.AreEqual("Descripción test", strategy.Description);
-        Assert.AreEqual("{\"config\": \"test\"}", strategy.Configuration);
+        Assert.AreEqual(configuracion, strategy.Configuration);
         Assert.AreEqual(false, strategy.Active);
         Assert.AreEqual(Guid.Empty, strategy.Id);
         Assert.IsTrue(strategy.CreatedDate > DateTime.MinValue);
