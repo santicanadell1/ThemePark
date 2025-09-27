@@ -23,4 +23,9 @@ public class ConfiguracionPorEventoDto : ConfiguracionDto
     {
         return new Entities.ConfiguracionPorEvento(Puntos, Evento);
     }
+
+    public static ConfiguracionPorEventoDto FromEntity(Entities.ConfiguracionPorEvento entity)
+    {
+        return new ConfiguracionPorEventoDto(entity.Puntos, entity.Evento);
+    }
 }
