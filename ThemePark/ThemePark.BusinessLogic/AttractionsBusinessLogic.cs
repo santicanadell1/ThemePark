@@ -122,7 +122,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return visit;
     }
 
-    public Visit RegisterExit(string nombre, object request)
+    public Visit RegisterExit(string nombre, string? codigoIdentificacion)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -131,8 +131,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion ?? string.Empty);
 
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
