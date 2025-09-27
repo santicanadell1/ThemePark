@@ -6,6 +6,8 @@ namespace ThemePark.Models.Configuracion;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "tipo")]
 [JsonDerivedType(typeof(ConfiguracionPorAtraccionDto), typeDiscriminator: "PuntuacionPorAtraccion")]
+[JsonDerivedType(typeof(ConfiguracionPorEventoDto), typeDiscriminator: "PuntuacionPorEvento")]
+[JsonDerivedType(typeof(ConfiguracionPorComboDto), typeDiscriminator: "PuntuacionCombo")]
 public abstract class ConfiguracionDto
 {
     public abstract TipoAlgoritmoDto Tipo { get; }
@@ -17,6 +19,8 @@ public abstract class ConfiguracionDto
         return configuracion switch
         {
             ConfiguracionPorAtraccion porAtraccion => ConfiguracionPorAtraccionDto.FromEntity(porAtraccion),
+            ConfiguracionPorEvento porEvento => ConfiguracionPorEventoDto.FromEntity(porEvento),
+            ConfiguracionPorCombo porCombo => ConfiguracionPorComboDto.FromEntity(porCombo),
             _ => throw new ArgumentException($"Tipo de configuración no soportado: {configuracion.GetType()}")
         };
     }
