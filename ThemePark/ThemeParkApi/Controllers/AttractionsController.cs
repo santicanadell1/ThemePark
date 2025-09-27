@@ -8,6 +8,7 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("attractions")]
+[ExceptionFilter]
 public class AttractionsController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
