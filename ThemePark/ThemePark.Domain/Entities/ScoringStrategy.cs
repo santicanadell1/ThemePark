@@ -38,14 +38,14 @@ public class ScoringStrategy
         }
     }
 
-    private string _configuration = string.Empty;
+    private Configuracion? _configuration = null;
 
-    public string Configuration
+    public Configuracion? Configuration
     {
         get => _configuration;
         set
         {
-            if(value == string.Empty)
+            if(value == null)
             {
                 throw new ArgumentException();
             }

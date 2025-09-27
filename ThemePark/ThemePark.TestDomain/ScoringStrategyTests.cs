@@ -106,4 +106,14 @@ public class ScoringStrategyTests
         Assert.AreEqual(Guid.Empty, strategy.Id);
         Assert.IsTrue(strategy.CreatedDate > DateTime.MinValue);
     }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetValidConfiguracionObject()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        _scoringStrategy.Configuration = configuracion;
+
+        Assert.AreEqual(configuracion, _scoringStrategy.Configuration);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, _scoringStrategy.Configuration.Tipo);
+    }
 }
