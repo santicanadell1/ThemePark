@@ -13,8 +13,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     private readonly IAttractionsBusinessLogic _attractionsBusinessLogic = attractionsBusinessLogic;
 
     [HttpPost]
-    [AuthorizationFilter("AdministradorParque")]
     [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(

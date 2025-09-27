@@ -21,6 +21,7 @@ builder.Services.AddDbContext<ThemeParkDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Business Logic Services
+builder.Services.AddScoped<IAttractionsBusinessLogic, AttractionsBusinessLogic>();
 builder.Services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -32,6 +33,7 @@ builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository
 builder.Services.AddScoped<IRankingService, RankingService>();
 
 // Data Access Repositories
+builder.Services.AddScoped<IAttractionRepository, AttractionRepository>();
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
