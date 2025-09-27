@@ -40,4 +40,19 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(valores, configuracionPorAtraccion.Valores);
         Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, configuracionPorAtraccion.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccionDto_FromEntity_ShouldReturnCorrectDto()
+    {
+        var valores = new Dictionary<string, int> { { "montaña rusa", 100 }, { "simulador", 50 } };
+        var entity = new ConfiguracionPorAtraccion(valores);
+
+        var dto = ConfiguracionPorAtraccionDto.FromEntity(entity);
+
+        Assert.IsNotNull(dto);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Tipo);
+        Assert.AreEqual(valores, dto.Valores);
+        Assert.AreEqual(100, dto.Valores["montaña rusa"]);
+        Assert.AreEqual(50, dto.Valores["simulador"]);
+    }
 }
