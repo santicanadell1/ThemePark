@@ -35,6 +35,7 @@ builder.Services.AddScoped<IRankingService, RankingService>();
 builder.Services.AddScoped<IDateTimeRepository, DateTimeRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+builder.Services.AddScoped<IUserRankingRepository, UserRankingRepository>();
 
 builder.Services.AddScoped<ITicketsRepository, TicketsRepository>();
 builder.Services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
