@@ -21,6 +21,6 @@ public class ConfiguracionPorEventoDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        throw new NotImplementedException();
+        return new Entities.ConfiguracionPorEvento(Puntos, Evento);
     }
 }
