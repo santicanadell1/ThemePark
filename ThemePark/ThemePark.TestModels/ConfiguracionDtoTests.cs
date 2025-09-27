@@ -55,4 +55,12 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(100, dto.Valores["montaña rusa"]);
         Assert.AreEqual(50, dto.Valores["simulador"]);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEventoDto_ShouldHaveCorrectType()
+    {
+        var dto = new ConfiguracionPorEventoDto();
+
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorEvento, dto.Tipo);
+    }
 }
