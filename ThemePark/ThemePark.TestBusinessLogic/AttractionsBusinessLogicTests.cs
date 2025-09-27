@@ -424,7 +424,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -617,7 +617,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
 
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
@@ -636,7 +636,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción está fuera de servicio", exception.Message);
         _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
@@ -656,7 +656,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción ha alcanzado su capacidad máxima", exception.Message);
         _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
@@ -688,7 +688,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
 
         Assert.AreEqual("Edad mínima requerida: 16 años", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -741,7 +741,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -820,7 +820,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -859,7 +859,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -1027,7 +1027,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -1059,7 +1059,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(new DateTime(2025, 6, 15));
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
 
         Assert.AreEqual("Edad mínima requerida: 15 años", exception.Message);
     }
@@ -1121,7 +1121,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
