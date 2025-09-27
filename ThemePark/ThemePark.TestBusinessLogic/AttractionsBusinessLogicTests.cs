@@ -441,7 +441,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa";
         var exitTime = DateTime.Now;
-        var request = new { CodigoIdentificacion = "ID123456" };
+        var codigoIdentificacion = "ID123456";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -465,7 +465,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterExit(nombre, request);
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -552,7 +552,7 @@ public class AttractionsBusinessLogicTests
     public void RegisterExit_ShouldThrowInvalidOperationException_WhenNoActiveVisitFound()
     {
         var nombre = "Montaña Rusa";
-        var request = new { CodigoIdentificacion = "ID123456" };
+        var codigoIdentificacion = "ID123456";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -571,7 +571,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterExit(nombre, request));
+            _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion));
 
         Assert.AreEqual("No se encontró una visita activa para este usuario en esta atracción", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -755,7 +755,7 @@ public class AttractionsBusinessLogicTests
     public void RegisterExit_ShouldUseDateTimeNow_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Río Aventura";
-        var request = new { CodigoIdentificacion = "ID321987" };
+        var codigoIdentificacion = "ID321987";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -779,7 +779,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
         _mockVisitRepository.Setup(x => x.Save(existingVisit)).Returns(existingVisit);
 
-        var result = _attractionsBusinessLogic.RegisterExit(nombre, request);
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -1006,7 +1006,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithoutCodigoIdentificacionProperty()
     {
         var nombre = "Torre de Caída";
-        var request = new { QRCode = "QR987654" }; // Sin propiedad CodigoIdentificacion
+        var codigoIdentificacion = string.Empty; // Simula request sin CodigoIdentificacion
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1027,7 +1027,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
