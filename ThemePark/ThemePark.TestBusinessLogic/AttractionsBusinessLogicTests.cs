@@ -1155,6 +1155,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
 
         Visit result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request);
 

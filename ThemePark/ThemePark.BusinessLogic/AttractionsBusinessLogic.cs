@@ -36,7 +36,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         _attractionRepository.Delete(nombre);
     }
 
-    public object RegisterVisitByNFC(string nombre, object request)
+    public Visit RegisterVisitByNFC(string nombre, object request)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
