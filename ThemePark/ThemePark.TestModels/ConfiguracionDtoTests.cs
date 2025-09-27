@@ -91,4 +91,19 @@ public class ConfiguracionDtoTests
         Assert.AreEqual(evento, configuracionPorEvento.Evento);
         Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, configuracionPorEvento.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorEventoDto_FromEntity_ShouldReturnCorrectDto()
+    {
+        var puntos = 200;
+        var evento = "Noche de Dinosaurios";
+        var entity = new ConfiguracionPorEvento(puntos, evento);
+
+        var dto = ConfiguracionPorEventoDto.FromEntity(entity);
+
+        Assert.IsNotNull(dto);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorEvento, dto.Tipo);
+        Assert.AreEqual(puntos, dto.Puntos);
+        Assert.AreEqual(evento, dto.Evento);
+    }
 }
