@@ -55,7 +55,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
 
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion ?? string.Empty);
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
