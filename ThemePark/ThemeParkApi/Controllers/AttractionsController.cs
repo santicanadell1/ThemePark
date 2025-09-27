@@ -23,8 +23,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpDelete("{nombre}")]
-    [AuthorizationFilter("AdministradorParque")]
     [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult DeleteAttraction(string nombre)
     {
         _attractionsBusinessLogic.DeleteAttraction(nombre);
@@ -32,8 +32,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/visits")]
-    [AuthorizationFilter("OperadorAtraccion")]
     [AuthenticationFilter]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult RegisterVisit(string nombre, RegisterVisitByNFCRequest request)
     {
         return Created(string.Empty, VisitResponseModel.FromVisit(
@@ -67,8 +67,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPost("{nombre}/incidents")]
-    [AuthorizationFilter("OperadorAtraccion")]
     [AuthenticationFilter]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
         var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
@@ -78,8 +78,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpDelete("{nombre}/incidents/{id}")]
-    [AuthorizationFilter("OperadorAtraccion")]
     [AuthenticationFilter]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult ResolveIncident(string nombre, string id)
     {
         _attractionsBusinessLogic.ResolveIncident(nombre, id);
@@ -87,8 +87,8 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpPut("{nombre}")]
-    [AuthorizationFilter("AdministradorParque")]
     [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
     public IActionResult UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(
