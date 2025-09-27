@@ -939,10 +939,10 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleRequestObjectWithNullProperties()
+    public void RegisterVisitByNFC_ShouldHandleNullCodigoIdentificacion()
     {
         var nombre = "Carrusel";
-        var request = new { QRCode = "QR789456", CodigoIdentificacion = (string?)null };
+        string? codigoIdentificacion = null;
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -963,7 +963,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, codigoIdentificacion);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
