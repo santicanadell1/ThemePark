@@ -1219,6 +1219,7 @@ public class AttractionsBusinessLogicTests
             CodigoIdentificacion = "ID999"
         };
         var attraction = new Attraction(nombre, "simulador", 12, 20, "Simulador de realidad virtual", DateTime.Now);
+        attraction.IncrementarAforo();
         var entryTime = new DateTime(2025, 9, 21, 16, 0, 0);
         var exitTime = new DateTime(2025, 9, 21, 16, 30, 0);
         var activeVisit = new Visit(userId, nombre, entryTime);

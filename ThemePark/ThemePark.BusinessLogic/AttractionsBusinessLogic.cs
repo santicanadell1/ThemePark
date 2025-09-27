@@ -124,7 +124,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return visit;
     }
 
-    public object RegisterExit(string nombre, object request)
+    public Visit RegisterExit(string nombre, object request)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
