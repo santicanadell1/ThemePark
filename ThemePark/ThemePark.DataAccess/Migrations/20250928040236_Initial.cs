@@ -119,8 +119,6 @@ namespace ThemePark.DataAccess.Migrations
                     Apellido = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Contraseña = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     FechaNacimiento = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    NivelMembresia = table.Column<int>(type: "int", nullable: false),
-                    Roles = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FechaRegistro = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CodigoIdentificacion = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
@@ -176,6 +174,29 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+<<<<<<<< HEAD:ThemePark/ThemePark.DataAccess/Migrations/20250928032411_Initial.cs
+========
+                name: "Roles",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Discriminator = table.Column<string>(type: "nvarchar(34)", maxLength: 34, nullable: false),
+                    NivelMembresia = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Roles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Roles_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+>>>>>>>> origin/develop:ThemePark/ThemePark.DataAccess/Migrations/20250928040236_Initial.cs
                 name: "UserRankings",
                 columns: table => new
                 {
@@ -206,6 +227,11 @@ namespace ThemePark.DataAccess.Migrations
                 table: "Events",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Roles_UserId",
+                table: "Roles",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ScoringStrategies_Name",
@@ -247,6 +273,9 @@ namespace ThemePark.DataAccess.Migrations
         {
             migrationBuilder.DropTable(
                 name: "EventAttractions");
+
+            migrationBuilder.DropTable(
+                name: "Roles");
 
             migrationBuilder.DropTable(
                 name: "ScoringStrategies");

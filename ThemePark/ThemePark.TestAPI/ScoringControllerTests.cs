@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Scoring;
@@ -38,8 +39,7 @@ public class ScoringControllerTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Now
         };
 
@@ -51,8 +51,7 @@ public class ScoringControllerTests
             Email = "maria@email.com",
             Contraseña = "password456",
             FechaNacimiento = DateTime.Parse("1985-03-20"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
             FechaRegistro = DateTime.Now
         };
 

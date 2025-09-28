@@ -69,6 +69,26 @@ public class VisitTests
     }
 
     [TestMethod]
+    public void ConstructorWithAttraction_ShouldThrowArgumentException_WhenUserIdIsEmpty()
+    {
+        var userId = Guid.Empty;
+        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var entryTime = DateTime.Now;
+
+        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+    }
+
+    [TestMethod]
+    public void ConstructorWithAttraction_ShouldThrowArgumentException_WhenAttractionIsNull()
+    {
+        var userId = Guid.NewGuid();
+        Attraction attraction = null!;
+        var entryTime = DateTime.Now;
+
+        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+    }
+
+    [TestMethod]
     public void MarkExit_ShouldSetExitTimeAndDeactivateVisit()
     {
         var userId = Guid.NewGuid();

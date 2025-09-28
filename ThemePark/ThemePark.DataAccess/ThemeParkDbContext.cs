@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Entities.Tickets;
-using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
 
@@ -16,6 +16,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Event> Events { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<UserRanking> UserRankings { get; set; }
+    public DbSet<Entities.Roles.Rol> Roles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -48,12 +49,9 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.Contraseña).IsRequired().HasMaxLength(255);
             entity.Property(e => e.FechaNacimiento).IsRequired();
-            entity.Property(e => e.NivelMembresia).IsRequired();
-            entity.Property(e => e.Roles)
-                .HasConversion(
-                    v => string.Join(",", v.Select(r => r.ToString())),
-                    v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
-                        .Select(r => Enum.Parse<Rol>(r)).ToList());
+            entity.HasMany(e => e.Roles)
+                .WithOne()
+                .HasForeignKey(r => r.UserId);
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
@@ -131,6 +129,32 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Fecha).IsRequired();
             entity.HasOne(e => e.Usuario).WithMany().HasForeignKey("UserId");
         });
+
+        // Configuración TPH para Roles - versión simplificada
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .HasKey(e => e.Id);
+
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .Property(e => e.UserId)
+            .IsRequired();
+
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .ToTable("Roles")
+            .HasDiscriminator<string>("TipoRol");
+
+        modelBuilder.Entity<RolVisitante>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolAdministradorParque>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolOperadorAtraccion>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolVisitante>()
+            .Property(e => e.NivelMembresia)
+            .IsRequired()
+            .HasConversion<string>();
 
         base.OnModelCreating(modelBuilder);
     }

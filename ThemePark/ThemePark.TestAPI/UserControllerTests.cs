@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
@@ -117,8 +118,7 @@ public class UserControllerTests
             Apellido = "Martínez",
             Email = "pedro@email.com",
             FechaNacimiento = DateTime.Parse("1988-07-10"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
             FechaRegistro = DateTime.Parse("2025-09-18T15:20:00")
         };
 
@@ -130,8 +130,7 @@ public class UserControllerTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
         };
 
@@ -142,8 +141,7 @@ public class UserControllerTests
             Apellido = "González",
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1985-05-20"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
         };
     }
@@ -213,8 +211,7 @@ public class UserControllerTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Now
         };
 
@@ -225,8 +222,7 @@ public class UserControllerTests
             Apellido = "García",
             Email = "maria@email.com",
             FechaNacimiento = DateTime.Parse("1985-03-20"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.AdministradorParque],
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
             FechaRegistro = DateTime.Now
         };
 
