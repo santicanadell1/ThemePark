@@ -31,7 +31,7 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
 
     public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
     {
-        if (configuration is not ConfiguracionPorCombo comboConfig)
+        if(configuration is not ConfiguracionPorCombo comboConfig)
         {
             throw new ArgumentException("Configuration must be ConfiguracionPorCombo for this algorithm");
         }

@@ -35,4 +35,13 @@ public class PuntuacionPorAtraccionAlgorithmTests
         var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
         Assert.AreEqual(100, points);
     }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnPointsBasedOnAttractionType_WhenUsingConfiguracionPorAtraccion()
+    {
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 150, ["simulador"] = 75 });
+        var userVisits = new List<Visit>();
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+        Assert.AreEqual(150, points);
+    }
 }
