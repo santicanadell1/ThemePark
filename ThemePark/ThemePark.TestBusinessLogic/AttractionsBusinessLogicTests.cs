@@ -280,6 +280,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -466,7 +467,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(exitTime);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
-        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockVisitRepository.Setup(x => x.Update(It.IsAny<Visit>())).Returns((Visit v) => v);
 
         var result = _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion);
 
@@ -475,7 +476,7 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(visit);
         Assert.AreEqual(exitTime, visit.ExitTime);
         Assert.AreEqual(0, attraction.AforoActual); // Verificar que se decrementó
-        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockVisitRepository.Verify(x => x.Update(It.IsAny<Visit>()), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 
@@ -780,7 +781,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID321987")).Returns(user);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(existingVisit);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
-        _mockVisitRepository.Setup(x => x.Save(existingVisit)).Returns(existingVisit);
+        _mockVisitRepository.Setup(x => x.Update(existingVisit)).Returns(existingVisit);
 
         var result = _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion);
 
@@ -789,7 +790,7 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(visit);
         Assert.IsTrue(visit.ExitTime <= DateTime.Now);
         Assert.IsTrue(visit.ExitTime > DateTime.Now.AddMinutes(-1));
-        _mockVisitRepository.Verify(x => x.Save(existingVisit), Times.Once);
+        _mockVisitRepository.Verify(x => x.Update(existingVisit), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 
@@ -1218,7 +1219,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
-        _mockVisitRepository.Setup(x => x.Save(activeVisit)).Returns(activeVisit);
+        _mockVisitRepository.Setup(x => x.Update(activeVisit)).Returns(activeVisit);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
 
         var result = _attractionsBusinessLogic.RegisterExit(nombre, tipoEntrada, qrCode);
@@ -1228,7 +1229,7 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual(nombre, result.AttractionName);
         Assert.IsNotNull(result.ExitTime);
         Assert.AreEqual(0, attraction.AforoActual);
-        _mockVisitRepository.Verify(x => x.Save(activeVisit), Times.Once);
+        _mockVisitRepository.Verify(x => x.Update(activeVisit), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 }
