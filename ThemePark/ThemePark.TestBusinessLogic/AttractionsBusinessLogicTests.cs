@@ -276,11 +276,19 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
         var entryTime = new DateTime(2025, 9, 21, 14, 30, 0);
+        var validTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            FechaVisita = entryTime.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid()
+        };
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket> { validTicket });
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
