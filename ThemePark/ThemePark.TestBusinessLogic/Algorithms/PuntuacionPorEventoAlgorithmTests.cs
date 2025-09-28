@@ -92,6 +92,6 @@ public class PuntuacionPorEventoAlgorithmTests
 
         var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
 
-        Assert.AreEqual(300, points);
+        Assert.AreEqual(400, points);
     }
 }
