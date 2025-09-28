@@ -189,4 +189,14 @@ public class UserTests
         Assert.IsNotNull(rolVisitante);
         Assert.IsInstanceOfType(rolVisitante, typeof(RolVisitante));
     }
+
+    [TestMethod]
+    public void TieneRol_ShouldReturnTrue_WhenUserHasRolVisitante()
+    {
+        _user.Roles = [new RolVisitante()];
+
+        var tieneRol = _user.TieneRol<RolVisitante>();
+
+        Assert.IsTrue(tieneRol);
+    }
 }
