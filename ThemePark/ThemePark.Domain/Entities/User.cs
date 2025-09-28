@@ -108,7 +108,8 @@ public class User
     public DateTime FechaRegistro { get; set; }
     public string CodigoIdentificacion { get; set; } = string.Empty;
 
-    public T? ObtenerRol<T>() where T : Entities.Roles.Rol
+    public T? ObtenerRol<T>()
+        where T : Entities.Roles.Rol
     {
         return Roles.OfType<T>().FirstOrDefault();
     }
