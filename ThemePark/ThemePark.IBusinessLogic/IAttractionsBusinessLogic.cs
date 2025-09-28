@@ -7,7 +7,7 @@ public interface IAttractionsBusinessLogic
     Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion);
     void DeleteAttraction(string nombre);
     Visit ValidateTicketAndRegisterAccess(string nombre, string tipoEntrada, string codigo);
-    Visit RegisterExit(string nombre, string? codigoIdentificacion);
+    Visit RegisterExit(string nombre, string tipoEntrada, string codigo);
     Attraction GetCapacity(string nombre);
     string CreateIncident(string nombre, object request);
     void ResolveIncident(string nombre, string id);
