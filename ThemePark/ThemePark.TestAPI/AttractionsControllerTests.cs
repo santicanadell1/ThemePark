@@ -147,15 +147,15 @@ public class AttractionsControllerTests
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion))
+        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion))
             .Returns(expectedVisit);
 
-        var result = _controller.RegisterVisit(nombre, request);
+        var result = _controller.ValidateTicketAndAccess(nombre, new AccessAttractionRequest { TipoEntrada = "NFC", Codigo = request.CodigoIdentificacion });
 
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
@@ -167,11 +167,11 @@ public class AttractionsControllerTests
             CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
         };
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion))
+        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion))
             .Throws(new ArgumentException("Attraction not found"));
 
-        Assert.ThrowsException<ArgumentException>(() => _controller.RegisterVisit(nombre, request));
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterVisitByNFC(nombre, request.CodigoIdentificacion), Times.Once);
+        Assert.ThrowsException<ArgumentException>(() => _controller.ValidateTicketAndAccess(nombre, new AccessAttractionRequest { TipoEntrada = "NFC", Codigo = request.CodigoIdentificacion }));
+        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
@@ -185,30 +185,31 @@ public class AttractionsControllerTests
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion))
+        _mockAttractionsBusinessLogic.Setup(x => x.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion))
             .Returns(expectedVisit);
 
-        var result = _controller.ValidateTicketAndAccess(nombre, request);
+        var result = _controller.ValidateTicketAndAccess(nombre, new AccessAttractionRequest { TipoEntrada = "QR", Codigo = request.CodigoIdentificacion });
 
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]
     public void RegisterExit_ShouldReturnOk_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new RegisterExitRequest
+        var request = new AccessAttractionRequest
         {
-            CodigoIdentificacion = "123e4567-e89b-12d3-a456-426614174000"
+            TipoEntrada = "NFC",
+            Codigo = "123e4567-e89b-12d3-a456-426614174000"
         };
 
         var expectedVisit = new Visit(Guid.NewGuid(), nombre, DateTime.Now.AddHours(-1));
         expectedVisit.MarkExit(DateTime.Now);
 
-        _mockAttractionsBusinessLogic.Setup(x => x.RegisterExit(nombre, request.CodigoIdentificacion))
+        _mockAttractionsBusinessLogic.Setup(x => x.RegisterExit(nombre, request.TipoEntrada, request.Codigo))
             .Returns(expectedVisit);
 
         var result = _controller.RegisterExit(nombre, request);
@@ -216,7 +217,7 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult!.Value);
-        _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request.CodigoIdentificacion), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.RegisterExit(nombre, request.TipoEntrada, request.Codigo), Times.Once);
     }
 
     [TestMethod]
