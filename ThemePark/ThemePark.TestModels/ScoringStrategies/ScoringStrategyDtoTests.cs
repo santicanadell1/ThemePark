@@ -14,7 +14,8 @@ public class ScoringStrategyDtoTests
     [TestInitialize]
     public void TestInitialize()
     {
-        _entity = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", "{\"test\": \"config\"}");
+        var configuracion = new ConfiguracionPorCombo(15, 50, 3);
+        _entity = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
         _entity.Id = Guid.NewGuid();
         _entity.Active = true;
     }
@@ -35,12 +36,13 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(_entity.Description, dto.Description);
         Assert.AreEqual(_entity.Active, dto.Active);
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Algorithm);
-        Assert.AreEqual(_entity.Configuration, dto.Configuration);
+        Assert.IsInstanceOfType(dto.ConfiguracionTyped, typeof(ConfiguracionPorComboDto));
     }
 
     [TestMethod]
     public void ScoringStrategyDto_ShouldConvertToEntity()
     {
+        var configuracionDto = new ConfiguracionPorComboDto { VentanaTemporalMinutos = 10, BonusMultiplicador = 75, MinimoAtracciones = 2 };
         var dto = new ScoringStrategyDto
         {
             Id = Guid.NewGuid(),
@@ -48,7 +50,7 @@ public class ScoringStrategyDtoTests
             Description = "Test Description",
             Active = true,
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"test\": \"config\"}"
+            ConfiguracionTyped = configuracionDto
         };
 
         var entity = dto.ToEntity();
@@ -58,17 +60,19 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(dto.Description, entity.Description);
         Assert.AreEqual(dto.Active, entity.Active);
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, entity.Type);
-        Assert.AreEqual(dto.Configuration, entity.Configuration);
+        Assert.IsInstanceOfType(entity.ConfiguracionTyped, typeof(ConfiguracionPorCombo));
     }
 
     [TestMethod]
     public void ScoringStrategyDto_ShouldConvertListFromEntities()
     {
-        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Description 1", "{\"config1\": \"value1\"}");
+        var config1 = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Description 1", config1);
         entity1.Id = Guid.NewGuid();
         entity1.Active = true;
 
-        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Description 2", "{\"config2\": \"value2\"}");
+        var config2 = new ConfiguracionPorCombo(10, 50, 2);
+        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Description 2", config2);
         entity2.Id = Guid.NewGuid();
         entity2.Active = false;
 
@@ -88,9 +92,12 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToDto()
     {
-        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Desc 1", "{}");
-        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Desc 2", "{}");
-        var entity3 = new ScoringStrategy("Strategy 3", TipoEstrategia.PuntuacionPorEvento, "Desc 3", "{}");
+        var config1 = new ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Desc 1", config1);
+        var config2 = new ConfiguracionPorCombo(10, 50, 2);
+        var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Desc 2", config2);
+        var config3 = new ConfiguracionPorEvento(100, "Test Event");
+        var entity3 = new ScoringStrategy("Strategy 3", TipoEstrategia.PuntuacionPorEvento, "Desc 3", config3);
 
         var dto1 = ScoringStrategyDto.FromEntity(entity1);
         var dto2 = ScoringStrategyDto.FromEntity(entity2);
@@ -104,9 +111,14 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToEntity()
     {
-        var dto1 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion, Name = "Test1", Description = "Desc1", Configuration = "{\"base\": 10}" };
-        var dto2 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionCombo, Name = "Test2", Description = "Desc2", Configuration = "{\"combo\": 5}" };
-        var dto3 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento, Name = "Test3", Description = "Desc3", Configuration = "{\"event\": 2}" };
+        var config1 = new ConfiguracionPorAtraccionDto { Valores = new Dictionary<string, int> { ["test"] = 10 } };
+        var dto1 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorAtraccion, Name = "Test1", Description = "Desc1", ConfiguracionTyped = config1 };
+
+        var config2 = new ConfiguracionPorComboDto { VentanaTemporalMinutos = 10, BonusMultiplicador = 50, MinimoAtracciones = 2 };
+        var dto2 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionCombo, Name = "Test2", Description = "Desc2", ConfiguracionTyped = config2 };
+
+        var config3 = new ConfiguracionPorEventoDto { Puntos = 100, Evento = "Test Event" };
+        var dto3 = new ScoringStrategyDto { Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento, Name = "Test3", Description = "Desc3", ConfiguracionTyped = config3 };
 
         var entity1 = dto1.ToEntity();
         var entity2 = dto2.ToEntity();
@@ -120,7 +132,8 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldUseDefaultForInvalidEntityType()
     {
-        var entity = new ScoringStrategy("Test", (TipoEstrategia)999, "Description", "{}");
+        var config = new ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var entity = new ScoringStrategy("Test", (TipoEstrategia)999, "Description", config);
 
         var dto = ScoringStrategyDto.FromEntity(entity);
 
@@ -130,12 +143,13 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldUseDefaultForInvalidDtoType()
     {
+        var configDto = new ConfiguracionPorAtraccionDto { Valores = new Dictionary<string, int>() };
         var dto = new ScoringStrategyDto
         {
             Name = "Test",
             Description = "Description",
             Algorithm = (TipoAlgoritmoDto)999,
-            Configuration = "{\"test\": true}"
+            ConfiguracionTyped = configDto
         };
 
         var entity = dto.ToEntity();
@@ -153,7 +167,7 @@ public class ScoringStrategyDtoTests
         Assert.AreEqual(string.Empty, dto.Description);
         Assert.IsFalse(dto.Active);
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Algorithm);
-        Assert.AreEqual(string.Empty, dto.Configuration);
+        Assert.IsNotNull(dto.ConfiguracionTyped);
     }
 
     [TestMethod]

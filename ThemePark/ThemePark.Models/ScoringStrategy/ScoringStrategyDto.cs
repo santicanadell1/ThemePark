@@ -11,7 +11,7 @@ public class ScoringStrategyDto
     public string Description { get; set; } = string.Empty;
     public bool Active { get; set; }
     public TipoAlgoritmoDto Algorithm { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
-    public ConfiguracionDto ConfiguracionTyped { get; set; } = null!;
+    public ConfiguracionDto ConfiguracionTyped { get; set; } = new ConfiguracionPorAtraccionDto();
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {

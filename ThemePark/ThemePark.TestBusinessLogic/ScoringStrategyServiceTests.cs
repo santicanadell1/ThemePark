@@ -22,11 +22,12 @@ public class ScoringStrategyServiceTests
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
         _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object);
 
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
         _testStrategy = new ScoringStrategy(
             "Estrategia Test",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
-            "{\"attractionPoints\": {\"montaña rusa\": 100}}");
+            configuracion);
     }
 
     [TestCleanup]
@@ -64,29 +65,18 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void Create_ShouldAddNewStrategyToRepository()
     {
+        var configuracionCombo = new ConfiguracionPorCombo(10, 50, 2);
         var newStrategy = new ScoringStrategy(
             "Nueva Estrategia",
             TipoEstrategia.PuntuacionCombo,
             "Descripción nueva",
-            "{\"timeWindowMinutes\": 10}");
+            configuracionCombo);
         _mockRepository.Setup(r => r.Add(newStrategy)).Returns(newStrategy);
 
         var result = _service.Create(newStrategy);
 
         Assert.AreEqual(newStrategy, result);
         Assert.AreEqual("Nueva Estrategia", result.Name);
-    }
-
-    [TestMethod]
-    public void Create_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
-    {
-        var invalidStrategy = new ScoringStrategy(
-            "Estrategia Inválida",
-            TipoEstrategia.PuntuacionPorAtraccion,
-            "Descripción test",
-            "invalid json format");
-
-        Assert.ThrowsException<FormatException>(() => _service.Create(invalidStrategy));
     }
 
     [TestMethod]
@@ -109,11 +99,13 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void ToggleActive_ShouldThrowInvalidOperationException_WhenActivatingAndAnotherStrategyIsActive()
     {
-        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "{\"config\": true}")
+        var configActive = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configActive)
         {
             Active = true
         };
-        var inactiveStrategy = new ScoringStrategy("Estrategia Inactiva", TipoEstrategia.PuntuacionCombo, "Descripción", "{\"config\": false}")
+        var configInactive = new ConfiguracionPorCombo(10, 50, 2);
+        var inactiveStrategy = new ScoringStrategy("Estrategia Inactiva", TipoEstrategia.PuntuacionCombo, "Descripción", configInactive)
         {
             Active = false
         };
@@ -129,12 +121,13 @@ public class ScoringStrategyServiceTests
     {
         var strategyName = "Estrategia Test";
         var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var newConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["new"] = 150 });
         var partialUpdate = new ScoringStrategy
         {
             Description = "Nueva descripción actualizada",
-            Configuration = "{\"newConfig\": true}"
+            ConfiguracionTyped = newConfig
         };
-        var expectedUpdated = new ScoringStrategy(_testStrategy.Name, _testStrategy.Type, partialUpdate.Description, partialUpdate.Configuration);
+        var expectedUpdated = new ScoringStrategy(_testStrategy.Name, _testStrategy.Type, partialUpdate.Description, newConfig);
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns(expectedUpdated);
@@ -143,28 +136,14 @@ public class ScoringStrategyServiceTests
 
         Assert.AreEqual(expectedUpdated, result);
         Assert.AreEqual("Nueva descripción actualizada", result.Description);
-        Assert.AreEqual("{\"newConfig\": true}", result.Configuration);
-    }
-
-    [TestMethod]
-    public void Update_ShouldThrowFormatException_WhenConfigurationIsInvalidJson()
-    {
-        var strategyName = "Estrategia Test";
-        var allStrategies = new List<ScoringStrategy> { _testStrategy };
-        var invalidPartialUpdate = new ScoringStrategy
-        {
-            Configuration = "invalid json format"
-        };
-
-        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
-
-        Assert.ThrowsException<FormatException>(() => _service.Update(strategyName, invalidPartialUpdate));
+        Assert.IsInstanceOfType(result.ConfiguracionTyped, typeof(ConfiguracionPorAtraccion));
     }
 
     [TestMethod]
     public void GetActiveStrategy_ShouldReturnActiveStrategyFromRepository()
     {
-        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "{\"config\": true}")
+        var config = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", config)
         {
             Active = true
         };

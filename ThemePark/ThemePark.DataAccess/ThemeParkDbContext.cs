@@ -115,10 +115,9 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Type).IsRequired()
                 .HasConversion<string>();
             entity.Property(e => e.Description).IsRequired().HasMaxLength(500);
-            entity.Property(e => e.Configuration).IsRequired().HasColumnType("TEXT");
             entity.Property(e => e.Active).IsRequired();
             entity.Property(e => e.CreatedDate).IsRequired();
-            entity.HasOne(e => e.ConfiguracionTyped).WithOne().HasForeignKey<ScoringStrategy>("ConfiguracionId").IsRequired(false);
+            entity.HasOne(e => e.ConfiguracionTyped).WithOne().HasForeignKey<ScoringStrategy>("ConfiguracionId").IsRequired();
         });
     }
 
