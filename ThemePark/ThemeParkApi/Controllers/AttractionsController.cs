@@ -32,21 +32,13 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         return NoContent();
     }
 
-    [HttpPost("{nombre}/visits")]
-    [AuthenticationFilter]
-    [AuthorizationFilter("OperadorAtraccion")]
-    public IActionResult RegisterVisit(string nombre, RegisterVisitByNFCRequest request)
-    {
-        return Created(string.Empty, VisitResponseModel.FromVisit(
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.ToEntity())));
-    }
-
     [HttpPost("{nombre}/access")]
     [AuthenticationFilter]
-    public IActionResult ValidateTicketAndAccess(string nombre, ValidateTicketAndRegisterAccessRequest request)
+    public IActionResult ValidateTicketAndAccess(string nombre, AccessAttractionRequest request)
     {
+        var (tipoEntrada, codigo) = request.ToEntity();
         return Created(string.Empty, VisitResponseModel.FromVisit(
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.ToEntity())));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, tipoEntrada, codigo)));
     }
 
     [HttpPost("{nombre}/exit")]
