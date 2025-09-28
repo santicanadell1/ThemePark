@@ -2,6 +2,7 @@ using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.Models.Enums;
 using ThemePark.Models.ScoringStrategy;
+using ThemePark.Models.Configuracion;
 
 namespace ThemePark.TestModels.ScoringStrategies;
 
@@ -153,5 +154,27 @@ public class ScoringStrategyDtoTests
         Assert.IsFalse(dto.Active);
         Assert.AreEqual(TipoAlgoritmoDto.PuntuacionPorAtraccion, dto.Algorithm);
         Assert.AreEqual(string.Empty, dto.Configuration);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyDto_ShouldMapFromEntityWithConfiguracionTyped()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var entity = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
+        entity.Id = Guid.NewGuid();
+        entity.Active = true;
+
+        var dto = ScoringStrategyDto.FromEntity(entity);
+
+        Assert.AreEqual(entity.Id, dto.Id);
+        Assert.AreEqual(entity.Name, dto.Name);
+        Assert.AreEqual(entity.Description, dto.Description);
+        Assert.AreEqual(entity.Active, dto.Active);
+        Assert.AreEqual(TipoAlgoritmoDto.PuntuacionCombo, dto.Algorithm);
+        Assert.IsInstanceOfType(dto.ConfiguracionTyped, typeof(ConfiguracionPorComboDto));
+        var configDto = (ConfiguracionPorComboDto)dto.ConfiguracionTyped;
+        Assert.AreEqual(15, configDto.VentanaTemporalMinutos);
+        Assert.AreEqual(2, configDto.BonusMultiplicador);
+        Assert.AreEqual(3, configDto.MinimoAtracciones);
     }
 }
