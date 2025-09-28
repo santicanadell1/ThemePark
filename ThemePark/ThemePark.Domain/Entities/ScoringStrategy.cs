@@ -54,6 +54,18 @@ public class ScoringStrategy
         }
     }
 
+    private Configuracion _configuracionTyped = null!;
+
+    public Configuracion ConfiguracionTyped
+    {
+        get => _configuracionTyped;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _configuracionTyped = value;
+        }
+    }
+
     public bool Active { get; set; } = false;
 
     public TipoEstrategia Type { get; set; } = TipoEstrategia.PuntuacionPorAtraccion;
@@ -70,5 +82,13 @@ public class ScoringStrategy
         Type = type;
         Description = description;
         Configuration = configuration;
+    }
+
+    public ScoringStrategy(string name, TipoEstrategia type, string description, Configuracion configuracionTyped)
+    {
+        Name = name;
+        Type = type;
+        Description = description;
+        ConfiguracionTyped = configuracionTyped;
     }
 }

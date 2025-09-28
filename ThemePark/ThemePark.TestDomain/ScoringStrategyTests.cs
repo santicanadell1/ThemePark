@@ -111,7 +111,7 @@ public class ScoringStrategyTests
     public void ScoringStrategy_ShouldSetValidConfiguracionObject()
     {
         var configuracion = new ConfiguracionPorCombo(15, 2, 3);
-        _scoringStrategy.Configuration = configuracion;
-        Assert.AreEqual(configuracion, _scoringStrategy.Configuration);
+        _scoringStrategy.ConfiguracionTyped = configuracion;
+        Assert.AreEqual(configuracion, _scoringStrategy.ConfiguracionTyped);
     }
 }
