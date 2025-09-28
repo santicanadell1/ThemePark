@@ -54,15 +54,15 @@ public class PuntuacionPorEventoAlgorithmTests
     }
 
     [TestMethod]
-    public void CalculatePoints_ShouldReturnMultipliedPoints_WhenVisitDuringEventAndAttractionInEvent()
+    public void CalculatePoints_ShouldReturnEventPoints_WhenVisitDuringEventAndAttractionInEvent()
     {
-        var configuration = "{\"eventMultiplier\": 2.0, \"eventName\": \"Noche de Dinosaurios\"}";
+        var configuracion = new ConfiguracionPorEvento(100, "Noche de Dinosaurios");
         var userVisits = new List<Visit>();
 
         _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
                            .Returns([_testEvent]);
 
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
 
         Assert.AreEqual(200, points);
     }
@@ -70,13 +70,13 @@ public class PuntuacionPorEventoAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnBasePoints_WhenVisitDuringEventAndAttractionNotInEvent()
     {
-        var configuration = "{\"eventMultiplier\": 2.0, \"eventName\": \"Noche de Carreras\"}";
+        var configuracion = new ConfiguracionPorEvento(100, "Noche de Carreras");
         var userVisits = new List<Visit>();
 
         _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
             .Returns([_testEvent2]);
 
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
 
         Assert.AreEqual(100, points);
     }

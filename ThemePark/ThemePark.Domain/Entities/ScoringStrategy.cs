@@ -38,22 +38,6 @@ public class ScoringStrategy
         }
     }
 
-    private string _configuration = string.Empty;
-
-    public string Configuration
-    {
-        get => _configuration;
-        set
-        {
-            if(value == string.Empty)
-            {
-                throw new ArgumentException();
-            }
-
-            _configuration = value;
-        }
-    }
-
     private Configuracion _configuracionTyped = null!;
 
     public Configuracion ConfiguracionTyped
@@ -74,14 +58,6 @@ public class ScoringStrategy
 
     public ScoringStrategy()
     {
-    }
-
-    public ScoringStrategy(string name, TipoEstrategia type, string description, string configuration)
-    {
-        Name = name;
-        Type = type;
-        Description = description;
-        Configuration = configuration;
     }
 
     public ScoringStrategy(string name, TipoEstrategia type, string description, Configuracion configuracionTyped)

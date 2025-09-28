@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -23,7 +22,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy Create(Entities.ScoringStrategy entity)
     {
-        ValidateJsonFormat(entity);
         return repository.Add(entity);
     }
 
@@ -35,8 +33,13 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw new InvalidOperationException("No active scoring strategy found");
         }
 
+        if(activeStrategy.ConfiguracionTyped == null)
+        {
+            throw new InvalidOperationException("Active strategy has no typed configuration");
+        }
+
         var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);
-        return algorithm.CalculatePoints(visit, activeStrategy.Configuration, userVisits);
+        return algorithm.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits);
     }
 
     public Entities.ScoringStrategy ToggleActive(string name)
@@ -65,10 +68,9 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             existingStrategy.Description = partialUpdate.Description;
         }
 
-        if(!string.IsNullOrEmpty(partialUpdate.Configuration))
+        if(partialUpdate.ConfiguracionTyped != null)
         {
-            ValidateJsonFormat(partialUpdate);
-            existingStrategy.Configuration = partialUpdate.Configuration;
+            existingStrategy.ConfiguracionTyped = partialUpdate.ConfiguracionTyped;
         }
 
         return repository.Update(existingStrategy);
@@ -78,17 +80,5 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
         repository.Delete(strategy.Id);
-    }
-
-    private void ValidateJsonFormat(Entities.ScoringStrategy strategy)
-    {
-        try
-        {
-            JsonDocument.Parse(strategy.Configuration);
-        }
-        catch(JsonException)
-        {
-            throw new FormatException("Configuration must be valid JSON format");
-        }
     }
 }

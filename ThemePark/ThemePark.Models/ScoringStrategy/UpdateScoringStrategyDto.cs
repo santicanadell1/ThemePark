@@ -1,4 +1,5 @@
 using ThemePark.Enums;
+using ThemePark.Models.Configuracion;
 using ThemePark.Models.Enums;
 
 namespace ThemePark.Models.ScoringStrategy;
@@ -7,7 +8,7 @@ public class UpdateScoringStrategyDto
 {
     public string? Description { get; set; }
     public TipoAlgoritmoDto? Algorithm { get; set; }
-    public string? Configuration { get; set; }
+    public ConfiguracionDto? ConfiguracionTyped { get; set; }
 
     public Entities.ScoringStrategy ToEntity()
     {
@@ -23,9 +24,9 @@ public class UpdateScoringStrategyDto
             entity.Type = MapToEntity(Algorithm.Value);
         }
 
-        if(Configuration != null)
+        if(ConfiguracionTyped != null)
         {
-            entity.Configuration = Configuration;
+            entity.ConfiguracionTyped = ConfiguracionTyped.ToEntity();
         }
 
         return entity;

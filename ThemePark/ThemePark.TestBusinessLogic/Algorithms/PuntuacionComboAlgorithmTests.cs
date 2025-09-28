@@ -22,7 +22,7 @@ public class PuntuacionComboAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnBonusPoints_WhenCompletingCombo()
     {
-        var configuration = "{\"timeWindowMinutes\": 10, \"bonusPoints\": 50, \"minimumAttractions\": 2}";
+        var configuracion = new ConfiguracionPorCombo(10, 50, 2);
         var userId = Guid.NewGuid();
         var baseTime = DateTime.Now;
 
@@ -30,14 +30,14 @@ public class PuntuacionComboAlgorithmTests
         {
             new Visit(userId, "Simulador", baseTime.AddMinutes(-5))
         };
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(150, points);
     }
 
     [TestMethod]
     public void CalculatePoints_ShouldReturnBasePoints_WhenNotCompletingCombo()
     {
-        var configuration = "{\"timeWindowMinutes\": 10, \"bonusPoints\": 50, \"minimumAttractions\": 3}";
+        var configuracion = new ConfiguracionPorCombo(10, 50, 3);
         var userId = Guid.NewGuid();
         var baseTime = DateTime.Now;
 
@@ -45,7 +45,7 @@ public class PuntuacionComboAlgorithmTests
         {
             new Visit(userId, "Montaña Rusa", baseTime.AddMinutes(-5))
         };
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(100, points);
     }
 
