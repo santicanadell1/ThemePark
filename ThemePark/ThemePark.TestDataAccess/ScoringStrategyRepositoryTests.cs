@@ -50,6 +50,25 @@ public class ScoringStrategyRepositoryTests
     }
 
     [TestMethod]
+    public void Add_ShouldAddStrategyWithConfiguracionTyped()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
+
+        var result = _repository.Add(strategy);
+        _context.SaveChanges();
+
+        Assert.AreEqual(strategy, result);
+        var savedStrategy = _context.ScoringStrategies.Include(s => s.ConfiguracionTyped).First();
+        Assert.IsNotNull(savedStrategy.ConfiguracionTyped);
+        Assert.IsInstanceOfType(savedStrategy.ConfiguracionTyped, typeof(ConfiguracionPorCombo));
+        var savedConfig = (ConfiguracionPorCombo)savedStrategy.ConfiguracionTyped;
+        Assert.AreEqual(15, savedConfig.VentanaTemporalMinutos);
+        Assert.AreEqual(2, savedConfig.BonusMultiplicador);
+        Assert.AreEqual(3, savedConfig.MinimoAtracciones);
+    }
+
+    [TestMethod]
     public void GetAll_ShouldReturnAllStrategiesFromDatabase()
     {
         _context.ScoringStrategies.Add(_testStrategy);

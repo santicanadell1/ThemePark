@@ -15,15 +15,34 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<ScoringStrategy> ScoringStrategies { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
+    public DbSet<Configuracion> Configuraciones { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ConfigureSystemDateTime(modelBuilder);
+        ConfigureAttraction(modelBuilder);
+        ConfigureUser(modelBuilder);
+        ConfigureVisit(modelBuilder);
+        ConfigureSession(modelBuilder);
+        ConfigureScoringStrategy(modelBuilder);
+        ConfigureConfiguracion(modelBuilder);
+        ConfigureEvent(modelBuilder);
+        ConfigureTicket(modelBuilder);
+
+        base.OnModelCreating(modelBuilder);
+    }
+
+    private static void ConfigureSystemDateTime(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<SystemDateTime>(entity =>
         {
             entity.HasKey(e => e.Id);
             entity.Property(e => e.CurrentDateTime).IsRequired(false);
         });
+    }
 
+    private static void ConfigureAttraction(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Attraction>(entity =>
         {
             entity.HasKey(e => e.Nombre);
@@ -37,7 +56,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.FechaModificacion).IsRequired(false);
             entity.Property(e => e.TieneIncidenciaActiva).IsRequired();
         });
+    }
 
+    private static void ConfigureUser(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<User>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -55,7 +77,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
                         .Select(r => Enum.Parse<Rol>(r)).ToList());
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
+    }
 
+    private static void ConfigureVisit(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Visit>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -65,7 +90,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.ExitTime).IsRequired(false);
             entity.Property(e => e.IsActive).IsRequired();
         });
+    }
 
+    private static void ConfigureSession(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Session>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -75,7 +103,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.ExpirationDate).IsRequired();
         });
+    }
 
+    private static void ConfigureScoringStrategy(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<ScoringStrategy>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -87,8 +118,47 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Configuration).IsRequired().HasColumnType("TEXT");
             entity.Property(e => e.Active).IsRequired();
             entity.Property(e => e.CreatedDate).IsRequired();
+            entity.HasOne(e => e.ConfiguracionTyped).WithOne().HasForeignKey<ScoringStrategy>("ConfiguracionId").IsRequired(false);
+        });
+    }
+
+    private static void ConfigureConfiguracion(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Configuracion>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.ToTable("Configuraciones");
         });
 
+        modelBuilder.Entity<ConfiguracionPorCombo>(entity =>
+        {
+            entity.Property(e => e.VentanaTemporalMinutos).IsRequired();
+            entity.Property(e => e.BonusMultiplicador).IsRequired();
+            entity.Property(e => e.MinimoAtracciones).IsRequired();
+            entity.ToTable("ConfiguracionesPorCombo");
+        });
+
+        modelBuilder.Entity<ConfiguracionPorAtraccion>(entity =>
+        {
+            entity.Property(e => e.Valores)
+                .HasColumnType("TEXT")
+                .HasConversion(
+                    v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
+                    v => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(v, (System.Text.Json.JsonSerializerOptions?)null) ?? new Dictionary<string, int>())
+                .IsRequired();
+            entity.ToTable("ConfiguracionesPorAtraccion");
+        });
+
+        modelBuilder.Entity<ConfiguracionPorEvento>(entity =>
+        {
+            entity.Property(e => e.Puntos).IsRequired();
+            entity.Property(e => e.Evento).IsRequired().HasMaxLength(200);
+            entity.ToTable("ConfiguracionesPorEvento");
+        });
+    }
+
+    private static void ConfigureEvent(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Event>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -102,7 +172,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
                 .WithMany()
                 .UsingEntity(j => j.ToTable("EventAttractions"));
         });
+    }
 
+    private static void ConfigureTicket(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<Ticket>(entity =>
         {
             entity.HasKey(e => e.Id);
@@ -121,7 +194,5 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         {
             entity.Property(e => e.EventoId).IsRequired();
         });
-
-        base.OnModelCreating(modelBuilder);
     }
 }
