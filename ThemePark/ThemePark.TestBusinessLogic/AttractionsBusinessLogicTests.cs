@@ -1455,7 +1455,7 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "extrema", 17, 50, "Montaña rusa emocionante", DateTime.Now);
 
-        var currentDate = new DateTime(2025, 8, 10);
+        var currentDate = DateTime.Now.AddDays(10);
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
@@ -1474,6 +1474,6 @@ public class AttractionsBusinessLogicTests
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
             _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
 
-        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+        Assert.AreEqual("Edad mínima requerida: 17 años", exception.Message);
     }
 }
