@@ -256,7 +256,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldRegisterVisit_WhenValidUserAndAttractionProvided()
+    public void ValidateTicketAndRegisterAccess_ShouldRegisterVisit_WhenValidUserAndAttractionProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new RegisterVisitByNFCRequest
@@ -285,7 +285,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.Is<Visit>(v =>
@@ -298,7 +298,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenAttractionHasActiveIncident()
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenAttractionHasActiveIncident_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new RegisterVisitByNFCRequest
@@ -324,7 +324,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción está fuera de servicio", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -332,7 +332,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenAttractionIsAtMaxCapacity()
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenAttractionIsAtMaxCapacity_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new RegisterVisitByNFCRequest
@@ -359,7 +359,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción ha alcanzado su capacidad máxima", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -367,7 +367,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenUserIsTooYoung()
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserIsTooYoung_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new RegisterVisitByNFCRequest
@@ -394,7 +394,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion));
 
         Assert.AreEqual("Edad mínima requerida: 12 años", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -427,7 +427,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -468,7 +468,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion);
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -480,7 +480,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleAgeCalculation_WhenCurrentDateIsBeforeBirthday()
+    public void ValidateTicketAndRegisterAccess_ShouldHandleAgeCalculation_WhenCurrentDateIsBeforeBirthday_NFC()
     {
         var nombre = "Montaña Rusa";
         var codigoIdentificacion = "12345678";
@@ -509,14 +509,14 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldThrowInvalidOperationException_WhenUserAlreadyHasActiveVisit()
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserAlreadyHasActiveVisit_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new RegisterVisitByNFCRequest
@@ -544,7 +544,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns(existingVisit);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion));
 
         Assert.AreEqual("El usuario ya tiene una visita activa en esta atracción", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -574,7 +574,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion));
+            _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion));
 
         Assert.AreEqual("No se encontró una visita activa para este usuario en esta atracción", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -620,7 +620,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
 
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
@@ -639,7 +639,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción está fuera de servicio", exception.Message);
         _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
@@ -659,7 +659,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
 
         Assert.AreEqual("La atracción ha alcanzado su capacidad máxima", exception.Message);
         _mockUserRepository.Verify(x => x.GetByCodigoIdentificacion(It.IsAny<string>()), Times.Never);
@@ -691,7 +691,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
 
         Assert.AreEqual("Edad mínima requerida: 16 años", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -744,7 +744,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -782,7 +782,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
         _mockVisitRepository.Setup(x => x.Save(existingVisit)).Returns(existingVisit);
 
-        var result = _attractionsBusinessLogic.RegisterExit(nombre, codigoIdentificacion);
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -823,7 +823,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -862,7 +862,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -896,7 +896,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
+    public void ValidateTicketAndRegisterAccess_ShouldThrowArgumentException_WhenAttractionDoesNotExist_NFC()
     {
         var nombre = "AtraccionInexistente";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
@@ -904,13 +904,13 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion));
 
         Assert.AreEqual("No existe una atracción con el nombre 'AtraccionInexistente'", exception.Message);
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleNullDateTime_WhenRepositoryReturnsNull()
+    public void ValidateTicketAndRegisterAccess_ShouldHandleNullDateTime_WhenRepositoryReturnsNull_NFC()
     {
         var nombre = "Torre de Caída";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
@@ -934,7 +934,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -942,7 +942,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleNullCodigoIdentificacion()
+    public void ValidateTicketAndRegisterAccess_ShouldHandleNullCodigoIdentificacion_NFC()
     {
         var nombre = "Carrusel";
         string? codigoIdentificacion = null;
@@ -966,7 +966,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, codigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion ?? string.Empty);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -974,7 +974,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleEmptyCodigoIdentificacion()
+    public void ValidateTicketAndRegisterAccess_ShouldHandleEmptyCodigoIdentificacion_NFC()
     {
         var nombre = "Carrusel";
         var codigoIdentificacion = string.Empty;
@@ -998,7 +998,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, codigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1030,7 +1030,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, codigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -1062,13 +1062,13 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(new DateTime(2025, 6, 15));
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
 
         Assert.AreEqual("Edad mínima requerida: 15 años", exception.Message);
     }
 
     [TestMethod]
-    public void RegisterVisitByNFC_ShouldHandleRequestWithNullPropertyValue()
+    public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithNullPropertyValue_NFC()
     {
         var nombre = "Montaña Rusa";
         var request = new { QRCode = "QR555777", CodigoIdentificacion = (string?)null };
@@ -1092,7 +1092,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.RegisterVisitByNFC(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion ?? string.Empty);
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1124,7 +1124,7 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, request.CodigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion ?? string.Empty);
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
@@ -1154,7 +1154,7 @@ public class AttractionsBusinessLogicTests
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            UsuarioId = user.Id,
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
             CodigoQR = Guid.Parse(qrCode),
             FechaVisita = DateTime.Now.Date,
             FechaCompra = DateTime.Now.AddDays(-1)
@@ -1165,7 +1165,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockTicketsRepository.Setup(x => x.GetByQRCode(Guid.Parse(qrCode))).Returns(ticket);
-        _mockUserRepository.Setup(x => x.GetById(user.Id)).Returns(user);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -1201,7 +1201,7 @@ public class AttractionsBusinessLogicTests
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            UsuarioId = user.Id,
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
             CodigoQR = Guid.Parse(qrCode),
             FechaVisita = DateTime.Now.Date,
             FechaCompra = DateTime.Now.AddDays(-1)
@@ -1215,7 +1215,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockTicketsRepository.Setup(x => x.GetByQRCode(Guid.Parse(qrCode))).Returns(ticket);
-        _mockUserRepository.Setup(x => x.GetById(user.Id)).Returns(user);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.Save(activeVisit)).Returns(activeVisit);
