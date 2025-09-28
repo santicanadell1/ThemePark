@@ -21,4 +21,9 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
             return visit.Attraction!.Points;
         }
     }
+
+    public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
+    {
+        throw new NotImplementedException();
+    }
 }

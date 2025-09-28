@@ -28,4 +28,27 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
 
         return visit.Attraction!.Points;
     }
+
+    public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
+    {
+        if (configuration is not ConfiguracionPorCombo comboConfig)
+        {
+            throw new ArgumentException("Configuration must be ConfiguracionPorCombo for this algorithm");
+        }
+
+        var currentTime = visit.EntryTime;
+        var timeWindow = TimeSpan.FromMinutes(comboConfig.VentanaTemporalMinutos);
+
+        var recentVisits = userVisits.Where(v =>
+            currentTime - v.EntryTime <= timeWindow &&
+            v.AttractionName != visit.AttractionName)
+            .ToList();
+
+        if(recentVisits.Count + 1 >= comboConfig.MinimoAtracciones)
+        {
+            return comboConfig.BonusMultiplicador + visit.Attraction!.Points;
+        }
+
+        return visit.Attraction!.Points;
+    }
 }

@@ -34,4 +34,9 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 
         return visit.Attraction!.Points;
     }
+
+    public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
+    {
+        throw new NotImplementedException();
+    }
 }
