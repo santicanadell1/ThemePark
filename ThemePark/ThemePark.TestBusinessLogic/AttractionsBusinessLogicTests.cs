@@ -1493,4 +1493,43 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual("Código QR inválido", exception.Message);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenTicketDateMismatch()
+    {
+        var nombre = "Rueda Gigante";
+        var qrCode = Guid.NewGuid();
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Luis",
+            Apellido = "Pérez",
+            Email = "luis@email.com",
+            Contraseña = "password456",
+            FechaNacimiento = new DateTime(1990, 5, 10),
+            CodigoIdentificacion = "USER777"
+        };
+        var attraction = new Attraction(nombre, "familiar", 3, 40, "Rueda gigante panorámica", DateTime.Now);
+
+        var currentDate = DateTime.Now.AddDays(5);
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
+            FechaVisita = currentDate.AddDays(-1).Date,
+            FechaCompra = currentDate.AddDays(-2),
+            CodigoQR = qrCode
+        };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
+
+        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+    }
 }
