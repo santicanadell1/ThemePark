@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 using ThemePark.Models.Attractions;
@@ -14,6 +15,7 @@ public class AttractionsBusinessLogicTests
     private Mock<IDateTimeRepository> _mockDateTimeRepository = null!;
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IVisitRepository> _mockVisitRepository = null!;
+    private Mock<ITicketsRepository> _mockTicketsRepository = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
 
     [TestInitialize]
@@ -23,7 +25,8 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
-        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object);
+        _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
+        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object);
     }
 
     [TestMethod]
@@ -1126,6 +1129,53 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         var visit = result as Visit;
         Assert.IsNotNull(visit);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldWork_WhenValidQRCode()
+    {
+        var nombre = "Montaña Rusa";
+        var tipoEntrada = "QR";
+        var qrCode = Guid.NewGuid().ToString();
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            UsuarioId = user.Id,
+            CodigoQR = Guid.Parse(qrCode),
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1)
+        };
+
+        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(Guid.Parse(qrCode))).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetById(user.Id)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, tipoEntrada, qrCode);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(user.Id, result.UserId);
+        Assert.AreEqual(nombre, result.AttractionName);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }

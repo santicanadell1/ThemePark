@@ -4,12 +4,13 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository) : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository, ITicketsRepository ticketsRepository) : IAttractionsBusinessLogic
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
@@ -36,50 +37,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         _attractionRepository.Delete(nombre);
     }
 
-    public Visit RegisterVisitByNFC(string nombre, string? codigoIdentificacion)
-    {
-        if(!_attractionRepository.ExistsByName(nombre))
-        {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
-        }
-
-        var attraction = _attractionRepository.GetByName(nombre);
-
-        if(attraction.TieneIncidenciaActiva)
-        {
-            throw new InvalidOperationException("La atracción está fuera de servicio");
-        }
-
-        if(attraction.AforoActual >= attraction.CapacidadMaxima)
-        {
-            throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
-        }
-
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion ?? string.Empty);
-
-        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var edad = CalculateAge(user.FechaNacimiento, entryTime);
-        if(edad < attraction.EdadMinima)
-        {
-            throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
-        }
-
-        var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
-        if(existingVisit != null)
-        {
-            throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
-        }
-
-        var visit = new Visit(user.Id, nombre, entryTime);
-
-        _visitRepository.Save(visit);
-        attraction.IncrementarAforo();
-        _attractionRepository.Save(attraction);
-
-        return visit;
-    }
-
-    public Visit ValidateTicketAndRegisterAccess(string nombre, string? codigoIdentificacion)
+    public Visit ValidateTicketAndRegisterAccess(string nombre, string tipoEntrada, string codigo)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
