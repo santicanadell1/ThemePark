@@ -42,16 +42,18 @@ public class User
         get => _email;
         set
         {
-            if(!string.IsNullOrEmpty(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
-                try
-                {
-                    var mailAddress = new System.Net.Mail.MailAddress(value);
-                }
-                catch(FormatException)
-                {
-                    throw new ArgumentException("Email format is invalid", nameof(Email));
-                }
+                throw new ArgumentException("Email cannot be null, empty or whitespace", nameof(Email));
+            }
+
+            try
+            {
+                var mailAddress = new System.Net.Mail.MailAddress(value);
+            }
+            catch(FormatException)
+            {
+                throw new ArgumentException("Email format is invalid", nameof(Email));
             }
 
             _email = value;

@@ -5,6 +5,7 @@ namespace ThemePark.Models.Users;
 public class UserWithAllResponse
 {
     public Guid Id { get; set; }
+    public string CodigoIdentificacion { get; set; } = string.Empty;
     public string Nombre { get; set; } = string.Empty;
     public string Apellido { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
@@ -18,6 +19,7 @@ public class UserWithAllResponse
         return new UserWithAllResponse
         {
             Id = user.Id,
+            CodigoIdentificacion = user.CodigoIdentificacion,
             Nombre = user.Nombre,
             Apellido = user.Apellido,
             Email = user.Email,

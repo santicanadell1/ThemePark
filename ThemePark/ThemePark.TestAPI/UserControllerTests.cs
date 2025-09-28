@@ -24,6 +24,7 @@ public class UserControllerTests
     private List<UserWithAllResponse> _expectedUsersList = null!;
     private UserWithAllResponse _expectedUserById = null!;
     private readonly Guid _testUserId = Guid.NewGuid();
+    private readonly string _testCodigoIdentificacion = "ABC12345";
     private User _mockUser = null!;
     private User _mockRegisterUser = null!;
     private User _mockUpdateUser = null!;
@@ -119,7 +120,8 @@ public class UserControllerTests
             Email = "pedro@email.com",
             FechaNacimiento = DateTime.Parse("1988-07-10"),
             Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
-            FechaRegistro = DateTime.Parse("2025-09-18T15:20:00")
+            FechaRegistro = DateTime.Parse("2025-09-18T15:20:00"),
+            CodigoIdentificacion = _testCodigoIdentificacion
         };
 
         _mockRegisterUser = new User
@@ -142,7 +144,8 @@ public class UserControllerTests
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1985-05-20"),
             Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
-            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
+            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00"),
+            CodigoIdentificacion = _testCodigoIdentificacion
         };
     }
 
@@ -185,10 +188,12 @@ public class UserControllerTests
     [TestMethod]
     public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
     {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
         _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
                        .Returns(_mockUpdateUser);
 
-        var result = _controller.UpdateProfile(_testUserId, _profileUpdateRequest);
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
@@ -198,6 +203,7 @@ public class UserControllerTests
         Assert.AreEqual(_expectedProfileResponse.Nombre, response.Nombre);
         Assert.AreEqual(_expectedProfileResponse.Apellido, response.Apellido);
 
+        _mockUserService.Verify(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion), Times.Once);
         _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<User>()), Times.Once);
     }
 
