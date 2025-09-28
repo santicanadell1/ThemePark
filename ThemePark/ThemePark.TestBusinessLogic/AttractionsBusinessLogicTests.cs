@@ -1437,4 +1437,43 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual("El usuario no tiene un ticket válido para esta atracción", exception.Message);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldCalculateAgeCorrectly_WhenCurrentDateIsBeforeBirthday()
+    {
+        var nombre = "Montaña Rusa";
+        var qrCode = Guid.NewGuid();
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Carlos",
+            Apellido = "Joven",
+            Email = "carlos@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(2008, 10, 15),
+            CodigoIdentificacion = "USER888"
+        };
+        var attraction = new Attraction(nombre, "extrema", 17, 50, "Montaña rusa emocionante", DateTime.Now);
+
+        var currentDate = new DateTime(2025, 8, 10);
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
+            FechaVisita = currentDate.Date,
+            FechaCompra = currentDate.AddDays(-1),
+            CodigoQR = qrCode
+        };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
+
+        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+    }
 }
