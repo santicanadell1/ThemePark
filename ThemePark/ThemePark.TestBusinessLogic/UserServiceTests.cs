@@ -215,6 +215,7 @@ public class UserServiceTests
         _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
     }
 
+    
     [TestMethod]
     public void UpdateProfile_ShouldThrowInvalidOperationException_WhenEmailAlreadyInUseByAnotherUser()
     {
