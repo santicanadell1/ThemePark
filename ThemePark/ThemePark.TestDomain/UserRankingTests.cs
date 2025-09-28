@@ -18,7 +18,7 @@ public class UserRankingTests
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
             NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new ThemePark.Entities.Roles.RolVisitante()],
             FechaRegistro = DateTime.Now
         };
         var fecha = DateTime.Today;
