@@ -199,4 +199,15 @@ public class UserTests
 
         Assert.IsTrue(tieneRol);
     }
+
+    [TestMethod]
+    public void GetMembresia_ShouldReturnNivelMembresia_FromRolVisitante()
+    {
+        var rolVisitante = new RolVisitante { NivelMembresia = NivelMembresia.Premium };
+        _user.Roles = [rolVisitante];
+
+        var membresia = _user.GetMembresia();
+
+        Assert.AreEqual(NivelMembresia.Premium, membresia);
+    }
 }
