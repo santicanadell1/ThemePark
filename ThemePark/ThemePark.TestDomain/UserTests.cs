@@ -61,6 +61,13 @@ public class UserTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenEmailIsEmpty()
+    {
+        _user.Email = string.Empty;
+    }
+
+    [TestMethod]
     public void User_ShouldSetValidEmail()
     {
         _user.Email = "test@example.com";

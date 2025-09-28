@@ -46,6 +46,11 @@ public class UserService(IUserRepository userRepository) : IUserService
         return _userRepository.GetById(id); // Repository ya lanza excepción si no existe
     }
 
+    public User GetUserByCodigoIdentificacion(string codigoIdentificacion)
+    {
+        return _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+    }
+
     public User UpdateUserPrivileges(User user)
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
