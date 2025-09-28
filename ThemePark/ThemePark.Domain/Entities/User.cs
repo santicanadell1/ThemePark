@@ -107,4 +107,9 @@ public class User
     public List<Entities.Roles.Rol> Roles { get; set; } = [new RolVisitante()];
     public DateTime FechaRegistro { get; set; }
     public string CodigoIdentificacion { get; set; } = string.Empty;
+
+    public T? ObtenerRol<T>() where T : Entities.Roles.Rol
+    {
+        return Roles.OfType<T>().FirstOrDefault();
+    }
 }
