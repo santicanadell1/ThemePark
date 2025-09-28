@@ -25,6 +25,22 @@ public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
         return ticket;
     }
 
+    public Ticket GetByQRCode(Guid codigoQR)
+    {
+        var ticket = _context.Tickets.FirstOrDefault(t => t.CodigoQR == codigoQR);
+        if(ticket == null)
+        {
+            throw new ArgumentException("Ticket con código QR no encontrado", nameof(codigoQR));
+        }
+
+        return ticket;
+    }
+
+    public List<Ticket> GetByUserId(Guid usuarioId)
+    {
+        return _context.Tickets.Where(t => t.UsuarioId == usuarioId).ToList();
+    }
+
     public List<Ticket> GetAll()
     {
         return _context.Tickets.ToList();
