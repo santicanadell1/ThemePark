@@ -43,10 +43,11 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
 
     [HttpPost("{nombre}/exit")]
     [AuthenticationFilter]
-    public IActionResult RegisterExit(string nombre, RegisterExitRequest request)
+    public IActionResult RegisterExit(string nombre, AccessAttractionRequest request)
     {
+        var (tipoEntrada, codigo) = request.ToEntity();
         var response = VisitResponseModel.FromVisit(
-            _attractionsBusinessLogic.RegisterExit(nombre, request.ToEntity()));
+            _attractionsBusinessLogic.RegisterExit(nombre, tipoEntrada, codigo));
         return Ok(response);
     }
 

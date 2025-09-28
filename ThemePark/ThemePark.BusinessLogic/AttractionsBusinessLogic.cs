@@ -107,7 +107,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return visit;
     }
 
-    public Visit RegisterExit(string nombre, string? codigoIdentificacion)
+    public Visit RegisterExit(string nombre, string tipoEntrada, string codigo)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -116,7 +116,26 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion ?? string.Empty);
+        User user;
+
+        if(tipoEntrada.Equals("QR", StringComparison.OrdinalIgnoreCase))
+        {
+            if(!Guid.TryParse(codigo, out var qrCode))
+            {
+                throw new ArgumentException("Código QR inválido");
+            }
+
+            var ticket = _ticketsRepository.GetByQRCode(qrCode);
+            user = _userRepository.GetById(ticket.UsuarioId);
+        }
+        else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
+        {
+            user = _userRepository.GetByCodigoIdentificacion(codigo);
+        }
+        else
+        {
+            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
+        }
 
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
