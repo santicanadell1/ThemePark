@@ -129,7 +129,7 @@ public class User
 
     private static void ValidarQueExisteRolVisitante(RolVisitante? rolVisitante)
     {
-        if (rolVisitante == null)
+        if(rolVisitante == null)
         {
             throw new InvalidOperationException("El usuario no tiene rol de visitante");
         }

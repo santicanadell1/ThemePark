@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Entities.Tickets;
-using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
 
@@ -17,6 +16,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Event> Events { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<UserRanking> UserRankings { get; set; }
+    public DbSet<Entities.Roles.Rol> Roles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,11 +49,9 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.Contraseña).IsRequired().HasMaxLength(255);
             entity.Property(e => e.FechaNacimiento).IsRequired();
-            entity.Property(e => e.Roles)
-                .HasConversion(
-                    v => string.Join(",", v.Select(r => r.TipoRol.ToString())),
-                    v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
-                        .Select(r => CreateRoleFromEnum(Enum.Parse<Enums.Rol>(r))).ToList());
+            entity.HasMany(e => e.Roles)
+                .WithOne()
+                .HasForeignKey(r => r.UserId);
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
@@ -132,17 +130,32 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasOne(e => e.Usuario).WithMany().HasForeignKey("UserId");
         });
 
-        base.OnModelCreating(modelBuilder);
-    }
+        // Configuración TPH para Roles - versión simplificada
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .HasKey(e => e.Id);
 
-    private static Entities.Roles.Rol CreateRoleFromEnum(Enums.Rol rolEnum)
-    {
-        return rolEnum switch
-        {
-            Enums.Rol.Visitante => new RolVisitante(),
-            Enums.Rol.AdministradorParque => new RolAdministradorParque(),
-            Enums.Rol.OperadorAtraccion => new RolOperadorAtraccion(),
-            _ => throw new ArgumentException($"Rol desconocido: {rolEnum}")
-        };
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .Property(e => e.UserId)
+            .IsRequired();
+
+        modelBuilder.Entity<Entities.Roles.Rol>()
+            .ToTable("Roles")
+            .HasDiscriminator<string>("TipoRol");
+
+        modelBuilder.Entity<RolVisitante>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolAdministradorParque>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolOperadorAtraccion>()
+            .HasBaseType<Entities.Roles.Rol>();
+
+        modelBuilder.Entity<RolVisitante>()
+            .Property(e => e.NivelMembresia)
+            .IsRequired()
+            .HasConversion<string>();
+
+        base.OnModelCreating(modelBuilder);
     }
 }

@@ -1,5 +1,3 @@
-using ThemePark.Enums;
-
 namespace ThemePark.Entities.Roles;
 
 public class RolAdministradorParque : Rol

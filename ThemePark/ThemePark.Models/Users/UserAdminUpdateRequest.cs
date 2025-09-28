@@ -14,9 +14,9 @@ public class UserAdminUpdateRequest
     {
         var roles = new List<Entities.Roles.Rol>();
 
-        foreach (var role in Roles)
+        foreach(var role in Roles)
         {
-            switch (role)
+            switch(role)
             {
                 case RolModel.Visitante:
                     roles.Add(new RolVisitante { NivelMembresia = (NivelMembresia)NivelMembresia });

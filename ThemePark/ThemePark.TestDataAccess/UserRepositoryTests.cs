@@ -386,4 +386,31 @@ public class UserRepositoryTests
 
         Assert.IsTrue(result);
     }
+
+    [TestMethod]
+    public void TPH_ShouldPersistNivelMembresia_WhenUserHasRolVisitante()
+    {
+        // Primero agregar un usuario dummy para que no sea el primero
+        _repository.Add(_testUser);
+
+        var userWithVIP = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "VIP",
+            Apellido = "User",
+            Email = "vip@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.VIP }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var savedUser = _repository.Add(userWithVIP);
+        var retrievedUser = _repository.GetById(savedUser.Id);
+
+        Assert.AreEqual(NivelMembresia.VIP, retrievedUser.GetMembresia());
+        var rolVisitante = retrievedUser.ObtenerRol<RolVisitante>();
+        Assert.IsNotNull(rolVisitante);
+        Assert.AreEqual(NivelMembresia.VIP, rolVisitante.NivelMembresia);
+    }
 }
