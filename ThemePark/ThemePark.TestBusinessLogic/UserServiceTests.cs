@@ -56,6 +56,7 @@ public class UserServiceTests
     public void UserService_Register_ShouldReturnUserWithValidId()
     {
         _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(false);
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>())).Returns(false);
         _mockUserRepository.Setup(r => r.Add(_testUser)).Returns(_testUser);
 
         var result = _userService.Register(_testUser);
