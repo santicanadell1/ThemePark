@@ -32,6 +32,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         return _context.Users.Any(u => u.Email == email && u.Id != userId);
     }
 
+    public bool ExistsByCodigoIdentificacion(string codigoIdentificacion)
+    {
+        return _context.Users.Any(u => u.CodigoIdentificacion == codigoIdentificacion);
+    }
+
     public bool Exists(Guid id)
     {
         return _context.Users.Any(u => u.Id == id);
