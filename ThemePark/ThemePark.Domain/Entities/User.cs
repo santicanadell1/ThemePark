@@ -113,4 +113,10 @@ public class User
     {
         return Roles.OfType<T>().FirstOrDefault();
     }
+
+    public bool TieneRol<T>()
+        where T : Entities.Roles.Rol
+    {
+        return Roles.OfType<T>().Any();
+    }
 }
