@@ -15,6 +15,11 @@ public class UserService(IUserRepository userRepository) : IUserService
             throw new ArgumentException($"Ya existe un usuario registrado con el email: {user.Email}", nameof(user.Email));
         }
 
+        if(string.IsNullOrEmpty(user.CodigoIdentificacion))
+        {
+            user.CodigoIdentificacion = GenerateUniqueCodigoIdentificacion();
+        }
+
         return _userRepository.Add(user);
     }
 
@@ -52,5 +57,17 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(id); // Solo verifica que existe, lanza excepción si no
         _userRepository.Delete(id);
+    }
+
+    private string GenerateUniqueCodigoIdentificacion()
+    {
+        string codigo;
+        do
+        {
+            codigo = Guid.NewGuid().ToString("N")[..8].ToUpper();
+        }
+        while(_userRepository.ExistsByCodigoIdentificacion(codigo));
+
+        return codigo;
     }
 }
