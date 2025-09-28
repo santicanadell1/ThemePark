@@ -1435,6 +1435,6 @@ public class AttractionsBusinessLogicTests
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
             _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion));
 
-        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+        Assert.AreEqual("El usuario no tiene un ticket válido para esta atracción", exception.Message);
     }
 }
