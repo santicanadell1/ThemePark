@@ -508,6 +508,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(codigoIdentificacion)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(codigoIdentificacion)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -935,6 +936,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -967,6 +969,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -999,6 +1002,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -1031,6 +1035,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -1093,6 +1098,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -1125,6 +1131,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket>());
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
