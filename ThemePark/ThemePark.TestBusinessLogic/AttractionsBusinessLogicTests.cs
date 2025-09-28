@@ -280,10 +280,10 @@ public class AttractionsBusinessLogicTests
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = "ID123456",
-            FechaVisita = entryTime.Date,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
+        validTicket.SetFechaVisita(entryTime.Date);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
