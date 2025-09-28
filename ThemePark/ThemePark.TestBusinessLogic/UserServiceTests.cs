@@ -191,31 +191,25 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldNotValidateEmail_WhenEmailIsEmpty()
+    public void UpdateProfile_ShouldThrowArgumentException_WhenEmailIsEmpty()
     {
-        var userWithEmptyEmail = new User
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
         {
-            Id = _testUser.Id,
-            Nombre = "Juan Updated",
-            Apellido = "Pérez Updated",
-            Email = string.Empty,
-            Contraseña = _testUser.Contraseña,
-            FechaNacimiento = _testUser.FechaNacimiento,
-            FechaRegistro = _testUser.FechaRegistro
-        };
+            var userWithEmptyEmail = new User
+            {
+                Id = _testUser.Id,
+                Nombre = "Juan Updated",
+                Apellido = "Pérez Updated",
+                Email = string.Empty, // Esto ahora lanza excepción
+                Contraseña = _testUser.Contraseña,
+                FechaNacimiento = _testUser.FechaNacimiento,
+                FechaRegistro = _testUser.FechaRegistro
+            };
+        });
 
-        _mockUserRepository.Setup(r => r.GetById(userWithEmptyEmail.Id)).Returns(userWithEmptyEmail);
-        _mockUserRepository.Setup(r => r.Update(userWithEmptyEmail)).Returns(userWithEmptyEmail);
-
-        var result = _userService.UpdateProfile(userWithEmptyEmail);
-
-        Assert.IsNotNull(result);
-        _mockUserRepository.Verify(r => r.GetById(userWithEmptyEmail.Id), Times.Once);
-        _mockUserRepository.Verify(r => r.Update(userWithEmptyEmail), Times.Once);
-        _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+        Assert.AreEqual("Email cannot be null, empty or whitespace (Parameter 'Email')", exception.Message);
     }
 
-    
     [TestMethod]
     public void UpdateProfile_ShouldThrowInvalidOperationException_WhenEmailAlreadyInUseByAnotherUser()
     {

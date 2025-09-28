@@ -60,6 +60,7 @@ public class UserControllerTests
         {
             Nombre = "Carlos",
             Apellido = "González",
+            Email = "carlos@email.com",
             Contraseña = "newpassword123",
             FechaNacimiento = "1985-05-20"
         };
@@ -69,7 +70,7 @@ public class UserControllerTests
             Id = Guid.NewGuid(),
             Nombre = "Carlos",
             Apellido = "González",
-            Email = "juan@email.com",
+            Email = "carlos@email.com",
             FechaNacimiento = "1985-05-20",
             NivelMembresia = "Estándar",
             FechaRegistro = "2025-09-19T10:30:00"
