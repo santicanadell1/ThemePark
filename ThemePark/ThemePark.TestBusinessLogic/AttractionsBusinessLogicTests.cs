@@ -1476,4 +1476,21 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual("Edad mínima requerida: 17 años", exception.Message);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowArgumentException_WhenInvalidQRCode()
+    {
+        var nombre = "Torre de Caída";
+        var invalidQRCode = "INVALID-QR-CODE";
+
+        var attraction = new Attraction(nombre, "extrema", 15, 25, "Torre de caída libre", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", invalidQRCode));
+
+        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+    }
 }
