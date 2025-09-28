@@ -1491,6 +1491,6 @@ public class AttractionsBusinessLogicTests
         var exception = Assert.ThrowsException<ArgumentException>(() =>
             _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", invalidQRCode));
 
-        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+        Assert.AreEqual("Código QR inválido", exception.Message);
     }
 }
