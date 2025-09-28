@@ -73,7 +73,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
         {
             user = _userRepository.GetByCodigoIdentificacion(codigo);
-            ticket = GetValidTicketForAttraction(codigo, nombre, attraction);
+            ticket = GetValidTicketForAttraction(codigo);
         }
         else
         {
@@ -219,7 +219,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return age;
     }
 
-    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario, string attractionName, Attraction attraction)
+    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario)
     {
         var userTickets = _ticketsRepository.GetByCodigoIdentificacionUsuario(codigoIdentificacionUsuario);
         var today = (_dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now).Date;

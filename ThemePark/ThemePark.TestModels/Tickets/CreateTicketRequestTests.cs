@@ -32,7 +32,6 @@ public class CreateTicketRequestTests
     public void ToEntity_WithGeneralTicketType_ShouldReturnGeneralTicket()
     {
         var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
-        var usuarioId = Guid.NewGuid();
 
         _request.FechaVisita = fechaFutura;
         _request.TipoEntrada = "general";
@@ -51,7 +50,6 @@ public class CreateTicketRequestTests
     public void ToEntity_WithEventTicketType_ShouldReturnEventTicket()
     {
         var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
-        var usuarioId = Guid.NewGuid();
         var eventoId = Guid.NewGuid();
 
         _request.FechaVisita = fechaFutura;
@@ -75,7 +73,6 @@ public class CreateTicketRequestTests
     public void ToEntity_WithInvalidTicketType_ShouldThrowArgumentException()
     {
         var fechaFutura = System.DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
-        var usuarioId = Guid.NewGuid();
 
         _request.FechaVisita = fechaFutura;
         _request.TipoEntrada = "invalido";

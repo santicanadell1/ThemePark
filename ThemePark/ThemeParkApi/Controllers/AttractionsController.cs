@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Filters;
