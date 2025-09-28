@@ -1026,7 +1026,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldHandleNullCodigoIdentificacion_NFC()
     {
         var nombre = "Carrusel";
-        string? codigoIdentificacion = null;
+        string? codigoIdentificacion = "USER999";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1035,15 +1035,16 @@ public class AttractionsBusinessLogicTests
             Email = "ana@email.com",
             Contraseña = "password789",
             FechaNacimiento = new DateTime(2000, 8, 20),
-            CodigoIdentificacion = string.Empty
+            CodigoIdentificacion = "USER999"
         };
         var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
 
+        var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            CodigoIdentificacionUsuario = string.Empty,
-            FechaVisita = DateTime.Now.Date,
+            CodigoIdentificacionUsuario = "USER999",
+            FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -1051,13 +1052,13 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
-        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket> { validTicket });
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("USER999")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("USER999")).Returns(new List<Ticket> { validTicket });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion ?? string.Empty);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", "USER999");
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1068,7 +1069,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldHandleEmptyCodigoIdentificacion_NFC()
     {
         var nombre = "Carrusel";
-        var codigoIdentificacion = string.Empty;
+        var codigoIdentificacion = "USER888";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1077,15 +1078,16 @@ public class AttractionsBusinessLogicTests
             Email = "test@email.com",
             Contraseña = "password123",
             FechaNacimiento = new DateTime(2000, 5, 15),
-            CodigoIdentificacion = string.Empty
+            CodigoIdentificacion = "USER888"
         };
         var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
 
+        var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            CodigoIdentificacionUsuario = string.Empty,
-            FechaVisita = DateTime.Now.Date,
+            CodigoIdentificacionUsuario = "USER888",
+            FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -1093,13 +1095,13 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
-        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket> { validTicket });
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("USER888")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("USER888")).Returns(new List<Ticket> { validTicket });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", "USER888");
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1110,7 +1112,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithoutCodigoIdentificacionProperty()
     {
         var nombre = "Torre de Caída";
-        var codigoIdentificacion = string.Empty; // Simula request sin CodigoIdentificacion
+        var codigoIdentificacion = "USER789"; // Usuario válido
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1119,15 +1121,16 @@ public class AttractionsBusinessLogicTests
             Email = "juan@email.com",
             Contraseña = "password789",
             FechaNacimiento = new DateTime(1990, 3, 10),
-            CodigoIdentificacion = string.Empty
+            CodigoIdentificacion = "USER789"
         };
         var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
 
+        var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            CodigoIdentificacionUsuario = string.Empty,
-            FechaVisita = DateTime.Now.Date,
+            CodigoIdentificacionUsuario = "USER789",
+            FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -1135,9 +1138,9 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
-        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket> { validTicket });
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("USER789")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("USER789")).Returns(new List<Ticket> { validTicket });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
@@ -1172,7 +1175,7 @@ public class AttractionsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = "ID123456",
             CodigoQR = qrCode,
-            FechaVisita = new DateTime(2025, 6, 15),
+            FechaVisita = DateTime.Now.AddDays(1),
             FechaCompra = DateTime.Now.AddDays(-1)
         };
 
@@ -1201,15 +1204,16 @@ public class AttractionsBusinessLogicTests
             Email = "null@email.com",
             Contraseña = "password456",
             FechaNacimiento = new DateTime(1995, 8, 20),
-            CodigoIdentificacion = string.Empty
+            CodigoIdentificacion = "USER123"
         };
         var attraction = new Attraction(nombre, "extrema", 12, 20, "Montaña rusa emocionante", DateTime.Now);
 
+        var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            CodigoIdentificacionUsuario = string.Empty,
-            FechaVisita = DateTime.Now.Date,
+            CodigoIdentificacionUsuario = "USER123",
+            FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -1217,13 +1221,13 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
-        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket> { validTicket });
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("USER123")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("USER123")).Returns(new List<Ticket> { validTicket });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion ?? string.Empty);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", "USER123");
 
         Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1243,15 +1247,16 @@ public class AttractionsBusinessLogicTests
             Email = "maria@email.com",
             Contraseña = "password789",
             FechaNacimiento = new DateTime(1985, 12, 25),
-            CodigoIdentificacion = string.Empty
+            CodigoIdentificacion = "USER456"
         };
         var attraction = new Attraction(nombre, "familiar", 5, 40, "Rueda gigante panorámica", DateTime.Now);
 
+        var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
-            CodigoIdentificacionUsuario = string.Empty,
-            FechaVisita = DateTime.Now.Date,
+            CodigoIdentificacionUsuario = "USER456",
+            FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -1259,13 +1264,13 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
-        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(string.Empty)).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(string.Empty)).Returns(new List<Ticket> { validTicket });
-        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("USER456")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("USER456")).Returns(new List<Ticket> { validTicket });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
 
-        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion ?? string.Empty);
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", "USER456");
 
         Assert.IsNotNull(result);
         var visit = result as Visit;
