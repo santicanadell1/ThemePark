@@ -174,8 +174,6 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
-<<<<<<<< HEAD:ThemePark/ThemePark.DataAccess/Migrations/20250928032411_Initial.cs
-========
                 name: "Roles",
                 columns: table => new
                 {
@@ -196,7 +194,6 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
->>>>>>>> origin/develop:ThemePark/ThemePark.DataAccess/Migrations/20250928040236_Initial.cs
                 name: "UserRankings",
                 columns: table => new
                 {
