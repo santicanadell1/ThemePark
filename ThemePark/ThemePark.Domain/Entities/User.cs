@@ -119,4 +119,20 @@ public class User
     {
         return Roles.OfType<T>().Any();
     }
+
+    public NivelMembresia GetMembresia()
+    {
+        var rolVisitante = ObtenerRol<RolVisitante>();
+        ValidarQueExisteRolVisitante(rolVisitante);
+
+        return rolVisitante!.NivelMembresia;
+    }
+
+    private static void ValidarQueExisteRolVisitante(RolVisitante? rolVisitante)
+    {
+        if (rolVisitante == null)
+        {
+            throw new InvalidOperationException("El usuario no tiene rol de visitante");
+        }
+    }
 }
