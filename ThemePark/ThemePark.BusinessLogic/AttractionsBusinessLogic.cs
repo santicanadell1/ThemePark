@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -56,13 +57,39 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
 
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion ?? string.Empty);
+        User user;
+        Ticket ticket;
+
+        if(tipoEntrada.Equals("QR", StringComparison.OrdinalIgnoreCase))
+        {
+            if(!Guid.TryParse(codigo, out var qrCode))
+            {
+                throw new ArgumentException("Código QR inválido");
+            }
+
+            ticket = _ticketsRepository.GetByQRCode(qrCode);
+            user = _userRepository.GetById(ticket.UsuarioId);
+        }
+        else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
+        {
+            user = _userRepository.GetByCodigoIdentificacion(codigo);
+            ticket = GetValidTicketForAttraction(user.Id, nombre, attraction);
+        }
+        else
+        {
+            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
+        }
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
             throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+        }
+
+        if(ticket.FechaVisita.Date != entryTime.Date)
+        {
+            throw new InvalidOperationException("El ticket no es válido para la fecha actual");
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
@@ -171,5 +198,28 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
 
         return age;
+    }
+
+    private Ticket GetValidTicketForAttraction(Guid userId, string attractionName, Attraction attraction)
+    {
+        var userTickets = _ticketsRepository.GetByUserId(userId);
+        var today = (_dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now).Date;
+
+        var validTickets = userTickets.Where(t => t.FechaVisita.Date == today).ToList();
+
+        if(!validTickets.Any())
+        {
+            throw new InvalidOperationException("El usuario no tiene tickets válidos para la fecha actual");
+        }
+
+        foreach(var ticket in validTickets)
+        {
+            if(ticket is GeneralTicket)
+            {
+                return ticket;
+            }
+        }
+
+        throw new InvalidOperationException("El usuario no tiene un ticket válido para esta atracción");
     }
 }
