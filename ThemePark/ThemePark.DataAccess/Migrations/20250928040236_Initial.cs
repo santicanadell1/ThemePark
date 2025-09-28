@@ -99,7 +99,7 @@ namespace ThemePark.DataAccess.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     CodigoQR = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     FechaVisita = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UsuarioId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CodigoIdentificacionUsuario = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     FechaCompra = table.Column<DateTime>(type: "datetime2", nullable: false),
                     TipoTicket = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
                     EventoId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)

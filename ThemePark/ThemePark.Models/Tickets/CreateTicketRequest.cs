@@ -7,7 +7,7 @@ public class CreateTicketRequest
     public string FechaVisita { get; set; } = string.Empty;
     public string TipoEntrada { get; set; } = string.Empty;
     public Guid? EventoId { get; set; }
-    public Guid UsuarioId { get; set; }
+    public string CodigoIdentificacionUsuario { get; set; } = string.Empty;
 
     public Ticket ToEntity()
     {
@@ -20,7 +20,7 @@ public class CreateTicketRequest
                 Id = Guid.NewGuid(),
                 CodigoQR = Guid.NewGuid(),
                 FechaVisita = fechaVisita,
-                UsuarioId = UsuarioId,
+                CodigoIdentificacionUsuario = CodigoIdentificacionUsuario,
                 FechaCompra = System.DateTime.Now
             };
         }
@@ -31,7 +31,7 @@ public class CreateTicketRequest
                 Id = Guid.NewGuid(),
                 CodigoQR = Guid.NewGuid(),
                 FechaVisita = fechaVisita,
-                UsuarioId = UsuarioId,
+                CodigoIdentificacionUsuario = CodigoIdentificacionUsuario,
                 FechaCompra = System.DateTime.Now,
                 EventoId = EventoId.Value
             };

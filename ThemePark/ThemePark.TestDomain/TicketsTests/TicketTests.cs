@@ -21,16 +21,16 @@ public class TicketTests
         Assert.IsNotNull(ticketType.GetProperty("Id"));
         Assert.IsNotNull(ticketType.GetProperty("CodigoQR"));
         Assert.IsNotNull(ticketType.GetProperty("FechaVisita"));
-        Assert.IsNotNull(ticketType.GetProperty("UsuarioId"));
+        Assert.IsNotNull(ticketType.GetProperty("CodigoIdentificacionUsuario"));
         Assert.IsNotNull(ticketType.GetProperty("FechaCompra"));
     }
 
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void Ticket_ShouldThrowException_WhenUsuarioIdIsEmpty()
+    public void Ticket_ShouldThrowException_WhenCodigoIdentificacionUsuarioIsEmpty()
     {
         var ticket = new GeneralTicket();
-        ticket.UsuarioId = Guid.Empty;
+        ticket.CodigoIdentificacionUsuario = string.Empty;
     }
 
     [TestMethod]
@@ -42,14 +42,14 @@ public class TicketTests
     }
 
     [TestMethod]
-    public void Ticket_ShouldSetValidUsuarioId()
+    public void Ticket_ShouldSetValidCodigoIdentificacionUsuario()
     {
         var ticket = new GeneralTicket();
-        var validId = Guid.NewGuid();
+        var validCodigo = "USER123";
 
-        ticket.UsuarioId = validId;
+        ticket.CodigoIdentificacionUsuario = validCodigo;
 
-        Assert.AreEqual(validId, ticket.UsuarioId);
+        Assert.AreEqual(validCodigo, ticket.CodigoIdentificacionUsuario);
     }
 
     [TestMethod]
@@ -78,5 +78,13 @@ public class TicketTests
         Assert.AreEqual(id, ticket.Id);
         Assert.AreEqual(codigoQR, ticket.CodigoQR);
         Assert.AreEqual(fechaCompra, ticket.FechaCompra);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Ticket_ShouldThrowException_WhenCodigoIdentificacionUsuarioIsNull()
+    {
+        var ticket = new GeneralTicket();
+        ticket.CodigoIdentificacionUsuario = null!;
     }
 }

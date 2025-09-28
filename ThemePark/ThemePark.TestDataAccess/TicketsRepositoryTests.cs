@@ -27,7 +27,7 @@ public class TicketsRepositoryTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(1),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER123",
             FechaCompra = DateTime.Now
         };
     }
@@ -49,7 +49,7 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testTicket.Id, result.Id);
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
-        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
 
         var savedTicket = _context.Tickets.FirstOrDefault(t => t.Id == _testTicket.Id);
         Assert.IsNotNull(savedTicket);
@@ -67,7 +67,7 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testTicket.Id, result.Id);
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
-        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
     }
 
     [TestMethod]
@@ -87,7 +87,7 @@ public class TicketsRepositoryTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(2),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER456",
             FechaCompra = DateTime.Now,
             EventoId = Guid.NewGuid()
         };
@@ -102,5 +102,79 @@ public class TicketsRepositoryTests
         Assert.AreEqual(2, result.Count);
         Assert.IsTrue(result.Any(t => t.Id == _testTicket.Id));
         Assert.IsTrue(result.Any(t => t.Id == ticket2.Id));
+    }
+
+    [TestMethod]
+    public void GetByQRCode_ShouldReturnTicket_WhenQRCodeExists()
+    {
+        _context.Tickets.Add(_testTicket);
+        _context.SaveChanges();
+
+        var result = _repository.GetByQRCode(_testTicket.CodigoQR);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testTicket.Id, result.Id);
+        Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void GetByQRCode_ShouldThrowException_WhenQRCodeNotFound()
+    {
+        var nonExistentQR = Guid.NewGuid();
+
+        _repository.GetByQRCode(nonExistentQR);
+    }
+
+    [TestMethod]
+    public void GetByCodigoIdentificacionUsuario_ShouldReturnUserTickets_WhenUserHasTickets()
+    {
+        var codigoUsuario = "USER789";
+        var ticket1 = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(1),
+            CodigoIdentificacionUsuario = codigoUsuario,
+            FechaCompra = DateTime.Now
+        };
+
+        var ticket2 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(2),
+            CodigoIdentificacionUsuario = codigoUsuario,
+            FechaCompra = DateTime.Now,
+            EventoId = Guid.NewGuid()
+        };
+
+        _context.Tickets.Add(ticket1);
+        _context.Tickets.Add(ticket2);
+        _context.Tickets.Add(_testTicket);
+        _context.SaveChanges();
+
+        var result = _repository.GetByCodigoIdentificacionUsuario(codigoUsuario);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(t => t.Id == ticket1.Id));
+        Assert.IsTrue(result.Any(t => t.Id == ticket2.Id));
+        Assert.IsFalse(result.Any(t => t.Id == _testTicket.Id));
+    }
+
+    [TestMethod]
+    public void GetByCodigoIdentificacionUsuario_ShouldReturnEmptyList_WhenUserHasNoTickets()
+    {
+        var codigoUsuario = "NONEXISTENT";
+
+        _context.Tickets.Add(_testTicket);
+        _context.SaveChanges();
+
+        var result = _repository.GetByCodigoIdentificacionUsuario(codigoUsuario);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
     }
 }

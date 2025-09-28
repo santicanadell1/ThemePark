@@ -388,6 +388,28 @@ public class UserRepositoryTests
     }
 
     [TestMethod]
+    public void ExistsByCodigoIdentificacion_ShouldReturnTrue_WhenCodigoExists()
+    {
+        _testUser.CodigoIdentificacion = "TEST123";
+        _repository.Add(_testUser);
+
+        var result = _repository.ExistsByCodigoIdentificacion("TEST123");
+
+        Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    public void ExistsByCodigoIdentificacion_ShouldReturnFalse_WhenCodigoNotExists()
+    {
+        _testUser.CodigoIdentificacion = "TEST123";
+        _repository.Add(_testUser);
+
+        var result = _repository.ExistsByCodigoIdentificacion("DIFFERENT");
+
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
     public void TPH_ShouldPersistNivelMembresia_WhenUserHasRolVisitante()
     {
         // Primero agregar un usuario dummy para que no sea el primero

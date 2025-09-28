@@ -1,15 +1,17 @@
 using ThemePark.Entities;
+using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository) : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository, ITicketsRepository ticketsRepository) : IAttractionsBusinessLogic
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
@@ -36,7 +38,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         _attractionRepository.Delete(nombre);
     }
 
-    public object RegisterVisitByNFC(string nombre, object request)
+    public Visit ValidateTicketAndRegisterAccess(string nombre, string tipoEntrada, string codigo)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -55,14 +57,39 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
         }
 
-        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
+        User user;
+        Ticket ticket;
+
+        if(tipoEntrada.Equals("QR", StringComparison.OrdinalIgnoreCase))
+        {
+            if(!Guid.TryParse(codigo, out var qrCode))
+            {
+                throw new ArgumentException("Código QR inválido");
+            }
+
+            ticket = _ticketsRepository.GetByQRCode(qrCode);
+            user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
+        }
+        else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
+        {
+            user = _userRepository.GetByCodigoIdentificacion(codigo);
+            ticket = GetValidTicketForAttraction(codigo);
+        }
+        else
+        {
+            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
+        }
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
             throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+        }
+
+        if(ticket.FechaVisita.Date != entryTime.Date)
+        {
+            throw new InvalidOperationException("El ticket no es válido para la fecha actual");
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
@@ -80,7 +107,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return visit;
     }
 
-    public object ValidateTicketAndRegisterAccess(string nombre, object request)
+    public Visit RegisterExit(string nombre, string tipoEntrada, string codigo)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -89,52 +116,26 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         var attraction = _attractionRepository.GetByName(nombre);
 
-        if(attraction.TieneIncidenciaActiva)
+        User user;
+
+        if(tipoEntrada.Equals("QR", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("La atracción está fuera de servicio");
-        }
+            if(!Guid.TryParse(codigo, out var qrCode))
+            {
+                throw new ArgumentException("Código QR inválido");
+            }
 
-        if(attraction.AforoActual >= attraction.CapacidadMaxima)
+            var ticket = _ticketsRepository.GetByQRCode(qrCode);
+            user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
+        }
+        else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
         {
-            throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
+            user = _userRepository.GetByCodigoIdentificacion(codigo);
         }
-
-        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
-
-        var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var edad = CalculateAge(user.FechaNacimiento, entryTime);
-        if(edad < attraction.EdadMinima)
+        else
         {
-            throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
         }
-
-        var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
-        if(existingVisit != null)
-        {
-            throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
-        }
-
-        var visit = new Visit(user.Id, nombre, entryTime);
-
-        _visitRepository.Save(visit);
-        attraction.IncrementarAforo();
-        _attractionRepository.Save(attraction);
-
-        return visit;
-    }
-
-    public object RegisterExit(string nombre, object request)
-    {
-        if(!_attractionRepository.ExistsByName(nombre))
-        {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
-        }
-
-        var attraction = _attractionRepository.GetByName(nombre);
-
-        var codigoIdentificacion = request.GetType().GetProperty("CodigoIdentificacion")?.GetValue(request)?.ToString() ?? string.Empty;
-        var user = _userRepository.GetByCodigoIdentificacion(codigoIdentificacion);
 
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
@@ -145,7 +146,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         activeVisit.MarkExit(exitTime);
 
-        _visitRepository.Save(activeVisit);
+        _visitRepository.Update(activeVisit);
         attraction.DecrementarAforo();
         _attractionRepository.Save(attraction);
 
@@ -216,5 +217,28 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
 
         return age;
+    }
+
+    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario)
+    {
+        var userTickets = _ticketsRepository.GetByCodigoIdentificacionUsuario(codigoIdentificacionUsuario);
+        var today = (_dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now).Date;
+
+        var validTickets = userTickets.Where(t => t.FechaVisita.Date == today).ToList();
+
+        if(!validTickets.Any())
+        {
+            throw new InvalidOperationException("El usuario no tiene tickets válidos para la fecha actual");
+        }
+
+        foreach(var ticket in validTickets)
+        {
+            if(ticket is GeneralTicket)
+            {
+                return ticket;
+            }
+        }
+
+        throw new InvalidOperationException("El usuario no tiene un ticket válido para esta atracción");
     }
 }
