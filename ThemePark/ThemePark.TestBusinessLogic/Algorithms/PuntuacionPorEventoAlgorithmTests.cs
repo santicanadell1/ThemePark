@@ -80,4 +80,18 @@ public class PuntuacionPorEventoAlgorithmTests
 
         Assert.AreEqual(100, points);
     }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnEventPoints_WhenUsingConfiguracionPorEvento()
+    {
+        var configuracion = new ConfiguracionPorEvento(300, "Noche de Dinosaurios");
+        var userVisits = new List<Visit>();
+
+        _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
+                           .Returns([_testEvent]);
+
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+
+        Assert.AreEqual(300, points);
+    }
 }
