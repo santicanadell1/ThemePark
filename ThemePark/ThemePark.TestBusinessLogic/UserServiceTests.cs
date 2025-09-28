@@ -249,4 +249,31 @@ public class UserServiceTests
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.Delete(_testUser.Id), Times.Once);
     }
+
+    [TestMethod]
+    public void Register_ShouldGenerateUniqueCodigoIdentificacion_WhenUserHasEmptyCode()
+    {
+        var userWithoutCode = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            CodigoIdentificacion = string.Empty
+        };
+
+        _mockUserRepository.Setup(r => r.ExistsByEmail("test@email.com")).Returns(false);
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>())).Returns(false);
+        _mockUserRepository.Setup(r => r.Add(It.IsAny<User>())).Returns((User u) => u);
+
+        var result = _userService.Register(userWithoutCode);
+
+        Assert.IsNotNull(result);
+        Assert.IsFalse(string.IsNullOrEmpty(result.CodigoIdentificacion));
+        Assert.AreNotEqual(string.Empty, result.CodigoIdentificacion);
+        _mockUserRepository.Verify(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>()), Times.AtLeastOnce);
+        _mockUserRepository.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+    }
 }
