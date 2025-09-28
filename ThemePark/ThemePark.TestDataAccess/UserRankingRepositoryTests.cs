@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 
 namespace ThemePark.TestDataAccess;
@@ -31,8 +32,7 @@ public class UserRankingRepositoryTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Now
         };
     }

@@ -22,8 +22,8 @@ public class UserWithAllResponse
             Apellido = user.Apellido,
             Email = user.Email,
             FechaNacimiento = user.FechaNacimiento.ToString("yyyy-MM-dd"),
-            NivelMembresia = user.NivelMembresia.ToString(),
-            Roles = user.Roles.Select(r => r.ToString()).ToList(),
+            NivelMembresia = user.GetMembresia().ToString(),
+            Roles = user.Roles.Select(r => r.TipoRol.ToString()).ToList(),
             FechaRegistro = user.FechaRegistro.ToString("yyyy-MM-dd")
         };
     }

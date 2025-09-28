@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IDataAccess;
 
@@ -11,10 +12,9 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public User Add(User user)
     {
         // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
-        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
+        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Any(r => r is RolVisitante))))
         {
-            user.Roles = [Rol.AdministradorParque];
-            user.NivelMembresia = NivelMembresia.Premium;
+            user.Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }];
         }
 
         _context.Users.Add(user);
@@ -63,7 +63,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var existingUser = GetById(user.Id);
 
         // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, NivelMembresia, Roles, FechaRegistro
+        // NO actualizar: Id, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
         existingUser.Email = user.Email;
@@ -78,9 +78,8 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     {
         var existingUser = GetById(user.Id);
 
-        // Admin puede actualizar roles y nivel de membresía
+        // Admin puede actualizar roles
         existingUser.Roles = user.Roles;
-        existingUser.NivelMembresia = user.NivelMembresia;
 
         _context.SaveChanges();
         return existingUser;

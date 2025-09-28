@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Entities.Tickets;
 using ThemePark.Enums;
 
@@ -48,12 +49,11 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasIndex(e => e.Email).IsUnique();
             entity.Property(e => e.Contraseña).IsRequired().HasMaxLength(255);
             entity.Property(e => e.FechaNacimiento).IsRequired();
-            entity.Property(e => e.NivelMembresia).IsRequired();
             entity.Property(e => e.Roles)
                 .HasConversion(
-                    v => string.Join(",", v.Select(r => r.ToString())),
+                    v => string.Join(",", v.Select(r => r.TipoRol.ToString())),
                     v => v.Split(",", StringSplitOptions.RemoveEmptyEntries)
-                        .Select(r => Enum.Parse<Rol>(r)).ToList());
+                        .Select(r => CreateRoleFromEnum(Enum.Parse<Enums.Rol>(r))).ToList());
             entity.Property(e => e.FechaRegistro).IsRequired();
         });
 
@@ -133,5 +133,16 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         });
 
         base.OnModelCreating(modelBuilder);
+    }
+
+    private static Entities.Roles.Rol CreateRoleFromEnum(Enums.Rol rolEnum)
+    {
+        return rolEnum switch
+        {
+            Enums.Rol.Visitante => new RolVisitante(),
+            Enums.Rol.AdministradorParque => new RolAdministradorParque(),
+            Enums.Rol.OperadorAtraccion => new RolOperadorAtraccion(),
+            _ => throw new ArgumentException($"Rol desconocido: {rolEnum}")
+        };
     }
 }
