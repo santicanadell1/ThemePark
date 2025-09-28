@@ -1530,6 +1530,6 @@ public class AttractionsBusinessLogicTests
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
             _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
 
-        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+        Assert.AreEqual("El ticket no es válido para la fecha actual", exception.Message);
     }
 }
