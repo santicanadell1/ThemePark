@@ -68,12 +68,12 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
 
             ticket = _ticketsRepository.GetByQRCode(qrCode);
-            user = _userRepository.GetById(ticket.UsuarioId);
+            user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
         }
         else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
         {
             user = _userRepository.GetByCodigoIdentificacion(codigo);
-            ticket = GetValidTicketForAttraction(user.Id, nombre, attraction);
+            ticket = GetValidTicketForAttraction(codigo, nombre, attraction);
         }
         else
         {
@@ -126,7 +126,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
 
             var ticket = _ticketsRepository.GetByQRCode(qrCode);
-            user = _userRepository.GetById(ticket.UsuarioId);
+            user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
         }
         else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
         {
@@ -146,7 +146,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         activeVisit.MarkExit(exitTime);
 
-        _visitRepository.Save(activeVisit);
+        _visitRepository.Update(activeVisit);
         attraction.DecrementarAforo();
         _attractionRepository.Save(attraction);
 
@@ -219,9 +219,9 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return age;
     }
 
-    private Ticket GetValidTicketForAttraction(Guid userId, string attractionName, Attraction attraction)
+    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario, string attractionName, Attraction attraction)
     {
-        var userTickets = _ticketsRepository.GetByUserId(userId);
+        var userTickets = _ticketsRepository.GetByCodigoIdentificacionUsuario(codigoIdentificacionUsuario);
         var today = (_dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now).Date;
 
         var validTickets = userTickets.Where(t => t.FechaVisita.Date == today).ToList();

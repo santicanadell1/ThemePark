@@ -36,13 +36,13 @@ public class CreateTicketRequestTests
 
         _request.FechaVisita = fechaFutura;
         _request.TipoEntrada = "general";
-        _request.UsuarioId = usuarioId;
+        _request.CodigoIdentificacionUsuario = "USER123";
 
         var result = _request.ToEntity();
 
         Assert.IsInstanceOfType(result, typeof(GeneralTicket));
         Assert.AreEqual(System.DateTime.Parse(fechaFutura), result.FechaVisita);
-        Assert.AreEqual(usuarioId, result.UsuarioId);
+        Assert.AreEqual("USER123", result.CodigoIdentificacionUsuario);
         Assert.AreNotEqual(Guid.Empty, result.Id);
         Assert.AreNotEqual(Guid.Empty, result.CodigoQR);
     }
@@ -57,14 +57,14 @@ public class CreateTicketRequestTests
         _request.FechaVisita = fechaFutura;
         _request.TipoEntrada = "evento";
         _request.EventoId = eventoId;
-        _request.UsuarioId = usuarioId;
+        _request.CodigoIdentificacionUsuario = "USER456";
 
         var result = _request.ToEntity();
 
         Assert.IsInstanceOfType(result, typeof(EventTicket));
         var eventTicket = (EventTicket)result;
         Assert.AreEqual(System.DateTime.Parse(fechaFutura), eventTicket.FechaVisita);
-        Assert.AreEqual(usuarioId, eventTicket.UsuarioId);
+        Assert.AreEqual("USER456", eventTicket.CodigoIdentificacionUsuario);
         Assert.AreEqual(eventoId, eventTicket.EventoId);
         Assert.AreNotEqual(Guid.Empty, eventTicket.Id);
         Assert.AreNotEqual(Guid.Empty, eventTicket.CodigoQR);
@@ -79,7 +79,7 @@ public class CreateTicketRequestTests
 
         _request.FechaVisita = fechaFutura;
         _request.TipoEntrada = "invalido";
-        _request.UsuarioId = usuarioId;
+        _request.CodigoIdentificacionUsuario = "USER789";
 
         _request.ToEntity();
     }

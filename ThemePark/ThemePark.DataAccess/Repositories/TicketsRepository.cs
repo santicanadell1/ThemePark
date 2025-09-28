@@ -36,9 +36,9 @@ public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
         return ticket;
     }
 
-    public List<Ticket> GetByUserId(Guid usuarioId)
+    public List<Ticket> GetByCodigoIdentificacionUsuario(string codigoIdentificacionUsuario)
     {
-        return _context.Tickets.Where(t => t.UsuarioId == usuarioId).ToList();
+        return _context.Tickets.Where(t => t.CodigoIdentificacionUsuario == codigoIdentificacionUsuario).ToList();
     }
 
     public List<Ticket> GetAll()

@@ -19,18 +19,18 @@ public abstract class Ticket
         }
     }
 
-    private Guid _usuarioId;
-    public Guid UsuarioId
+    private string _codigoIdentificacionUsuario = string.Empty;
+    public string CodigoIdentificacionUsuario
     {
-        get => _usuarioId;
+        get => _codigoIdentificacionUsuario;
         set
         {
-            if(value == Guid.Empty)
+            if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("UsuarioId no puede estar vacío");
+                throw new ArgumentException("CodigoIdentificacionUsuario no puede estar vacío");
             }
 
-            _usuarioId = value;
+            _codigoIdentificacionUsuario = value;
         }
     }
 

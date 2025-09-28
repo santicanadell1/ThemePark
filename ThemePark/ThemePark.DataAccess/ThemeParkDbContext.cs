@@ -110,7 +110,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.CodigoQR).IsRequired();
             entity.HasIndex(e => e.CodigoQR).IsUnique();
             entity.Property(e => e.FechaVisita).IsRequired();
-            entity.Property(e => e.UsuarioId).IsRequired();
+            entity.Property(e => e.CodigoIdentificacionUsuario).IsRequired().HasMaxLength(50);
             entity.Property(e => e.FechaCompra).IsRequired();
 
             entity.HasDiscriminator<string>("TipoTicket")

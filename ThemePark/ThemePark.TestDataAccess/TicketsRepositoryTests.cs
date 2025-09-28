@@ -27,7 +27,7 @@ public class TicketsRepositoryTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(1),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER123",
             FechaCompra = DateTime.Now
         };
     }
@@ -49,7 +49,7 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testTicket.Id, result.Id);
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
-        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
 
         var savedTicket = _context.Tickets.FirstOrDefault(t => t.Id == _testTicket.Id);
         Assert.IsNotNull(savedTicket);
@@ -67,7 +67,7 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testTicket.Id, result.Id);
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
-        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
     }
 
     [TestMethod]
@@ -87,7 +87,7 @@ public class TicketsRepositoryTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(2),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER456",
             FechaCompra = DateTime.Now,
             EventoId = Guid.NewGuid()
         };
@@ -115,7 +115,7 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testTicket.Id, result.Id);
         Assert.AreEqual(_testTicket.CodigoQR, result.CodigoQR);
-        Assert.AreEqual(_testTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(_testTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
     }
 
     [TestMethod]
@@ -128,15 +128,15 @@ public class TicketsRepositoryTests
     }
 
     [TestMethod]
-    public void GetByUserId_ShouldReturnUserTickets_WhenUserHasTickets()
+    public void GetByCodigoIdentificacionUsuario_ShouldReturnUserTickets_WhenUserHasTickets()
     {
-        var userId = Guid.NewGuid();
+        var codigoUsuario = "USER789";
         var ticket1 = new GeneralTicket
         {
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(1),
-            UsuarioId = userId,
+            CodigoIdentificacionUsuario = codigoUsuario,
             FechaCompra = DateTime.Now
         };
 
@@ -145,7 +145,7 @@ public class TicketsRepositoryTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(2),
-            UsuarioId = userId,
+            CodigoIdentificacionUsuario = codigoUsuario,
             FechaCompra = DateTime.Now,
             EventoId = Guid.NewGuid()
         };
@@ -155,7 +155,7 @@ public class TicketsRepositoryTests
         _context.Tickets.Add(_testTicket);
         _context.SaveChanges();
 
-        var result = _repository.GetByUserId(userId);
+        var result = _repository.GetByCodigoIdentificacionUsuario(codigoUsuario);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
@@ -165,14 +165,14 @@ public class TicketsRepositoryTests
     }
 
     [TestMethod]
-    public void GetByUserId_ShouldReturnEmptyList_WhenUserHasNoTickets()
+    public void GetByCodigoIdentificacionUsuario_ShouldReturnEmptyList_WhenUserHasNoTickets()
     {
-        var userId = Guid.NewGuid();
+        var codigoUsuario = "NONEXISTENT";
 
         _context.Tickets.Add(_testTicket);
         _context.SaveChanges();
 
-        var result = _repository.GetByUserId(userId);
+        var result = _repository.GetByCodigoIdentificacionUsuario(codigoUsuario);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(0, result.Count);

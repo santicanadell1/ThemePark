@@ -14,7 +14,7 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
     {
         ArgumentNullException.ThrowIfNull(ticket);
 
-        if(!_userRepository.Exists(ticket.UsuarioId))
+        if(!_userRepository.ExistsByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario))
         {
             throw new ArgumentException("Usuario no existe", nameof(ticket));
         }

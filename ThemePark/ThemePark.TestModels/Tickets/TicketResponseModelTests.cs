@@ -26,7 +26,7 @@ public class TicketResponseModelTests
         Assert.AreEqual(Guid.Empty, _response.CodigoQR);
         Assert.AreEqual(string.Empty, _response.FechaVisita);
         Assert.AreEqual(string.Empty, _response.TipoEntrada);
-        Assert.AreEqual(Guid.Empty, _response.UsuarioId);
+        Assert.AreEqual(string.Empty, _response.CodigoIdentificacionUsuario);
         Assert.AreEqual(string.Empty, _response.FechaCompra);
     }
 
@@ -38,7 +38,7 @@ public class TicketResponseModelTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = System.DateTime.Now.AddDays(1),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER123",
             FechaCompra = System.DateTime.Now
         };
 
@@ -47,7 +47,7 @@ public class TicketResponseModelTests
         Assert.AreEqual(generalTicket.CodigoQR, result.CodigoQR);
         Assert.AreEqual(generalTicket.FechaVisita.ToString("yyyy-MM-dd"), result.FechaVisita);
         Assert.AreEqual("general", result.TipoEntrada);
-        Assert.AreEqual(generalTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(generalTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
         Assert.AreEqual(generalTicket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss"), result.FechaCompra);
     }
 
@@ -59,7 +59,7 @@ public class TicketResponseModelTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = System.DateTime.Now.AddDays(1),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER123",
             FechaCompra = System.DateTime.Now,
             EventoId = Guid.NewGuid()
         };
@@ -69,7 +69,7 @@ public class TicketResponseModelTests
         Assert.AreEqual(eventTicket.CodigoQR, result.CodigoQR);
         Assert.AreEqual(eventTicket.FechaVisita.ToString("yyyy-MM-dd"), result.FechaVisita);
         Assert.AreEqual("evento", result.TipoEntrada);
-        Assert.AreEqual(eventTicket.UsuarioId, result.UsuarioId);
+        Assert.AreEqual(eventTicket.CodigoIdentificacionUsuario, result.CodigoIdentificacionUsuario);
         Assert.AreEqual(eventTicket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss"), result.FechaCompra);
     }
 }

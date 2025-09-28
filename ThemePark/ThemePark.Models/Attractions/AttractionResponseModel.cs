@@ -11,6 +11,7 @@ public class AttractionResponseModel
     public string Descripcion { get; set; } = string.Empty;
     public string FechaCreacion { get; set; } = string.Empty;
     public string? FechaModificacion { get; set; }
+    public bool TieneIncidencia { get; set; }
 
     public static AttractionResponseModel FromAttraction(Attraction attraction)
     {
@@ -22,7 +23,8 @@ public class AttractionResponseModel
             CapacidadMaxima = attraction.CapacidadMaxima,
             Descripcion = attraction.Descripcion,
             FechaCreacion = attraction.FechaCreacion.ToString("yyyy-MM-ddTHH:mm:ss"),
-            FechaModificacion = attraction.FechaModificacion?.ToString("yyyy-MM-ddTHH:mm:ss")
+            FechaModificacion = attraction.FechaModificacion?.ToString("yyyy-MM-ddTHH:mm:ss"),
+            TieneIncidencia = attraction.TieneIncidenciaActiva
         };
     }
 }
