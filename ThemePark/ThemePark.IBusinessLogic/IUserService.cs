@@ -9,5 +9,6 @@ public interface IUserService
     User UpdateUserPrivileges(User user);
     List<User> GetAllUsers();
     User GetUserById(Guid id);
+    User GetUserByCodigoIdentificacion(string codigoIdentificacion);
     void Delete(Guid id);
 }

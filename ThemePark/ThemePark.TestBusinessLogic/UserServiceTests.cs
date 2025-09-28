@@ -29,7 +29,8 @@ public class UserServiceTests
             Email = "juan@example.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Now.AddYears(-25),
-            FechaRegistro = DateTime.Now
+            FechaRegistro = DateTime.Now,
+            CodigoIdentificacion = "ABC12345"
         };
 
         _testUser2 = new User
@@ -277,5 +278,19 @@ public class UserServiceTests
         Assert.AreNotEqual(string.Empty, result.CodigoIdentificacion);
         _mockUserRepository.Verify(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>()), Times.AtLeastOnce);
         _mockUserRepository.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserByCodigoIdentificacion_ShouldReturnUser_WhenValidCodigoIdentificacion()
+    {
+        _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
+
+        var result = _userService.GetUserByCodigoIdentificacion(_testUser.CodigoIdentificacion);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
+        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
     }
 }
