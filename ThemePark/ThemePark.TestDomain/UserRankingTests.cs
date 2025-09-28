@@ -1,5 +1,4 @@
 using ThemePark.Entities;
-using ThemePark.Enums;
 
 namespace ThemePark.TestDomain;
 
@@ -17,8 +16,7 @@ public class UserRankingTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new ThemePark.Entities.Roles.RolVisitante()],
             FechaRegistro = DateTime.Now
         };
         var fecha = DateTime.Today;

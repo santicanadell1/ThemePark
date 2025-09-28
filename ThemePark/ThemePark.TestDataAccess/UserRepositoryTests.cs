@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 
 namespace ThemePark.TestDataAccess;
@@ -31,8 +32,7 @@ public class UserRepositoryTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Now
         };
     }
@@ -78,8 +78,7 @@ public class UserRepositoryTests
             Email = "maria@email.com",
             Contraseña = "password456",
             FechaNacimiento = DateTime.Parse("1988-03-20"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.AdministradorParque],
+            Roles = [new RolAdministradorParque()],
             FechaRegistro = DateTime.Now
         };
 
@@ -128,8 +127,7 @@ public class UserRepositoryTests
             Email = "nuevo@email.com",
             Contraseña = "nuevapassword123",
             FechaNacimiento = DateTime.Parse("1985-03-10"),
-            NivelMembresia = NivelMembresia.Premium, // Esto NO debería cambiar
-            Roles = [Rol.AdministradorParque], // Esto NO debería cambiar
+            Roles = [new RolAdministradorParque()], // Esto NO debería cambiar
             FechaRegistro = DateTime.Now // Esto NO debería cambiar
         };
 
@@ -146,8 +144,8 @@ public class UserRepositoryTests
         Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
 
         // Campos que NO deben cambiar (mantienen valores originales)
-        Assert.AreEqual(_testUser.NivelMembresia, result.NivelMembresia); // Debe ser Estándar
-        Assert.AreEqual(_testUser.Roles[0], result.Roles[0]); // Debe ser Visitante
+        Assert.AreEqual(_testUser.GetMembresia(), result.GetMembresia()); // Debe ser Estándar
+        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante)); // Debe tener Visitante
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
     }
 
@@ -162,17 +160,17 @@ public class UserRepositoryTests
             Email = "admin.operador@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1980-01-01"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.AdministradorParque, Rol.OperadorAtraccion],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }, new RolAdministradorParque(), new RolOperadorAtraccion()],
             FechaRegistro = DateTime.Now
         };
 
         var result = _repository.Add(userWithMultipleRoles);
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(2, result.Roles.Count);
-        Assert.IsTrue(result.Roles.Contains(Rol.AdministradorParque));
-        Assert.IsTrue(result.Roles.Contains(Rol.OperadorAtraccion));
+        Assert.AreEqual(3, result.Roles.Count);
+        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
     }
 
     [TestMethod]
@@ -183,8 +181,7 @@ public class UserRepositoryTests
         var adminUpdate = new User
         {
             Id = _testUser.Id,
-            Roles = [Rol.AdministradorParque, Rol.OperadorAtraccion],
-            NivelMembresia = NivelMembresia.VIP
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
         };
 
         var result = _repository.UpdateAdmin(adminUpdate);
@@ -194,9 +191,8 @@ public class UserRepositoryTests
 
         // Admin puede cambiar roles y membresía
         Assert.AreEqual(2, result.Roles.Count);
-        Assert.IsTrue(result.Roles.Contains(Rol.AdministradorParque));
-        Assert.IsTrue(result.Roles.Contains(Rol.OperadorAtraccion));
-        Assert.AreEqual(NivelMembresia.VIP, result.NivelMembresia);
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
 
         // Otros campos no deben cambiar
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
@@ -282,8 +278,7 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = null, // Sin roles
+            Roles = null!, // Sin roles
             FechaRegistro = DateTime.Now
         };
 
@@ -291,9 +286,9 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
-        Assert.AreEqual(1, result.Roles.Count);
-        Assert.AreEqual(Rol.AdministradorParque, result.Roles[0]);
-        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
     }
 
     [TestMethod]
@@ -307,7 +302,6 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            NivelMembresia = NivelMembresia.Estándar,
             Roles = [], // Lista vacía
             FechaRegistro = DateTime.Now
         };
@@ -316,9 +310,9 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
-        Assert.AreEqual(1, result.Roles.Count);
-        Assert.AreEqual(Rol.AdministradorParque, result.Roles[0]);
-        Assert.AreEqual(NivelMembresia.Premium, result.NivelMembresia);
+        Assert.AreEqual(2, result.Roles.Count);
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
     }
 
     [TestMethod]
@@ -332,8 +326,7 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.OperadorAtraccion], // Ya tiene un rol específico
+            Roles = [new RolOperadorAtraccion()], // Ya tiene un rol específico
             FechaRegistro = DateTime.Now
         };
 
@@ -342,8 +335,7 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
         Assert.AreEqual(1, result.Roles.Count);
-        Assert.AreEqual(Rol.OperadorAtraccion, result.Roles[0]); // Mantiene el rol original
-        Assert.AreEqual(NivelMembresia.Estándar, result.NivelMembresia); // Mantiene membresía original
+        Assert.IsInstanceOfType(result.Roles[0], typeof(RolOperadorAtraccion)); // Mantiene el rol original
     }
 
     [TestMethod]
@@ -361,7 +353,6 @@ public class UserRepositoryTests
             Email = "segundo@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            NivelMembresia = NivelMembresia.Estándar,
             Roles = [], // Lista vacía
             FechaRegistro = DateTime.Now
         };
@@ -373,7 +364,6 @@ public class UserRepositoryTests
         // Como ya existen usuarios, no debe asignar rol de admin automáticamente
         Assert.IsNotNull(result.Roles);
         Assert.AreEqual(0, result.Roles.Count); // Mantiene lista vacía (no se asigna admin)
-        Assert.AreEqual(NivelMembresia.Estándar, result.NivelMembresia); // No cambia a Premium
     }
 
     [TestMethod]
@@ -395,5 +385,32 @@ public class UserRepositoryTests
         var result = _repository.Exists(_testUser.Id);
 
         Assert.IsTrue(result);
+    }
+
+    [TestMethod]
+    public void TPH_ShouldPersistNivelMembresia_WhenUserHasRolVisitante()
+    {
+        // Primero agregar un usuario dummy para que no sea el primero
+        _repository.Add(_testUser);
+
+        var userWithVIP = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "VIP",
+            Apellido = "User",
+            Email = "vip@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.VIP }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var savedUser = _repository.Add(userWithVIP);
+        var retrievedUser = _repository.GetById(savedUser.Id);
+
+        Assert.AreEqual(NivelMembresia.VIP, retrievedUser.GetMembresia());
+        var rolVisitante = retrievedUser.ObtenerRol<RolVisitante>();
+        Assert.IsNotNull(rolVisitante);
+        Assert.AreEqual(NivelMembresia.VIP, rolVisitante.NivelMembresia);
     }
 }
