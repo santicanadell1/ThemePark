@@ -17,7 +17,6 @@ public class UserRankingTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
             Roles = [new ThemePark.Entities.Roles.RolVisitante()],
             FechaRegistro = DateTime.Now
         };

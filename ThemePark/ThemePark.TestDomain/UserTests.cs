@@ -109,7 +109,7 @@ public class UserTests
     [TestMethod]
     public void User_ShouldInitializeWithDefaultNivelMembresia()
     {
-        Assert.AreEqual(NivelMembresia.Estándar, _user.NivelMembresia);
+        Assert.AreEqual(NivelMembresia.Estándar, _user.GetMembresia());
     }
 
     [TestMethod]

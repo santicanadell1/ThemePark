@@ -103,7 +103,6 @@ public class User
         }
     }
 
-    public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
     public List<Entities.Roles.Rol> Roles { get; set; } = [new RolVisitante()];
     public DateTime FechaRegistro { get; set; }
     public string CodigoIdentificacion { get; set; } = string.Empty;
