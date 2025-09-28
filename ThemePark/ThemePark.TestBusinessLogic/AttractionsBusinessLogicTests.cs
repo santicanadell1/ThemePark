@@ -399,10 +399,19 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
 
+        var validTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            FechaVisita = entryTime.Date < DateTime.Now.Date ? DateTime.Now.Date : entryTime.Date, // Asegurar que no sea pasado
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid()
+        };
+
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket> { validTicket });
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
@@ -569,10 +578,19 @@ public class AttractionsBusinessLogicTests
         var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
         var existingVisit = new Visit(userId, nombre, DateTime.Now.AddMinutes(-30));
 
+        var validTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid()
+        };
+
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket> { validTicket });
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns(existingVisit);
 
@@ -703,7 +721,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserIsTooYoungForAttraction()
     {
         var nombre = "Montaña Rusa Extrema";
-        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var qrCode = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var entryTime = new DateTime(2025, 9, 21, 14, 30, 0);
         var user = new User
@@ -718,13 +736,23 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "montaña rusa", 16, 50, "Solo para mayores de 16", DateTime.Now);
 
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            CodigoQR = qrCode,
+            FechaVisita = entryTime.Date,
+            FechaCompra = DateTime.Now.AddDays(-1)
+        };
+
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
 
         Assert.AreEqual("Edad mínima requerida: 16 años", exception.Message);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Never);
@@ -969,11 +997,20 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
 
+        var validTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid()
+        };
+
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
-        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket>());
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns(new List<Ticket> { validTicket });
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
@@ -1117,7 +1154,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenUserIsTooYoung()
     {
         var nombre = "Torre de Caída";
-        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var qrCode = Guid.NewGuid();
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1130,13 +1167,23 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
 
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            CodigoQR = qrCode,
+            FechaVisita = new DateTime(2025, 6, 15),
+            FechaCompra = DateTime.Now.AddDays(-1)
+        };
+
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(new DateTime(2025, 6, 15));
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", request.CodigoIdentificacion));
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString()));
 
         Assert.AreEqual("Edad mínima requerida: 15 años", exception.Message);
     }
