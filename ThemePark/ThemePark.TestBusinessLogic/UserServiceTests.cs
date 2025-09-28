@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -167,8 +168,7 @@ public class UserServiceTests
         var privilegeUser = new User
         {
             Id = _testUser.Id,
-            Roles = [Enums.Rol.AdministradorParque, Enums.Rol.OperadorAtraccion],
-            NivelMembresia = Enums.NivelMembresia.VIP
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
         };
 
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
@@ -181,7 +181,8 @@ public class UserServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(privilegeUser.Id, result.Id);
         Assert.AreEqual(2, result.Roles.Count);
-        Assert.AreEqual(Enums.NivelMembresia.VIP, result.NivelMembresia);
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
 
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
