@@ -1397,4 +1397,44 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Verify(x => x.Update(activeVisit), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowInvalidOperationException_WhenNoGeneralTicketAvailable_NFC()
+    {
+        var nombre = "Carrusel";
+        var codigoIdentificacion = "USER999";
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Ana",
+            Apellido = "López",
+            Email = "ana@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(2000, 8, 20),
+            CodigoIdentificacion = codigoIdentificacion
+        };
+        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+
+        var today = DateTime.Now.Date;
+        var eventTicket = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = codigoIdentificacion,
+            FechaVisita = today,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid(),
+            EventoId = Guid.NewGuid()
+        };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(codigoIdentificacion)).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(codigoIdentificacion)).Returns([eventTicket]);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion));
+
+        Assert.AreEqual("MENSAJE_INCORRECTO_PARA_RED", exception.Message);
+    }
 }
