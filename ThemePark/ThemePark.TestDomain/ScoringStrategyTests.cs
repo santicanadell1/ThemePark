@@ -1,5 +1,6 @@
 using ThemePark.Entities;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 namespace ThemePark.TestDomain;
 
 [TestClass]
@@ -33,7 +34,7 @@ public class ScoringStrategyTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void ScoringStrategy_ShouldThrowArgumentException_WhenNameIsEmpty()
     {
         _scoringStrategy.Name = string.Empty;
@@ -47,7 +48,7 @@ public class ScoringStrategyTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void ScoringStrategy_ShouldThrowArgumentException_WhenDescriptionIsEmpty()
     {
         _scoringStrategy.Description = string.Empty;
@@ -61,7 +62,7 @@ public class ScoringStrategyTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void ScoringStrategy_ShouldThrowArgumentException_WhenConfigurationIsEmpty()
     {
         _scoringStrategy.Configuration = string.Empty;

@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -33,7 +34,7 @@ public class SessionTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void Session_ShouldThrowException_WhenTokenIsEmpty()
     {
         _session.Token = string.Empty;
@@ -52,7 +53,7 @@ public class SessionTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void Session_ShouldThrowException_WhenCreatedAtIsAfterExpirationDate()
     {
         var futureDate = DateTime.Now.AddDays(1);
