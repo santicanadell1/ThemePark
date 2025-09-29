@@ -258,7 +258,7 @@ public class AttractionsControllerTests
 
         var incidentId = "987fcdeb-51a2-43d7-8f9e-123456789abc";
 
-        _mockAttractionsBusinessLogic.Setup(x => x.CreateIncident(nombre, request))
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateIncident(nombre, request.Descripcion))
             .Returns(incidentId);
 
         var result = _controller.CreateIncident(nombre, request);
@@ -273,7 +273,7 @@ public class AttractionsControllerTests
         Assert.AreEqual(request.Descripcion, response.Descripcion);
         Assert.AreEqual("Activa", response.Estado);
 
-        _mockAttractionsBusinessLogic.Verify(x => x.CreateIncident(nombre, request), Times.Once);
+        _mockAttractionsBusinessLogic.Verify(x => x.CreateIncident(nombre, request.Descripcion), Times.Once);
     }
 
     [TestMethod]

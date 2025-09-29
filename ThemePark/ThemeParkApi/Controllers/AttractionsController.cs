@@ -64,7 +64,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
-        var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
+        var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request.Descripcion);
         var response = IncidentResponseModel.FromIncidentData(
             incidentId, nombre, request.Descripcion, System.DateTime.Now);
         return Created(string.Empty, response);
