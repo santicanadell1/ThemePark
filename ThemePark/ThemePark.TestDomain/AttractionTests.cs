@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -50,28 +51,28 @@ public class AttractionTests
     [TestMethod]
     public void Constructor_ShouldThrowArgumentException_WhenNombreIsEmpty()
     {
-        var exception = Assert.ThrowsException<ArgumentException>(() =>
+        var exception = Assert.ThrowsException<InvalidAttractionDataException>(() =>
             new Attraction(string.Empty, "montaña rusa", 12, 50, "Descripcion", DateTime.Now));
 
-        Assert.AreEqual("El nombre no puede estar vacío", exception.Message);
+        Assert.AreEqual("Los datos de la atracción son inválidos: Nombre es requerido", exception.Message);
     }
 
     [TestMethod]
     public void Constructor_ShouldThrowArgumentException_WhenEdadMinimaIsNegative()
     {
-        var exception = Assert.ThrowsException<ArgumentException>(() =>
+        var exception = Assert.ThrowsException<InvalidAttractionDataException>(() =>
             new Attraction("Test", "montaña rusa", -1, 50, "Descripcion", DateTime.Now));
 
-        Assert.AreEqual("La edad mínima no puede ser negativa", exception.Message);
+        Assert.AreEqual("Los datos de la atracción son inválidos: EdadMinima no puede ser '-1'", exception.Message);
     }
 
     [TestMethod]
     public void Constructor_ShouldThrowArgumentException_WhenCapacidadMaximaIsZeroOrNegative()
     {
-        var exception = Assert.ThrowsException<ArgumentException>(() =>
+        var exception = Assert.ThrowsException<InvalidAttractionDataException>(() =>
             new Attraction("Test", "montaña rusa", 12, 0, "Descripcion", DateTime.Now));
 
-        Assert.AreEqual("La capacidad máxima debe ser mayor a cero", exception.Message);
+        Assert.AreEqual("Los datos de la atracción son inválidos: CapacidadMaxima no puede ser '0'", exception.Message);
     }
 
     [TestMethod]
@@ -82,6 +83,18 @@ public class AttractionTests
         attraction.IncrementarAforo();
 
         Assert.AreEqual(1, attraction.AforoActual);
+    }
+
+    [TestMethod]
+    public void IncrementarAforo_ShouldThrowCapacityExceededException_WhenCapacityIsReached()
+    {
+        var attraction = new Attraction("Test", "montaña rusa", 12, 2, "Descripcion", DateTime.Now);
+        attraction.IncrementarAforo();
+        attraction.IncrementarAforo();
+
+        var exception = Assert.ThrowsException<CapacityExceededException>(attraction.IncrementarAforo);
+
+        Assert.AreEqual("La atracción 'Test' ha alcanzado su capacidad máxima (2/2)", exception.Message);
     }
 
     [TestMethod]
@@ -101,7 +114,7 @@ public class AttractionTests
     {
         var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
 
-        var exception = Assert.ThrowsException<InvalidOperationException>(attraction.DecrementarAforo);
+        var exception = Assert.ThrowsException<InvalidAttractionDataException>(attraction.DecrementarAforo);
 
         Assert.AreEqual("No se puede decrementar el aforo cuando está en cero", exception.Message);
     }
