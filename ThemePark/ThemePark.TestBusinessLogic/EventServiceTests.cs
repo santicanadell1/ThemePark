@@ -138,4 +138,29 @@ public class EventServiceTests
 
         _mockRepository.Verify(r => r.GetById(nonExistentId), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateEvent_ShouldAssignAttractions_WhenAtraccionesIncluidasProvided()
+    {
+        var nombre = "Evento con Atracciones";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var nombreAtracciones = new List<string> { "Montaña Rusa", "Simulador" };
+
+        Event? capturedEvent = null;
+
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
+            .Callback<Event>(e => capturedEvent = e)
+            .Returns((Event e) => e);
+
+        var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, nombreAtracciones);
+
+        Assert.IsNotNull(capturedEvent);
+        Assert.AreEqual(2, capturedEvent.Atracciones.Count);
+        Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Montaña Rusa"));
+        Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Simulador"));
+    }
 }
