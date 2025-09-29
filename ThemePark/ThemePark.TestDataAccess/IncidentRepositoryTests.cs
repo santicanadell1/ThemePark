@@ -56,4 +56,24 @@ public class IncidentRepositoryTests
         Assert.AreEqual(incident.Id, result.Id);
         Assert.AreEqual(incident.AttractionName, result.AttractionName);
     }
+
+    [TestMethod]
+    public void GetActiveByAttractionName_ShouldReturnActiveIncidents_WhenExist()
+    {
+        var incident1 = new Incident("Montaña Rusa", "Falla en motor", DateTime.Now);
+        var incident2 = new Incident("Montaña Rusa", "Falla en frenos", DateTime.Now);
+        var incident3 = new Incident("Torre de Caída", "Mantenimiento", DateTime.Now);
+        _repository.Save(incident1);
+        _repository.Save(incident2);
+        _repository.Save(incident3);
+
+        incident1.Resolve(DateTime.Now);
+        _context.SaveChanges();
+
+        var result = _repository.GetActiveByAttractionName("Montaña Rusa");
+
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(incident2.Id, result[0].Id);
+        Assert.IsTrue(result[0].IsActive);
+    }
 }
