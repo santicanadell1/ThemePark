@@ -173,11 +173,7 @@ public class AttractionsBusinessLogicTests
     public void CreateIncident_ShouldCreateIncident_WhenAttractionExists()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var request = new CreateIncidentRequest
-        {
-            Descripcion = "Falla en el sistema de frenos",
-            Prioridad = "Alta"
-        };
+        var descripcion = "Falla en el sistema de frenos";
         var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
         var fechaIncident = new DateTime(2025, 9, 18, 16, 0, 0);
 
@@ -187,14 +183,14 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaIncident);
         _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>())).Returns((Incident i) => i);
 
-        var result = _attractionsBusinessLogic.CreateIncident(nombre, request);
+        var result = _attractionsBusinessLogic.CreateIncident(nombre, descripcion);
 
         Assert.IsNotNull(result);
         Assert.IsTrue(attraction.TieneIncidenciaActiva);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
         _mockIncidentRepository.Verify(x => x.Save(It.Is<Incident>(i =>
             i.AttractionName == nombre &&
-            i.Descripcion == request.Descripcion &&
+            i.Descripcion == descripcion &&
             i.IsActive &&
             i.FechaCreacion == fechaIncident)), Times.Once);
     }
@@ -203,16 +199,12 @@ public class AttractionsBusinessLogicTests
     public void CreateIncident_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
-        var request = new CreateIncidentRequest
-        {
-            Descripcion = "Falla en el sistema",
-            Prioridad = "Alta"
-        };
+        var descripcion = "Falla en el sistema";
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.CreateIncident(nombre, request));
+            _attractionsBusinessLogic.CreateIncident(nombre, descripcion));
 
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
