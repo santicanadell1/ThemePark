@@ -4,6 +4,7 @@ using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
+using ThemePark.DataAccess.Exceptions;
 
 namespace ThemePark.TestDataAccess;
 
@@ -106,7 +107,7 @@ public class UserRepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(UserNotFoundException))]
     public void GetById_ShouldThrowArgumentException_WhenUserNotFound()
     {
         var nonExistentId = Guid.NewGuid();
@@ -258,7 +259,7 @@ public class UserRepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(UserNotFoundException))]
     public void GetByCodigoIdentificacion_ShouldThrowArgumentException_WhenCodigoNotFound()
     {
         _testUser.CodigoIdentificacion = "12345678";

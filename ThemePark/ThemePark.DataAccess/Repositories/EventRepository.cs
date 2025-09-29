@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
-using ThemePark.DataAccess.Exceptions;
 
 namespace ThemePark.DataAccess.Repositories;
 
