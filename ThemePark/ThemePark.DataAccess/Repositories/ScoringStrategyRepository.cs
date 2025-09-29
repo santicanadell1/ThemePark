@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
@@ -23,17 +24,23 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy GetById(Guid id)
     {
-        return _context.ScoringStrategies.First(s => s.Id == id);
+        return _context.ScoringStrategies
+            .Include(s => s.ConfiguracionTyped)
+            .First(s => s.Id == id);
     }
 
     public List<ScoringStrategy> GetAll()
     {
-        return _context.ScoringStrategies.ToList();
+        return _context.ScoringStrategies
+            .Include(s => s.ConfiguracionTyped)
+            .ToList();
     }
 
     public ScoringStrategy? GetActiveStrategy()
     {
-        return _context.ScoringStrategies.FirstOrDefault(s => s.Active);
+        return _context.ScoringStrategies
+            .Include(s => s.ConfiguracionTyped)
+            .FirstOrDefault(s => s.Active);
     }
 
     public bool Delete(Guid id)

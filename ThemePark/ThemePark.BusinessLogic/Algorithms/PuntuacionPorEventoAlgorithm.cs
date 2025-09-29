@@ -1,4 +1,3 @@
-using System.Text.Json;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -9,13 +8,14 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 {
     private readonly IEventRepository _eventRepository = eventRepository;
 
-    public int CalculatePoints(Visit visit, string configuration, List<Visit> userVisits)
+    public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
     {
-        var config = JsonDocument.Parse(configuration);
-        var eventMultiplier = config.RootElement.GetProperty("eventMultiplier").GetDouble();
-        var eventName = config.RootElement.GetProperty("eventName").GetString();
+        if(configuration is not ConfiguracionPorEvento eventoConfig)
+        {
+            throw new ArgumentException("Configuration must be ConfiguracionPorEvento for this algorithm");
+        }
 
-        var events = _eventRepository.Get(e => e.Name == eventName);
+        var events = _eventRepository.Get(e => e.Name == eventoConfig.Evento);
         var activeEvent = events.FirstOrDefault();
 
         if(activeEvent != null && visit.Attraction != null)
@@ -28,7 +28,7 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 
             if(isDuringEvent && isAttractionInEvent)
             {
-                return (int)(visit.Attraction.Points * eventMultiplier);
+                return eventoConfig.Puntos + visit.Attraction!.Points;
             }
         }
 
