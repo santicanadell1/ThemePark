@@ -21,4 +21,16 @@ public class IncidentTests
         Assert.IsNull(incident.FechaResolucion);
         Assert.IsTrue(incident.IsActive);
     }
+
+    [TestMethod]
+    public void Resolve_ShouldMarkIncidentAsResolved_WhenCalled()
+    {
+        var incident = new Incident("Montaña Rusa", "Falla en motor", DateTime.Now);
+        var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
+
+        incident.Resolve(fechaResolucion);
+
+        Assert.IsFalse(incident.IsActive);
+        Assert.AreEqual(fechaResolucion, incident.FechaResolucion);
+    }
 }
