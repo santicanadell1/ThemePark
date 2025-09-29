@@ -43,4 +43,17 @@ public class IncidentRepositoryTests
         Assert.AreEqual(incident.Descripcion, result.Descripcion);
         Assert.IsTrue(result.IsActive);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnIncident_WhenIncidentExists()
+    {
+        var incident = new Incident("Montaña Rusa", "Falla en motor", DateTime.Now);
+        _repository.Save(incident);
+
+        var result = _repository.GetById(incident.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(incident.Id, result.Id);
+        Assert.AreEqual(incident.AttractionName, result.AttractionName);
+    }
 }
