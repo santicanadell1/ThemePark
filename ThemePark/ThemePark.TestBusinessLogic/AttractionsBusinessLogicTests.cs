@@ -17,6 +17,7 @@ public class AttractionsBusinessLogicTests
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
+    private Mock<IIncidentRepository> _mockIncidentRepository = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
 
     [TestInitialize]
@@ -158,7 +159,7 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
-        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId);
+        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId.ToString());
     }
 
     [TestMethod]
@@ -192,7 +193,7 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
-        _attractionsBusinessLogic.CreateIncident(nombre, request);
+        _attractionsBusinessLogic.CreateIncident(nombre, descripcion);
     }
 
     [TestMethod]

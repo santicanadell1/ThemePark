@@ -1,3 +1,5 @@
+using ThemePark.Exceptions;
+
 namespace ThemePark.Entities;
 
 public class Incident
@@ -13,12 +15,12 @@ public class Incident
     {
         if(string.IsNullOrWhiteSpace(attractionName))
         {
-            throw new ArgumentException("El nombre de la atracción no puede estar vacío", nameof(attractionName));
+            throw new InvalidIncidentDataException(nameof(attractionName));
         }
 
         if(string.IsNullOrWhiteSpace(descripcion))
         {
-            throw new ArgumentException("La descripción no puede estar vacía", nameof(descripcion));
+            throw new InvalidIncidentDataException(nameof(descripcion));
         }
 
         Id = Guid.NewGuid();
