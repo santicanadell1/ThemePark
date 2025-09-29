@@ -12,4 +12,5 @@ public interface IAttractionsBusinessLogic
     string CreateIncident(string nombre, object request);
     void ResolveIncident(string nombre, string id);
     Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima);
+    Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin);
 }

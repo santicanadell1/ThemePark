@@ -241,4 +241,12 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         throw new InvalidOperationException("El usuario no tiene un ticket válido para esta atracción");
     }
+
+    public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)
+    {
+        var visits = _visitRepository.GetVisitsByDateRange(fechaInicio, fechaFin);
+        return visits
+            .GroupBy(v => v.AttractionName)
+            .ToDictionary(g => g.Key, g => g.Count());
+    }
 }
