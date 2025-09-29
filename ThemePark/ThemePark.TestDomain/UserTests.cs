@@ -1,6 +1,7 @@
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -34,7 +35,7 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenNombreIsEmpty()
     {
         _user.Nombre = string.Empty;
@@ -54,14 +55,14 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenEmailFormatIsInvalid()
     {
         _user.Email = "invalid-email";
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenEmailIsEmpty()
     {
         _user.Email = string.Empty;
@@ -81,7 +82,7 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenApellidoIsEmpty()
     {
         _user.Apellido = string.Empty;
@@ -107,7 +108,7 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenFechaNacimientoIsInFuture()
     {
         _user.FechaNacimiento = DateTime.Now.AddDays(1);
@@ -134,7 +135,7 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenContraseñaIsEmpty()
     {
         _user.Contraseña = string.Empty;
@@ -148,7 +149,7 @@ public class UserTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void User_ShouldThrowArgumentException_WhenIdIsEmpty()
     {
         _user.Id = Guid.Empty;

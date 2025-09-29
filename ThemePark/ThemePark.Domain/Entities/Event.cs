@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class Event
@@ -12,7 +13,7 @@ public class Event
         {
             if(value == Guid.Empty)
             {
-                throw new ArgumentException("El Id no puede ser un Guid vacío", nameof(Id));
+                throw new InvalidEventDataException("Id", "vacío");
             }
 
             _id = value;
@@ -26,7 +27,7 @@ public class Event
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("Name cannot be null, empty or whitespace", nameof(Name));
+                throw new InvalidEventDataException("Name");
             }
 
             _name = value;
@@ -42,7 +43,7 @@ public class Event
         {
             if(value < DateTime.Now.Date)
             {
-                throw new ArgumentException("Fecha cannot be in the past", nameof(Fecha));
+                throw new InvalidEventDataException("Fecha", "en el pasado");
             }
 
             _fecha = value;

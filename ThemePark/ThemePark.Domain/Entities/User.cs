@@ -1,5 +1,6 @@
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class User
@@ -15,7 +16,7 @@ public class User
         {
             if(value == Guid.Empty)
             {
-                throw new ArgumentException("El Id no puede ser un Guid vacío", nameof(Id));
+                throw new InvalidUserDataException("Id", "vacío");
             }
 
             _id = value;
@@ -29,7 +30,7 @@ public class User
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("Nombre cannot be null, empty or whitespace", nameof(Nombre));
+                throw new InvalidUserDataException("Nombre");
             }
 
             _nombre = value;
@@ -44,7 +45,7 @@ public class User
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("Email cannot be null, empty or whitespace", nameof(Email));
+                throw new InvalidUserDataException("Email");
             }
 
             try
@@ -53,7 +54,7 @@ public class User
             }
             catch(FormatException)
             {
-                throw new ArgumentException("Email format is invalid", nameof(Email));
+                throw new InvalidUserDataException("Email", value);
             }
 
             _email = value;
@@ -68,7 +69,7 @@ public class User
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("Apellido cannot be null, empty or whitespace", nameof(Apellido));
+                throw new InvalidUserDataException("Apellido");
             }
 
             _apellido = value;
@@ -83,7 +84,7 @@ public class User
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("La contraseña no puede ser nula, vacía o contener solo espacios en blanco", nameof(Contraseña));
+                throw new InvalidUserDataException("Contraseña");
             }
 
             _contraseña = value;
@@ -98,7 +99,7 @@ public class User
         {
             if(value > DateTime.Now)
             {
-                throw new ArgumentException("FechaNacimiento cannot be in the future", nameof(FechaNacimiento));
+                throw new InvalidUserDataException("FechaNacimiento", "en el futuro");
             }
 
             _fechaNacimiento = value;
@@ -133,7 +134,7 @@ public class User
     {
         if(rolVisitante == null)
         {
-            throw new InvalidOperationException("El usuario no tiene rol de visitante");
+            throw new InvalidUserDataException("El usuario no tiene rol de visitante", "User does not have visitor role");
         }
     }
 }

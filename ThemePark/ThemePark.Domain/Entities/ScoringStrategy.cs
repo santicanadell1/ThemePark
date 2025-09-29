@@ -1,4 +1,5 @@
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Entities;
 
@@ -15,7 +16,7 @@ public class ScoringStrategy
         {
             if(value == string.Empty)
             {
-                throw new ArgumentException();
+                throw new InvalidUserDataException("Name");
             }
 
             _name = value;
@@ -31,7 +32,7 @@ public class ScoringStrategy
         {
             if(value == string.Empty)
             {
-                throw new ArgumentException();
+                throw new InvalidUserDataException("Description");
             }
 
             _description = value;
@@ -47,7 +48,7 @@ public class ScoringStrategy
         {
             if(value == string.Empty)
             {
-                throw new ArgumentException();
+                throw new InvalidUserDataException("Configuration");
             }
 
             _configuration = value;

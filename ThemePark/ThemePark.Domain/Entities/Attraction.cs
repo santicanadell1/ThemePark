@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class Attraction
@@ -17,17 +18,17 @@ public class Attraction
     {
         if(string.IsNullOrWhiteSpace(nombre))
         {
-            throw new ArgumentException("El nombre no puede estar vacío");
+            throw new InvalidAttractionDataException("Nombre");
         }
 
         if(edadMinima < 0)
         {
-            throw new ArgumentException("La edad mínima no puede ser negativa");
+            throw new InvalidAttractionDataException("EdadMinima", edadMinima.ToString());
         }
 
         if(capacidadMaxima <= 0)
         {
-            throw new ArgumentException("La capacidad máxima debe ser mayor a cero");
+            throw new InvalidAttractionDataException("CapacidadMaxima", capacidadMaxima.ToString());
         }
 
         Nombre = nombre;
@@ -44,6 +45,11 @@ public class Attraction
 
     public void IncrementarAforo()
     {
+        if(AforoActual >= CapacidadMaxima)
+        {
+            throw new CapacityExceededException(Nombre, AforoActual, CapacidadMaxima);
+        }
+
         AforoActual++;
     }
 
@@ -51,7 +57,7 @@ public class Attraction
     {
         if(AforoActual <= 0)
         {
-            throw new InvalidOperationException("No se puede decrementar el aforo cuando está en cero");
+            throw new InvalidAttractionDataException("No se puede decrementar el aforo cuando está en cero", "Cannot decrement capacity when it is at zero");
         }
 
         AforoActual--;
@@ -78,7 +84,7 @@ public class Attraction
         {
             if(capacidadMaxima.Value <= 0)
             {
-                throw new ArgumentException("La capacidad máxima debe ser mayor a 0");
+                throw new InvalidAttractionDataException("CapacidadMaxima", capacidadMaxima.Value.ToString());
             }
 
             CapacidadMaxima = capacidadMaxima.Value;
@@ -88,7 +94,7 @@ public class Attraction
         {
             if(edadMinima.Value < 0)
             {
-                throw new ArgumentException("La edad mínima no puede ser negativa");
+                throw new InvalidAttractionDataException("EdadMinima", edadMinima.Value.ToString());
             }
 
             EdadMinima = edadMinima.Value;
