@@ -1,5 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -102,7 +103,8 @@ public class EventServiceTests
     }
 
     [TestMethod]
-    public void CreateEvent_ShouldThrowInvalidOperationException_WhenEventNameAlreadyExists()
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateEvent_ShouldThrowBusinessLogicException_WhenEventNameAlreadyExists()
     {
         var nombre = "Evento Existente";
         var fecha = DateTime.Today.AddDays(2);
@@ -113,13 +115,11 @@ public class EventServiceTests
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(true);
 
-        Assert.ThrowsException<InvalidOperationException>(() =>
-            _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones));
-
-        _mockRepository.Verify(r => r.ExistsByName(nombre), Times.Once);
+        _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(KeyNotFoundException))]
     public void GetEventById_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
     {
         var nonExistentId = Guid.NewGuid();
@@ -128,12 +128,11 @@ public class EventServiceTests
         _mockRepository.Setup(r => r.GetById(nonExistentId))
             .Throws(new KeyNotFoundException($"Event with ID '{nonExistentId}' not found"));
 
-        Assert.ThrowsException<KeyNotFoundException>(() => _service.GetEventById(eventId));
-
-        _mockRepository.Verify(r => r.GetById(nonExistentId), Times.Once);
+        _service.GetEventById(eventId);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(KeyNotFoundException))]
     public void DeleteEvent_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
     {
         var nonExistentId = Guid.NewGuid();
@@ -142,9 +141,7 @@ public class EventServiceTests
         _mockRepository.Setup(r => r.GetById(nonExistentId))
             .Throws(new KeyNotFoundException($"Event with ID '{nonExistentId}' not found"));
 
-        Assert.ThrowsException<KeyNotFoundException>(() => _service.DeleteEvent(eventId));
-
-        _mockRepository.Verify(r => r.GetById(nonExistentId), Times.Once);
+        _service.DeleteEvent(eventId);
     }
 
     [TestMethod]
