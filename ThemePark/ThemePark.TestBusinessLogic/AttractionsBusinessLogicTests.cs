@@ -1532,4 +1532,29 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual("El ticket no es válido para la fecha actual", exception.Message);
     }
+
+    [TestMethod]
+    public void GetUsageReport_ShouldReturnDictionaryWithVisitCounts_WhenVisitsExistInDateRange()
+    {
+        var fechaInicio = new DateTime(2025, 9, 1);
+        var fechaFin = new DateTime(2025, 9, 30);
+
+        var visits = new List<Visit>
+        {
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 5)),
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 6)),
+            new(Guid.NewGuid(), "Torre de Caída", new DateTime(2025, 9, 7)),
+            new(Guid.NewGuid(), "Carrusel", new DateTime(2025, 9, 8)),
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 9))
+        };
+
+        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(fechaInicio, fechaFin)).Returns(visits);
+
+        var result = _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin);
+
+        Assert.AreEqual(3, result.Count);
+        Assert.AreEqual(3, result["Montaña Rusa"]);
+        Assert.AreEqual(1, result["Torre de Caída"]);
+        Assert.AreEqual(1, result["Carrusel"]);
+    }
 }
