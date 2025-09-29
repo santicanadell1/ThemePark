@@ -1,3 +1,4 @@
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
@@ -16,7 +17,13 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
 
     public Incident GetById(Guid id)
     {
-        return _context.Incidents.FirstOrDefault(i => i.Id == id)!;
+        var incident = _context.Incidents.FirstOrDefault(i => i.Id == id);
+        if (incident == null)
+        {
+            throw new IncidentNotFoundException(id.ToString());
+        }
+
+        return incident;
     }
 
     public List<Incident> GetActiveByAttractionName(string attractionName)

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
 
@@ -55,6 +56,15 @@ public class IncidentRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(incident.Id, result.Id);
         Assert.AreEqual(incident.AttractionName, result.AttractionName);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(IncidentNotFoundException))]
+    public void GetById_ShouldThrowIncidentNotFoundException_WhenIncidentDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+
+        _repository.GetById(nonExistentId);
     }
 
     [TestMethod]
