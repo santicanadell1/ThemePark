@@ -1,5 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;
@@ -55,11 +56,12 @@ public class DateTimeBusinessLogicTests
     }
 
     [TestMethod]
-    public void SetCurrentDateTime_ShouldThrowFormatException_WhenInvalidDateTimeFormatProvided()
+    [ExpectedException(typeof(DateTimeBusinessLogicException))]
+    public void SetCurrentDateTime_ShouldThrowDateTimeBusinessLogicException_WhenInvalidDateTimeFormatProvided()
     {
         var invalidDateTime = "2025-13-45T25:70";
 
-        Assert.ThrowsException<FormatException>(() => _dateTimeBusinessLogic.SetCurrentDateTime(invalidDateTime));
+        _dateTimeBusinessLogic.SetCurrentDateTime(invalidDateTime);
     }
 
     [TestMethod]
@@ -78,8 +80,8 @@ public class DateTimeBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void SetCurrentDateTime_ShouldThrowArgumentException_WhenDateTimeIsInThePast()
+    [ExpectedException(typeof(DateTimeBusinessLogicException))]
+    public void SetCurrentDateTime_ShouldThrowDateTimeBusinessLogicException_WhenDateTimeIsInThePast()
     {
         var currentDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
         var pastDateTime = "2025-09-17T14:00"; // Un día antes
