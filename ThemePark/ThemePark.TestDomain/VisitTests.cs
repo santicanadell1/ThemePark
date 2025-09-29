@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -45,7 +46,7 @@ public class VisitTests
         var attractionName = "Montaña Rusa";
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        Assert.ThrowsException<InvalidUserDataException>(() => new Visit(userId, attractionName, entryTime));
     }
 
     [TestMethod]
@@ -55,7 +56,7 @@ public class VisitTests
         string attractionName = null!;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        Assert.ThrowsException<InvalidAttractionDataException>(() => new Visit(userId, attractionName, entryTime));
     }
 
     [TestMethod]
@@ -65,7 +66,7 @@ public class VisitTests
         var attractionName = string.Empty;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        Assert.ThrowsException<InvalidAttractionDataException>(() => new Visit(userId, attractionName, entryTime));
     }
 
     [TestMethod]
@@ -75,7 +76,7 @@ public class VisitTests
         var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+        Assert.ThrowsException<InvalidUserDataException>(() => new Visit(userId, attraction, entryTime));
     }
 
     [TestMethod]
@@ -85,7 +86,7 @@ public class VisitTests
         Attraction attraction = null!;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+        Assert.ThrowsException<InvalidAttractionDataException>(() => new Visit(userId, attraction, entryTime));
     }
 
     [TestMethod]
