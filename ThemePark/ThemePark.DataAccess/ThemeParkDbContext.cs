@@ -17,6 +17,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Ticket> Tickets { get; set; }
     public DbSet<UserRanking> UserRankings { get; set; }
     public DbSet<Entities.Roles.Rol> Roles { get; set; }
+    public DbSet<Incident> Incidents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

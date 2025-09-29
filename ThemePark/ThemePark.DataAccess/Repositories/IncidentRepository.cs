@@ -1,0 +1,31 @@
+using ThemePark.Entities;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.DataAccess.Repositories;
+
+public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepository
+{
+    private readonly ThemeParkDbContext _context = context;
+
+    public Incident Save(Incident incident)
+    {
+        _context.Incidents.Add(incident);
+        _context.SaveChanges();
+        return incident;
+    }
+
+    public Incident GetById(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public List<Incident> GetActiveByAttractionName(string attractionName)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Incident Update(Incident incident)
+    {
+        throw new NotImplementedException();
+    }
+}
