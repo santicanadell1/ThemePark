@@ -28,6 +28,8 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
 
     public Incident Update(Incident incident)
     {
-        throw new NotImplementedException();
+        _context.Incidents.Update(incident);
+        _context.SaveChanges();
+        return incident;
     }
 }
