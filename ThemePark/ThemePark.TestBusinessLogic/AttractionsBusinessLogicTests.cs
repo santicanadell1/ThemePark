@@ -186,6 +186,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaIncident);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns(new List<Incident>());
         _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>())).Returns((Incident i) => i);
 
         var result = _attractionsBusinessLogic.CreateIncident(nombre, descripcion);
@@ -214,6 +215,26 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);
         _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
+    }
+
+    [TestMethod]
+    public void CreateIncident_ShouldThrowInvalidOperationException_WhenAttractionAlreadyHasActiveIncident()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var descripcion = "Segunda falla en el sistema de frenos";
+        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var existingIncident = new Incident(nombre, "Falla en el sistema de frenos", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns(new List<Incident> { existingIncident });
+
+        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
+            _attractionsBusinessLogic.CreateIncident(nombre, descripcion));
+
+        Assert.AreEqual("Ya existe una incidencia activa para esta atracción", exception.Message);
+        _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
+        _mockIncidentRepository.Verify(x => x.Save(It.IsAny<Incident>()), Times.Never);
     }
 
     [TestMethod]
