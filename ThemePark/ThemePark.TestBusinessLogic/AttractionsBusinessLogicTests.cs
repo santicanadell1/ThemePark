@@ -186,7 +186,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaIncident);
-        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns(new List<Incident>());
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns([]);
         _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>())).Returns((Incident i) => i);
 
         var result = _attractionsBusinessLogic.CreateIncident(nombre, descripcion);
@@ -227,7 +227,7 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
-        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns(new List<Incident> { existingIncident });
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns([existingIncident]);
 
         var exception = Assert.ThrowsException<InvalidOperationException>(() =>
             _attractionsBusinessLogic.CreateIncident(nombre, descripcion));
@@ -252,6 +252,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockIncidentRepository.Setup(x => x.GetById(incidentId)).Returns(incident);
         _mockIncidentRepository.Setup(x => x.Update(incident)).Returns(incident);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns([]);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaResolucion);
 
         _attractionsBusinessLogic.ResolveIncident(nombre, incidentId.ToString());
