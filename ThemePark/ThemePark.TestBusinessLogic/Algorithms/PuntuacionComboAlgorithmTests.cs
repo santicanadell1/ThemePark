@@ -63,4 +63,28 @@ public class PuntuacionComboAlgorithmTests
         var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(150, points);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorCombo()
+    {
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
+        var userVisits = new List<Visit>();
+        _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnBasePoints_WhenVisitsOutsideTimeWindow()
+    {
+        var configuracion = new ConfiguracionPorCombo(10, 50, 2);
+        var userId = Guid.NewGuid();
+        var baseTime = DateTime.Now;
+
+        var userVisits = new List<Visit>
+        {
+            new Visit(userId, "Simulador", baseTime.AddMinutes(-15))
+        };
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+        Assert.AreEqual(100, points);
+    }
 }

@@ -1,0 +1,52 @@
+using Moq;
+using ThemePark.BusinessLogic.ScoringStrategy;
+using ThemePark.Enums;
+using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.TestBusinessLogic.ScoringStrategy;
+
+[TestClass]
+public class ScoringAlgorithmFactoryTests
+{
+    private Mock<IEventRepository> _mockEventRepository = null!;
+    private IScoringAlgorithmFactory _factory = null!;
+
+    [TestInitialize]
+    public void TestInitialize()
+    {
+        _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
+        _factory = new ScoringAlgorithmFactory(_mockEventRepository.Object);
+    }
+
+    [TestMethod]
+    public void CreateAlgorithm_ShouldReturnPuntuacionPorAtraccionAlgorithm_WhenTypePuntuacionPorAtraccion()
+    {
+        var algorithm = _factory.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion);
+        Assert.IsNotNull(algorithm);
+        Assert.AreEqual("ThemePark.BusinessLogic.Algorithms.PuntuacionPorAtraccionAlgorithm", algorithm.GetType().FullName);
+    }
+
+    [TestMethod]
+    public void CreateAlgorithm_ShouldReturnPuntuacionComboAlgorithm_WhenTypePuntuacionCombo()
+    {
+        var algorithm = _factory.CreateAlgorithm(TipoEstrategia.PuntuacionCombo);
+        Assert.IsNotNull(algorithm);
+        Assert.AreEqual("ThemePark.BusinessLogic.Algorithms.PuntuacionComboAlgorithm", algorithm.GetType().FullName);
+    }
+
+    [TestMethod]
+    public void CreateAlgorithm_ShouldReturnPuntuacionPorEventoAlgorithm_WhenTypePuntuacionPorEvento()
+    {
+        var algorithm = _factory.CreateAlgorithm(TipoEstrategia.PuntuacionPorEvento);
+        Assert.IsNotNull(algorithm);
+        Assert.AreEqual("ThemePark.BusinessLogic.Algorithms.PuntuacionPorEventoAlgorithm", algorithm.GetType().FullName);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CreateAlgorithm_ShouldThrowArgumentException_WhenTypeNotSupported()
+    {
+        _factory.CreateAlgorithm((TipoEstrategia)999);
+    }
+}

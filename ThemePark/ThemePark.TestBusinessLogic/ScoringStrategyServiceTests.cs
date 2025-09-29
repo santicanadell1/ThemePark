@@ -4,6 +4,7 @@ using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
+using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 
 namespace ThemePark.TestBusinessLogic;
 
@@ -13,7 +14,7 @@ public class ScoringStrategyServiceTests
     private Mock<IScoringStrategyRepository> _mockRepository = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private IScoringStrategyService _service = null!;
-    private ScoringStrategy _testStrategy = null!;
+    private ScoringStrategyEntity _testStrategy = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -23,7 +24,7 @@ public class ScoringStrategyServiceTests
         _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object);
 
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
-        _testStrategy = new ScoringStrategy(
+        _testStrategy = new ScoringStrategyEntity(
             "Estrategia Test",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
@@ -39,7 +40,7 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void GetAllStrategies_ShouldReturnAllStrategiesFromRepository()
     {
-        var expectedStrategies = new List<ScoringStrategy> { _testStrategy };
+        var expectedStrategies = new List<ScoringStrategyEntity> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(expectedStrategies);
 
         var result = _service.GetAllStrategies();
@@ -53,7 +54,7 @@ public class ScoringStrategyServiceTests
     public void GetByName_ShouldReturnSpecificStrategyFromRepository()
     {
         var strategyName = "Estrategia Test";
-        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
         var result = _service.GetByName(strategyName);
@@ -66,7 +67,7 @@ public class ScoringStrategyServiceTests
     public void Create_ShouldAddNewStrategyToRepository()
     {
         var configuracionCombo = new ConfiguracionPorCombo(10, 50, 2);
-        var newStrategy = new ScoringStrategy(
+        var newStrategy = new ScoringStrategyEntity(
             "Nueva Estrategia",
             TipoEstrategia.PuntuacionCombo,
             "Descripción nueva",
@@ -84,10 +85,10 @@ public class ScoringStrategyServiceTests
     {
         var strategyName = "Estrategia Test";
         var originalActive = _testStrategy.Active;
-        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
-        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns((ScoringStrategy s) => s);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns((ScoringStrategyEntity s) => s);
 
         var result = _service.ToggleActive(strategyName);
 
@@ -100,16 +101,16 @@ public class ScoringStrategyServiceTests
     public void ToggleActive_ShouldThrowInvalidOperationException_WhenActivatingAndAnotherStrategyIsActive()
     {
         var configActive = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
-        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configActive)
+        var activeStrategy = new ScoringStrategyEntity("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configActive)
         {
             Active = true
         };
         var configInactive = new ConfiguracionPorCombo(10, 50, 2);
-        var inactiveStrategy = new ScoringStrategy("Estrategia Inactiva", TipoEstrategia.PuntuacionCombo, "Descripción", configInactive)
+        var inactiveStrategy = new ScoringStrategyEntity("Estrategia Inactiva", TipoEstrategia.PuntuacionCombo, "Descripción", configInactive)
         {
             Active = false
         };
-        var allStrategies = new List<ScoringStrategy> { activeStrategy, inactiveStrategy };
+        var allStrategies = new List<ScoringStrategyEntity> { activeStrategy, inactiveStrategy };
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
@@ -120,17 +121,17 @@ public class ScoringStrategyServiceTests
     public void Update_ShouldMergePartialUpdateAndUpdateRepository()
     {
         var strategyName = "Estrategia Test";
-        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
         var newConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["new"] = 150 });
-        var partialUpdate = new ScoringStrategy
+        var partialUpdate = new ScoringStrategyEntity
         {
             Description = "Nueva descripción actualizada",
             ConfiguracionTyped = newConfig
         };
-        var expectedUpdated = new ScoringStrategy(_testStrategy.Name, _testStrategy.Type, partialUpdate.Description, newConfig);
+        var expectedUpdated = new ScoringStrategyEntity(_testStrategy.Name, _testStrategy.Type, partialUpdate.Description, newConfig);
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
-        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategy>())).Returns(expectedUpdated);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns(expectedUpdated);
 
         var result = _service.Update(strategyName, partialUpdate);
 
@@ -143,7 +144,7 @@ public class ScoringStrategyServiceTests
     public void GetActiveStrategy_ShouldReturnActiveStrategyFromRepository()
     {
         var config = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
-        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", config)
+        var activeStrategy = new ScoringStrategyEntity("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", config)
         {
             Active = true
         };
@@ -159,7 +160,7 @@ public class ScoringStrategyServiceTests
     public void Delete_ShouldRemoveStrategyFromRepository()
     {
         var strategyName = "Estrategia Test";
-        var allStrategies = new List<ScoringStrategy> { _testStrategy };
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Delete(_testStrategy.Id)).Returns(true);
 
@@ -176,7 +177,7 @@ public class ScoringStrategyServiceTests
         var userVisits = new List<Visit>();
 
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 150 });
-        var activeStrategy = new ScoringStrategy("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configuracion)
+        var activeStrategy = new ScoringStrategyEntity("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configuracion)
         {
             Active = true
         };

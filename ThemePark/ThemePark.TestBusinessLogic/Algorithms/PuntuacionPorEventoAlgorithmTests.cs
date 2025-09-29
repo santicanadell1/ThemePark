@@ -94,4 +94,28 @@ public class PuntuacionPorEventoAlgorithmTests
 
         Assert.AreEqual(400, points);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorEvento()
+    {
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
+        var userVisits = new List<Visit>();
+        _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnBasePoints_WhenVisitOutsideEventTimeWindow()
+    {
+        var configuracion = new ConfiguracionPorEvento(100, "Noche de Dinosaurios");
+        var userVisits = new List<Visit>();
+        var lateVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Parse("2026-03-14 05:00:00"));
+
+        _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
+                           .Returns([_testEvent]);
+
+        var points = _algorithm.CalculatePoints(lateVisit, configuracion, userVisits);
+
+        Assert.AreEqual(100, points);
+    }
 }

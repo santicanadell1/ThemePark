@@ -44,4 +44,13 @@ public class PuntuacionPorAtraccionAlgorithmTests
         var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(150, points);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorAtraccion()
+    {
+        var configuracion = new ConfiguracionPorCombo(10, 50, 2);
+        var userVisits = new List<Visit>();
+        _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+    }
 }
