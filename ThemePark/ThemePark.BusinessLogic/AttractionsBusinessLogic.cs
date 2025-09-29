@@ -5,13 +5,14 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository, ITicketsRepository ticketsRepository) : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository, ITicketsRepository ticketsRepository, IIncidentRepository incidentRepository) : IAttractionsBusinessLogic
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
+    private readonly IIncidentRepository _incidentRepository = incidentRepository;
 
     public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {

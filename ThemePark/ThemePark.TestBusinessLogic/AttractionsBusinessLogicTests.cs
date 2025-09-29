@@ -185,12 +185,18 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaIncident);
+        _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>())).Returns((Incident i) => i);
 
         var result = _attractionsBusinessLogic.CreateIncident(nombre, request);
 
         Assert.IsNotNull(result);
         Assert.IsTrue(attraction.TieneIncidenciaActiva);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+        _mockIncidentRepository.Verify(x => x.Save(It.Is<Incident>(i =>
+            i.AttractionName == nombre &&
+            i.Descripcion == request.Descripcion &&
+            i.IsActive &&
+            i.FechaCreacion == fechaIncident)), Times.Once);
     }
 
     [TestMethod]
