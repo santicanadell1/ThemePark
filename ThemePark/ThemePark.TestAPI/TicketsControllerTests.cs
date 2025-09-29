@@ -14,7 +14,7 @@ public class TicketsControllerTests
     private Mock<ITicketsBusinessLogic> _mockTicketsService = null!;
     private CreateTicketRequest _validRequest = null!;
     private GeneralTicket _expectedTicket = null!;
-    private Guid _usuarioId;
+    private string _codigoIdentificacionUsuario = null!;
 
     [TestInitialize]
     public void TestInitialize()
@@ -22,7 +22,7 @@ public class TicketsControllerTests
         _mockTicketsService = new Mock<ITicketsBusinessLogic>(MockBehavior.Strict);
         _controller = new TicketsController(_mockTicketsService.Object);
 
-        _usuarioId = Guid.NewGuid();
+        _codigoIdentificacionUsuario = "USER123";
 
         var fechaFutura = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
 
@@ -30,7 +30,7 @@ public class TicketsControllerTests
         {
             FechaVisita = fechaFutura,
             TipoEntrada = "general",
-            UsuarioId = _usuarioId
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario
         };
 
         _expectedTicket = new GeneralTicket
@@ -38,7 +38,7 @@ public class TicketsControllerTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Parse(fechaFutura),
-            UsuarioId = _usuarioId,
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
             FechaCompra = DateTime.Now
         };
     }
@@ -50,6 +50,7 @@ public class TicketsControllerTests
         _mockTicketsService = null!;
         _validRequest = null!;
         _expectedTicket = null!;
+        _codigoIdentificacionUsuario = null!;
     }
 
     [TestMethod]
@@ -72,7 +73,7 @@ public class TicketsControllerTests
 
         var responseModel = (TicketResponseModel)createdResult.Value!;
         Assert.AreEqual(_expectedTicket.CodigoQR, responseModel.CodigoQR);
-        Assert.AreEqual(_expectedTicket.UsuarioId, responseModel.UsuarioId);
+        Assert.AreEqual(_expectedTicket.CodigoIdentificacionUsuario, responseModel.CodigoIdentificacionUsuario);
 
         _mockTicketsService.Verify(s => s.CreateTicket(It.IsAny<Ticket>()), Times.Once);
     }

@@ -122,4 +122,24 @@ public class VisitRepositoryTests
         Assert.AreEqual(_testVisit.Id, result.Id);
         Assert.IsTrue(result.IsActive);
     }
+
+    [TestMethod]
+    public void GetVisitsByDate_ShouldReturnVisits_WhenVisitsExistForDate()
+    {
+        var today = DateTime.Today;
+        var visit1 = new Visit(Guid.NewGuid(), "Montaña Rusa", today.AddHours(10));
+        var visit2 = new Visit(Guid.NewGuid(), "Carrusel", today.AddHours(14));
+        var visitOtherDay = new Visit(Guid.NewGuid(), "Simulador", today.AddDays(1).AddHours(12));
+
+        _repository.Save(visit1);
+        _repository.Save(visit2);
+        _repository.Save(visitOtherDay);
+
+        var result = _repository.GetVisitsByDate(today);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Montaña Rusa"));
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Carrusel"));
+        Assert.IsFalse(result.Any(v => v.AttractionName == "Simulador"));
+    }
 }

@@ -1,8 +1,8 @@
-using ThemePark.Models.Scoring;
+using ThemePark.Entities;
 
 namespace ThemePark.IBusinessLogic;
 
 public interface IRankingService
 {
-    List<RankingResponseModel> GetDailyRanking();
+    List<UserRanking> GetDailyRanking();
 }

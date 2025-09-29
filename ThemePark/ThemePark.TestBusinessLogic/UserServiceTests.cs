@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -28,7 +29,8 @@ public class UserServiceTests
             Email = "juan@example.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Now.AddYears(-25),
-            FechaRegistro = DateTime.Now
+            FechaRegistro = DateTime.Now,
+            CodigoIdentificacion = "ABC12345"
         };
 
         _testUser2 = new User
@@ -56,6 +58,7 @@ public class UserServiceTests
     public void UserService_Register_ShouldReturnUserWithValidId()
     {
         _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(false);
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>())).Returns(false);
         _mockUserRepository.Setup(r => r.Add(_testUser)).Returns(_testUser);
 
         var result = _userService.Register(_testUser);
@@ -167,8 +170,7 @@ public class UserServiceTests
         var privilegeUser = new User
         {
             Id = _testUser.Id,
-            Roles = [Enums.Rol.AdministradorParque, Enums.Rol.OperadorAtraccion],
-            NivelMembresia = Enums.NivelMembresia.VIP
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
         };
 
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
@@ -181,35 +183,31 @@ public class UserServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(privilegeUser.Id, result.Id);
         Assert.AreEqual(2, result.Roles.Count);
-        Assert.AreEqual(Enums.NivelMembresia.VIP, result.NivelMembresia);
+        Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
+        Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
 
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldNotValidateEmail_WhenEmailIsEmpty()
+    public void UpdateProfile_ShouldThrowArgumentException_WhenEmailIsEmpty()
     {
-        var userWithEmptyEmail = new User
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
         {
-            Id = _testUser.Id,
-            Nombre = "Juan Updated",
-            Apellido = "Pérez Updated",
-            Email = string.Empty,
-            Contraseña = _testUser.Contraseña,
-            FechaNacimiento = _testUser.FechaNacimiento,
-            FechaRegistro = _testUser.FechaRegistro
-        };
+            var userWithEmptyEmail = new User
+            {
+                Id = _testUser.Id,
+                Nombre = "Juan Updated",
+                Apellido = "Pérez Updated",
+                Email = string.Empty, // Esto ahora lanza excepción
+                Contraseña = _testUser.Contraseña,
+                FechaNacimiento = _testUser.FechaNacimiento,
+                FechaRegistro = _testUser.FechaRegistro
+            };
+        });
 
-        _mockUserRepository.Setup(r => r.GetById(userWithEmptyEmail.Id)).Returns(userWithEmptyEmail);
-        _mockUserRepository.Setup(r => r.Update(userWithEmptyEmail)).Returns(userWithEmptyEmail);
-
-        var result = _userService.UpdateProfile(userWithEmptyEmail);
-
-        Assert.IsNotNull(result);
-        _mockUserRepository.Verify(r => r.GetById(userWithEmptyEmail.Id), Times.Once);
-        _mockUserRepository.Verify(r => r.Update(userWithEmptyEmail), Times.Once);
-        _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(It.IsAny<string>(), It.IsAny<Guid>()), Times.Never);
+        Assert.AreEqual("Email cannot be null, empty or whitespace (Parameter 'Email')", exception.Message);
     }
 
     [TestMethod]
@@ -248,5 +246,46 @@ public class UserServiceTests
 
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.Delete(_testUser.Id), Times.Once);
+    }
+
+    [TestMethod]
+    public void Register_ShouldGenerateUniqueCodigoIdentificacion_WhenUserHasEmptyCode()
+    {
+        var userWithoutCode = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            CodigoIdentificacion = string.Empty
+        };
+
+        _mockUserRepository.Setup(r => r.ExistsByEmail("test@email.com")).Returns(false);
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>())).Returns(false);
+        _mockUserRepository.Setup(r => r.Add(It.IsAny<User>())).Returns((User u) => u);
+
+        var result = _userService.Register(userWithoutCode);
+
+        Assert.IsNotNull(result);
+        Assert.IsFalse(string.IsNullOrEmpty(result.CodigoIdentificacion));
+        Assert.AreNotEqual(string.Empty, result.CodigoIdentificacion);
+        _mockUserRepository.Verify(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>()), Times.AtLeastOnce);
+        _mockUserRepository.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserByCodigoIdentificacion_ShouldReturnUser_WhenValidCodigoIdentificacion()
+    {
+        _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
+
+        var result = _userService.GetUserByCodigoIdentificacion(_testUser.CodigoIdentificacion);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testUser.Id, result.Id);
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
+        Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
+        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
     }
 }

@@ -1,3 +1,4 @@
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 namespace ThemePark.Entities;
 
@@ -41,16 +42,18 @@ public class User
         get => _email;
         set
         {
-            if(!string.IsNullOrEmpty(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
-                try
-                {
-                    var mailAddress = new System.Net.Mail.MailAddress(value);
-                }
-                catch(FormatException)
-                {
-                    throw new ArgumentException("Email format is invalid", nameof(Email));
-                }
+                throw new ArgumentException("Email cannot be null, empty or whitespace", nameof(Email));
+            }
+
+            try
+            {
+                var mailAddress = new System.Net.Mail.MailAddress(value);
+            }
+            catch(FormatException)
+            {
+                throw new ArgumentException("Email format is invalid", nameof(Email));
             }
 
             _email = value;
@@ -102,8 +105,35 @@ public class User
         }
     }
 
-    public NivelMembresia NivelMembresia { get; set; } = NivelMembresia.Estándar;
-    public List<Rol> Roles { get; set; } = [Rol.Visitante];
+    public List<Entities.Roles.Rol> Roles { get; set; } = [new RolVisitante()];
     public DateTime FechaRegistro { get; set; }
     public string CodigoIdentificacion { get; set; } = string.Empty;
+
+    public T? ObtenerRol<T>()
+        where T : Entities.Roles.Rol
+    {
+        return Roles.OfType<T>().FirstOrDefault();
+    }
+
+    public bool TieneRol<T>()
+        where T : Entities.Roles.Rol
+    {
+        return Roles.OfType<T>().Any();
+    }
+
+    public NivelMembresia GetMembresia()
+    {
+        var rolVisitante = ObtenerRol<RolVisitante>();
+        ValidarQueExisteRolVisitante(rolVisitante);
+
+        return rolVisitante!.NivelMembresia;
+    }
+
+    private static void ValidarQueExisteRolVisitante(RolVisitante? rolVisitante)
+    {
+        if(rolVisitante == null)
+        {
+            throw new InvalidOperationException("El usuario no tiene rol de visitante");
+        }
+    }
 }

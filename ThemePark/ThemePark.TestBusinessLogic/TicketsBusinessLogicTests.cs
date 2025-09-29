@@ -14,7 +14,7 @@ public class TicketsBusinessLogicTests
     private TicketsBusinessLogic _ticketsBusinessLogic = null!;
     private string _fechaVisita = null!;
     private GeneralTicket _expectedTicket = null!;
-    private Guid _usuarioId;
+    private string _codigoIdentificacionUsuario = "USER123";
 
     [TestInitialize]
     public void TestInitialize()
@@ -25,14 +25,14 @@ public class TicketsBusinessLogicTests
         _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object, _mockUserRepository.Object, _mockEventRepository.Object);
 
         _fechaVisita = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
-        _usuarioId = Guid.NewGuid();
+        _codigoIdentificacionUsuario = "USER123";
 
         _expectedTicket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Parse(_fechaVisita),
-            UsuarioId = _usuarioId,
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
             FechaCompra = DateTime.Now
         };
     }
@@ -45,11 +45,11 @@ public class TicketsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Parse(_fechaVisita),
-            UsuarioId = _usuarioId,
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
             FechaCompra = DateTime.Now
         };
 
-        _mockUserRepository.Setup(r => r.Exists(inputTicket.UsuarioId))
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(inputTicket.CodigoIdentificacionUsuario))
             .Returns(true);
         _mockTicketsRepository.Setup(r => r.Create(inputTicket))
             .Returns(_expectedTicket);
@@ -92,7 +92,7 @@ public class TicketsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Now.AddDays(2),
-            UsuarioId = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "USER456",
             FechaCompra = DateTime.Now,
             EventoId = Guid.NewGuid()
         };
@@ -120,11 +120,11 @@ public class TicketsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Parse(_fechaVisita),
-            UsuarioId = _usuarioId,
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
             FechaCompra = DateTime.Now
         };
 
-        _mockUserRepository.Setup(r => r.Exists(_usuarioId))
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(_codigoIdentificacionUsuario))
             .Returns(false);
 
         _ticketsBusinessLogic.CreateTicket(inputTicket);
@@ -140,12 +140,12 @@ public class TicketsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoQR = Guid.NewGuid(),
             FechaVisita = DateTime.Parse(_fechaVisita),
-            UsuarioId = _usuarioId,
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
             FechaCompra = DateTime.Now,
             EventoId = eventoId
         };
 
-        _mockUserRepository.Setup(r => r.Exists(_usuarioId))
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(_codigoIdentificacionUsuario))
             .Returns(true);
         _mockEventRepository.Setup(r => r.Exists(eventoId))
             .Returns(false);

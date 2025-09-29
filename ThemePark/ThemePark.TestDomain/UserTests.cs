@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 
 namespace ThemePark.TestDomain;
@@ -60,6 +61,13 @@ public class UserTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void User_ShouldThrowArgumentException_WhenEmailIsEmpty()
+    {
+        _user.Email = string.Empty;
+    }
+
+    [TestMethod]
     public void User_ShouldSetValidEmail()
     {
         _user.Email = "test@example.com";
@@ -108,7 +116,7 @@ public class UserTests
     [TestMethod]
     public void User_ShouldInitializeWithDefaultNivelMembresia()
     {
-        Assert.AreEqual(NivelMembresia.Estándar, _user.NivelMembresia);
+        Assert.AreEqual(NivelMembresia.Estándar, _user.GetMembresia());
     }
 
     [TestMethod]
@@ -116,7 +124,7 @@ public class UserTests
     {
         Assert.IsNotNull(_user.Roles);
         Assert.AreEqual(1, _user.Roles.Count);
-        Assert.AreEqual(Rol.Visitante, _user.Roles[0]);
+        Assert.IsInstanceOfType(_user.Roles[0], typeof(RolVisitante));
     }
 
     [TestMethod]
@@ -165,16 +173,48 @@ public class UserTests
     [TestMethod]
     public void User_ShouldAllowMultipleRoles()
     {
-        _user.Roles = [Rol.Visitante, Rol.OperadorAtraccion];
+        _user.Roles = [new RolVisitante(), new RolOperadorAtraccion()];
 
         Assert.AreEqual(2, _user.Roles.Count);
-        Assert.IsTrue(_user.Roles.Contains(Rol.Visitante));
-        Assert.IsTrue(_user.Roles.Contains(Rol.OperadorAtraccion));
+        Assert.IsTrue(_user.Roles.Any(r => r is RolVisitante));
+        Assert.IsTrue(_user.Roles.Any(r => r is RolOperadorAtraccion));
     }
 
     [TestMethod]
     public void User_ShouldInitializeWithEmptyCodigoIdentificacion()
     {
         Assert.AreEqual(string.Empty, _user.CodigoIdentificacion);
+    }
+
+    [TestMethod]
+    public void ObtenerRol_ShouldReturnRolVisitante_WhenUserHasRolVisitante()
+    {
+        _user.Roles = [new RolVisitante()];
+
+        var rolVisitante = _user.ObtenerRol<RolVisitante>();
+
+        Assert.IsNotNull(rolVisitante);
+        Assert.IsInstanceOfType(rolVisitante, typeof(RolVisitante));
+    }
+
+    [TestMethod]
+    public void TieneRol_ShouldReturnTrue_WhenUserHasRolVisitante()
+    {
+        _user.Roles = [new RolVisitante()];
+
+        var tieneRol = _user.TieneRol<RolVisitante>();
+
+        Assert.IsTrue(tieneRol);
+    }
+
+    [TestMethod]
+    public void GetMembresia_ShouldReturnNivelMembresia_FromRolVisitante()
+    {
+        var rolVisitante = new RolVisitante { NivelMembresia = NivelMembresia.Premium };
+        _user.Roles = [rolVisitante];
+
+        var membresia = _user.GetMembresia();
+
+        Assert.AreEqual(NivelMembresia.Premium, membresia);
     }
 }

@@ -7,7 +7,7 @@ public class TicketResponseModel
     public Guid CodigoQR { get; set; }
     public string FechaVisita { get; set; } = string.Empty;
     public string TipoEntrada { get; set; } = string.Empty;
-    public Guid UsuarioId { get; set; }
+    public string CodigoIdentificacionUsuario { get; set; } = string.Empty;
     public string FechaCompra { get; set; } = string.Empty;
 
     public static TicketResponseModel FromEntity(Ticket ticket)
@@ -24,7 +24,7 @@ public class TicketResponseModel
             CodigoQR = ticket.CodigoQR,
             FechaVisita = ticket.FechaVisita.ToString("yyyy-MM-dd"),
             TipoEntrada = tipoEntrada,
-            UsuarioId = ticket.UsuarioId,
+            CodigoIdentificacionUsuario = ticket.CodigoIdentificacionUsuario,
             FechaCompra = ticket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss")
         };
     }

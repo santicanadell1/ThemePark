@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.Models.Enums;
 
@@ -11,11 +12,28 @@ public class UserAdminUpdateRequest
 
     public User ToEntity(Guid userId)
     {
+        var roles = new List<Entities.Roles.Rol>();
+
+        foreach(var role in Roles)
+        {
+            switch(role)
+            {
+                case RolModel.Visitante:
+                    roles.Add(new RolVisitante { NivelMembresia = (NivelMembresia)NivelMembresia });
+                    break;
+                case RolModel.AdministradorParque:
+                    roles.Add(new RolAdministradorParque());
+                    break;
+                case RolModel.OperadorAtraccion:
+                    roles.Add(new RolOperadorAtraccion());
+                    break;
+            }
+        }
+
         return new User
         {
             Id = userId,
-            Roles = Roles.Select(r => (Rol)r).ToList(),
-            NivelMembresia = (NivelMembresia)NivelMembresia
+            Roles = roles
         };
     }
 }

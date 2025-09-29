@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IDataAccess;
 
@@ -10,11 +12,26 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User Add(User user)
     {
-        // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
-        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Contains(Rol.Visitante))))
+        // Asegurar que todos los roles tengan IDs únicos y UserId correcto
+        if(user.Roles != null)
         {
-            user.Roles = [Rol.AdministradorParque];
-            user.NivelMembresia = NivelMembresia.Premium;
+            foreach(var rol in user.Roles)
+            {
+                if(rol.Id == Guid.Empty)
+                {
+                    rol.Id = Guid.NewGuid();
+                }
+
+                rol.UserId = user.Id;
+            }
+        }
+
+        // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
+        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Any(r => r is RolVisitante))))
+        {
+            var adminRol = new RolAdministradorParque { Id = Guid.NewGuid(), UserId = user.Id };
+            var visitanteRol = new RolVisitante { Id = Guid.NewGuid(), UserId = user.Id, NivelMembresia = NivelMembresia.Premium };
+            user.Roles = [adminRol, visitanteRol];
         }
 
         _context.Users.Add(user);
@@ -32,6 +49,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         return _context.Users.Any(u => u.Email == email && u.Id != userId);
     }
 
+    public bool ExistsByCodigoIdentificacion(string codigoIdentificacion)
+    {
+        return _context.Users.Any(u => u.CodigoIdentificacion == codigoIdentificacion);
+    }
+
     public bool Exists(Guid id)
     {
         return _context.Users.Any(u => u.Id == id);
@@ -39,17 +61,17 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User GetByEmailAndPassword(string email, string password)
     {
-        return _context.Users.FirstOrDefault(u => u.Email == email && u.Contraseña == password);
+        return _context.Users.Include(u => u.Roles).FirstOrDefault(u => u.Email == email && u.Contraseña == password);
     }
 
     public List<User> GetAll()
     {
-        return _context.Users.ToList();
+        return _context.Users.Include(u => u.Roles).ToList();
     }
 
     public User? GetById(Guid id)
     {
-        var user = _context.Users.FirstOrDefault(u => u.Id == id);
+        var user = _context.Users.Include(u => u.Roles).FirstOrDefault(u => u.Id == id);
         if(user == null)
         {
             throw new ArgumentException($"Usuario con ID {id} no encontrado", nameof(id));
@@ -63,7 +85,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var existingUser = GetById(user.Id);
 
         // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, NivelMembresia, Roles, FechaRegistro
+        // NO actualizar: Id, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
         existingUser.Email = user.Email;
@@ -78,9 +100,18 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     {
         var existingUser = GetById(user.Id);
 
-        // Admin puede actualizar roles y nivel de membresía
+        // Admin puede actualizar roles - asegurar IDs únicos
+        foreach(var rol in user.Roles)
+        {
+            if(rol.Id == Guid.Empty)
+            {
+                rol.Id = Guid.NewGuid();
+            }
+
+            rol.UserId = user.Id;
+        }
+
         existingUser.Roles = user.Roles;
-        existingUser.NivelMembresia = user.NivelMembresia;
 
         _context.SaveChanges();
         return existingUser;
@@ -88,7 +119,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User GetByCodigoIdentificacion(string codigoIdentificacion)
     {
-        var user = _context.Users.FirstOrDefault(u => u.CodigoIdentificacion == codigoIdentificacion);
+        var user = _context.Users.Include(u => u.Roles).FirstOrDefault(u => u.CodigoIdentificacion == codigoIdentificacion);
         if(user == null)
         {
             throw new ArgumentException($"Usuario con código identificación {codigoIdentificacion} no encontrado", nameof(codigoIdentificacion));

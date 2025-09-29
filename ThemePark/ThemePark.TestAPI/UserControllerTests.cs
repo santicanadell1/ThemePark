@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
 using ThemePark.Entities;
+using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
@@ -23,6 +24,7 @@ public class UserControllerTests
     private List<UserWithAllResponse> _expectedUsersList = null!;
     private UserWithAllResponse _expectedUserById = null!;
     private readonly Guid _testUserId = Guid.NewGuid();
+    private readonly string _testCodigoIdentificacion = "ABC12345";
     private User _mockUser = null!;
     private User _mockRegisterUser = null!;
     private User _mockUpdateUser = null!;
@@ -58,6 +60,7 @@ public class UserControllerTests
         {
             Nombre = "Carlos",
             Apellido = "González",
+            Email = "carlos@email.com",
             Contraseña = "newpassword123",
             FechaNacimiento = "1985-05-20"
         };
@@ -67,7 +70,7 @@ public class UserControllerTests
             Id = Guid.NewGuid(),
             Nombre = "Carlos",
             Apellido = "González",
-            Email = "juan@email.com",
+            Email = "carlos@email.com",
             FechaNacimiento = "1985-05-20",
             NivelMembresia = "Estándar",
             FechaRegistro = "2025-09-19T10:30:00"
@@ -117,9 +120,9 @@ public class UserControllerTests
             Apellido = "Martínez",
             Email = "pedro@email.com",
             FechaNacimiento = DateTime.Parse("1988-07-10"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.Visitante],
-            FechaRegistro = DateTime.Parse("2025-09-18T15:20:00")
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
+            FechaRegistro = DateTime.Parse("2025-09-18T15:20:00"),
+            CodigoIdentificacion = _testCodigoIdentificacion
         };
 
         _mockRegisterUser = new User
@@ -130,8 +133,7 @@ public class UserControllerTests
             Email = "juan@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
         };
 
@@ -142,9 +144,9 @@ public class UserControllerTests
             Apellido = "González",
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1985-05-20"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
-            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00")
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
+            FechaRegistro = DateTime.Parse("2025-09-19T10:30:00"),
+            CodigoIdentificacion = _testCodigoIdentificacion
         };
     }
 
@@ -187,10 +189,12 @@ public class UserControllerTests
     [TestMethod]
     public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
     {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
         _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
                        .Returns(_mockUpdateUser);
 
-        var result = _controller.UpdateProfile(_testUserId, _profileUpdateRequest);
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
@@ -200,6 +204,7 @@ public class UserControllerTests
         Assert.AreEqual(_expectedProfileResponse.Nombre, response.Nombre);
         Assert.AreEqual(_expectedProfileResponse.Apellido, response.Apellido);
 
+        _mockUserService.Verify(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion), Times.Once);
         _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<User>()), Times.Once);
     }
 
@@ -213,8 +218,7 @@ public class UserControllerTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             FechaNacimiento = DateTime.Parse("1990-01-15"),
-            NivelMembresia = NivelMembresia.Estándar,
-            Roles = [Rol.Visitante],
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Now
         };
 
@@ -225,8 +229,7 @@ public class UserControllerTests
             Apellido = "García",
             Email = "maria@email.com",
             FechaNacimiento = DateTime.Parse("1985-03-20"),
-            NivelMembresia = NivelMembresia.Premium,
-            Roles = [Rol.AdministradorParque],
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
             FechaRegistro = DateTime.Now
         };
 

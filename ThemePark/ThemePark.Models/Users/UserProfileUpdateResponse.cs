@@ -21,7 +21,7 @@ public class UserProfileUpdateResponse
             Apellido = user.Apellido,
             Email = user.Email,
             FechaNacimiento = user.FechaNacimiento.ToString("yyyy-MM-dd"),
-            NivelMembresia = user.NivelMembresia.ToString(),
+            NivelMembresia = user.GetMembresia().ToString(),
             FechaRegistro = user.FechaRegistro.ToString("yyyy-MM-dd")
         };
     }
