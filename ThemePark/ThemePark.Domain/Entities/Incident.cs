@@ -28,4 +28,10 @@ public class Incident
         FechaResolucion = null;
         IsActive = true;
     }
+
+    public void Resolve(DateTime fechaResolucion)
+    {
+        IsActive = false;
+        FechaResolucion = fechaResolucion;
+    }
 }
