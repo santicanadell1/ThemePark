@@ -57,7 +57,7 @@ public class Attraction
     {
         if(AforoActual <= 0)
         {
-            throw new InvalidAttractionDataException("No se puede decrementar el aforo cuando está en cero", "Cannot decrement capacity when it is at zero");
+            throw new InvalidAttractionDataException("No se puede decrementar el aforo cuando está en cero", "Cannot decrement capacity when it is at zero", null!);
         }
 
         AforoActual--;

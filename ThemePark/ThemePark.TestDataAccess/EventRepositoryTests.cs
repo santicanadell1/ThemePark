@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
-using ThemePark.DataAccess.Exceptions;
 
 namespace ThemePark.TestDataAccess;
 
@@ -76,11 +76,12 @@ public class EventRepositoryTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(EventNotFoundException))]
     public void GetById_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
     {
         var nonExistentId = Guid.NewGuid();
 
-        Assert.ThrowsException<EventNotFoundException>(() => _repository.GetById(nonExistentId));
+        _repository.GetById(nonExistentId);
     }
 
     [TestMethod]
@@ -115,11 +116,12 @@ public class EventRepositoryTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(EventNotFoundException))]
     public void Delete_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
     {
         var nonExistentId = Guid.NewGuid();
 
-        Assert.ThrowsException<EventNotFoundException>(() => _repository.Delete(nonExistentId));
+        _repository.Delete(nonExistentId);
     }
 
     [TestMethod]
