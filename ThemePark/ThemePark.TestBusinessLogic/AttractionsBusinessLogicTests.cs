@@ -212,6 +212,33 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    public void ResolveIncident_ShouldResolveIncidentAndDeactivate_WhenIncidentExists()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var incidentId = Guid.NewGuid();
+        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        attraction.ActivarIncidencia();
+        var incident = new Incident(nombre, "Falla en frenos", DateTime.Now);
+        var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockIncidentRepository.Setup(x => x.GetById(incidentId)).Returns(incident);
+        _mockIncidentRepository.Setup(x => x.Update(incident)).Returns(incident);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaResolucion);
+
+        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId.ToString());
+
+        Assert.IsFalse(attraction.TieneIncidenciaActiva);
+        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+        _mockIncidentRepository.Verify(x => x.GetById(incidentId), Times.Once);
+        _mockIncidentRepository.Verify(x => x.Update(It.Is<Incident>(i =>
+            !i.IsActive &&
+            i.FechaResolucion == fechaResolucion)), Times.Once);
+    }
+
+    [TestMethod]
     public void UpdateAttraction_ShouldUpdateAttraction_WhenAttractionExistsAndValidDataProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
