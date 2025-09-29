@@ -533,4 +533,36 @@ public class AttractionsControllerTests
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
     }
+
+    [TestMethod]
+    public void GetUsageReport_ShouldReturnOkWithReport_WhenValidDatesProvided()
+    {
+        var fechaInicio = new DateTime(2025, 9, 1);
+        var fechaFin = new DateTime(2025, 9, 30);
+
+        var usageData = new Dictionary<string, int>
+        {
+            { "Montaña Rusa", 50 },
+            { "Torre de Caída", 30 },
+            { "Carrusel", 20 }
+        };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetUsageReport(fechaInicio, fechaFin))
+            .Returns(usageData);
+
+        var result = _controller.GetUsageReport(fechaInicio, fechaFin);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.AreEqual(200, okResult!.StatusCode);
+
+        var response = okResult.Value as List<UsageReportModel>;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(3, response.Count);
+        Assert.IsTrue(response.Any(r => r.AtraccionNombre == "Montaña Rusa" && r.CantidadVisitas == 50));
+        Assert.IsTrue(response.Any(r => r.AtraccionNombre == "Torre de Caída" && r.CantidadVisitas == 30));
+        Assert.IsTrue(response.Any(r => r.AtraccionNombre == "Carrusel" && r.CantidadVisitas == 20));
+
+        _mockAttractionsBusinessLogic.Verify(x => x.GetUsageReport(fechaInicio, fechaFin), Times.Once);
+    }
 }
