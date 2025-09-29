@@ -21,7 +21,9 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
 
     public List<Incident> GetActiveByAttractionName(string attractionName)
     {
-        throw new NotImplementedException();
+        return _context.Incidents
+            .Where(i => i.AttractionName == attractionName && i.IsActive)
+            .ToList();
     }
 
     public Incident Update(Incident incident)
