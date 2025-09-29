@@ -34,10 +34,12 @@ public class ScoringStrategyControllerTest
     [TestMethod]
     public void GetStrategies_Should_Return_OkResult_With_All_Strategies()
     {
+        var config1 = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
+        var config2 = new ThemePark.Entities.ConfiguracionPorCombo(10, 50, 2);
         var expectedEntities = new List<Entities.ScoringStrategy>
         {
-            new Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{}") { Active = true },
-            new Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", "{}") { Active = false }
+            new Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", config1) { Active = true },
+            new Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", config2) { Active = false }
         };
         _mockService.Setup(x => x.GetAllStrategies())
             .Returns(expectedEntities);
@@ -56,7 +58,8 @@ public class ScoringStrategyControllerTest
     public void GetStrategy_Should_Return_OkResult_With_Specific_Strategy()
     {
         const string strategyName = "PuntuacionPorAtraccion";
-        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{}") { Active = true };
+        var getConfig = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", getConfig) { Active = true };
         _mockService.Setup(x => x.GetByName(strategyName))
                    .Returns(expectedEntity);
         var result = _controller.GetStrategy(strategyName);
@@ -76,9 +79,10 @@ public class ScoringStrategyControllerTest
             Name = "PuntuacionCombo",
             Description = "Bonifica cadenas de atracciones diferentes",
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"multiplier\": 1.5, \"minChain\": 3}"
+            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
         };
-        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", "{\"multiplier\": 1.5, \"minChain\": 3}") { Id = Guid.NewGuid(), Active = false };
+        var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
         _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
                    .Returns(expectedEntity);
         var result = _controller.CreateStrategy(createDto);
@@ -96,7 +100,8 @@ public class ScoringStrategyControllerTest
     public void ToggleActiveStrategy_Should_Return_OkResult_With_Updated_Strategy()
     {
         const string strategyName = "PuntuacionPorAtraccion";
-        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", "{\"montanaRusa\": 50, \"carrusel\": 20}") { Id = Guid.NewGuid(), Active = true };
+        var toggleConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montanaRusa"] = 50, ["carrusel"] = 20 });
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", toggleConfig) { Id = Guid.NewGuid(), Active = true };
         _mockService.Setup(x => x.ToggleActive(strategyName))
                    .Returns(expectedEntity);
         var result = _controller.ToggleActiveStrategy(strategyName);
@@ -116,9 +121,10 @@ public class ScoringStrategyControllerTest
         {
             Description = "Nueva descripción actualizada",
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"multiplier\": 2.0, \"minChain\": 2}"
+            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, BonusMultiplicador = 75, MinimoAtracciones = 2 }
         };
-        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", "{\"multiplier\": 2.0, \"minChain\": 2}") { Id = Guid.NewGuid(), Active = false };
+        var updateConfig = new ThemePark.Entities.ConfiguracionPorCombo(20, 75, 2);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", updateConfig) { Id = Guid.NewGuid(), Active = false };
         _mockService.Setup(x => x.Update(strategyName, It.IsAny<ThemePark.Entities.ScoringStrategy>()))
                    .Returns(expectedEntity);
         var result = _controller.UpdateStrategy(strategyName, updateDto);

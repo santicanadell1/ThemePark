@@ -7,6 +7,7 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("users")]
+[ExceptionFilter]
 public class UserController(IUserService userService) : ControllerBase
 {
     private readonly IUserService _userService = userService;
@@ -20,12 +21,13 @@ public class UserController(IUserService userService) : ControllerBase
         return Created(string.Empty, response);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{codigoIdentificacion}")]
     [AuthenticationFilter]
     [AuthorizationFilterAttribute]
-    public IActionResult UpdateProfile(Guid id, [FromBody] UserProfileUpdateRequest request)
+    public IActionResult UpdateProfile(string codigoIdentificacion, [FromBody] UserProfileUpdateRequest request)
     {
-        var user = request.ToEntity(id);
+        var existingUser = _userService.GetUserByCodigoIdentificacion(codigoIdentificacion);
+        var user = request.ToEntity(existingUser.Id);
         var result = _userService.UpdateProfile(user);
         var response = UserProfileUpdateResponse.FromEntity(result);
         return Ok(response);
