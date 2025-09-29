@@ -1,7 +1,7 @@
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
-namespace ThemePark.DataAccess;
+namespace ThemePark.DataAccess.Repositories;
 
 public class DateTimeRepository(ThemeParkDbContext context) : IDateTimeRepository
 {
