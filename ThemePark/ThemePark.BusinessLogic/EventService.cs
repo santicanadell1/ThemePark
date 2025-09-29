@@ -22,7 +22,7 @@ public class EventService(IEventRepository repository, IAttractionRepository att
             Aforo = aforo,
             CostoAdicional = costoAdicional,
             Atracciones = atraccionesIncluidas
-                .Select(nombreAtraccion => attractionRepository.GetByName(nombreAtraccion))
+                .Select(attractionRepository.GetByName)
                 .ToList()
         };
 
