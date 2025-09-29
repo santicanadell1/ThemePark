@@ -7,13 +7,13 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
 {
     public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
     {
-        if (configuration is not ConfiguracionPorAtraccion atraccionConfig)
+        if(configuration is not ConfiguracionPorAtraccion atraccionConfig)
         {
             throw new ArgumentException("Configuration must be ConfiguracionPorAtraccion for this algorithm");
         }
 
         var attractionType = visit.AttractionName.ToLower();
-        if (atraccionConfig.Valores.TryGetValue(attractionType, out var points))
+        if(atraccionConfig.Valores.TryGetValue(attractionType, out var points))
         {
             return points;
         }

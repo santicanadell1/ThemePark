@@ -69,7 +69,7 @@ public class CreateScoringStrategyDtoTests
     [TestMethod]
     public void CreateScoringStrategyDto_ShouldUseDefaultForInvalidAlgorithm()
     {
-        var configuracionDto = new ConfiguracionPorAtraccionDto { Valores = new Dictionary<string, int>() };
+        var configuracionDto = new ConfiguracionPorAtraccionDto { Valores = [] };
         var dto = new CreateScoringStrategyDto
         {
             Name = "Estrategia Inválida",

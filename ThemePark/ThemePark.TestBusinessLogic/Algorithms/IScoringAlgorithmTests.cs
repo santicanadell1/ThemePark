@@ -10,7 +10,7 @@ public class IScoringAlgorithmTests
     public void IScoringAlgorithm_ShouldHaveCalculatePointsMethodWithConfiguracion()
     {
         var algorithmType = typeof(IScoringAlgorithm);
-        var calculatePointsMethod = algorithmType.GetMethod("CalculatePoints", new[] { typeof(Visit), typeof(Configuracion), typeof(List<Visit>) });
+        var calculatePointsMethod = algorithmType.GetMethod("CalculatePoints", [typeof(Visit), typeof(Configuracion), typeof(List<Visit>)]);
         Assert.IsNotNull(calculatePointsMethod, "IScoringAlgorithm should have CalculatePoints method with Configuracion");
         Assert.AreEqual(typeof(int), calculatePointsMethod.ReturnType, "CalculatePoints should return int");
 

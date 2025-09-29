@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Entities.Tickets;
-using ThemePark.Enums;
 
 namespace ThemePark.DataAccess;
 
@@ -145,7 +144,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
                 .HasColumnType("TEXT")
                 .HasConversion(
                     v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
-                    v => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(v, (System.Text.Json.JsonSerializerOptions?)null) ?? new Dictionary<string, int>())
+                    v => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(v, (System.Text.Json.JsonSerializerOptions?)null) ?? [])
                 .IsRequired();
             entity.ToTable("ConfiguracionesPorAtraccion");
         });

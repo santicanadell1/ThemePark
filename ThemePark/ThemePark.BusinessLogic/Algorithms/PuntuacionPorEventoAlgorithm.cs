@@ -10,7 +10,7 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 
     public int CalculatePoints(Visit visit, Configuracion configuration, List<Visit> userVisits)
     {
-        if (configuration is not ConfiguracionPorEvento eventoConfig)
+        if(configuration is not ConfiguracionPorEvento eventoConfig)
         {
             throw new ArgumentException("Configuration must be ConfiguracionPorEvento for this algorithm");
         }

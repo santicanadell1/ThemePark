@@ -34,7 +34,7 @@ public class ScoringStrategyControllerTest
     [TestMethod]
     public void GetStrategies_Should_Return_OkResult_With_All_Strategies()
     {
-        var config1 = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var config1 = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
         var config2 = new ThemePark.Entities.ConfiguracionPorCombo(10, 50, 2);
         var expectedEntities = new List<Entities.ScoringStrategy>
         {
@@ -58,7 +58,7 @@ public class ScoringStrategyControllerTest
     public void GetStrategy_Should_Return_OkResult_With_Specific_Strategy()
     {
         const string strategyName = "PuntuacionPorAtraccion";
-        var getConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var getConfig = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", getConfig) { Active = true };
         _mockService.Setup(x => x.GetByName(strategyName))
                    .Returns(expectedEntity);

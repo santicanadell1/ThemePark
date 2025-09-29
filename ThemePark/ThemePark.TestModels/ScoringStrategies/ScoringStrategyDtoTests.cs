@@ -92,7 +92,7 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldMapAllAlgorithmTypesToDto()
     {
-        var config1 = new ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var config1 = new ConfiguracionPorAtraccion([]);
         var entity1 = new ScoringStrategy("Strategy 1", TipoEstrategia.PuntuacionPorAtraccion, "Desc 1", config1);
         var config2 = new ConfiguracionPorCombo(10, 50, 2);
         var entity2 = new ScoringStrategy("Strategy 2", TipoEstrategia.PuntuacionCombo, "Desc 2", config2);
@@ -132,7 +132,7 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldUseDefaultForInvalidEntityType()
     {
-        var config = new ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var config = new ConfiguracionPorAtraccion([]);
         var entity = new ScoringStrategy("Test", (TipoEstrategia)999, "Description", config);
 
         var dto = ScoringStrategyDto.FromEntity(entity);
@@ -143,7 +143,7 @@ public class ScoringStrategyDtoTests
     [TestMethod]
     public void ScoringStrategyDto_ShouldUseDefaultForInvalidDtoType()
     {
-        var configDto = new ConfiguracionPorAtraccionDto { Valores = new Dictionary<string, int>() };
+        var configDto = new ConfiguracionPorAtraccionDto { Valores = [] };
         var dto = new ScoringStrategyDto
         {
             Name = "Test",
