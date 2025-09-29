@@ -166,7 +166,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         return attraction;
     }
 
-    public string CreateIncident(string nombre, object request)
+    public string CreateIncident(string nombre, string descripcion)
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
@@ -174,11 +174,14 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
+        var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var incident = new Incident(nombre, descripcion, fechaCreacion);
 
         attraction.ActivarIncidencia();
         _attractionRepository.Save(attraction);
+        _incidentRepository.Save(incident);
 
-        return Guid.NewGuid().ToString();
+        return incident.Id.ToString();
     }
 
     public void ResolveIncident(string nombre, string id)
