@@ -1,4 +1,5 @@
 using ThemePark.Enums;
+using ThemePark.Models.Configuracion;
 using ThemePark.Models.Enums;
 
 namespace ThemePark.Models.ScoringStrategy;
@@ -10,7 +11,7 @@ public class ScoringStrategyDto
     public string Description { get; set; } = string.Empty;
     public bool Active { get; set; }
     public TipoAlgoritmoDto Algorithm { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
-    public string Configuration { get; set; } = string.Empty;
+    public ConfiguracionDto ConfiguracionTyped { get; set; } = new ConfiguracionPorAtraccionDto();
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
@@ -21,7 +22,7 @@ public class ScoringStrategyDto
             Description = entity.Description,
             Active = entity.Active,
             Algorithm = MapToDto(entity.Type),
-            Configuration = entity.Configuration
+            ConfiguracionTyped = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped)
         };
     }
 
@@ -33,7 +34,8 @@ public class ScoringStrategyDto
     public Entities.ScoringStrategy ToEntity()
     {
         var type = MapToEntity(Algorithm);
-        var entity = new Entities.ScoringStrategy(Name, type, Description, Configuration)
+        var configuration = ConfiguracionTyped.ToEntity();
+        var entity = new Entities.ScoringStrategy(Name, type, Description, configuration)
         {
             Id = Id,
             Active = Active

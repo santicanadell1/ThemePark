@@ -32,6 +32,17 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Configuraciones",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Configuraciones", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Events",
                 columns: table => new
                 {
@@ -45,23 +56,6 @@ namespace ThemePark.DataAccess.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Events", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ScoringStrategies",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    Configuration = table.Column<string>(type: "TEXT", nullable: false),
-                    Active = table.Column<bool>(type: "bit", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ScoringStrategies", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -150,6 +144,86 @@ namespace ThemePark.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "ConfiguracionesPorAtraccion",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Valores = table.Column<string>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConfiguracionesPorAtraccion", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConfiguracionesPorAtraccion_Configuraciones_Id",
+                        column: x => x.Id,
+                        principalTable: "Configuraciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConfiguracionesPorCombo",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    VentanaTemporalMinutos = table.Column<int>(type: "int", nullable: false),
+                    BonusMultiplicador = table.Column<int>(type: "int", nullable: false),
+                    MinimoAtracciones = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConfiguracionesPorCombo", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConfiguracionesPorCombo_Configuraciones_Id",
+                        column: x => x.Id,
+                        principalTable: "Configuraciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ConfiguracionesPorEvento",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Puntos = table.Column<int>(type: "int", nullable: false),
+                    Evento = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ConfiguracionesPorEvento", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ConfiguracionesPorEvento_Configuraciones_Id",
+                        column: x => x.Id,
+                        principalTable: "Configuraciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ScoringStrategies",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    ConfiguracionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Active = table.Column<bool>(type: "bit", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ScoringStrategies", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ScoringStrategies_Configuraciones_ConfiguracionId",
+                        column: x => x.ConfiguracionId,
+                        principalTable: "Configuraciones",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "EventAttractions",
                 columns: table => new
                 {
@@ -231,6 +305,12 @@ namespace ThemePark.DataAccess.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ScoringStrategies_ConfiguracionId",
+                table: "ScoringStrategies",
+                column: "ConfiguracionId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ScoringStrategies_Name",
                 table: "ScoringStrategies",
                 column: "Name",
@@ -269,6 +349,15 @@ namespace ThemePark.DataAccess.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "ConfiguracionesPorAtraccion");
+
+            migrationBuilder.DropTable(
+                name: "ConfiguracionesPorCombo");
+
+            migrationBuilder.DropTable(
+                name: "ConfiguracionesPorEvento");
+
+            migrationBuilder.DropTable(
                 name: "EventAttractions");
 
             migrationBuilder.DropTable(
@@ -294,6 +383,9 @@ namespace ThemePark.DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "Events");
+
+            migrationBuilder.DropTable(
+                name: "Configuraciones");
 
             migrationBuilder.DropTable(
                 name: "Users");

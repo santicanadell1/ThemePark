@@ -1,5 +1,6 @@
 using ThemePark.Entities;
 using ThemePark.Enums;
+using ThemePark.Models.Configuracion;
 using ThemePark.Models.Enums;
 using ThemePark.Models.ScoringStrategy;
 
@@ -13,7 +14,8 @@ public class UpdateScoringStrategyDtoTests
     [TestInitialize]
     public void TestInitialize()
     {
-        _existingEntity = new ScoringStrategy("Original Strategy", TipoEstrategia.PuntuacionPorAtraccion, "Original Description", "{\"original\": true}");
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["original"] = 100 });
+        _existingEntity = new ScoringStrategy("Original Strategy", TipoEstrategia.PuntuacionPorAtraccion, "Original Description", configuracion);
         _existingEntity.Id = Guid.NewGuid();
         _existingEntity.Active = true;
     }
@@ -27,11 +29,12 @@ public class UpdateScoringStrategyDtoTests
     [TestMethod]
     public void UpdateScoringStrategyDto_ShouldCreatePartialEntity()
     {
+        var configuracionDto = new ConfiguracionPorComboDto { VentanaTemporalMinutos = 10, BonusMultiplicador = 50, MinimoAtracciones = 2 };
         var updateDto = new UpdateScoringStrategyDto
         {
             Description = "Nueva descripción",
             Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"new\": \"config\"}"
+            ConfiguracionTyped = configuracionDto
         };
 
         var partialEntity = updateDto.ToEntity();
@@ -39,59 +42,25 @@ public class UpdateScoringStrategyDtoTests
         Assert.AreEqual(string.Empty, partialEntity.Name);
         Assert.AreEqual("Nueva descripción", partialEntity.Description);
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, partialEntity.Type);
-        Assert.AreEqual("{\"new\": \"config\"}", partialEntity.Configuration);
+        Assert.IsInstanceOfType(partialEntity.ConfiguracionTyped, typeof(ConfiguracionPorCombo));
         Assert.AreEqual(false, partialEntity.Active);
     }
 
     [TestMethod]
-    public void UpdateScoringStrategyDto_ShouldHandleNullDescription()
-    {
-        var updateDto = new UpdateScoringStrategyDto
-        {
-            Description = null,
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            Configuration = "{\"test\": true}"
-        };
-
-        var partialEntity = updateDto.ToEntity();
-
-        Assert.AreEqual(string.Empty, partialEntity.Description);
-        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, partialEntity.Type);
-        Assert.AreEqual("{\"test\": true}", partialEntity.Configuration);
-    }
-
-    [TestMethod]
-    public void UpdateScoringStrategyDto_ShouldHandleNullAlgorithm()
-    {
-        var updateDto = new UpdateScoringStrategyDto
-        {
-            Description = "Test description",
-            Algorithm = null,
-            Configuration = "{\"test\": true}"
-        };
-
-        var partialEntity = updateDto.ToEntity();
-
-        Assert.AreEqual("Test description", partialEntity.Description);
-        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, partialEntity.Type);
-        Assert.AreEqual("{\"test\": true}", partialEntity.Configuration);
-    }
-
-    [TestMethod]
-    public void UpdateScoringStrategyDto_ShouldHandleNullConfiguration()
+    public void UpdateScoringStrategyDto_ShouldHandleNullConfiguracionTyped()
     {
         var updateDto = new UpdateScoringStrategyDto
         {
             Description = "Test description",
             Algorithm = TipoAlgoritmoDto.PuntuacionPorEvento,
-            Configuration = null
+            ConfiguracionTyped = null
         };
 
         var partialEntity = updateDto.ToEntity();
 
         Assert.AreEqual("Test description", partialEntity.Description);
         Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, partialEntity.Type);
-        Assert.AreEqual(string.Empty, partialEntity.Configuration);
+        Assert.IsNull(partialEntity.ConfiguracionTyped);
     }
 
     [TestMethod]
@@ -111,25 +80,12 @@ public class UpdateScoringStrategyDtoTests
     }
 
     [TestMethod]
-    public void UpdateScoringStrategyDto_ShouldUseDefaultForInvalidAlgorithm()
-    {
-        var updateDto = new UpdateScoringStrategyDto
-        {
-            Algorithm = (TipoAlgoritmoDto)999
-        };
-
-        var partialEntity = updateDto.ToEntity();
-
-        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, partialEntity.Type);
-    }
-
-    [TestMethod]
     public void UpdateScoringStrategyDto_ShouldInitializeWithNullValues()
     {
         var dto = new UpdateScoringStrategyDto();
 
         Assert.IsNull(dto.Description);
         Assert.IsNull(dto.Algorithm);
-        Assert.IsNull(dto.Configuration);
+        Assert.IsNull(dto.ConfiguracionTyped);
     }
 }

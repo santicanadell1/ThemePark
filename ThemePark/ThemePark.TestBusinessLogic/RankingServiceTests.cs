@@ -55,7 +55,8 @@ public class RankingServiceTests
             new Visit(user1.Id, "Simulador", today.AddHours(12))
         };
 
-        var activeStrategy = new ScoringStrategy("Puntuación Por Atracción", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", "config");
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["default"] = 10 });
+        var activeStrategy = new Entities.ScoringStrategy("Puntuación Por Atracción", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configuracion);
         var mockAlgorithm = new Mock<IScoringAlgorithm>(MockBehavior.Strict);
 
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
@@ -64,7 +65,7 @@ public class RankingServiceTests
         _mockScoringRepository.Setup(x => x.GetActiveStrategy()).Returns(activeStrategy);
         _mockAlgorithmFactory.Setup(x => x.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
 
-        mockAlgorithm.Setup(x => x.CalculatePoints(It.IsAny<Visit>(), "config", It.IsAny<List<Visit>>())).Returns(10);
+        mockAlgorithm.Setup(x => x.CalculatePoints(It.IsAny<Visit>(), It.IsAny<Configuracion>(), It.IsAny<List<Visit>>())).Returns(10);
 
         _mockUserRepository.Setup(x => x.GetById(user1.Id)).Returns(user1);
         _mockUserRepository.Setup(x => x.GetById(user2.Id)).Returns(user2);
@@ -80,5 +81,68 @@ public class RankingServiceTests
         Assert.AreEqual(2, result[1].Posicion);
         Assert.AreEqual("María", result[1].Usuario.Nombre);
         Assert.AreEqual(10, result[1].Puntos);
+    }
+
+    [TestMethod]
+    public void GetDailyRanking_ShouldReturnExistingRanking_WhenRankingAlreadyCalculated()
+    {
+        var today = DateTime.Today;
+        var user1 = new User { Id = Guid.NewGuid(), Nombre = "Juan", Apellido = "Pérez", Email = "juan@email.com" };
+        var existingRanking = new List<UserRanking>
+        {
+            new UserRanking(1, user1, 100, today.Date)
+        };
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
+        _mockUserRankingRepository.Setup(x => x.GetByDate(today.Date)).Returns(existingRanking);
+
+        var result = _rankingService.GetDailyRanking();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(100, result[0].Puntos);
+    }
+
+    [TestMethod]
+    public void GetDailyRanking_ShouldReturnEmptyList_WhenNoActiveScoringStrategy()
+    {
+        var today = DateTime.Today;
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
+        _mockUserRankingRepository.Setup(x => x.GetByDate(today.Date)).Returns([]);
+        _mockVisitRepository.Setup(x => x.GetVisitsByDate(today.Date)).Returns([]);
+        _mockScoringRepository.Setup(x => x.GetActiveStrategy()).Returns((Entities.ScoringStrategy?)null);
+
+        var result = _rankingService.GetDailyRanking();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    public void GetDailyRanking_ShouldUseCurrentDateTime_WhenRepositoryReturnsNull()
+    {
+        var user1 = new User { Id = Guid.NewGuid(), Nombre = "Juan", Apellido = "Pérez", Email = "juan@email.com" };
+        var visits = new List<Visit>
+        {
+            new Visit(user1.Id, "Montaña Rusa", DateTime.Now)
+        };
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["default"] = 10 });
+        var activeStrategy = new Entities.ScoringStrategy("Puntuación Por Atracción", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configuracion);
+        var mockAlgorithm = new Mock<IScoringAlgorithm>(MockBehavior.Strict);
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        _mockUserRankingRepository.Setup(x => x.GetByDate(It.IsAny<DateTime>())).Returns([]);
+        _mockVisitRepository.Setup(x => x.GetVisitsByDate(It.IsAny<DateTime>())).Returns(visits);
+        _mockScoringRepository.Setup(x => x.GetActiveStrategy()).Returns(activeStrategy);
+        _mockAlgorithmFactory.Setup(x => x.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
+        mockAlgorithm.Setup(x => x.CalculatePoints(It.IsAny<Visit>(), It.IsAny<Configuracion>(), It.IsAny<List<Visit>>())).Returns(10);
+        _mockUserRepository.Setup(x => x.GetById(user1.Id)).Returns(user1);
+        _mockUserRankingRepository.Setup(x => x.Save(It.IsAny<UserRanking>())).Returns((UserRanking ur) => ur);
+
+        var result = _rankingService.GetDailyRanking();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Count);
     }
 }

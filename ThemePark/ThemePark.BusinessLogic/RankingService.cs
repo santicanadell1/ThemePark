@@ -46,7 +46,7 @@ public class RankingService(IVisitRepository visitRepository, IScoringStrategyRe
         foreach(var visit in visits)
         {
             var userVisits = visits.Where(v => v.UserId == visit.UserId).ToList();
-            var points = algorithm.CalculatePoints(visit, activeStrategy.Configuration, userVisits);
+            var points = algorithm.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits);
 
             if(!userPoints.ContainsKey(visit.UserId))
             {

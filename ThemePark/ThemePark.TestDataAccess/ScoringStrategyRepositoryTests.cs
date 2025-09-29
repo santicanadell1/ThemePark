@@ -24,11 +24,12 @@ public class ScoringStrategyRepositoryTests
         _context = new ThemeParkDbContext(options);
         _repository = new ScoringStrategyRepository(_context);
 
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
         _testStrategy = new ScoringStrategy(
             "Estrategia Test",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción test",
-            "{\"attractionPoints\": {\"montaña rusa\": 100}}");
+            configuracion);
     }
 
     [TestCleanup]
@@ -50,14 +51,34 @@ public class ScoringStrategyRepositoryTests
     }
 
     [TestMethod]
+    public void Add_ShouldAddStrategyWithConfiguracionTyped()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
+
+        var result = _repository.Add(strategy);
+        _context.SaveChanges();
+
+        Assert.AreEqual(strategy, result);
+        var savedStrategy = _context.ScoringStrategies.Include(s => s.ConfiguracionTyped).First();
+        Assert.IsNotNull(savedStrategy.ConfiguracionTyped);
+        Assert.IsInstanceOfType(savedStrategy.ConfiguracionTyped, typeof(ConfiguracionPorCombo));
+        var savedConfig = (ConfiguracionPorCombo)savedStrategy.ConfiguracionTyped;
+        Assert.AreEqual(15, savedConfig.VentanaTemporalMinutos);
+        Assert.AreEqual(2, savedConfig.BonusMultiplicador);
+        Assert.AreEqual(3, savedConfig.MinimoAtracciones);
+    }
+
+    [TestMethod]
     public void GetAll_ShouldReturnAllStrategiesFromDatabase()
     {
         _context.ScoringStrategies.Add(_testStrategy);
+        var configuracionCombo = new ConfiguracionPorCombo(10, 50, 2);
         var secondStrategy = new ScoringStrategy(
             "Segunda Estrategia",
             TipoEstrategia.PuntuacionCombo,
             "Segunda descripción",
-            "{\"timeWindowMinutes\": 10}");
+            configuracionCombo);
         _context.ScoringStrategies.Add(secondStrategy);
         _context.SaveChanges();
 
@@ -71,19 +92,21 @@ public class ScoringStrategyRepositoryTests
     [TestMethod]
     public void GetActiveStrategy_ShouldReturnActiveStrategyFromDatabase()
     {
+        var configInactiva = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 50 });
         var inactiveStrategy = new ScoringStrategy(
             "Estrategia Inactiva",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción inactiva",
-            "{\"attractionPoints\": {\"montaña rusa\": 50}}")
+            configInactiva)
         {
             Active = false
         };
+        var configActiva = new ConfiguracionPorCombo(15, 75, 3);
         var activeStrategy = new ScoringStrategy(
             "Estrategia Activa",
             TipoEstrategia.PuntuacionCombo,
             "Descripción activa",
-            "{\"timeWindowMinutes\": 15}")
+            configActiva)
         {
             Active = true
         };
@@ -102,11 +125,12 @@ public class ScoringStrategyRepositoryTests
     [TestMethod]
     public void GetActiveStrategy_ShouldReturnNull_WhenNoActiveStrategyExists()
     {
+        var configInactiva2 = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 50 });
         var inactiveStrategy = new ScoringStrategy(
             "Estrategia Inactiva",
             TipoEstrategia.PuntuacionPorAtraccion,
             "Descripción inactiva",
-            "{\"attractionPoints\": {\"montaña rusa\": 50}}")
+            configInactiva2)
         {
             Active = false
         };
@@ -126,14 +150,15 @@ public class ScoringStrategyRepositoryTests
         _context.SaveChanges();
 
         _testStrategy.Description = "Descripción actualizada";
-        _testStrategy.Configuration = "{\"attractionPoints\": {\"montaña rusa\": 200}}";
+        var nuevaConfiguracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 200 });
+        _testStrategy.ConfiguracionTyped = nuevaConfiguracion;
         _testStrategy.Active = true;
 
         var result = _repository.Update(_testStrategy);
 
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual("Descripción actualizada", result.Description);
-        Assert.AreEqual("{\"attractionPoints\": {\"montaña rusa\": 200}}", result.Configuration);
+        Assert.IsInstanceOfType(result.ConfiguracionTyped, typeof(ConfiguracionPorAtraccion));
         Assert.IsTrue(result.Active);
 
         var updatedInDb = _context.ScoringStrategies.First(s => s.Id == _testStrategy.Id);

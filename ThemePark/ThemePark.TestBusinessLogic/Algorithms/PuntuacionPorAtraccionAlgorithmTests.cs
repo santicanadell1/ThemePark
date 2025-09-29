@@ -21,18 +21,36 @@ public class PuntuacionPorAtraccionAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnPointsBasedOnAttractionType()
     {
-        var configuration = "{\"attractionPoints\": {\"montaña rusa\": 100, \"simulador\": 50}}";
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100, ["simulador"] = 50 });
         var userVisits = new List<Visit>();
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(100, points);
     }
 
     [TestMethod]
     public void CalculatePoints_ShouldReturnBasePoints_WhenAttractionTypeNotInConfiguration()
     {
-        var configuration = "{\"attractionPoints\": {\"simulador\": 50}}";
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["simulador"] = 50 });
         var userVisits = new List<Visit>();
-        var points = _algorithm.CalculatePoints(_testVisit, configuration, userVisits);
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
         Assert.AreEqual(100, points);
+    }
+
+    [TestMethod]
+    public void CalculatePoints_ShouldReturnPointsBasedOnAttractionType_WhenUsingConfiguracionPorAtraccion()
+    {
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 150, ["simulador"] = 75 });
+        var userVisits = new List<Visit>();
+        var points = _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
+        Assert.AreEqual(150, points);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorAtraccion()
+    {
+        var configuracion = new ConfiguracionPorCombo(10, 50, 2);
+        var userVisits = new List<Visit>();
+        _algorithm.CalculatePoints(_testVisit, configuracion, userVisits);
     }
 }
