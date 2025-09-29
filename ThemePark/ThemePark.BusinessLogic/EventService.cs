@@ -4,7 +4,7 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class EventService(IEventRepository repository) : IEventsService
+public class EventService(IEventRepository repository, IAttractionRepository attractionRepository) : IEventsService
 {
     public object CreateEvent(string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
     {
@@ -20,7 +20,10 @@ public class EventService(IEventRepository repository) : IEventsService
             Fecha = fecha,
             Hora = hora,
             Aforo = aforo,
-            CostoAdicional = costoAdicional
+            CostoAdicional = costoAdicional,
+            Atracciones = atraccionesIncluidas
+                .Select(attractionRepository.GetByName)
+                .ToList()
         };
 
         return repository.Add(newEvent);
