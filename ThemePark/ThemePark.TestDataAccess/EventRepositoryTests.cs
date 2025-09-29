@@ -3,6 +3,7 @@ using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
+using ThemePark.DataAccess.Exceptions;
 
 namespace ThemePark.TestDataAccess;
 
@@ -79,7 +80,7 @@ public class EventRepositoryTests
     {
         var nonExistentId = Guid.NewGuid();
 
-        Assert.ThrowsException<KeyNotFoundException>(() => _repository.GetById(nonExistentId));
+        Assert.ThrowsException<EventNotFoundException>(() => _repository.GetById(nonExistentId));
     }
 
     [TestMethod]
@@ -118,7 +119,7 @@ public class EventRepositoryTests
     {
         var nonExistentId = Guid.NewGuid();
 
-        Assert.ThrowsException<KeyNotFoundException>(() => _repository.Delete(nonExistentId));
+        Assert.ThrowsException<EventNotFoundException>(() => _repository.Delete(nonExistentId));
     }
 
     [TestMethod]

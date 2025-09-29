@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities.Tickets;
 
@@ -71,7 +72,7 @@ public class TicketsRepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(TicketNotFoundException))]
     public void GetById_ShouldThrowException_WhenTicketNotFound()
     {
         var nonExistentId = Guid.NewGuid();
@@ -119,7 +120,7 @@ public class TicketsRepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(TicketNotFoundException))]
     public void GetByQRCode_ShouldThrowException_WhenQRCodeNotFound()
     {
         var nonExistentQR = Guid.NewGuid();
