@@ -143,4 +143,29 @@ public class VisitRepositoryTests
         Assert.IsTrue(result.Any(v => v.AttractionName == "Carrusel"));
         Assert.IsFalse(result.Any(v => v.AttractionName == "Simulador"));
     }
+
+    [TestMethod]
+    public void GetVisitsByDateRange_ShouldReturnVisitsInRange_WhenVisitsExist()
+    {
+        var startDate = new DateTime(2025, 9, 1);
+        var endDate = new DateTime(2025, 9, 30);
+
+        var visit1 = new Visit(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 5));
+        var visit2 = new Visit(Guid.NewGuid(), "Carrusel", new DateTime(2025, 9, 15));
+        var visit3 = new Visit(Guid.NewGuid(), "Simulador", new DateTime(2025, 9, 25));
+        var visitOutOfRange = new Visit(Guid.NewGuid(), "Torre", new DateTime(2025, 10, 5));
+
+        _repository.Save(visit1);
+        _repository.Save(visit2);
+        _repository.Save(visit3);
+        _repository.Save(visitOutOfRange);
+
+        var result = _repository.GetVisitsByDateRange(startDate, endDate);
+
+        Assert.AreEqual(3, result.Count);
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Montaña Rusa"));
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Carrusel"));
+        Assert.IsTrue(result.Any(v => v.AttractionName == "Simulador"));
+        Assert.IsFalse(result.Any(v => v.AttractionName == "Torre"));
+    }
 }

@@ -64,7 +64,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult CreateIncident(string nombre, CreateIncidentRequest request)
     {
-        var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request);
+        var incidentId = _attractionsBusinessLogic.CreateIncident(nombre, request.Descripcion);
         var response = IncidentResponseModel.FromIncidentData(
             incidentId, nombre, request.Descripcion, System.DateTime.Now);
         return Created(string.Empty, response);
@@ -87,5 +87,14 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = AttractionResponseModel.FromAttraction(
             _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion ?? string.Empty, request.CapacidadMaxima, request.EdadMinima));
         return Ok(response);
+    }
+
+    [HttpGet("report")]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult GetUsageReport([FromQuery] DateTime fechaInicio, [FromQuery] DateTime fechaFin)
+    {
+        return Ok(UsageReportModel.FromDictionary(
+            _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin)));
     }
 }

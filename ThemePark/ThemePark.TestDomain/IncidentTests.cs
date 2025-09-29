@@ -1,0 +1,36 @@
+using ThemePark.Entities;
+
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class IncidentTests
+{
+    [TestMethod]
+    public void Constructor_ShouldCreateIncident_WhenValidParametersProvided()
+    {
+        var attractionName = "Montaña Rusa";
+        var descripcion = "Falla en motor principal";
+        var fechaCreacion = new DateTime(2025, 9, 29, 10, 30, 0);
+
+        var incident = new Incident(attractionName, descripcion, fechaCreacion);
+
+        Assert.AreNotEqual(Guid.Empty, incident.Id);
+        Assert.AreEqual(attractionName, incident.AttractionName);
+        Assert.AreEqual(descripcion, incident.Descripcion);
+        Assert.AreEqual(fechaCreacion, incident.FechaCreacion);
+        Assert.IsNull(incident.FechaResolucion);
+        Assert.IsTrue(incident.IsActive);
+    }
+
+    [TestMethod]
+    public void Resolve_ShouldMarkIncidentAsResolved_WhenCalled()
+    {
+        var incident = new Incident("Montaña Rusa", "Falla en motor", DateTime.Now);
+        var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
+
+        incident.Resolve(fechaResolucion);
+
+        Assert.IsFalse(incident.IsActive);
+        Assert.AreEqual(fechaResolucion, incident.FechaResolucion);
+    }
+}
