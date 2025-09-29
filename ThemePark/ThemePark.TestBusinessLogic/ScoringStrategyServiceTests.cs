@@ -1,4 +1,5 @@
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
 using ThemePark.Enums;
@@ -98,7 +99,8 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
-    public void ToggleActive_ShouldThrowInvalidOperationException_WhenActivatingAndAnotherStrategyIsActive()
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void ToggleActive_ShouldThrowScoringStrategyException_WhenActivatingAndAnotherStrategyIsActive()
     {
         var configActive = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
         var activeStrategy = new ScoringStrategyEntity("Estrategia Activa", TipoEstrategia.PuntuacionPorAtraccion, "Descripción", configActive)
@@ -114,7 +116,7 @@ public class ScoringStrategyServiceTests
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
-        Assert.ThrowsException<InvalidOperationException>(() => _service.ToggleActive("Estrategia Inactiva"));
+        _service.ToggleActive("Estrategia Inactiva");
     }
 
     [TestMethod]

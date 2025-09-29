@@ -1,4 +1,5 @@
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
@@ -44,8 +45,8 @@ public class ScoringAlgorithmFactoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void CreateAlgorithm_ShouldThrowArgumentException_WhenTypeNotSupported()
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateAlgorithm_ShouldThrowScoringStrategyException_WhenTypeNotSupported()
     {
         _factory.CreateAlgorithm((TipoEstrategia)999);
     }
