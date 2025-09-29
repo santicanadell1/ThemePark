@@ -1,4 +1,5 @@
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain.TicketsTests;
 
@@ -13,7 +14,7 @@ public class EventTicketTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidTicketException))]
     public void EventTicket_ShouldThrowException_WhenEventoIdIsEmpty()
     {
         var ticket = new EventTicket();
