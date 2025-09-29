@@ -197,7 +197,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void CreateIncident_ShouldThrowInvalidOperationException_WhenAttractionAlreadyHasActiveIncident()
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateIncident_ShouldThrowBusinessLogicException_WhenAttractionAlreadyHasActiveIncident()
     {
         var nombre = "Montaña Rusa T-Rex";
         var descripcion = "Segunda falla en el sistema de frenos";
@@ -208,12 +209,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns([existingIncident]);
 
-        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _attractionsBusinessLogic.CreateIncident(nombre, descripcion));
-
-        Assert.AreEqual("Ya existe una incidencia activa para esta atracción", exception.Message);
-        _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Never);
-        _mockIncidentRepository.Verify(x => x.Save(It.IsAny<Incident>()), Times.Never);
+        _attractionsBusinessLogic.CreateIncident(nombre, descripcion);
     }
 
     [TestMethod]

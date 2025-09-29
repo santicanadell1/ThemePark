@@ -41,6 +41,13 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException NoValidTicketForAttraction()
         => new("El usuario no tiene un ticket válido para esta atracción");
 
+    // Incidente exceptions
+    public static BusinessLogicException ActiveIncidentAlreadyExists(string attractionName)
+        => new($"Ya existe una incidencia activa para la atracción '{attractionName}'");
+
+    public static BusinessLogicException IncidentNotFound(string incidentId)
+        => new($"No se encontró una incidencia con el ID '{incidentId}'");
+
     // Evento exceptions
     public static BusinessLogicException EventAlreadyExists(string name)
         => new($"Ya existe un evento con el nombre '{name}'");

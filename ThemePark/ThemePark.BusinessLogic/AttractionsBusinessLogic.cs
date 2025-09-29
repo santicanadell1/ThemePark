@@ -177,7 +177,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var activeIncidents = _incidentRepository.GetActiveByAttractionName(nombre);
         if(activeIncidents.Any())
         {
-            throw new InvalidOperationException("Ya existe una incidencia activa para esta atracción");
+            throw BusinessLogicException.ActiveIncidentAlreadyExists(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
