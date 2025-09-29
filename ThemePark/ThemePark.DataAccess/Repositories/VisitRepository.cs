@@ -1,3 +1,4 @@
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
@@ -26,7 +27,7 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
         var visit = _context.Visits.FirstOrDefault(v => v.Id == visitId);
         if(visit == null)
         {
-            throw new ArgumentException($"Visit con ID {visitId} no encontrada", nameof(visitId));
+            throw new VisitNotFoundException(visitId);
         }
 
         return visit;
