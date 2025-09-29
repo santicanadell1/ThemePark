@@ -139,15 +139,20 @@ public class AttractionsBusinessLogicTests
     public void ResolveIncident_ShouldResolveIncident_WhenAttractionExistsAndHasActiveIncident()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var incidentId = "inc-123";
+        var incidentId = Guid.NewGuid();
         var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.ActivarIncidencia();
+        var incident = new Incident(nombre, "Falla en frenos", DateTime.Now);
+        var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockIncidentRepository.Setup(x => x.GetById(incidentId)).Returns(incident);
+        _mockIncidentRepository.Setup(x => x.Update(incident)).Returns(incident);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaResolucion);
 
-        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId);
+        _attractionsBusinessLogic.ResolveIncident(nombre, incidentId.ToString());
 
         Assert.IsFalse(attraction.TieneIncidenciaActiva);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
@@ -157,12 +162,12 @@ public class AttractionsBusinessLogicTests
     public void ResolveIncident_ShouldThrowArgumentException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
-        var incidentId = "inc-123";
+        var incidentId = Guid.NewGuid();
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
         var exception = Assert.ThrowsException<ArgumentException>(() =>
-            _attractionsBusinessLogic.ResolveIncident(nombre, incidentId));
+            _attractionsBusinessLogic.ResolveIncident(nombre, incidentId.ToString()));
 
         Assert.AreEqual($"No existe una atracción con el nombre '{nombre}'", exception.Message);
         _mockAttractionRepository.Verify(x => x.GetByName(It.IsAny<string>()), Times.Never);

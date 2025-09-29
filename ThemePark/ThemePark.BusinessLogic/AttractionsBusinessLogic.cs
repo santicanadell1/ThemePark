@@ -192,8 +192,15 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
+        var incidentId = Guid.Parse(id);
+        var incident = _incidentRepository.GetById(incidentId);
+        var fechaResolucion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+
+        incident.Resolve(fechaResolucion);
         attraction.DesactivarIncidencia();
+
         _attractionRepository.Save(attraction);
+        _incidentRepository.Update(incident);
     }
 
     public Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima)
