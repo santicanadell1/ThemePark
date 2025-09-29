@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
@@ -351,10 +353,9 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn400BadRequest_WhenArgumentExceptionOccurs()
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidAttractionDataExceptionOccurs()
     {
-        var expectedMessage = "Invalid argument provided";
-        var exception = new ArgumentException(expectedMessage);
+        var exception = new InvalidAttractionDataException("Nombre", "vacío");
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -362,31 +363,30 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("BadRequest", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Datos de Atracción Inválidos", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn422UnprocessableEntity_WhenFormatExceptionOccurs()
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenAttractionNotFoundExceptionOccurs()
     {
-        var expectedMessage = "Invalid format provided";
-        var exception = new FormatException(expectedMessage);
+        var attractionName = "Montaña Rusa";
+        var exception = new AttractionNotFoundException(attractionName);
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
 
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.AreEqual("UnprocessableEntity", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Atracción No Encontrada", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
     {
-        var expectedMessage = "Unknown error";
-        var exception = new Exception(expectedMessage);
+        var exception = new Exception("Unknown error");
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -394,8 +394,8 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Error Interno del Servidor", GetTitle(response.Value!));
+        Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
     }
 
     [TestMethod]
@@ -532,6 +532,12 @@ public class AttractionsControllerTests
     {
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 
     [TestMethod]

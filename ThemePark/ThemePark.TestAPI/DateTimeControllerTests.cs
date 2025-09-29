@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.DateTime;
 using ThemeParkApi.Controllers;
@@ -69,10 +70,9 @@ public class DateTimeControllerTests
     }
 
     [TestMethod]
-    public void PostDateTime_ShouldReturn400BadRequest_WhenInvalidDateTimeProvided()
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenDateTimeBusinessLogicExceptionOccurs()
     {
-        var expectedMessage = "Invalid date format";
-        var exception = new ArgumentException(expectedMessage);
+        var exception = new DateTimeBusinessLogicException("2025-13-45T99:99");
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -80,31 +80,14 @@ public class DateTimeControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("BadRequest", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
-    public void PostDateTime_ShouldReturn422UnprocessableEntity_WhenIncorrectFormatProvided()
-    {
-        var expectedMessage = "Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd HH:mm";
-        var exception = new FormatException(expectedMessage);
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.AreEqual("UnprocessableEntity", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Error de Validación de Fecha", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]
     public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
     {
-        var expectedMessage = "Unknown error";
-        var exception = new Exception(expectedMessage);
+        var exception = new Exception("Unknown error");
         SetupExceptionContext(exception);
 
         _exceptionFilter.OnException(_exceptionContext);
@@ -112,8 +95,8 @@ public class DateTimeControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.AreEqual("InternalError", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Error Interno del Servidor", GetTitle(response.Value!));
+        Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
     }
 
     private string GetInnerCode(object value)
@@ -126,5 +109,11 @@ public class DateTimeControllerTests
     {
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

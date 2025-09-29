@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Enums;
@@ -146,10 +147,9 @@ public class ScoringStrategyControllerTest
     }
 
     [TestMethod]
-    public void ExceptionFilter_Should_Return_NotFound_When_KeyNotFoundException_Occurs()
+    public void ExceptionFilter_Should_Return_BadRequest_When_ScoringStrategyException_Occurs()
     {
-        var expectedMessage = "Strategy not found";
-        var exception = new KeyNotFoundException(expectedMessage);
+        var exception = ScoringStrategyException.NoActiveStrategy();
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -165,34 +165,9 @@ public class ScoringStrategyControllerTest
 
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
-        Assert.AreEqual(404, response.StatusCode);
-        Assert.AreEqual("NotFound", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
-    public void ExceptionFilter_Should_Return_Conflict_When_InvalidOperationException_Occurs()
-    {
-        var expectedMessage = "Cannot activate strategy, another is already active";
-        var exception = new InvalidOperationException(expectedMessage);
-        var exceptionFilter = new ExceptionFilter();
-        var exceptionContext = new ExceptionContext(
-            new ActionContext(
-                new Mock<HttpContext>().Object,
-                new RouteData(),
-                new ActionDescriptor()),
-            [])
-        {
-            Exception = exception
-        };
-
-        exceptionFilter.OnException(exceptionContext);
-
-        var response = exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual(409, response.StatusCode);
-        Assert.AreEqual("Conflict", GetInnerCode(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Error de Estrategia de Puntuación", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]
@@ -216,7 +191,7 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("Unauthorized", GetInnerCode(response.Value!));
+        Assert.AreEqual("No Autorizado", GetTitle(response.Value!));
         Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
@@ -241,7 +216,7 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(403, response.StatusCode);
-        Assert.AreEqual("Forbidden", GetInnerCode(response.Value!));
+        Assert.AreEqual("Prohibido", GetTitle(response.Value!));
         Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
@@ -255,5 +230,11 @@ public class ScoringStrategyControllerTest
     {
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }
