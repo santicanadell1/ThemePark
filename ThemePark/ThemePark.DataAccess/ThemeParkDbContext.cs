@@ -143,8 +143,10 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.Valores)
                 .HasColumnType("TEXT")
                 .HasConversion(
+#pragma warning disable IDE0028 // Collection initialization can be simplified
                     v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions?)null),
                     v => System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, int>>(v, (System.Text.Json.JsonSerializerOptions?)null) ?? new Dictionary<string, int>())
+#pragma warning restore IDE0028 // Collection initialization can be simplified
                 .IsRequired();
             entity.ToTable("ConfiguracionesPorAtraccion");
         });
