@@ -16,7 +16,7 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
 
     public Incident GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Incidents.FirstOrDefault(i => i.Id == id)!;
     }
 
     public List<Incident> GetActiveByAttractionName(string attractionName)
