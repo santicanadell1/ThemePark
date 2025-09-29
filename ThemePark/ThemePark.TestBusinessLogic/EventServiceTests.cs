@@ -10,6 +10,7 @@ namespace ThemePark.TestBusinessLogic;
 public class EventServiceTests
 {
     private Mock<IEventRepository> _mockRepository = null!;
+    private Mock<IAttractionRepository> _mockAttractionRepository = null!;
     private IEventsService _service = null!;
     private Event _testEvent = null!;
 
@@ -17,7 +18,8 @@ public class EventServiceTests
     public void TestInitialize()
     {
         _mockRepository = new Mock<IEventRepository>(MockBehavior.Strict);
-        _service = new EventService(_mockRepository.Object);
+        _mockAttractionRepository = new Mock<IAttractionRepository>(MockBehavior.Strict);
+        _service = new EventService(_mockRepository.Object, _mockAttractionRepository.Object);
 
         _testEvent = new Event
         {
@@ -34,6 +36,7 @@ public class EventServiceTests
     public void TestCleanup()
     {
         _mockRepository.VerifyAll();
+        _mockAttractionRepository.VerifyAll();
     }
 
     [TestMethod]
@@ -70,7 +73,12 @@ public class EventServiceTests
         var costoAdicional = 75.0m;
         var atracciones = new List<string> { "Montaña Rusa", "Simulador" };
 
+        var atraccion1 = new Attraction("Montaña Rusa", "Adrenalina", 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", "Tecnología", 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>())).Returns((Event e) => e);
 
         var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
@@ -149,9 +157,14 @@ public class EventServiceTests
         var costoAdicional = 75.0m;
         var nombreAtracciones = new List<string> { "Montaña Rusa", "Simulador" };
 
+        var atraccion1 = new Attraction("Montaña Rusa", "Adrenalina", 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", "Tecnología", 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+
         Event? capturedEvent = null;
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
             .Callback<Event>(e => capturedEvent = e)
             .Returns((Event e) => e);
