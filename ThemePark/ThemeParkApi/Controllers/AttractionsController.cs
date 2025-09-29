@@ -88,4 +88,13 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
             _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion ?? string.Empty, request.CapacidadMaxima, request.EdadMinima));
         return Ok(response);
     }
+
+    [HttpGet("report")]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult GetUsageReport([FromQuery] DateTime fechaInicio, [FromQuery] DateTime fechaFin)
+    {
+        return Ok(UsageReportModel.FromDictionary(
+            _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin)));
+    }
 }
