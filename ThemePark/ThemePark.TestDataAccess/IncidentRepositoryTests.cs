@@ -76,4 +76,18 @@ public class IncidentRepositoryTests
         Assert.AreEqual(incident2.Id, result[0].Id);
         Assert.IsTrue(result[0].IsActive);
     }
+
+    [TestMethod]
+    public void Update_ShouldUpdateIncident_WhenIncidentIsResolved()
+    {
+        var incident = new Incident("Montaña Rusa", "Falla en motor", DateTime.Now);
+        _repository.Save(incident);
+
+        incident.Resolve(new DateTime(2025, 9, 29, 15, 0, 0));
+        var result = _repository.Update(incident);
+
+        Assert.IsNotNull(result);
+        Assert.IsFalse(result.IsActive);
+        Assert.AreEqual(new DateTime(2025, 9, 29, 15, 0, 0), result.FechaResolucion);
+    }
 }
