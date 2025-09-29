@@ -2,13 +2,8 @@ using ThemePark.Exceptions;
 
 namespace ThemePark.BusinessLogic.Exceptions;
 
-public sealed class BusinessLogicException : BaseCustomException
+public sealed class BusinessLogicException(string message) : BaseCustomException(message, $"Business logic error: {message}")
 {
-    public BusinessLogicException(string message)
-        : base(message, $"Business logic error: {message}")
-    {
-    }
-
     // Atracción exceptions
     public static BusinessLogicException AttractionAlreadyExists(string name)
         => new($"Ya existe una atracción con el nombre '{name}'");

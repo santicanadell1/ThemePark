@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -22,7 +23,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy Create(Entities.ScoringStrategy entity)
     {
-        ValidateJsonFormat(entity);
         return repository.Add(entity);
     }
 
@@ -36,7 +36,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
         if(activeStrategy.ConfiguracionTyped == null)
         {
-            throw new InvalidOperationException("Active strategy has no typed configuration");
+            throw ScoringStrategyException.NoTypedConfiguration();
         }
 
         var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);

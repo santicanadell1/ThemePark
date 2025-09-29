@@ -1,4 +1,5 @@
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Entities;
 

@@ -11,9 +11,4 @@ public sealed class UserRegistrationException : BaseCustomException
 
     public static UserRegistrationException EmailInUse(string email)
         => new($"El email {email} ya está en uso por otro usuario");
-
-    private UserRegistrationException(string clientMessage, string technicalMessage)
-        : base(clientMessage, technicalMessage)
-    {
-    }
 }

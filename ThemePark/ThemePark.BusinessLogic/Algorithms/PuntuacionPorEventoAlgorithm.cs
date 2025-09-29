@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -12,7 +13,7 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
     {
         if(configuration is not ConfiguracionPorEvento eventoConfig)
         {
-            throw new ArgumentException("Configuration must be ConfiguracionPorEvento for this algorithm");
+            throw ScoringStrategyException.InvalidConfigurationType("ConfiguracionPorEvento");
         }
 
         var events = _eventRepository.Get(e => e.Name == eventoConfig.Evento);

@@ -2,13 +2,8 @@ using ThemePark.Exceptions;
 
 namespace ThemePark.BusinessLogic.Exceptions;
 
-public sealed class DateTimeBusinessLogicException : BaseCustomException
+public sealed class DateTimeBusinessLogicException(string message) : BaseCustomException(message, $"DateTime business logic error: {message}")
 {
-    public DateTimeBusinessLogicException(string message)
-        : base(message, $"DateTime business logic error: {message}")
-    {
-    }
-
     public static DateTimeBusinessLogicException NullOrEmptyDateTime()
         => new("La fecha y hora no puede ser nula o vacía");
 
