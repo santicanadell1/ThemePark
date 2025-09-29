@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -29,7 +30,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
     {
         if(string.IsNullOrEmpty(fechaHora))
         {
-            throw new ArgumentException("fechaHora cannot be null or empty");
+            throw DateTimeBusinessLogicException.NullOrEmptyDateTime();
         }
 
         ValidateDateTimeFormat(fechaHora);
@@ -48,7 +49,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
 
         if(!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
         {
-            throw new FormatException("Invalid datetime format. Expected format: yyyy-MM-ddTHH:mm or yyyy-M-dd HH:mm");
+            throw DateTimeBusinessLogicException.InvalidFormat();
         }
     }
 
@@ -57,7 +58,7 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
         var currentSystemDateTime = _dateTimeRepository.GetCurrentDateTime();
         if(currentSystemDateTime.HasValue && newDateTime < currentSystemDateTime.Value)
         {
-            throw new ArgumentException("No se puede establecer una fecha anterior a la fecha actual del sistema");
+            throw DateTimeBusinessLogicException.CannotSetPastDate();
         }
     }
 }

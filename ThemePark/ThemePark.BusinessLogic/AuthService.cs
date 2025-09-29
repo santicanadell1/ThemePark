@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -16,7 +17,7 @@ public class AuthService(IUserRepository userRepository, ISessionRepository sess
         var user = _userRepository.GetByEmailAndPassword(email, password);
         if(user == null)
         {
-            throw new InvalidOperationException("Credenciales inválidas");
+            throw new InvalidAuthenticationException();
         }
 
         var session = new Session
@@ -63,12 +64,12 @@ public class AuthService(IUserRepository userRepository, ISessionRepository sess
     {
         if(string.IsNullOrWhiteSpace(email))
         {
-            throw new ArgumentException("El email no puede estar vacío o nulo", nameof(email));
+            throw new InvalidAuthenticationException("El email");
         }
 
         if(string.IsNullOrWhiteSpace(password))
         {
-            throw new ArgumentException("La contraseña no puede estar vacía o nula", nameof(password));
+            throw new InvalidAuthenticationException("La contraseña");
         }
     }
 

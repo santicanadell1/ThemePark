@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -32,7 +33,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         var activeStrategy = repository.GetActiveStrategy();
         if(activeStrategy == null)
         {
-            throw new InvalidOperationException("No active scoring strategy found");
+            throw ScoringStrategyException.NoActiveStrategy();
         }
 
         var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);
@@ -48,7 +49,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
             if(hasAnotherActive)
             {
-                throw new InvalidOperationException("Cannot activate strategy: another strategy is already active");
+                throw ScoringStrategyException.CannotActivateStrategy();
             }
         }
 
@@ -88,7 +89,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         }
         catch(JsonException)
         {
-            throw new FormatException("Configuration must be valid JSON format");
+            throw ScoringStrategyException.InvalidConfigurationFormat();
         }
     }
 }

@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
@@ -17,7 +18,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"Ya existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionAlreadyExists(nombre);
         }
 
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
@@ -32,7 +33,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         _attractionRepository.Delete(nombre);
@@ -42,19 +43,19 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
 
         if(attraction.TieneIncidenciaActiva)
         {
-            throw new InvalidOperationException("La atracción está fuera de servicio");
+            throw BusinessLogicException.AttractionOutOfService();
         }
 
         if(attraction.AforoActual >= attraction.CapacidadMaxima)
         {
-            throw new InvalidOperationException("La atracción ha alcanzado su capacidad máxima");
+            throw BusinessLogicException.AttractionCapacityReached();
         }
 
         User user;
@@ -64,7 +65,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         {
             if(!Guid.TryParse(codigo, out var qrCode))
             {
-                throw new ArgumentException("Código QR inválido");
+                throw BusinessLogicException.InvalidQRCode();
             }
 
             ticket = _ticketsRepository.GetByQRCode(qrCode);
@@ -77,25 +78,25 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
         else
         {
-            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
+            throw BusinessLogicException.InvalidEntryType();
         }
 
         var entryTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
-            throw new InvalidOperationException($"Edad mínima requerida: {attraction.EdadMinima} años");
+            throw BusinessLogicException.AgeRestriction(attraction.EdadMinima);
         }
 
         if(ticket.FechaVisita.Date != entryTime.Date)
         {
-            throw new InvalidOperationException("El ticket no es válido para la fecha actual");
+            throw BusinessLogicException.InvalidTicketDate();
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(existingVisit != null)
         {
-            throw new InvalidOperationException("El usuario ya tiene una visita activa en esta atracción");
+            throw BusinessLogicException.ActiveVisitExists();
         }
 
         var visit = new Visit(user.Id, nombre, entryTime);
@@ -111,7 +112,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -122,7 +123,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         {
             if(!Guid.TryParse(codigo, out var qrCode))
             {
-                throw new ArgumentException("Código QR inválido");
+                throw BusinessLogicException.InvalidQRCode();
             }
 
             var ticket = _ticketsRepository.GetByQRCode(qrCode);
@@ -134,13 +135,13 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         }
         else
         {
-            throw new ArgumentException("Tipo de entrada debe ser 'NFC' o 'QR'");
+            throw BusinessLogicException.InvalidEntryType();
         }
 
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
         {
-            throw new InvalidOperationException("No se encontró una visita activa para este usuario en esta atracción");
+            throw BusinessLogicException.NoActiveVisit();
         }
 
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
@@ -157,7 +158,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -169,7 +170,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -184,7 +185,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -196,7 +197,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
+            throw BusinessLogicException.AttractionNotFound(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -228,7 +229,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
 
         if(!validTickets.Any())
         {
-            throw new InvalidOperationException("El usuario no tiene tickets válidos para la fecha actual");
+            throw BusinessLogicException.NoValidTickets();
         }
 
         foreach(var ticket in validTickets)
@@ -239,6 +240,6 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
         }
 
-        throw new InvalidOperationException("El usuario no tiene un ticket válido para esta atracción");
+        throw BusinessLogicException.NoValidTicketForAttraction();
     }
 }

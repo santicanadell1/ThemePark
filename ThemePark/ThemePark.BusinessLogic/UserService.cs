@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -12,7 +13,7 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         if(_userRepository.ExistsByEmail(user.Email))
         {
-            throw new ArgumentException($"Ya existe un usuario registrado con el email: {user.Email}", nameof(user.Email));
+            throw new UserRegistrationException(user.Email);
         }
 
         if(string.IsNullOrEmpty(user.CodigoIdentificacion))
@@ -30,7 +31,7 @@ public class UserService(IUserRepository userRepository) : IUserService
         // Validar que el email no esté en uso por otro usuario
         if(!string.IsNullOrEmpty(user.Email) && _userRepository.ExistsByEmailExcludingUser(user.Email, user.Id))
         {
-            throw new InvalidOperationException($"El email {user.Email} ya está en uso por otro usuario");
+            throw UserRegistrationException.EmailInUse(user.Email);
         }
 
         return _userRepository.Update(user);

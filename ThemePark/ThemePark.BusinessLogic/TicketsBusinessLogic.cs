@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -16,12 +17,12 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
 
         if(!_userRepository.ExistsByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario))
         {
-            throw new ArgumentException("Usuario no existe", nameof(ticket));
+            throw BusinessLogicException.UserNotExists();
         }
 
         if(ticket is EventTicket eventTicket && !_eventRepository.Exists(eventTicket.EventoId))
         {
-            throw new ArgumentException("Evento no existe", nameof(ticket));
+            throw BusinessLogicException.EventNotExists();
         }
 
         return _ticketsRepository.Create(ticket);
