@@ -173,6 +173,12 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new ArgumentException($"No existe una atracción con el nombre '{nombre}'");
         }
 
+        var activeIncidents = _incidentRepository.GetActiveByAttractionName(nombre);
+        if(activeIncidents.Any())
+        {
+            throw new InvalidOperationException("Ya existe una incidencia activa para esta atracción");
+        }
+
         var attraction = _attractionRepository.GetByName(nombre);
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var incident = new Incident(nombre, descripcion, fechaCreacion);
