@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Models.Attractions;
 
 namespace ThemePark.TestModels.Attractions;
@@ -57,7 +58,7 @@ public class AttractionResponseModelTests
     {
         var attraction = new Attraction(
             "Torre de Caída",
-            "Extrema",
+            TipoAtraccion.Espectaculo,
             15,
             10,
             "Una torre de caída libre",
@@ -66,7 +67,7 @@ public class AttractionResponseModelTests
         var model = AttractionResponseModel.FromAttraction(attraction);
 
         Assert.AreEqual("Torre de Caída", model.Nombre);
-        Assert.AreEqual("Extrema", model.Tipo);
+        Assert.AreEqual("Espectaculo", model.Tipo);
         Assert.AreEqual(15, model.EdadMinima);
         Assert.AreEqual(10, model.CapacidadMaxima);
         Assert.AreEqual("Una torre de caída libre", model.Descripcion);
@@ -79,7 +80,7 @@ public class AttractionResponseModelTests
     {
         var attraction = new Attraction(
             "Carrusel",
-            "Familiar",
+            TipoAtraccion.ZonaInteractiva,
             3,
             30,
             "Un carrusel clásico",
@@ -88,7 +89,7 @@ public class AttractionResponseModelTests
         var model = AttractionResponseModel.FromAttraction(attraction);
 
         Assert.AreEqual("Carrusel", model.Nombre);
-        Assert.AreEqual("Familiar", model.Tipo);
+        Assert.AreEqual("ZonaInteractiva", model.Tipo);
         Assert.AreEqual(3, model.EdadMinima);
         Assert.AreEqual(30, model.CapacidadMaxima);
         Assert.AreEqual("Un carrusel clásico", model.Descripcion);
