@@ -306,11 +306,74 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void GetAllUsers_ShouldReturnListWithCorrectCount_WhenRequestedByAdmin()
+    {
+        var mockUser1 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var mockUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            FechaNacimiento = DateTime.Parse("1985-03-20"),
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserService.Setup(x => x.GetAllUsers())
+                       .Returns([mockUser1, mockUser2]);
+
+        var result = _controller.GetAllUsers();
+        var okResult = (OkObjectResult)result;
         var response = (List<UserWithAllResponse>)okResult.Value!;
+
         Assert.AreEqual(2, response.Count);
         Assert.AreEqual(_expectedUsersList[0].Nombre, response[0].Nombre);
         Assert.AreEqual(_expectedUsersList[1].Roles[0], response[1].Roles[0]);
+    }
+
+    [TestMethod]
+    public void GetAllUsers_ShouldCallUserService_WhenRequestedByAdmin()
+    {
+        var mockUser1 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var mockUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            FechaNacimiento = DateTime.Parse("1985-03-20"),
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserService.Setup(x => x.GetAllUsers())
+                       .Returns([mockUser1, mockUser2]);
+
+        var result = _controller.GetAllUsers();
 
         _mockUserService.Verify(x => x.GetAllUsers(), Times.Once);
     }
