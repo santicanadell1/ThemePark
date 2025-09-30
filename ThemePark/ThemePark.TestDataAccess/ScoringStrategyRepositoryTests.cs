@@ -45,6 +45,13 @@ public class ScoringStrategyRepositoryTests
 
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual(1, _context.ScoringStrategies.Count());
+    }
+
+    [TestMethod]
+    public void Add_ShouldSaveStrategyWithCorrectProperties()
+    {
+        var result = _repository.Add(_testStrategy);
+
         var savedStrategy = _context.ScoringStrategies.First();
         Assert.AreEqual(_testStrategy.Name, savedStrategy.Name);
         Assert.AreEqual(_testStrategy.Type, savedStrategy.Type);
