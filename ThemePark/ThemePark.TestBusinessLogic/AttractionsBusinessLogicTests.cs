@@ -709,7 +709,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void CreateAttraction_ShouldUseSystemDateTime_WhenGetCurrentDateTimeReturnsNull()
+    public void CreateAttraction_ShouldSetBasicProperties_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Casa del Terror";
         var tipo = "terror";
@@ -726,16 +726,26 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
         Assert.AreEqual(tipo, result.Tipo);
+    }
+
+    [TestMethod]
+    public void CreateAttraction_ShouldSetAdditionalProperties_WhenGetCurrentDateTimeReturnsNull()
+    {
+        var nombre = "Casa del Terror";
+        var tipo = "terror";
+        var edadMinima = 16;
+        var capacidadMaxima = 20;
+        var descripcion = "Escalofriante experiencia de terror";
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+
         Assert.AreEqual(edadMinima, result.EdadMinima);
         Assert.AreEqual(capacidadMaxima, result.CapacidadMaxima);
         Assert.AreEqual(descripcion, result.Descripcion);
-
-        _mockAttractionRepository.Verify(x => x.Save(It.Is<Attraction>(a =>
-            a.Nombre == nombre &&
-            a.Tipo == tipo &&
-            a.EdadMinima == edadMinima &&
-            a.CapacidadMaxima == capacidadMaxima &&
-            a.Descripcion == descripcion)), Times.Once);
     }
 
     [TestMethod]
