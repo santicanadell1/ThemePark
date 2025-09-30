@@ -593,7 +593,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn404NotFound_WhenIncidentNotFoundExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnNotFoundResponse_WhenIncidentNotFoundExceptionOccurs()
     {
         var exception = new IncidentNotFoundException(Guid.NewGuid().ToString());
         SetupExceptionContext(exception);
@@ -603,7 +603,18 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
-        Assert.AreEqual("Incidencia No Encontrada", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenIncidentNotFoundExceptionOccurs()
+    {
+        var exception = new IncidentNotFoundException(Guid.NewGuid().ToString());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Incidencia No Encontrada", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
