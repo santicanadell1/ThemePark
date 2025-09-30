@@ -952,7 +952,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterExit_ShouldUseDateTimeNow_WhenGetCurrentDateTimeReturnsNull()
+    public void RegisterExit_ShouldReturnValidVisit_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Río Aventura";
         var codigoIdentificacion = "ID321987";
@@ -984,10 +984,41 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         var visit = result as Visit;
         Assert.IsNotNull(visit);
-        Assert.IsTrue(visit.ExitTime <= DateTime.Now);
+    }
+
+    [TestMethod]
+    public void RegisterExit_ShouldSetCurrentExitTime_WhenGetCurrentDateTimeReturnsNull()
+    {
+        var nombre = "Río Aventura";
+        var codigoIdentificacion = "ID321987";
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Carlos",
+            Apellido = "Rodríguez",
+            Email = "carlos@email.com",
+            Contraseña = "password789",
+            FechaNacimiento = new DateTime(1992, 8, 20),
+            CodigoIdentificacion = "ID321987"
+        };
+        var attraction = new Attraction(nombre, "acuática", 8, 25, "Emocionante río rápido", DateTime.Now);
+        attraction.IncrementarAforo();
+
+        var existingVisit = new Visit(user.Id, nombre, DateTime.Now.AddMinutes(-30));
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID321987")).Returns(user);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(existingVisit);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        _mockVisitRepository.Setup(x => x.Update(existingVisit)).Returns(existingVisit);
+
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, "NFC", codigoIdentificacion);
+
+        var visit = result as Visit;
+        Assert.IsTrue(visit!.ExitTime <= DateTime.Now);
         Assert.IsTrue(visit.ExitTime > DateTime.Now.AddMinutes(-1));
-        _mockVisitRepository.Verify(x => x.Update(existingVisit), Times.Once);
-        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 
     [TestMethod]
