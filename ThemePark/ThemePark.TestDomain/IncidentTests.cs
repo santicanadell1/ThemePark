@@ -6,7 +6,21 @@ namespace ThemePark.TestDomain;
 public class IncidentTests
 {
     [TestMethod]
-    public void Constructor_ShouldCreateIncident_WhenValidParametersProvided()
+    public void Constructor_ShouldSetInputProperties_WhenValidParametersProvided()
+    {
+        var attractionName = "Montaña Rusa";
+        var descripcion = "Falla en motor principal";
+        var fechaCreacion = new DateTime(2025, 9, 29, 10, 30, 0);
+
+        var incident = new Incident(attractionName, descripcion, fechaCreacion);
+
+        Assert.AreEqual(attractionName, incident.AttractionName);
+        Assert.AreEqual(descripcion, incident.Descripcion);
+        Assert.AreEqual(fechaCreacion, incident.FechaCreacion);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldSetDefaultValues_WhenValidParametersProvided()
     {
         var attractionName = "Montaña Rusa";
         var descripcion = "Falla en motor principal";
@@ -15,9 +29,6 @@ public class IncidentTests
         var incident = new Incident(attractionName, descripcion, fechaCreacion);
 
         Assert.AreNotEqual(Guid.Empty, incident.Id);
-        Assert.AreEqual(attractionName, incident.AttractionName);
-        Assert.AreEqual(descripcion, incident.Descripcion);
-        Assert.AreEqual(fechaCreacion, incident.FechaCreacion);
         Assert.IsNull(incident.FechaResolucion);
         Assert.IsTrue(incident.IsActive);
     }
