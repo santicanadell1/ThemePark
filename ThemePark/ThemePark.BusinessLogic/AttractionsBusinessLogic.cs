@@ -112,6 +112,16 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new VisitAlreadyActiveException(attraction.Nombre);
         }
 
+        // Verificar si ya usó el ticket hoy (tiene visita completada)
+        var todayVisits = _visitRepository.GetVisitsByDateRange(entryTime.Date, entryTime.Date)
+            .Where(v => v.UserId == user.Id && v.AttractionName == nombre && v.ExitTime != null)
+            .ToList();
+
+        if(todayVisits.Any())
+        {
+            throw new TicketAlreadyUsedException(ticket.CodigoQR.ToString(), attraction.Nombre);
+        }
+
         var visit = new Visit(user.Id, nombre, entryTime);
 
         _visitRepository.Save(visit);
@@ -269,7 +279,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
         }
 
-        throw BusinessLogicException.NoValidTicketForAttraction();
+        throw new WrongAttractionException("la atracción solicitada");
     }
 
     public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)
