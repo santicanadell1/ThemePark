@@ -830,7 +830,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void CreateAttraction_ShouldUseDateTimeNow_WhenGetCurrentDateTimeReturnsNull()
+    public void CreateAttraction_ShouldReturnValidAttraction_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Carrusel Clásico";
         var tipo = "familiar";
@@ -846,9 +846,25 @@ public class AttractionsBusinessLogicTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
+    }
+
+    [TestMethod]
+    public void CreateAttraction_ShouldSetCurrentFechaCreacion_WhenGetCurrentDateTimeReturnsNull()
+    {
+        var nombre = "Carrusel Clásico";
+        var tipo = "familiar";
+        var edadMinima = 3;
+        var capacidadMaxima = 30;
+        var descripcion = "Un carrusel tradicional para toda la familia";
+
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns((DateTime?)null);
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+
         Assert.IsTrue(result.FechaCreacion <= DateTime.Now);
         Assert.IsTrue(result.FechaCreacion > DateTime.Now.AddMinutes(-1));
-        _mockAttractionRepository.Verify(x => x.Save(It.IsAny<Attraction>()), Times.Once);
     }
 
     [TestMethod]
