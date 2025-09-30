@@ -21,14 +21,14 @@ builder.Services.AddThemeParkServices(builder.Configuration);
 var app = builder.Build();
 
 // Inicializar sistema de fecha automáticamente al arrancar
-using (var scope = app.Services.CreateScope())
+using(var scope = app.Services.CreateScope())
 {
     var dateTimeService = scope.ServiceProvider.GetRequiredService<IDateTimeBusinessLogic>();
 
     // El constructor se ejecuta aquí, inicializando la fecha si es necesario
 }
 
-if (app.Environment.IsDevelopment())
+if(app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();

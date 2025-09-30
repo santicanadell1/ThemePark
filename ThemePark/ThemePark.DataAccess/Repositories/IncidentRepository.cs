@@ -18,7 +18,7 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
     public Incident GetById(Guid id)
     {
         var incident = _context.Incidents.FirstOrDefault(i => i.Id == id);
-        if (incident == null)
+        if(incident == null)
         {
             throw new IncidentNotFoundException(id.ToString());
         }

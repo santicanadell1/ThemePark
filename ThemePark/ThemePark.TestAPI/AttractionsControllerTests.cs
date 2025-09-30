@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Exceptions;
@@ -396,6 +397,156 @@ public class AttractionsControllerTests
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.AreEqual("Error Interno del Servidor", GetTitle(response.Value!));
         Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenBusinessLogicExceptionOccurs()
+    {
+        var exception = BusinessLogicException.AttractionAlreadyExists("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Error de Lógica de Negocio", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenUserRegistrationExceptionOccurs()
+    {
+        var exception = new UserRegistrationException("test@test.com");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenEventNotFoundExceptionOccurs()
+    {
+        var exception = new EventNotFoundException(Guid.NewGuid());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Evento No Encontrado", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenIncidentNotFoundExceptionOccurs()
+    {
+        var exception = new IncidentNotFoundException(Guid.NewGuid().ToString());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Incidencia No Encontrada", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenTicketNotFoundExceptionOccurs()
+    {
+        var exception = new TicketNotFoundException(Guid.NewGuid());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Ticket No Encontrado", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenUserNotFoundExceptionOccurs()
+    {
+        var exception = new UserNotFoundException(Guid.NewGuid());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Usuario No Encontrado", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenVisitNotFoundExceptionOccurs()
+    {
+        var exception = new VisitNotFoundException(Guid.NewGuid());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Visita No Encontrada", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409Conflict_WhenActiveIncidentExceptionOccurs()
+    {
+        var exception = new ActiveIncidentException("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
+        Assert.AreEqual("Incidencia Activa", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409Conflict_WhenCapacityExceededExceptionOccurs()
+    {
+        var exception = new CapacityExceededException("Montaña Rusa", 50, 50);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
+        Assert.AreEqual("Capacidad Excedida", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidEventDataExceptionOccurs()
+    {
+        var exception = new InvalidEventDataException("Nombre", "vacío");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Datos de Evento Inválidos", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]

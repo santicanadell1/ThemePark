@@ -197,7 +197,7 @@ public class UserServiceTests
     [ExpectedException(typeof(InvalidUserDataException))]
     public void UpdateProfile_ShouldThrowInvalidUserDataException_WhenEmailIsEmpty()
     {
-        var userWithEmptyEmail = new User
+        _ = new User
         {
             Id = _testUser.Id,
             Nombre = "Juan Updated",
