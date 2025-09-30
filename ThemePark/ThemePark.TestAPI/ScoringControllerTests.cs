@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
-using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Scoring;
 using ThemeParkApi.Controllers;

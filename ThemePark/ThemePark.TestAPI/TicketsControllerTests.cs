@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;

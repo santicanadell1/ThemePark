@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ThemePark.DataAccess;
@@ -118,7 +117,7 @@ public class ServiceFactoryTests
             (s.ServiceType.Namespace.StartsWith("ThemePark.IBusinessLogic") ||
              s.ServiceType.Namespace.StartsWith("ThemePark.IDataAccess")));
 
-        foreach (var service in allServices)
+        foreach(var service in allServices)
         {
             Assert.AreEqual(ServiceLifetime.Scoped, service.Lifetime,
                 $"Service {service.ServiceType.Name} should be registered as Scoped");
