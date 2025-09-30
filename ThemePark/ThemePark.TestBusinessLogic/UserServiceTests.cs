@@ -187,7 +187,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UpdateUserPrivileges_ShouldCallRepositoryUpdateAdmin_WhenValidUser()
+    public void UpdateUserPrivileges_ShouldReturnValidUserWithCorrectId_WhenValidUser()
     {
         var privilegeUser = new User
         {
@@ -205,8 +205,43 @@ public class UserServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(privilegeUser.Id, result.Id);
         Assert.AreEqual(2, result.Roles.Count);
+    }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldReturnUserWithCorrectRoles_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
+    }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldCallRepositoryMethods_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
 
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
