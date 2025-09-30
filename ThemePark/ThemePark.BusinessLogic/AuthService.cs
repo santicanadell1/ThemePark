@@ -1,6 +1,7 @@
 using ThemePark.Entities;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
@@ -64,12 +65,12 @@ public class AuthService(IUserRepository userRepository, ISessionRepository sess
     {
         if(string.IsNullOrWhiteSpace(email))
         {
-            throw new InvalidCredentialsException("El email");
+            throw new InvalidAuthenticationException("El email");
         }
 
         if(string.IsNullOrWhiteSpace(password))
         {
-            throw new InvalidCredentialsException("La contraseña");
+            throw new InvalidAuthenticationException("La contraseña");
         }
     }
 
