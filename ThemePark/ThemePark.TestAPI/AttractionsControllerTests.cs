@@ -541,7 +541,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn400BadRequest_WhenUserRegistrationExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnBadRequestResponse_WhenUserRegistrationExceptionOccurs()
     {
         var exception = new UserRegistrationException("test@test.com");
         SetupExceptionContext(exception);
@@ -551,7 +551,18 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenUserRegistrationExceptionOccurs()
+    {
+        var exception = new UserRegistrationException("test@test.com");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
