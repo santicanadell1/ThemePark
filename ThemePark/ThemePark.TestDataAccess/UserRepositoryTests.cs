@@ -55,6 +55,13 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.Email, result.Email);
+    }
+
+    [TestMethod]
+    public void Add_ShouldReturnUserWithCorrectNombre_WhenValidUserProvided()
+    {
+        var result = _repository.Add(_testUser);
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
 
@@ -103,6 +110,15 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.Email, result.Email);
+    }
+
+    [TestMethod]
+    public void GetById_ShouldReturnUserWithCorrectNombre_WhenUserExists()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetById(_testUser.Id);
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
 
@@ -136,18 +152,77 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(updatedUser.Id, result.Id);
-
-        // Campos que SÍ deben actualizarse
         Assert.AreEqual("Juan Carlos", result.Nombre);
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateUserPersonalInfo_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Carlos",
+            Apellido = "Pérez González",
+            Email = "nuevo@email.com",
+            Contraseña = "nuevapassword123",
+            FechaNacimiento = DateTime.Parse("1985-03-10"),
+            Roles = [new RolAdministradorParque()],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Update(updatedUser);
+
         Assert.AreEqual("Pérez González", result.Apellido);
         Assert.AreEqual("nuevo@email.com", result.Email);
         Assert.AreEqual("nuevapassword123", result.Contraseña);
-        Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
+    }
 
-        // Campos que NO deben cambiar (mantienen valores originales)
-        Assert.AreEqual(_testUser.GetMembresia(), result.GetMembresia()); // Debe ser Estándar
-        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante)); // Debe tener Visitante
-        Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date); // Debe mantener fecha original
+    [TestMethod]
+    public void Update_ShouldUpdateUserBirthDate_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Carlos",
+            Apellido = "Pérez González",
+            Email = "nuevo@email.com",
+            Contraseña = "nuevapassword123",
+            FechaNacimiento = DateTime.Parse("1985-03-10"),
+            Roles = [new RolAdministradorParque()],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Update(updatedUser);
+
+        Assert.AreEqual(DateTime.Parse("1985-03-10"), result.FechaNacimiento);
+    }
+
+    [TestMethod]
+    public void Update_ShouldPreserveOriginalRolesAndRegistration_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var updatedUser = new User
+        {
+            Id = _testUser.Id,
+            Nombre = "Juan Carlos",
+            Apellido = "Pérez González",
+            Email = "nuevo@email.com",
+            Contraseña = "nuevapassword123",
+            FechaNacimiento = DateTime.Parse("1985-03-10"),
+            Roles = [new RolAdministradorParque()],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Update(updatedUser);
+
+        Assert.AreEqual(_testUser.GetMembresia(), result.GetMembresia());
+        Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
+        Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
     }
 
     [TestMethod]
@@ -170,6 +245,25 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(3, result.Roles.Count);
         Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
+    }
+
+    [TestMethod]
+    public void Add_ShouldPersistAllRoleTypes_WhenUserHasMultipleRoles()
+    {
+        var userWithMultipleRoles = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Admin",
+            Apellido = "Operador",
+            Email = "admin.operador@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1980-01-01"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Premium }, new RolAdministradorParque(), new RolOperadorAtraccion()],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(userWithMultipleRoles);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
     }
@@ -189,13 +283,39 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
-
-        // Admin puede cambiar roles y membresía
         Assert.AreEqual(2, result.Roles.Count);
+    }
+
+    [TestMethod]
+    public void UpdateAdmin_ShouldUpdateRoles_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var adminUpdate = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        var result = _repository.UpdateAdmin(adminUpdate);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
+    }
 
-        // Otros campos no deben cambiar
+    [TestMethod]
+    public void UpdateAdmin_ShouldPreserveOtherUserFields_WhenValidUserProvided()
+    {
+        _repository.Add(_testUser);
+
+        var adminUpdate = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        var result = _repository.UpdateAdmin(adminUpdate);
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.Email, result.Email);
         Assert.AreEqual(_testUser.FechaRegistro.Date, result.FechaRegistro.Date);
@@ -221,6 +341,15 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.Email, result.Email);
+    }
+
+    [TestMethod]
+    public void GetByEmailAndPassword_ShouldReturnUserWithCorrectNombre_WhenCredentialsAreValid()
+    {
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByEmailAndPassword("juan@email.com", "password123");
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
 
@@ -255,6 +384,16 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
+    }
+
+    [TestMethod]
+    public void GetByCodigoIdentificacion_ShouldReturnUserWithCorrectEmail_WhenCodigoExists()
+    {
+        _testUser.CodigoIdentificacion = "12345678";
+        _repository.Add(_testUser);
+
+        var result = _repository.GetByCodigoIdentificacion("12345678");
+
         Assert.AreEqual(_testUser.Email, result.Email);
     }
 
@@ -288,6 +427,25 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
         Assert.AreEqual(2, result.Roles.Count);
+    }
+
+    [TestMethod]
+    public void Add_ShouldAssignBothRoles_WhenFirstUserHasNoRoles()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            Roles = null!,
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
     }
@@ -303,7 +461,7 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            Roles = [], // Lista vacía
+            Roles = [],
             FechaRegistro = DateTime.Now
         };
 
@@ -312,6 +470,25 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
         Assert.AreEqual(2, result.Roles.Count);
+    }
+
+    [TestMethod]
+    public void Add_ShouldAssignBothRoles_WhenFirstUserHasEmptyRoles()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            Roles = [],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolVisitante));
     }
@@ -327,7 +504,7 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            Roles = [new RolOperadorAtraccion()], // Ya tiene un rol específico
+            Roles = [new RolOperadorAtraccion()],
             FechaRegistro = DateTime.Now
         };
 
@@ -336,7 +513,26 @@ public class UserRepositoryTests
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
         Assert.AreEqual(1, result.Roles.Count);
-        Assert.IsInstanceOfType(result.Roles[0], typeof(RolOperadorAtraccion)); // Mantiene el rol original
+    }
+
+    [TestMethod]
+    public void Add_ShouldMaintainOriginalRole_WhenFirstUserHasNonVisitanteRole()
+    {
+        var firstUser = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Primer",
+            Apellido = "Usuario",
+            Email = "primero@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = DateTime.Parse("1990-01-01"),
+            Roles = [new RolOperadorAtraccion()],
+            FechaRegistro = DateTime.Now
+        };
+
+        var result = _repository.Add(firstUser);
+
+        Assert.IsInstanceOfType(result.Roles[0], typeof(RolOperadorAtraccion));
     }
 
     [TestMethod]
