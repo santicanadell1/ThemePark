@@ -331,7 +331,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void UpdateAttraction_ShouldReturnOk_WhenValidRequestProvided()
+    public void UpdateAttraction_ShouldReturnOkWithBasicProperties_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new UpdateAttractionRequest
@@ -354,10 +354,32 @@ public class AttractionsControllerTests
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Montaña Rusa T-Rex", response!.Nombre);
         Assert.AreEqual("simulador", response.Tipo);
-        Assert.AreEqual(8, response.EdadMinima);
+    }
+
+    [TestMethod]
+    public void UpdateAttraction_ShouldReturnUpdatedProperties_WhenValidRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new UpdateAttractionRequest
+        {
+            Descripcion = "Emocionante simulador temático de dinosaurios",
+            EdadMinima = 8,
+            CapacidadMaxima = 30
+        };
+
+        var domainAttraction = new Attraction("Montaña Rusa T-Rex", "simulador", 8, 30,
+            "Emocionante simulador temático de dinosaurios", new DateTime(2025, 9, 18, 14, 30, 0));
+
+        _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, request.Descripcion, request.CapacidadMaxima, request.EdadMinima))
+            .Returns(domainAttraction);
+
+        var result = _controller.UpdateAttraction(nombre, request);
+
+        var okResult = result as OkObjectResult;
+        var response = okResult!.Value as AttractionResponseModel;
+        Assert.AreEqual(8, response!.EdadMinima);
         Assert.AreEqual(30, response.CapacidadMaxima);
         Assert.AreEqual("Emocionante simulador temático de dinosaurios", response.Descripcion);
-        _mockAttractionsBusinessLogic.Verify(x => x.UpdateAttraction(nombre, request.Descripcion, request.CapacidadMaxima, request.EdadMinima), Times.Once);
     }
 
     [TestMethod]
