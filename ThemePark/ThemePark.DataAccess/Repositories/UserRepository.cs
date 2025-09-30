@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.DataAccess.Repositories;
 

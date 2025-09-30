@@ -7,11 +7,11 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -571,13 +571,10 @@ public class AttractionsControllerTests
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
-        var concreteResponse = response as ObjectResult;
-        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
-        GetMessage(concreteResponse.Value!).Should().Be("Authentication required");
+        var response = _authorizationContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Token Faltante", GetTitle(response.Value!));
     }
 
     [TestMethod]
@@ -588,13 +585,10 @@ public class AttractionsControllerTests
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
-        var concreteResponse = response as ObjectResult;
-        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
-        GetMessage(concreteResponse.Value!).Should().Be("Authentication required");
+        var response = _authorizationContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Token Faltante", GetTitle(response.Value!));
     }
 
     [TestMethod]
@@ -605,13 +599,10 @@ public class AttractionsControllerTests
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
-        var concreteResponse = response as ObjectResult;
-        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidAuthorization");
-        GetMessage(concreteResponse.Value!).Should().Be("Invalid token format");
+        var response = _authorizationContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Formato de Token Inválido", GetTitle(response.Value!));
     }
 
     [TestMethod]
@@ -653,13 +644,10 @@ public class AttractionsControllerTests
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
-        var concreteResponse = response as ObjectResult;
-        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
-        GetMessage(concreteResponse.Value!).Should().Be("Invalid or expired token");
+        var response = _authorizationContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Token Inválido", GetTitle(response.Value!));
     }
 
     [TestMethod]
@@ -679,13 +667,10 @@ public class AttractionsControllerTests
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
 
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
-        var concreteResponse = response as ObjectResult;
-        concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
-        GetMessage(concreteResponse.Value!).Should().Be("Invalid or expired token");
+        var response = _authorizationContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Token Inválido", GetTitle(response.Value!));
     }
 
     private string GetInnerCode(object value)

@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.BusinessLogic.Exceptions;
+namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class ScoringStrategyException(string message) : BaseCustomException(message, $"Scoring strategy error: {message}")
 {

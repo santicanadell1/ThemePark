@@ -1,8 +1,9 @@
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;
@@ -80,7 +81,7 @@ public class AuthServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidAuthenticationException))]
+    [ExpectedException(typeof(InvalidCredentialsException))]
     public void Login_ShouldThrowException_WhenCredentialsAreInvalid()
     {
         var email = "invalid@example.com";
@@ -93,7 +94,7 @@ public class AuthServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidAuthenticationException))]
+    [ExpectedException(typeof(InvalidCredentialsException))]
     public void Login_ShouldThrowException_WhenEmailIsEmpty()
     {
         var emptyEmail = string.Empty;
@@ -103,7 +104,7 @@ public class AuthServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidAuthenticationException))]
+    [ExpectedException(typeof(InvalidCredentialsException))]
     public void Login_ShouldThrowException_WhenPasswordIsEmpty()
     {
         var email = "test@example.com";

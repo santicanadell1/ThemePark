@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.Models.Enums;
 using ThemePark.Models.ScoringStrategy;
 using ThemeParkApi.Controllers;
@@ -171,10 +171,9 @@ public class ScoringStrategyControllerTest
     }
 
     [TestMethod]
-    public void ExceptionFilter_Should_Return_Unauthorized_When_UnauthorizedAccessException_Occurs()
+    public void ExceptionFilter_Should_Return_Unauthorized_When_MissingTokenException_Occurs()
     {
-        var expectedMessage = "Authentication token is required";
-        var exception = new UnauthorizedAccessException(expectedMessage);
+        var exception = new MissingTokenException();
         var exceptionFilter = new ExceptionFilter();
         var exceptionContext = new ExceptionContext(
             new ActionContext(
@@ -191,8 +190,8 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("No Autorizado", GetTitle(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Token Faltante", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]

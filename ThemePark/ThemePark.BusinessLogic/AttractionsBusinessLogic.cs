@@ -1,7 +1,7 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
@@ -86,18 +86,18 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
-            throw BusinessLogicException.AgeRestriction(attraction.EdadMinima);
+            throw new AgeLimitException(attraction.Nombre, attraction.EdadMinima, edad);
         }
 
         if(ticket.FechaVisita.Date != entryTime.Date)
         {
-            throw BusinessLogicException.InvalidTicketDate();
+            throw new TicketNotValidForDateException(ticket.CodigoQR.ToString(), ticket.FechaVisita, entryTime);
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(existingVisit != null)
         {
-            throw BusinessLogicException.ActiveVisitExists();
+            throw new VisitAlreadyActiveException(attraction.Nombre);
         }
 
         var visit = new Visit(user.Id, nombre, entryTime);
@@ -142,7 +142,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
         {
-            throw BusinessLogicException.NoActiveVisit();
+            throw new NoActiveVisitException(attraction.Nombre, user.CodigoIdentificacion);
         }
 
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;

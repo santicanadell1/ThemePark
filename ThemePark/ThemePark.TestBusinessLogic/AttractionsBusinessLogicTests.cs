@@ -1,9 +1,9 @@
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 using ThemePark.Models.Attractions;
 
@@ -395,7 +395,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoung_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
@@ -570,7 +570,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(VisitAlreadyActiveException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserAlreadyHasActiveVisit_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
@@ -612,7 +612,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(NoActiveVisitException))]
     public void RegisterExit_ShouldThrowBusinessLogicException_WhenNoActiveVisitFound()
     {
         var nombre = "Montaña Rusa";
@@ -711,7 +711,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoungForAttraction()
     {
         var nombre = "Montaña Rusa Extrema";
@@ -1162,7 +1162,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoung()
     {
         var nombre = "Torre de Caída";
@@ -1423,7 +1423,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenCurrentDateIsBeforeBirthday()
     {
         var nombre = "Montaña Rusa";
@@ -1475,7 +1475,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(TicketNotValidForDateException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenTicketDateMismatch()
     {
         var nombre = "Rueda Gigante";

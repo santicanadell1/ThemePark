@@ -1,6 +1,6 @@
-using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 
@@ -11,53 +11,52 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
 {
     public void OnAuthorization(AuthorizationFilterContext context)
     {
-        var headers = context.HttpContext.Request.Headers;
-
-        if(!headers.ContainsKey("Authorization") || string.IsNullOrEmpty(headers["Authorization"]))
+        try
         {
+            var headers = context.HttpContext.Request.Headers;
+
+            if(!headers.ContainsKey("Authorization") || string.IsNullOrEmpty(headers["Authorization"]))
+            {
+                throw new MissingTokenException();
+            }
+
+            var authorizationHeader = headers["Authorization"].ToString();
+
+            if(!IsValidTokenFormat(authorizationHeader))
+            {
+                throw new InvalidTokenFormatException();
+            }
+
+            var token = authorizationHeader.Substring("Bearer ".Length);
+            var userModel = GetUserFromToken(token, context);
+
+            if(userModel == null)
+            {
+                throw new InvalidTokenException();
+            }
+
+            context.HttpContext.Items["User"] = userModel;
+        }
+        catch (Exception ex)
+        {
+            var (statusCode, title, message) = ex switch
+            {
+                MissingTokenException exception => (401, "Token Faltante", exception.Message),
+                InvalidTokenFormatException exception => (401, "Formato de Token Inválido", exception.Message),
+                InvalidTokenException exception => (401, "Token Inválido", exception.Message),
+                _ => (500, "Error Interno del Servidor", "Ocurrió un error inesperado")
+            };
+
             context.Result = new ObjectResult(new
             {
-                InnerCode = "Unauthenticated",
-                Message = "Authentication required"
+                title = title,
+                status = statusCode,
+                message = message
             })
             {
-                StatusCode = (int)HttpStatusCode.Unauthorized
+                StatusCode = statusCode
             };
-            return;
         }
-
-        var authorizationHeader = headers["Authorization"].ToString();
-
-        if(!IsValidTokenFormat(authorizationHeader))
-        {
-            context.Result = new ObjectResult(new
-            {
-                InnerCode = "InvalidAuthorization",
-                Message = "Invalid token format"
-            })
-            {
-                StatusCode = (int)HttpStatusCode.Unauthorized
-            };
-            return;
-        }
-
-        var token = authorizationHeader.Substring("Bearer ".Length);
-        var userModel = GetUserFromToken(token, context);
-
-        if(userModel == null)
-        {
-            context.Result = new ObjectResult(new
-            {
-                InnerCode = "InvalidToken",
-                Message = "Invalid or expired token"
-            })
-            {
-                StatusCode = (int)HttpStatusCode.Unauthorized
-            };
-            return;
-        }
-
-        context.HttpContext.Items["User"] = userModel;
     }
 
     private bool IsValidTokenFormat(string token)

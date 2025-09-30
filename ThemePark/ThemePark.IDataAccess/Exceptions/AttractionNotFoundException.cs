@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.DataAccess.Exceptions;
+namespace ThemePark.IDataAccess.Exceptions;
 
 public sealed class AttractionNotFoundException : BaseCustomException
 {

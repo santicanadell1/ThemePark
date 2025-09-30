@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.BusinessLogic.Exceptions;
+namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class DateTimeBusinessLogicException(string message) : BaseCustomException(message, $"DateTime business logic error: {message}")
 {

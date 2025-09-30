@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.BusinessLogic.Exceptions;
+namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class BusinessLogicException(string message) : BaseCustomException(message, $"Business logic error: {message}")
 {

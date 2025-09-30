@@ -1,5 +1,5 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -17,7 +17,7 @@ public class AuthService(IUserRepository userRepository, ISessionRepository sess
         var user = _userRepository.GetByEmailAndPassword(email, password);
         if(user == null)
         {
-            throw new InvalidAuthenticationException();
+            throw new InvalidCredentialsException();
         }
 
         var session = new Session
@@ -64,12 +64,12 @@ public class AuthService(IUserRepository userRepository, ISessionRepository sess
     {
         if(string.IsNullOrWhiteSpace(email))
         {
-            throw new InvalidAuthenticationException("El email");
+            throw new InvalidCredentialsException("El email");
         }
 
         if(string.IsNullOrWhiteSpace(password))
         {
-            throw new InvalidAuthenticationException("La contraseña");
+            throw new InvalidCredentialsException("La contraseña");
         }
     }
 

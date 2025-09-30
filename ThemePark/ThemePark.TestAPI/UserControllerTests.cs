@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -44,7 +44,7 @@ public class UserControllerTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             Contraseña = "password123",
-            FechaNacimiento = "1990-01-15"
+            FechaNacimiento = "15/1/1990"
         };
 
         _expectedResponse = new UserWithAllResponse
@@ -146,7 +146,7 @@ public class UserControllerTests
             Nombre = "Carlos",
             Apellido = "González",
             Email = "juan@email.com",
-            FechaNacimiento = DateTime.Parse("1985-05-20"),
+            FechaNacimiento = User.ParseFechaNacimiento("02/05/2021"),
             Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00"),
             CodigoIdentificacion = _testCodigoIdentificacion
@@ -333,9 +333,9 @@ public class UserControllerTests
 
         filter.OnAuthorization(context);
 
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-        var result = (ObjectResult)context.Result;
-        Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
+        var response = context.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
     }
 
     [TestMethod]
@@ -382,12 +382,9 @@ public class UserControllerTests
 
         filter.OnAuthorization(context);
 
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-        var result = (ObjectResult)context.Result;
-        Assert.AreEqual(StatusCodes.Status403Forbidden, result.StatusCode);
-
-        var responseData = result.Value;
-        Assert.IsNotNull(responseData);
+        var response = context.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(403, response.StatusCode);
     }
 
     [TestMethod]

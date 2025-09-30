@@ -1,8 +1,8 @@
 using Moq;
 using ThemePark.BusinessLogic.Algorithms;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic.Algorithms;

@@ -1,6 +1,6 @@
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.DataAccess.Repositories;
 
