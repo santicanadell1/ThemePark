@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class Session
@@ -12,7 +13,7 @@ public class Session
         {
             if(string.IsNullOrEmpty(value))
             {
-                throw new ArgumentException("El token no puede estar vacío o nulo");
+                throw new InvalidUserDataException("Token");
             }
 
             _token = value;
@@ -45,7 +46,7 @@ public class Session
     {
         if(createdAt != DateTime.MinValue && expirationDate != DateTime.MinValue && createdAt > expirationDate)
         {
-            throw new ArgumentException("La fecha de creación no puede ser posterior a la fecha de expiración");
+            throw new InvalidUserDataException("La fecha de creación no puede ser posterior a la fecha de expiración", "Creation date cannot be after expiration date");
         }
     }
 }

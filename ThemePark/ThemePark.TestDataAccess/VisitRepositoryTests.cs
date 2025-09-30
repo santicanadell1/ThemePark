@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ThemePark.DataAccess;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
 
@@ -60,7 +61,7 @@ public class VisitRepositoryTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(VisitNotFoundException))]
     public void GetById_ShouldThrowException_WhenVisitNotFound()
     {
         var nonExistentId = Guid.NewGuid();

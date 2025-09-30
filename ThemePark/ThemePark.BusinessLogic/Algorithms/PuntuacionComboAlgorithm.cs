@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 
@@ -9,7 +10,7 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
     {
         if(configuration is not ConfiguracionPorCombo comboConfig)
         {
-            throw new ArgumentException("Configuration must be ConfiguracionPorCombo for this algorithm");
+            throw ScoringStrategyException.InvalidConfigurationType("ConfiguracionPorCombo");
         }
 
         var currentTime = visit.EntryTime;

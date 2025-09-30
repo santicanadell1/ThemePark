@@ -1,3 +1,4 @@
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.IDataAccess;
 
@@ -19,7 +20,7 @@ public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
         var ticket = _context.Tickets.FirstOrDefault(t => t.Id == id);
         if(ticket == null)
         {
-            throw new ArgumentException("Ticket no encontrado", nameof(id));
+            throw new TicketNotFoundException(id);
         }
 
         return ticket;
@@ -30,7 +31,7 @@ public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
         var ticket = _context.Tickets.FirstOrDefault(t => t.CodigoQR == codigoQR);
         if(ticket == null)
         {
-            throw new ArgumentException("Ticket con código QR no encontrado", nameof(codigoQR));
+            throw new TicketNotFoundException(codigoQR.ToString());
         }
 
         return ticket;

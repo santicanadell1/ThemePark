@@ -1,5 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic.Algorithms;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -96,8 +97,8 @@ public class PuntuacionPorEventoAlgorithmTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorEvento()
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CalculatePoints_ShouldThrowScoringStrategyException_WhenConfigurationIsNotConfiguracionPorEvento()
     {
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
         var userVisits = new List<Visit>();

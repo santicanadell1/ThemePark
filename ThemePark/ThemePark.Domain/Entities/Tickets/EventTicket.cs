@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities.Tickets;
 
 public class EventTicket : Ticket
@@ -10,7 +11,7 @@ public class EventTicket : Ticket
         {
             if(value == Guid.Empty)
             {
-                throw new ArgumentException("EventoId no puede estar vacío");
+                throw new InvalidTicketException("evento no puede estar vacío");
             }
 
             _eventoId = value;

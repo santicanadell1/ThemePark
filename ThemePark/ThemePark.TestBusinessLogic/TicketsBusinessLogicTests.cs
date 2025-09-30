@@ -1,5 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.IDataAccess;
 
@@ -112,8 +113,8 @@ public class TicketsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void CreateTicket_ShouldThrowException_WhenUserDoesNotExist()
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateTicket_ShouldThrowBusinessLogicException_WhenUserDoesNotExist()
     {
         var inputTicket = new GeneralTicket
         {
@@ -131,8 +132,8 @@ public class TicketsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void CreateTicket_ShouldThrowException_WhenEventDoesNotExist()
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateTicket_ShouldThrowBusinessLogicException_WhenEventDoesNotExist()
     {
         var eventoId = Guid.NewGuid();
         var inputTicket = new EventTicket

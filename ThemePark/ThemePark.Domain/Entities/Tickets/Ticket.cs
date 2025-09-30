@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities.Tickets;
 
 public abstract class Ticket
@@ -12,7 +13,7 @@ public abstract class Ticket
         {
             if(value.Date < DateTime.Now.Date)
             {
-                throw new ArgumentException("FechaVisita no puede estar en el pasado");
+                throw new InvalidTicketException("fecha de visita está en el pasado");
             }
 
             _fechaVisita = value;
@@ -27,7 +28,7 @@ public abstract class Ticket
         {
             if(string.IsNullOrWhiteSpace(value))
             {
-                throw new ArgumentException("CodigoIdentificacionUsuario no puede estar vacío");
+                throw new InvalidTicketException("código de identificación de usuario está vacío");
             }
 
             _codigoIdentificacionUsuario = value;

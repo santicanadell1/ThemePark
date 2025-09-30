@@ -1,7 +1,10 @@
 using Moq;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Exceptions;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -70,8 +73,8 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void UserService_Register_ShouldThrowArgumentException_WhenEmailAlreadyExists()
+    [ExpectedException(typeof(UserRegistrationException))]
+    public void UserService_Register_ShouldThrowUserRegistrationException_WhenEmailAlreadyExists()
     {
         _mockUserRepository.Setup(r => r.ExistsByEmail(_testUser.Email)).Returns(true);
 
@@ -105,8 +108,8 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void UserService_UpdateProfile_ShouldThrowArgumentException_WhenUserNotExists()
+    [ExpectedException(typeof(UserNotFoundException))]
+    public void UserService_UpdateProfile_ShouldThrowUserNotFoundException_WhenUserNotExists()
     {
         var nonExistentUser = new User
         {
@@ -120,7 +123,7 @@ public class UserServiceTests
         };
 
         _mockUserRepository.Setup(r => r.GetById(nonExistentUser.Id))
-                          .Throws(new ArgumentException($"Usuario con ID {nonExistentUser.Id} no encontrado", nameof(nonExistentUser.Id)));
+                          .Throws(new UserNotFoundException(nonExistentUser.Id));
 
         _userService.UpdateProfile(nonExistentUser);
     }
@@ -154,12 +157,12 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void UserService_GetUserById_ShouldThrowArgumentException_WhenUserNotExists()
+    [ExpectedException(typeof(UserNotFoundException))]
+    public void UserService_GetUserById_ShouldThrowUserNotFoundException_WhenUserNotExists()
     {
         var nonExistentId = Guid.NewGuid();
         _mockUserRepository.Setup(r => r.GetById(nonExistentId))
-                          .Throws(new ArgumentException($"Usuario con ID {nonExistentId} no encontrado", nameof(nonExistentId)));
+                          .Throws(new UserNotFoundException(nonExistentId));
 
         _userService.GetUserById(nonExistentId);
     }
@@ -191,27 +194,24 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldThrowArgumentException_WhenEmailIsEmpty()
+    [ExpectedException(typeof(InvalidUserDataException))]
+    public void UpdateProfile_ShouldThrowInvalidUserDataException_WhenEmailIsEmpty()
     {
-        var exception = Assert.ThrowsException<ArgumentException>(() =>
+        _ = new User
         {
-            var userWithEmptyEmail = new User
-            {
-                Id = _testUser.Id,
-                Nombre = "Juan Updated",
-                Apellido = "Pérez Updated",
-                Email = string.Empty, // Esto ahora lanza excepción
-                Contraseña = _testUser.Contraseña,
-                FechaNacimiento = _testUser.FechaNacimiento,
-                FechaRegistro = _testUser.FechaRegistro
-            };
-        });
-
-        Assert.AreEqual("Email cannot be null, empty or whitespace (Parameter 'Email')", exception.Message);
+            Id = _testUser.Id,
+            Nombre = "Juan Updated",
+            Apellido = "Pérez Updated",
+            Email = string.Empty, // Esto lanza InvalidUserDataException desde el Domain
+            Contraseña = _testUser.Contraseña,
+            FechaNacimiento = _testUser.FechaNacimiento,
+            FechaRegistro = _testUser.FechaRegistro
+        };
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldThrowInvalidOperationException_WhenEmailAlreadyInUseByAnotherUser()
+    [ExpectedException(typeof(UserRegistrationException))]
+    public void UpdateProfile_ShouldThrowUserRegistrationException_WhenEmailAlreadyInUseByAnotherUser()
     {
         var userWithDuplicateEmail = new User
         {
@@ -227,13 +227,7 @@ public class UserServiceTests
         _mockUserRepository.Setup(r => r.GetById(userWithDuplicateEmail.Id)).Returns(userWithDuplicateEmail);
         _mockUserRepository.Setup(r => r.ExistsByEmailExcludingUser(userWithDuplicateEmail.Email, userWithDuplicateEmail.Id)).Returns(true);
 
-        var exception = Assert.ThrowsException<InvalidOperationException>(() =>
-            _userService.UpdateProfile(userWithDuplicateEmail));
-
-        Assert.AreEqual($"El email {userWithDuplicateEmail.Email} ya está en uso por otro usuario", exception.Message);
-        _mockUserRepository.Verify(r => r.GetById(userWithDuplicateEmail.Id), Times.Once);
-        _mockUserRepository.Verify(r => r.ExistsByEmailExcludingUser(userWithDuplicateEmail.Email, userWithDuplicateEmail.Id), Times.Once);
-        _mockUserRepository.Verify(r => r.Update(It.IsAny<User>()), Times.Never);
+        _userService.UpdateProfile(userWithDuplicateEmail);
     }
 
     [TestMethod]

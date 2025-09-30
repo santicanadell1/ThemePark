@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ThemePark.DataAccess.Exceptions;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Events;
 using ThemeParkApi.Controllers;
@@ -59,6 +61,32 @@ public class EventsControllerTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidEventDataException))]
+    public void CreateEvent_ShouldThrowInvalidEventDataException_WhenNameIsEmpty()
+    {
+        var request = new CreateEventRequest
+        {
+            Nombre = string.Empty,
+            Fecha = System.DateTime.Parse("2025-10-31"),
+            Hora = System.TimeSpan.Parse("20:00"),
+            Aforo = 100,
+            CostoAdicional = 50.0m,
+            AtraccionesIncluidas = ["Jurassic Adventure"]
+        };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.CreateEvent(
+            request.Nombre,
+            request.Fecha,
+            request.Hora,
+            request.Aforo,
+            request.CostoAdicional,
+            request.AtraccionesIncluidas))
+            .Throws(new InvalidEventDataException("Nombre", "vacío"));
+
+        _controller.CreateEvent(request);
+    }
+
+    [TestMethod]
     public void DeleteEvent_ShouldReturnNoContent_WhenValidIdProvided()
     {
         var eventId = "event-123";
@@ -107,5 +135,17 @@ public class EventsControllerTests
         Assert.IsNotNull(okResult);
         Assert.AreEqual(200, okResult.StatusCode);
         Assert.IsNotNull(okResult.Value);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EventNotFoundException))]
+    public void GetEventById_ShouldThrowEventNotFoundException_WhenEventDoesNotExist()
+    {
+        var eventId = Guid.NewGuid().ToString();
+
+        _mockEventsBusinessLogic.Setup(bl => bl.GetEventById(eventId))
+            .Throws(new EventNotFoundException(Guid.Parse(eventId)));
+
+        _controller.GetEventById(eventId);
     }
 }

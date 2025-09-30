@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 
@@ -27,7 +28,7 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
         var evento = _context.Events.Find(id);
         if(evento == null)
         {
-            throw new KeyNotFoundException($"Event with ID '{id}' not found");
+            throw new EventNotFoundException(id);
         }
 
         return evento;
@@ -53,7 +54,7 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
         var evento = _context.Events.Find(id);
         if(evento == null)
         {
-            throw new KeyNotFoundException($"Event with ID '{id}' not found");
+            throw new EventNotFoundException(id);
         }
 
         _context.Events.Remove(evento);

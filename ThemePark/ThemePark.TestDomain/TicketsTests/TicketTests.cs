@@ -1,4 +1,5 @@
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain.TicketsTests;
 
@@ -26,7 +27,7 @@ public class TicketTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidTicketException))]
     public void Ticket_ShouldThrowException_WhenCodigoIdentificacionUsuarioIsEmpty()
     {
         var ticket = new GeneralTicket();
@@ -34,7 +35,7 @@ public class TicketTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidTicketException))]
     public void Ticket_ShouldThrowException_WhenFechaVisitaIsInPast()
     {
         var ticket = new GeneralTicket();
@@ -81,7 +82,7 @@ public class TicketTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidTicketException))]
     public void Ticket_ShouldThrowException_WhenCodigoIdentificacionUsuarioIsNull()
     {
         var ticket = new GeneralTicket();

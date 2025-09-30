@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -30,12 +31,12 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         var activeStrategy = repository.GetActiveStrategy();
         if(activeStrategy == null)
         {
-            throw new InvalidOperationException("No active scoring strategy found");
+            throw ScoringStrategyException.NoActiveStrategy();
         }
 
         if(activeStrategy.ConfiguracionTyped == null)
         {
-            throw new InvalidOperationException("Active strategy has no typed configuration");
+            throw ScoringStrategyException.NoTypedConfiguration();
         }
 
         var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);
@@ -51,7 +52,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
             if(hasAnotherActive)
             {
-                throw new InvalidOperationException("Cannot activate strategy: another strategy is already active");
+                throw ScoringStrategyException.CannotActivateStrategy();
             }
         }
 

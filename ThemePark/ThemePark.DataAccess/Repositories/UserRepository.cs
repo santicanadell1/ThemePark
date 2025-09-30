@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
@@ -74,7 +75,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var user = _context.Users.Include(u => u.Roles).FirstOrDefault(u => u.Id == id);
         if(user == null)
         {
-            throw new ArgumentException($"Usuario con ID {id} no encontrado", nameof(id));
+            throw new UserNotFoundException(id);
         }
 
         return user;
@@ -122,7 +123,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var user = _context.Users.Include(u => u.Roles).FirstOrDefault(u => u.CodigoIdentificacion == codigoIdentificacion);
         if(user == null)
         {
-            throw new ArgumentException($"Usuario con código identificación {codigoIdentificacion} no encontrado", nameof(codigoIdentificacion));
+            throw new UserNotFoundException(codigoIdentificacion);
         }
 
         return user;

@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -39,53 +40,58 @@ public class VisitTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenUserIdIsEmpty()
     {
         var userId = Guid.Empty;
         var attractionName = "Montaña Rusa";
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        new Visit(userId, attractionName, entryTime);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidAttractionDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenAttractionNameIsNull()
     {
         var userId = Guid.NewGuid();
         string attractionName = null!;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        new Visit(userId, attractionName, entryTime);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidAttractionDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenAttractionNameIsEmpty()
     {
         var userId = Guid.NewGuid();
         var attractionName = string.Empty;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attractionName, entryTime));
+        new Visit(userId, attractionName, entryTime);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidUserDataException))]
     public void ConstructorWithAttraction_ShouldThrowArgumentException_WhenUserIdIsEmpty()
     {
         var userId = Guid.Empty;
         var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+        new Visit(userId, attraction, entryTime);
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidAttractionDataException))]
     public void ConstructorWithAttraction_ShouldThrowArgumentException_WhenAttractionIsNull()
     {
         var userId = Guid.NewGuid();
         Attraction attraction = null!;
         var entryTime = DateTime.Now;
 
-        Assert.ThrowsException<ArgumentException>(() => new Visit(userId, attraction, entryTime));
+        new Visit(userId, attraction, entryTime);
     }
 
     [TestMethod]

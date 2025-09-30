@@ -144,4 +144,22 @@ public class ConfiguracionTests
         Assert.AreEqual(bonusMultiplicador, config.BonusMultiplicador);
         Assert.AreEqual(minimoAtracciones, config.MinimoAtracciones);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorCombo_DefaultConstructor_ShouldCreateInstance()
+    {
+        var config = new ConfiguracionPorCombo();
+
+        Assert.IsNotNull(config);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, config.Tipo);
+    }
+
+    [TestMethod]
+    public void ConfiguracionPorEvento_DefaultConstructor_ShouldCreateInstance()
+    {
+        var config = new ConfiguracionPorEvento();
+
+        Assert.IsNotNull(config);
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, config.Tipo);
+    }
 }

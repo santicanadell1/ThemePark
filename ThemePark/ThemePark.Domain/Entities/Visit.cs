@@ -1,3 +1,4 @@
+using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class Visit
@@ -14,12 +15,12 @@ public class Visit
     {
         if(userId == Guid.Empty)
         {
-            throw new ArgumentException("UserId no puede ser vacío", nameof(userId));
+            throw new InvalidUserDataException("UserId", "vacío");
         }
 
         if(string.IsNullOrWhiteSpace(attractionName))
         {
-            throw new ArgumentException("AttractionName no puede ser vacío", nameof(attractionName));
+            throw new InvalidAttractionDataException("AttractionName");
         }
 
         Id = Guid.NewGuid();
@@ -35,12 +36,12 @@ public class Visit
     {
         if(userId == Guid.Empty)
         {
-            throw new ArgumentException("UserId no puede ser vacío", nameof(userId));
+            throw new InvalidUserDataException("UserId", "vacío");
         }
 
         if(attraction == null)
         {
-            throw new ArgumentException("Attraction no puede ser null", nameof(attraction));
+            throw new InvalidAttractionDataException("Attraction");
         }
 
         Id = Guid.NewGuid();

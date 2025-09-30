@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -26,7 +27,7 @@ public class EventTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidEventDataException))]
     public void Event_ShouldThrowArgumentException_WhenIdIsEmpty()
     {
         _event.Id = Guid.Empty;
@@ -41,7 +42,7 @@ public class EventTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidEventDataException))]
     public void Event_ShouldThrowArgumentException_WhenNameIsEmpty()
     {
         _event.Name = string.Empty;
@@ -63,7 +64,7 @@ public class EventTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(InvalidEventDataException))]
     public void Event_ShouldThrowArgumentException_WhenFechaIsInPast()
     {
         _event.Fecha = DateTime.Now.AddDays(-1);

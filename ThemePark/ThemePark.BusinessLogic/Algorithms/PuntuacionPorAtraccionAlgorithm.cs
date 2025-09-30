@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 
@@ -9,7 +10,7 @@ public class PuntuacionPorAtraccionAlgorithm : IScoringAlgorithm
     {
         if(configuration is not ConfiguracionPorAtraccion atraccionConfig)
         {
-            throw new ArgumentException("Configuration must be ConfiguracionPorAtraccion for this algorithm");
+            throw ScoringStrategyException.InvalidConfigurationType("ConfiguracionPorAtraccion");
         }
 
         var attractionType = visit.AttractionName.ToLower();

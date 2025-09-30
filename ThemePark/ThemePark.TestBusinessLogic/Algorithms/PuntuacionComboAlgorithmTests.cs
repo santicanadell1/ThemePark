@@ -1,4 +1,5 @@
 using ThemePark.BusinessLogic.Algorithms;
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 
@@ -65,8 +66,8 @@ public class PuntuacionComboAlgorithmTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
-    public void CalculatePoints_ShouldThrowArgumentException_WhenConfigurationIsNotConfiguracionPorCombo()
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CalculatePoints_ShouldThrowScoringStrategyException_WhenConfigurationIsNotConfiguracionPorCombo()
     {
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
         var userVisits = new List<Visit>();

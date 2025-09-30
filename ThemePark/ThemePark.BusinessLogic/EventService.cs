@@ -1,3 +1,4 @@
+using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
@@ -10,7 +11,7 @@ public class EventService(IEventRepository repository, IAttractionRepository att
     {
         if(repository.ExistsByName(nombre))
         {
-            throw new InvalidOperationException($"Event with name '{nombre}' already exists");
+            throw BusinessLogicException.EventAlreadyExists(nombre);
         }
 
         var newEvent = new Event
