@@ -7,7 +7,7 @@ namespace ThemePark.TestDomain;
 public class VisitTests
 {
     [TestMethod]
-    public void Constructor_ShouldCreateVisit_WhenValidParametersProvided()
+    public void Constructor_ShouldSetEntryProperties_WhenValidParametersProvided()
     {
         var userId = Guid.NewGuid();
         var attractionName = "Montaña Rusa";
@@ -18,6 +18,17 @@ public class VisitTests
         Assert.AreEqual(userId, visit.UserId);
         Assert.AreEqual(attractionName, visit.AttractionName);
         Assert.AreEqual(entryTime, visit.EntryTime);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldSetDefaultValues_WhenValidParametersProvided()
+    {
+        var userId = Guid.NewGuid();
+        var attractionName = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+
+        var visit = new Visit(userId, attractionName, entryTime);
+
         Assert.IsNull(visit.ExitTime);
         Assert.IsTrue(visit.IsActive);
         Assert.AreNotEqual(Guid.Empty, visit.Id);
