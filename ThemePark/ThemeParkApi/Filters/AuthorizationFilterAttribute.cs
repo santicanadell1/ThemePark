@@ -38,7 +38,7 @@ public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
                 }
             }
         }
-        catch (Exception ex)
+        catch(Exception ex)
         {
             var (statusCode, title, message) = ex switch
             {

@@ -3,7 +3,6 @@ using ThemePark.BusinessLogic;
 using ThemePark.Entities;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
-using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;

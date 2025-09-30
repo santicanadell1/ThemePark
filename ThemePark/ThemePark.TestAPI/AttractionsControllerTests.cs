@@ -674,12 +674,6 @@ public class AttractionsControllerTests
         Assert.AreEqual("Token Inválido", GetTitle(response.Value!));
     }
 
-    private string GetInnerCode(object value)
-    {
-        return value.GetType().GetProperty("innerCode")?.GetValue(value)?.ToString() ??
-               value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
-    }
-
     private string GetMessage(object value)
     {
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??

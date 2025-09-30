@@ -1,9 +1,5 @@
 namespace ThemePark.Exceptions;
 
-public sealed class ForbiddenException : BaseCustomException
+public sealed class ForbiddenException(string message) : BaseCustomException(message, message)
 {
-    public ForbiddenException(string message)
-        : base(message, message)
-    {
-    }
 }

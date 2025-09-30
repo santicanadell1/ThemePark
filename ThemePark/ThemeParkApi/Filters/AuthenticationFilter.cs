@@ -37,7 +37,7 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
 
             context.HttpContext.Items["User"] = userModel;
         }
-        catch (Exception ex)
+        catch(Exception ex)
         {
             var (statusCode, title, message) = ex switch
             {
