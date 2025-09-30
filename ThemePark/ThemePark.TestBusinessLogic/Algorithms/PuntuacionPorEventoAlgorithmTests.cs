@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic.Algorithms;
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -23,7 +24,7 @@ public class PuntuacionPorEventoAlgorithmTests
         _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
         _algorithm = new PuntuacionPorEventoAlgorithm(_mockEventRepository.Object);
 
-        _testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante", DateTime.Now, 100);
+        _testAttraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now, 100);
         _testVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Parse("2026-03-14"));
 
         _testEvent = new Event

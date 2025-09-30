@@ -1,10 +1,11 @@
+using ThemePark.Enums;
 using ThemePark.Exceptions;
 namespace ThemePark.Entities;
 
 public class Attraction
 {
     public string Nombre { get; private set; }
-    public string Tipo { get; private set; }
+    public TipoAtraccion Tipo { get; private set; }
     public int EdadMinima { get; private set; }
     public int CapacidadMaxima { get; private set; }
     public string Descripcion { get; private set; }
@@ -14,7 +15,7 @@ public class Attraction
     public bool TieneIncidenciaActiva { get; private set; }
     public int Points { get; private set; }
 
-    public Attraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion, int points = 0)
+    public Attraction(string nombre, TipoAtraccion tipo, int edadMinima, int capacidadMaxima, string descripcion, DateTime fechaCreacion, int points = 0)
     {
         if(string.IsNullOrWhiteSpace(nombre))
         {

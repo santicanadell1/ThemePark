@@ -1,5 +1,6 @@
 using ThemePark.BusinessLogic.Algorithms;
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 
@@ -16,7 +17,7 @@ public class PuntuacionComboAlgorithmTests
     public void TestInitialize()
     {
         _algorithm = new PuntuacionComboAlgorithm();
-        _testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante", DateTime.Now, 100);
+        _testAttraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now, 100);
         _testVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Now);
     }
 

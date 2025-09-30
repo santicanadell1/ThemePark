@@ -1,5 +1,6 @@
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -15,15 +16,21 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
     private readonly IIncidentRepository _incidentRepository = incidentRepository;
 
-    public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
         if(_attractionRepository.ExistsByName(nombre))
         {
             throw BusinessLogicException.AttractionAlreadyExists(nombre);
         }
 
+        if(!Enum.IsDefined(typeof(TipoAtraccion), tipo))
+        {
+            throw BusinessLogicException.InvalidAttractionType(tipo.ToString());
+        }
+
+        var tipoAtraccion = (TipoAtraccion)tipo;
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
+        var attraction = new Attraction(nombre, tipoAtraccion, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
 
         _attractionRepository.Save(attraction);
 
