@@ -34,7 +34,7 @@ public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
 
                 if(!userHasRequiredRole)
                 {
-                    throw new MissingRoleException(requiredRoles, userLoggedMapped.Roles.ToArray());
+                    throw new MissingRoleException(requiredRoles, userLoggedMapped.Roles.Distinct().ToArray());
                 }
             }
         }
