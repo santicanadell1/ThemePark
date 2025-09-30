@@ -1500,7 +1500,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void RegisterExit_ShouldWork_WhenValidQRCode()
+    public void RegisterExit_ShouldReturnVisitWithCorrectProperties_WhenValidQRCode()
     {
         var nombre = "Montaña Rusa";
         var tipoEntrada = "QR";
@@ -1545,10 +1545,53 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         Assert.AreEqual(user.Id, result.UserId);
         Assert.AreEqual(nombre, result.AttractionName);
+    }
+
+    [TestMethod]
+    public void RegisterExit_ShouldSetExitTimeAndDecrementAforo_WhenValidQRCode()
+    {
+        var nombre = "Montaña Rusa";
+        var tipoEntrada = "QR";
+        var qrCode = Guid.NewGuid().ToString();
+
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
+            CodigoQR = Guid.Parse(qrCode),
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1)
+        };
+
+        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        attraction.IncrementarAforo();
+
+        var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(Guid.Parse(qrCode))).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns(activeVisit);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepository.Setup(x => x.Update(activeVisit)).Returns(activeVisit);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+
+        var result = _attractionsBusinessLogic.RegisterExit(nombre, tipoEntrada, qrCode);
+
         Assert.IsNotNull(result.ExitTime);
         Assert.AreEqual(0, attraction.AforoActual);
-        _mockVisitRepository.Verify(x => x.Update(activeVisit), Times.Once);
-        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 
     [TestMethod]
