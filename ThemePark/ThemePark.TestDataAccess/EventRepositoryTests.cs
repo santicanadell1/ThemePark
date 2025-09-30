@@ -137,6 +137,19 @@ public class EventRepositoryTests
 
         Assert.AreEqual(_testEvent.Name, result.Name);
         Assert.AreEqual(_testEvent.Aforo, result.Aforo);
+    }
+
+    [TestMethod]
+    public void Update_ShouldPersistChangesInDatabase()
+    {
+        _context.Events.Add(_testEvent);
+        _context.SaveChanges();
+
+        _testEvent.Name = "Evento Actualizado";
+        _testEvent.Aforo = 200;
+
+        var result = _repository.Update(_testEvent);
+
         var updatedEvent = _context.Events.Find(_testEvent.Id);
         Assert.AreEqual("Evento Actualizado", updatedEvent?.Name);
         Assert.AreEqual(200, updatedEvent?.Aforo);
