@@ -170,7 +170,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void Register_ShouldReturnCreated_WhenValidRequest()
+    public void Register_ShouldReturnCreatedWithCorrectStatusCode_WhenValidRequest()
     {
         _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
                        .Returns(_mockRegisterUser);
@@ -180,11 +180,30 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = (CreatedResult)result;
         Assert.AreEqual(201, createdResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void Register_ShouldReturnResponseWithCorrectProperties_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Returns(_mockRegisterUser);
+
+        var result = _controller.Register(_validRequest);
+        var createdResult = (CreatedResult)result;
         var response = (UserWithAllResponse)createdResult.Value!;
+
         Assert.AreEqual(_expectedResponse.Nombre, response.Nombre);
         Assert.AreEqual("Estándar", response.NivelMembresia);
         Assert.AreEqual("Visitante", response.Roles[0]);
+    }
+
+    [TestMethod]
+    public void Register_ShouldCallUserService_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Returns(_mockRegisterUser);
+
+        var result = _controller.Register(_validRequest);
 
         _mockUserService.Verify(x => x.Register(It.IsAny<User>()), Times.Once);
     }
