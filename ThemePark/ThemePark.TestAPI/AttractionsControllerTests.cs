@@ -461,7 +461,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn404NotFound_WhenAttractionNotFoundExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnNotFoundResponse_WhenAttractionNotFoundExceptionOccurs()
     {
         var attractionName = "Montaña Rusa";
         var exception = new AttractionNotFoundException(attractionName);
@@ -472,12 +472,24 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
-        Assert.AreEqual("Atracción No Encontrada", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenAttractionNotFoundExceptionOccurs()
+    {
+        var attractionName = "Montaña Rusa";
+        var exception = new AttractionNotFoundException(attractionName);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Atracción No Encontrada", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn500InternalServerError_WhenUnknownExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnInternalServerErrorResponse_WhenUnknownExceptionOccurs()
     {
         var exception = new Exception("Unknown error");
         SetupExceptionContext(exception);
@@ -487,7 +499,18 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.AreEqual("Error Interno del Servidor", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenUnknownExceptionOccurs()
+    {
+        var exception = new Exception("Unknown error");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Error Interno del Servidor", GetTitle(response!.Value!));
         Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
     }
 
