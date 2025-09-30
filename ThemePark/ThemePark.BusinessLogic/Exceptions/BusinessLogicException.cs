@@ -17,6 +17,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException AttractionCapacityReached()
         => new("La atracción ha alcanzado su capacidad máxima");
 
+    public static BusinessLogicException InvalidAttractionType(string tipo)
+        => new($"Tipo de atracción inválido: '{tipo}'. Los tipos válidos son: 0=MontañaRusa, 1=Simulador, 2=Espectaculo, 3=ZonaInteractiva");
+
     public static BusinessLogicException InvalidQRCode()
         => new("Código QR inválido");
 

@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
@@ -28,7 +29,7 @@ public class VisitTests
     {
         // Arrange
         var userId = Guid.NewGuid();
-        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var attraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         var entryTime = DateTime.Now;
 
         // Act
@@ -77,7 +78,7 @@ public class VisitTests
     public void ConstructorWithAttraction_ShouldThrowArgumentException_WhenUserIdIsEmpty()
     {
         var userId = Guid.Empty;
-        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var attraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         var entryTime = DateTime.Now;
 
         new Visit(userId, attraction, entryTime);

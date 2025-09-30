@@ -10,6 +10,7 @@ using Moq;
 using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
@@ -61,19 +62,19 @@ public class AttractionsControllerTests
         var request = new CreateAttractionRequest
         {
             Nombre = "Montaña Rusa T-Rex",
-            Tipo = "montaña rusa",
+            Tipo = 0,
             EdadMinima = 12,
             CapacidadMaxima = 50,
             Descripcion = "Emocionante montaña rusa temática de dinosaurios"
         };
 
-        var domainAttraction = new Attraction("Montaña Rusa T-Rex", "montaña rusa", 12, 50,
+        var domainAttraction = new Attraction("Montaña Rusa T-Rex", TipoAtraccion.MontañaRusa, 12, 50,
             "Emocionante montaña rusa temática de dinosaurios", new DateTime(2025, 9, 18, 14, 30, 0));
 
         var expectedResponse = new AttractionResponseModel
         {
             Nombre = "Montaña Rusa T-Rex",
-            Tipo = "montaña rusa",
+            Tipo = "MontañaRusa",
             EdadMinima = 12,
             CapacidadMaxima = 50,
             Descripcion = "Emocionante montaña rusa temática de dinosaurios",
@@ -99,7 +100,7 @@ public class AttractionsControllerTests
         var request = new CreateAttractionRequest
         {
             Nombre = "Montaña Rusa T-Rex",
-            Tipo = "montaña rusa",
+            Tipo = 0,
             EdadMinima = 12,
             CapacidadMaxima = 50,
             Descripcion = "Emocionante montaña rusa temática de dinosaurios"
@@ -228,7 +229,7 @@ public class AttractionsControllerTests
     {
         var nombre = "Montaña Rusa T-Rex";
 
-        var domainAttraction = new Attraction("Montaña Rusa T-Rex", "montaña rusa", 12, 50,
+        var domainAttraction = new Attraction("Montaña Rusa T-Rex", TipoAtraccion.MontañaRusa, 12, 50,
             "Descripción", new DateTime(2025, 9, 18, 14, 30, 0));
         domainAttraction.IncrementarAforo();
         domainAttraction.IncrementarAforo();
@@ -304,7 +305,7 @@ public class AttractionsControllerTests
             CapacidadMaxima = 30
         };
 
-        var domainAttraction = new Attraction("Montaña Rusa T-Rex", "simulador", 8, 30,
+        var domainAttraction = new Attraction("Montaña Rusa T-Rex", TipoAtraccion.Simulador, 8, 30,
             "Emocionante simulador temático de dinosaurios", new DateTime(2025, 9, 18, 14, 30, 0));
 
         _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, request.Descripcion, request.CapacidadMaxima, request.EdadMinima))
@@ -316,7 +317,7 @@ public class AttractionsControllerTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Montaña Rusa T-Rex", response!.Nombre);
-        Assert.AreEqual("simulador", response.Tipo);
+        Assert.AreEqual("Simulador", response.Tipo);
         Assert.AreEqual(8, response.EdadMinima);
         Assert.AreEqual(30, response.CapacidadMaxima);
         Assert.AreEqual("Emocionante simulador temático de dinosaurios", response.Descripcion);
@@ -334,7 +335,7 @@ public class AttractionsControllerTests
             CapacidadMaxima = 25
         };
 
-        var domainAttraction = new Attraction("Carrusel Clásico", "familiar", 5, 25,
+        var domainAttraction = new Attraction("Carrusel Clásico", TipoAtraccion.Simulador, 5, 25,
             string.Empty, new DateTime(2025, 9, 18, 14, 30, 0));
 
         _mockAttractionsBusinessLogic.Setup(x => x.UpdateAttraction(nombre, string.Empty, request.CapacidadMaxima, request.EdadMinima))
@@ -346,7 +347,7 @@ public class AttractionsControllerTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Carrusel Clásico", response!.Nombre);
-        Assert.AreEqual("familiar", response.Tipo);
+        Assert.AreEqual("Simulador", response.Tipo);
         Assert.AreEqual(5, response.EdadMinima);
         Assert.AreEqual(25, response.CapacidadMaxima);
         Assert.AreEqual(string.Empty, response.Descripcion);

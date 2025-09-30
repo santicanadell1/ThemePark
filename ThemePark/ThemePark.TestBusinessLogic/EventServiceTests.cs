@@ -2,6 +2,7 @@ using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -74,8 +75,8 @@ public class EventServiceTests
         var costoAdicional = 75.0m;
         var atracciones = new List<string> { "Montaña Rusa", "Simulador" };
 
-        var atraccion1 = new Attraction("Montaña Rusa", "Adrenalina", 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
-        var atraccion2 = new Attraction("Simulador", "Tecnología", 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
@@ -154,8 +155,8 @@ public class EventServiceTests
         var costoAdicional = 75.0m;
         var nombreAtracciones = new List<string> { "Montaña Rusa", "Simulador" };
 
-        var atraccion1 = new Attraction("Montaña Rusa", "Adrenalina", 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
-        var atraccion2 = new Attraction("Simulador", "Tecnología", 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
 
         Event? capturedEvent = null;
 
