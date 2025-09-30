@@ -50,13 +50,20 @@ public class UserRankingTests
     }
 
     [TestMethod]
-    public void DefaultConstructor_ShouldCreateUserRanking_WithDefaultValues()
+    public void DefaultConstructor_ShouldCreateUserRankingWithDefaultNumericValues()
     {
         var userRanking = new UserRanking();
 
         Assert.AreEqual(0, userRanking.Posicion);
-        Assert.IsNull(userRanking.Usuario);
         Assert.AreEqual(0, userRanking.Puntos);
+    }
+
+    [TestMethod]
+    public void DefaultConstructor_ShouldCreateUserRankingWithNullUserAndDefaultDate()
+    {
+        var userRanking = new UserRanking();
+
+        Assert.IsNull(userRanking.Usuario);
         Assert.AreEqual(default(DateTime), userRanking.Fecha);
     }
 }

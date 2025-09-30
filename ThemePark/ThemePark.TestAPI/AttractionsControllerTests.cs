@@ -1012,6 +1012,6 @@ public class AttractionsControllerTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as List<UsageReportModel>;
         Assert.IsTrue(response!.Any(r => r.AtraccionNombre == "Torre de Caída" && r.CantidadVisitas == 30));
-        Assert.IsTrue(response.Any(r => r.AtraccionNombre == "Carrusel" && r.CantidadVisitas == 20));
+        Assert.IsTrue(response!.Any(r => r.AtraccionNombre == "Carrusel" && r.CantidadVisitas == 20));
     }
 }
