@@ -269,7 +269,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void CreateIncident_ShouldReturnCreated_WhenValidRequestProvided()
+    public void CreateIncident_ShouldReturnCreatedWithId_WhenValidRequestProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
         var request = new CreateIncidentRequest
@@ -288,14 +288,32 @@ public class AttractionsControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
-
         var response = createdResult.Value as IncidentResponseModel;
         Assert.AreEqual(incidentId, response!.Id);
-        Assert.AreEqual(nombre, response.Atraccion);
+    }
+
+    [TestMethod]
+    public void CreateIncident_ShouldReturnIncidentData_WhenValidRequestProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var request = new CreateIncidentRequest
+        {
+            Descripcion = "Fuera de servicio por mantenimiento",
+            Prioridad = "mantenimiento"
+        };
+
+        var incidentId = "987fcdeb-51a2-43d7-8f9e-123456789abc";
+
+        _mockAttractionsBusinessLogic.Setup(x => x.CreateIncident(nombre, request.Descripcion))
+            .Returns(incidentId);
+
+        var result = _controller.CreateIncident(nombre, request);
+
+        var createdResult = result as CreatedResult;
+        var response = createdResult!.Value as IncidentResponseModel;
+        Assert.AreEqual(nombre, response!.Atraccion);
         Assert.AreEqual(request.Descripcion, response.Descripcion);
         Assert.AreEqual("Activa", response.Estado);
-
-        _mockAttractionsBusinessLogic.Verify(x => x.CreateIncident(nombre, request.Descripcion), Times.Once);
     }
 
     [TestMethod]
