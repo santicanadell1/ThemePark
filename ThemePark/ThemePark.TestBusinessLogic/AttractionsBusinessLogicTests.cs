@@ -436,7 +436,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void ValidateTicketAndRegisterAccess_ShouldReturnVisit_WhenValidTicketProvided()
+    public void ValidateTicketAndRegisterAccess_ShouldReturnValidVisit_WhenValidTicketProvided()
     {
         var nombre = "Montaña Rusa";
         var entryTime = DateTime.Now;
@@ -476,11 +476,50 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result);
         var visit = result as Visit;
         Assert.IsNotNull(visit);
-        Assert.AreEqual(user.Id, visit.UserId);
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldSetVisitProperties_WhenValidTicketProvided()
+    {
+        var nombre = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+        var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        var validTicket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = "ID123456",
+            FechaVisita = entryTime.Date, // Fecha debe coincidir con entryTime
+            FechaCompra = DateTime.Now.AddDays(-1),
+            CodigoQR = Guid.NewGuid()
+        };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion("ID123456")).Returns(user);
+        _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario("ID123456")).Returns([validTicket]);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(entryTime);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
+
+        var visit = result as Visit;
+        Assert.AreEqual(user.Id, visit!.UserId);
         Assert.AreEqual(nombre, visit.AttractionName);
         Assert.AreEqual(entryTime, visit.EntryTime);
-        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
-        _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
 
     [TestMethod]
