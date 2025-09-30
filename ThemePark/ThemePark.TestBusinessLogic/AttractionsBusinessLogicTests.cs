@@ -1722,7 +1722,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    public void GetUsageReport_ShouldReturnDictionaryWithVisitCounts_WhenVisitsExistInDateRange()
+    public void GetUsageReport_ShouldReturnCorrectCountAndMostVisited_WhenVisitsExistInDateRange()
     {
         var fechaInicio = new DateTime(2025, 9, 1);
         var fechaFin = new DateTime(2025, 9, 30);
@@ -1742,6 +1742,27 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual(3, result.Count);
         Assert.AreEqual(3, result["Montaña Rusa"]);
+    }
+
+    [TestMethod]
+    public void GetUsageReport_ShouldReturnCorrectCountsForAllAttractions_WhenVisitsExistInDateRange()
+    {
+        var fechaInicio = new DateTime(2025, 9, 1);
+        var fechaFin = new DateTime(2025, 9, 30);
+
+        var visits = new List<Visit>
+        {
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 5)),
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 6)),
+            new(Guid.NewGuid(), "Torre de Caída", new DateTime(2025, 9, 7)),
+            new(Guid.NewGuid(), "Carrusel", new DateTime(2025, 9, 8)),
+            new(Guid.NewGuid(), "Montaña Rusa", new DateTime(2025, 9, 9))
+        };
+
+        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(fechaInicio, fechaFin)).Returns(visits);
+
+        var result = _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin);
+
         Assert.AreEqual(1, result["Torre de Caída"]);
         Assert.AreEqual(1, result["Carrusel"]);
     }
