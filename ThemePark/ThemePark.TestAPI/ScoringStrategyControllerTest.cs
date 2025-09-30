@@ -102,7 +102,21 @@ public class ScoringStrategyControllerTest
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        var strategyDto = okResult.Value as ScoringStrategyDto;
+    }
+
+    [TestMethod]
+    public void GetStrategy_Should_Return_StrategyWithCorrectName()
+    {
+        const string strategyName = "PuntuacionPorAtraccion";
+        var getConfig = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", getConfig) { Active = true };
+        _mockService.Setup(x => x.GetByName(strategyName))
+                   .Returns(expectedEntity);
+
+        var result = _controller.GetStrategy(strategyName);
+        var okResult = result as OkObjectResult;
+        var strategyDto = okResult!.Value as ScoringStrategyDto;
+
         Assert.IsNotNull(strategyDto);
         Assert.AreEqual("PuntuacionPorAtraccion", strategyDto.Name);
     }
