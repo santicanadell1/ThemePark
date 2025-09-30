@@ -749,7 +749,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn409Conflict_WhenCapacityExceededExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnConflictResponse_WhenCapacityExceededExceptionOccurs()
     {
         var exception = new CapacityExceededException("Montaña Rusa", 50, 50);
         SetupExceptionContext(exception);
@@ -759,7 +759,18 @@ public class AttractionsControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
-        Assert.AreEqual("Capacidad Excedida", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenCapacityExceededExceptionOccurs()
+    {
+        var exception = new CapacityExceededException("Montaña Rusa", 50, 50);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Capacidad Excedida", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
