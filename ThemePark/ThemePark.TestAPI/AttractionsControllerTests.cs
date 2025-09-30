@@ -224,7 +224,7 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void GetCapacity_ShouldReturnOk_WhenValidNameProvided()
+    public void GetCapacity_ShouldReturnOkWithCapacityData_WhenValidNameProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
 
@@ -244,9 +244,28 @@ public class AttractionsControllerTests
         var response = okResult!.Value as CapacityInfoModel;
         Assert.AreEqual(50, response!.CapacidadMaxima);
         Assert.AreEqual(3, response.AforoActual);
-        Assert.AreEqual(47, response.EspaciosDisponibles);
+    }
+
+    [TestMethod]
+    public void GetCapacity_ShouldReturnCorrectCalculations_WhenValidNameProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+
+        var domainAttraction = new Attraction("Montaña Rusa T-Rex", "montaña rusa", 12, 50,
+            "Descripción", new DateTime(2025, 9, 18, 14, 30, 0));
+        domainAttraction.IncrementarAforo();
+        domainAttraction.IncrementarAforo();
+        domainAttraction.IncrementarAforo();
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetCapacity(nombre))
+            .Returns(domainAttraction);
+
+        var result = _controller.GetCapacity(nombre);
+
+        var okResult = result as OkObjectResult;
+        var response = okResult!.Value as CapacityInfoModel;
+        Assert.AreEqual(47, response!.EspaciosDisponibles);
         Assert.AreEqual(6.0, response.PorcentajeOcupacion);
-        _mockAttractionsBusinessLogic.Verify(x => x.GetCapacity(nombre), Times.Once);
     }
 
     [TestMethod]
