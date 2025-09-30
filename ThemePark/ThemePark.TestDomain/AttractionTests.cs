@@ -35,7 +35,7 @@ public class AttractionTests
     {
         // Arrange
         var nombre = "Simulador VR";
-        var tipo = "simulador";
+        var tipo = TipoAtraccion.Simulador;
         var edadMinima = 8;
         var capacidadMaxima = 20;
         var descripcion = "Simulador de realidad virtual";
@@ -53,27 +53,27 @@ public class AttractionTests
     [ExpectedException(typeof(InvalidAttractionDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenNombreIsEmpty()
     {
-        new Attraction(string.Empty, "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        new Attraction(string.Empty, TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidAttractionDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenEdadMinimaIsNegative()
     {
-        new Attraction("Test", "montaña rusa", -1, 50, "Descripcion", DateTime.Now);
+        new Attraction("Test", TipoAtraccion.MontañaRusa, -1, 50, "Descripcion", DateTime.Now);
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidAttractionDataException))]
     public void Constructor_ShouldThrowArgumentException_WhenCapacidadMaximaIsZeroOrNegative()
     {
-        new Attraction("Test", "montaña rusa", 12, 0, "Descripcion", DateTime.Now);
+        new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 0, "Descripcion", DateTime.Now);
     }
 
     [TestMethod]
     public void IncrementarAforo_ShouldIncreaseAforoActual_WhenCalled()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
 
         attraction.IncrementarAforo();
 
@@ -84,7 +84,7 @@ public class AttractionTests
     [ExpectedException(typeof(CapacityExceededException))]
     public void IncrementarAforo_ShouldThrowCapacityExceededException_WhenCapacityIsReached()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 2, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 2, "Descripcion", DateTime.Now);
         attraction.IncrementarAforo();
         attraction.IncrementarAforo();
 
@@ -94,7 +94,7 @@ public class AttractionTests
     [TestMethod]
     public void DecrementarAforo_ShouldDecreaseAforoActual_WhenAforoIsGreaterThanZero()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
         attraction.IncrementarAforo();
         attraction.IncrementarAforo();
 
@@ -107,7 +107,7 @@ public class AttractionTests
     [ExpectedException(typeof(InvalidAttractionDataException))]
     public void DecrementarAforo_ShouldThrowInvalidAttractionDataException_WhenAforoIsZero()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
 
         attraction.DecrementarAforo();
     }
@@ -115,7 +115,7 @@ public class AttractionTests
     [TestMethod]
     public void ActivarIncidencia_ShouldSetTieneIncidenciaActivaToTrue_WhenCalled()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
 
         attraction.ActivarIncidencia();
 
@@ -125,7 +125,7 @@ public class AttractionTests
     [TestMethod]
     public void DesactivarIncidencia_ShouldSetTieneIncidenciaActivaToFalse_WhenCalled()
     {
-        var attraction = new Attraction("Test", "montaña rusa", 12, 50, "Descripcion", DateTime.Now);
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
         attraction.ActivarIncidencia();
 
         attraction.DesactivarIncidencia();
