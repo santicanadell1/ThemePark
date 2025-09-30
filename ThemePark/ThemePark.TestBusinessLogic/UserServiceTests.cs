@@ -129,7 +129,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UserService_GetAllUsers_ShouldReturnListOfUsers()
+    public void UserService_GetAllUsers_ShouldReturnValidListOfUsers()
     {
         var userList = new List<User> { _testUser, _testUser2 };
         _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
@@ -138,9 +138,19 @@ public class UserServiceTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
+        _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    public void UserService_GetAllUsers_ShouldReturnUsersWithCorrectIds()
+    {
+        var userList = new List<User> { _testUser, _testUser2 };
+        _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
+
+        var result = _userService.GetAllUsers();
+
         Assert.AreEqual(_testUser.Id, result[0].Id);
         Assert.AreEqual(_testUser2.Id, result[1].Id);
-        _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
     }
 
     [TestMethod]
