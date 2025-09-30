@@ -18,7 +18,7 @@ public class AttractionResponseModel
         return new AttractionResponseModel
         {
             Nombre = attraction.Nombre,
-            Tipo = attraction.Tipo,
+            Tipo = attraction.Tipo.ToString(),
             EdadMinima = attraction.EdadMinima,
             CapacidadMaxima = attraction.CapacidadMaxima,
             Descripcion = attraction.Descripcion,

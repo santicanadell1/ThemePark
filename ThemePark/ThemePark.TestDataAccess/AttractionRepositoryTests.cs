@@ -2,6 +2,7 @@ using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.DataAccess.Utils;
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.TestDataAccess;
 
