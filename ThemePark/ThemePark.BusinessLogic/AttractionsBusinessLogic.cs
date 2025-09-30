@@ -96,6 +96,11 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new AgeLimitException(attraction.Nombre, attraction.EdadMinima, edad);
         }
 
+        if(ticket.FechaVisita.Date < entryTime.Date)
+        {
+            throw new ExpiredTicketException(ticket.CodigoQR.ToString(), ticket.FechaVisita);
+        }
+
         if(ticket.FechaVisita.Date != entryTime.Date)
         {
             throw new TicketNotValidForDateException(ticket.CodigoQR.ToString(), ticket.FechaVisita, entryTime);
