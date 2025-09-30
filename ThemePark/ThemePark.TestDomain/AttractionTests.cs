@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
@@ -10,7 +11,7 @@ public class AttractionTests
     public void Constructor_ShouldCreateAttraction_WhenValidPropertiesProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var tipo = "montaña rusa";
+        var tipo = TipoAtraccion.MontañaRusa;
         var edadMinima = 12;
         var capacidadMaxima = 50;
         var descripcion = "Emocionante montaña rusa temática de dinosaurios";
