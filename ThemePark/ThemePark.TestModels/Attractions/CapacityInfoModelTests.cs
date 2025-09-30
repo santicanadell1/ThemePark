@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.Models.Attractions;
 
 namespace ThemePark.TestModels.Attractions;
@@ -48,7 +49,7 @@ public class CapacityInfoModelTests
     {
         var attraction = new Attraction(
             "Montaña Rusa",
-            "Adrenalina",
+            TipoAtraccion.MontañaRusa,
             12,
             50,
             "Una emocionante montaña rusa",
@@ -72,7 +73,7 @@ public class CapacityInfoModelTests
     {
         var attraction = new Attraction(
             "Torre",
-            "Extrema",
+            TipoAtraccion.Espectaculo,
             15,
             30,
             "Torre de caída",
@@ -95,7 +96,7 @@ public class CapacityInfoModelTests
     {
         var attraction = new Attraction(
             "Carrusel",
-            "Familiar",
+            TipoAtraccion.ZonaInteractiva,
             3,
             20,
             "Carrusel clásico",
@@ -118,7 +119,7 @@ public class CapacityInfoModelTests
     {
         var attraction = new Attraction(
             "Rueda",
-            "Familiar",
+            TipoAtraccion.Simulador,
             5,
             40,
             "Rueda de la fortuna",
