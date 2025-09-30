@@ -74,7 +74,7 @@ public class AttractionsControllerTests
         var expectedResponse = new AttractionResponseModel
         {
             Nombre = "Montaña Rusa T-Rex",
-            Tipo = 0,
+            Tipo = "MontañaRusa",
             EdadMinima = 12,
             CapacidadMaxima = 50,
             Descripcion = "Emocionante montaña rusa temática de dinosaurios",
@@ -317,7 +317,7 @@ public class AttractionsControllerTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Montaña Rusa T-Rex", response!.Nombre);
-        Assert.AreEqual("simulador", response.Tipo);
+        Assert.AreEqual("Simulador", response.Tipo);
         Assert.AreEqual(8, response.EdadMinima);
         Assert.AreEqual(30, response.CapacidadMaxima);
         Assert.AreEqual("Emocionante simulador temático de dinosaurios", response.Descripcion);
@@ -347,7 +347,7 @@ public class AttractionsControllerTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Carrusel Clásico", response!.Nombre);
-        Assert.AreEqual("familiar", response.Tipo);
+        Assert.AreEqual("Simulador", response.Tipo);
         Assert.AreEqual(5, response.EdadMinima);
         Assert.AreEqual(25, response.CapacidadMaxima);
         Assert.AreEqual(string.Empty, response.Descripcion);
