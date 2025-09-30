@@ -324,7 +324,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void GetUserByCodigoIdentificacion_ShouldReturnUser_WhenValidCodigoIdentificacion()
+    public void GetUserByCodigoIdentificacion_ShouldReturnValidUserWithCorrectId_WhenValidCodigoIdentificacion()
     {
         _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
 
@@ -332,8 +332,17 @@ public class UserServiceTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
+        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserByCodigoIdentificacion_ShouldReturnUserWithCorrectProperties_WhenValidCodigoIdentificacion()
+    {
+        _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
+
+        var result = _userService.GetUserByCodigoIdentificacion(_testUser.CodigoIdentificacion);
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
-        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
     }
 }
