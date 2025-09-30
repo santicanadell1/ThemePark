@@ -48,10 +48,45 @@ public class ScoringStrategyControllerTest
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        var strategiesDto = okResult.Value as List<ScoringStrategyDto>;
+    }
+
+    [TestMethod]
+    public void GetStrategies_Should_Return_ListWithCorrectCount()
+    {
+        var config1 = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
+        var config2 = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
+        var strategies = new List<ThemePark.Entities.ScoringStrategy>
+        {
+            new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "desc", config1),
+            new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "desc", config2)
+        };
+        _mockService.Setup(x => x.GetAll()).Returns(strategies);
+
+        var result = _controller.GetStrategies();
+        var okResult = result as OkObjectResult;
+        var strategiesDto = okResult!.Value as List<ScoringStrategyDto>;
+
         Assert.IsNotNull(strategiesDto);
         Assert.AreEqual(2, strategiesDto.Count);
-        Assert.AreEqual("PuntuacionPorAtraccion", strategiesDto[0].Name);
+    }
+
+    [TestMethod]
+    public void GetStrategies_Should_Return_StrategiesWithCorrectNames()
+    {
+        var config1 = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
+        var config2 = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
+        var strategies = new List<ThemePark.Entities.ScoringStrategy>
+        {
+            new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "desc", config1),
+            new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "desc", config2)
+        };
+        _mockService.Setup(x => x.GetAll()).Returns(strategies);
+
+        var result = _controller.GetStrategies();
+        var okResult = result as OkObjectResult;
+        var strategiesDto = okResult!.Value as List<ScoringStrategyDto>;
+
+        Assert.AreEqual("PuntuacionPorAtraccion", strategiesDto![0].Name);
         Assert.AreEqual("PuntuacionCombo", strategiesDto[1].Name);
     }
 
