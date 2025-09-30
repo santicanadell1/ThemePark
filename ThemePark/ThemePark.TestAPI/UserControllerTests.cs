@@ -229,7 +229,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
+    public void UpdateProfile_ShouldReturnOkWithCorrectStatusCode_WhenValidRequest()
     {
         _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
                        .Returns(_mockUser);
@@ -241,10 +241,33 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void UpdateProfile_ShouldReturnResponseWithCorrectProperties_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
+        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
+                       .Returns(_mockUpdateUser);
+
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
+        var okResult = (OkObjectResult)result;
         var response = (UserProfileUpdateResponse)okResult.Value!;
+
         Assert.AreEqual(_expectedProfileResponse.Nombre, response.Nombre);
         Assert.AreEqual(_expectedProfileResponse.Apellido, response.Apellido);
+    }
+
+    [TestMethod]
+    public void UpdateProfile_ShouldCallUserServiceMethods_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
+        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
+                       .Returns(_mockUpdateUser);
+
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
 
         _mockUserService.Verify(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion), Times.Once);
         _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<User>()), Times.Once);
