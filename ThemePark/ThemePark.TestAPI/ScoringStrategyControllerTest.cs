@@ -60,7 +60,7 @@ public class ScoringStrategyControllerTest
             new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "desc", config1),
             new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "desc", config2)
         };
-        _mockService.Setup(x => x.GetAll()).Returns(strategies);
+        _mockService.Setup(x => x.GetAllStrategies()).Returns(strategies);
 
         var result = _controller.GetStrategies();
         var okResult = result as OkObjectResult;
@@ -80,7 +80,7 @@ public class ScoringStrategyControllerTest
             new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "desc", config1),
             new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "desc", config2)
         };
-        _mockService.Setup(x => x.GetAll()).Returns(strategies);
+        _mockService.Setup(x => x.GetAllStrategies()).Returns(strategies);
 
         var result = _controller.GetStrategies();
         var okResult = result as OkObjectResult;
@@ -139,9 +139,49 @@ public class ScoringStrategyControllerTest
         Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
         var createdResult = result as CreatedAtActionResult;
         Assert.IsNotNull(createdResult);
-        Assert.AreEqual("GetStrategy", createdResult.ActionName);
+    }
+
+    [TestMethod]
+    public void CreateStrategy_Should_Return_CreatedWithCorrectAction()
+    {
+        var createDto = new CreateScoringStrategyDto
+        {
+            Name = "PuntuacionCombo",
+            Description = "Bonifica cadenas de atracciones diferentes",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
+            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
+        };
+        var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
+        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
+                   .Returns(expectedEntity);
+
+        var result = _controller.CreateStrategy(createDto);
+        var createdResult = result as CreatedAtActionResult;
+
+        Assert.AreEqual("GetStrategy", createdResult!.ActionName);
         Assert.AreEqual(expectedEntity.Name, createdResult.RouteValues!["nombre"]);
-        var createdDto = createdResult.Value as ScoringStrategyDto;
+    }
+
+    [TestMethod]
+    public void CreateStrategy_Should_Return_StrategyWithCorrectName()
+    {
+        var createDto = new CreateScoringStrategyDto
+        {
+            Name = "PuntuacionCombo",
+            Description = "Bonifica cadenas de atracciones diferentes",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
+            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
+        };
+        var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
+        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
+                   .Returns(expectedEntity);
+
+        var result = _controller.CreateStrategy(createDto);
+        var createdResult = result as CreatedAtActionResult;
+        var createdDto = createdResult!.Value as ScoringStrategyDto;
+
         Assert.IsNotNull(createdDto);
         Assert.AreEqual("PuntuacionCombo", createdDto.Name);
     }
@@ -158,7 +198,21 @@ public class ScoringStrategyControllerTest
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        var toggledDto = okResult.Value as ScoringStrategyDto;
+    }
+
+    [TestMethod]
+    public void ToggleActiveStrategy_Should_Return_StrategyWithCorrectName()
+    {
+        const string strategyName = "PuntuacionPorAtraccion";
+        var toggleConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montanaRusa"] = 50, ["carrusel"] = 20 });
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionPorAtraccion", ThemePark.Enums.TipoEstrategia.PuntuacionPorAtraccion, "Otorga puntos fijos por tipo de atracción", toggleConfig) { Id = Guid.NewGuid(), Active = true };
+        _mockService.Setup(x => x.ToggleActive(strategyName))
+                   .Returns(expectedEntity);
+
+        var result = _controller.ToggleActiveStrategy(strategyName);
+        var okResult = result as OkObjectResult;
+        var toggledDto = okResult!.Value as ScoringStrategyDto;
+
         Assert.IsNotNull(toggledDto);
         Assert.AreEqual("PuntuacionPorAtraccion", toggledDto.Name);
     }
@@ -177,11 +231,32 @@ public class ScoringStrategyControllerTest
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", updateConfig) { Id = Guid.NewGuid(), Active = false };
         _mockService.Setup(x => x.Update(strategyName, It.IsAny<ThemePark.Entities.ScoringStrategy>()))
                    .Returns(expectedEntity);
+
         var result = _controller.UpdateStrategy(strategyName, updateDto);
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
         Assert.IsNotNull(okResult);
-        var updatedDto = okResult.Value as ScoringStrategyDto;
+    }
+
+    [TestMethod]
+    public void UpdateStrategy_Should_Return_StrategyWithCorrectName()
+    {
+        const string strategyName = "PuntuacionCombo";
+        var updateDto = new UpdateScoringStrategyDto
+        {
+            Description = "Nueva descripción actualizada",
+            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
+            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, BonusMultiplicador = 75, MinimoAtracciones = 2 }
+        };
+        var updateConfig = new ThemePark.Entities.ConfiguracionPorCombo(20, 75, 2);
+        var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", updateConfig) { Id = Guid.NewGuid(), Active = false };
+        _mockService.Setup(x => x.Update(strategyName, It.IsAny<ThemePark.Entities.ScoringStrategy>()))
+                   .Returns(expectedEntity);
+
+        var result = _controller.UpdateStrategy(strategyName, updateDto);
+        var okResult = result as OkObjectResult;
+        var updatedDto = okResult!.Value as ScoringStrategyDto;
+
         Assert.IsNotNull(updatedDto);
         Assert.AreEqual("PuntuacionCombo", updatedDto.Name);
     }
@@ -215,7 +290,27 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(400, response.StatusCode);
-        Assert.AreEqual("Error de Estrategia de Puntuación", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_Should_Return_CorrectTitleAndMessage_When_ScoringStrategyException_Occurs()
+    {
+        var exception = ScoringStrategyException.NoActiveStrategy();
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Error de Estrategia de Puntuación", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
@@ -240,7 +335,28 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("No Autorizado", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_Should_Return_CorrectTitleAndMessage_When_UnauthorizedAccessException_Occurs()
+    {
+        var expectedMessage = "Authentication token is required";
+        var exception = new UnauthorizedAccessException(expectedMessage);
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("No Autorizado", GetTitle(response!.Value!));
         Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
@@ -265,7 +381,28 @@ public class ScoringStrategyControllerTest
         var response = exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual(403, response.StatusCode);
-        Assert.AreEqual("Prohibido", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_Should_Return_CorrectTitleAndMessage_When_ForbiddenException_Occurs()
+    {
+        var expectedMessage = "User does not have permission to perform this action";
+        var exception = new ForbiddenException(expectedMessage);
+        var exceptionFilter = new ExceptionFilter();
+        var exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new RouteData(),
+                new ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+
+        exceptionFilter.OnException(exceptionContext);
+
+        var response = exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Prohibido", GetTitle(response!.Value!));
         Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
     }
 
