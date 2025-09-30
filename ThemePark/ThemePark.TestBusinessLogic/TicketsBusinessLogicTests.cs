@@ -86,7 +86,7 @@ public class TicketsBusinessLogicTests
     }
 
     [TestMethod]
-    public void GetAllTickets_ShouldReturnListOfTickets()
+    public void GetAllTickets_ShouldReturnValidListOfTickets()
     {
         var ticket2 = new EventTicket
         {
@@ -107,9 +107,31 @@ public class TicketsBusinessLogicTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
+        _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetAllTickets_ShouldReturnTicketsWithCorrectIds()
+    {
+        var ticket2 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(2),
+            CodigoIdentificacionUsuario = "USER456",
+            FechaCompra = DateTime.Now,
+            EventoId = Guid.NewGuid()
+        };
+
+        var expectedTickets = new List<Ticket> { _expectedTicket, ticket2 };
+
+        _mockTicketsRepository.Setup(r => r.GetAll())
+            .Returns(expectedTickets);
+
+        var result = _ticketsBusinessLogic.GetAllTickets();
+
         Assert.AreEqual(_expectedTicket.Id, result[0].Id);
         Assert.AreEqual(ticket2.Id, result[1].Id);
-        _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
     }
 
     [TestMethod]
