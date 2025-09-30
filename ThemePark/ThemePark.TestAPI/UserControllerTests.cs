@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
+using ThemePark.BusinessLogic.Exceptions;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
@@ -187,6 +190,26 @@ public class UserControllerTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(InvalidUserDataException))]
+    public void Register_ShouldThrowInvalidUserDataException_WhenEmailIsInvalid()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Throws(new InvalidUserDataException("Email", "formato inválido"));
+
+        _controller.Register(_validRequest);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(UserRegistrationException))]
+    public void Register_ShouldThrowUserRegistrationException_WhenEmailAlreadyExists()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Throws(new UserRegistrationException("El email ya está registrado"));
+
+        _controller.Register(_validRequest);
+    }
+
+    [TestMethod]
     public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
     {
         _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
@@ -268,6 +291,16 @@ public class UserControllerTests
         Assert.AreEqual(_expectedUserById.Email, response.Email);
 
         _mockUserService.Verify(x => x.GetUserById(_testUserId), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(UserNotFoundException))]
+    public void GetUserById_ShouldThrowUserNotFoundException_WhenUserDoesNotExist()
+    {
+        _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
+                       .Throws(new UserNotFoundException(_testUserId));
+
+        _controller.GetUserById(_testUserId);
     }
 
     [TestMethod]

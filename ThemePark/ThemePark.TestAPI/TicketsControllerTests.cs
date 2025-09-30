@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Tickets;
 using ThemeParkApi.Controllers;
@@ -76,5 +78,22 @@ public class TicketsControllerTests
         Assert.AreEqual(_expectedTicket.CodigoIdentificacionUsuario, responseModel.CodigoIdentificacionUsuario);
 
         _mockTicketsService.Verify(s => s.CreateTicket(It.IsAny<Ticket>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidTicketException))]
+    public void CreateTicket_ShouldThrowInvalidTicketException_WhenDateIsInPast()
+    {
+        var pastDateRequest = new CreateTicketRequest
+        {
+            FechaVisita = DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"),
+            TipoEntrada = "general",
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario
+        };
+
+        _mockTicketsService.Setup(s => s.CreateTicket(It.IsAny<Ticket>()))
+                          .Throws(new InvalidTicketException("La fecha de visita no puede ser en el pasado"));
+
+        _controller.CreateTicket(pastDateRequest);
     }
 }

@@ -460,6 +460,21 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidIncidentDataExceptionOccurs()
+    {
+        var exception = new InvalidIncidentDataException("Descripcion");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Datos de Incidencia Inválidos", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
     public void ExceptionFilter_ShouldReturn404NotFound_WhenTicketNotFoundExceptionOccurs()
     {
         var exception = new TicketNotFoundException(Guid.NewGuid());
