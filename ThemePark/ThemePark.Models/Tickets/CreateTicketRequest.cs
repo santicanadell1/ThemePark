@@ -1,4 +1,5 @@
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Models.Tickets;
 
@@ -37,6 +38,6 @@ public class CreateTicketRequest
             };
         }
 
-        throw new ArgumentException("Tipo de entrada inválido");
+        throw new InvalidTicketException("el 'tipoEntrada' debe ser 'general' o 'evento'");
     }
 }
