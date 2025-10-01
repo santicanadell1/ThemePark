@@ -162,4 +162,13 @@ public class ConfiguracionTests
         Assert.IsNotNull(config);
         Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, config.Tipo);
     }
+
+    [TestMethod]
+    public void ConfiguracionPorAtraccion_Tipo_ShouldReturnPuntuacionPorAtraccion()
+    {
+        var valores = new Dictionary<string, int> { { "montaña rusa", 100 } };
+        var config = new ConfiguracionPorAtraccion(valores);
+
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorAtraccion, config.Tipo);
+    }
 }
