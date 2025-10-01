@@ -9,10 +9,4 @@ public sealed class AgeLimitException : BaseCustomException
                $"Attraction '{attractionName}' requires minimum age of {requiredAge} years. Current age: {userAge} years")
     {
     }
-
-    public AgeLimitException(string attractionName, int requiredAge)
-        : base($"La atracción '{attractionName}' requiere edad mínima de {requiredAge} años",
-               $"Attraction '{attractionName}' requires minimum age of {requiredAge} years")
-    {
-    }
 }
