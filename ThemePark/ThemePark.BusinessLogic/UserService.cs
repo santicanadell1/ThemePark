@@ -62,6 +62,13 @@ public class UserService(IUserRepository userRepository) : IUserService
     public void Delete(Guid id)
     {
         _userRepository.GetById(id); // Solo verifica que existe, lanza excepción si no
+
+        var founderId = _userRepository.GetFounderAdminId();
+        if(founderId.HasValue && founderId.Value == id)
+        {
+            throw new CannotModifyFounderAdminException();
+        }
+
         _userRepository.Delete(id);
     }
 

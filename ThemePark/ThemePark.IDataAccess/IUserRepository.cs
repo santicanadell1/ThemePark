@@ -16,4 +16,5 @@ public interface IUserRepository
     User GetByEmailAndPassword(string email, string password);
     User GetByCodigoIdentificacion(string codigoIdentificacion);
     void Delete(Guid id);
+    Guid? GetFounderAdminId();
 }
