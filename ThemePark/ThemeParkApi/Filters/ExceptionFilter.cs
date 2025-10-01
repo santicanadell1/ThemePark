@@ -21,6 +21,7 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
 
             // Authorization Exceptions (403)
             MissingRoleException ex => (403, "Rol Faltante", ex.Message),
+            CannotModifyFounderAdminException ex => (403, "Operación No Permitida", ex.Message),
 
             // Business Logic Layer Exceptions
             BusinessLogicException ex => (400, "Error de Lógica de Negocio", ex.Message),
