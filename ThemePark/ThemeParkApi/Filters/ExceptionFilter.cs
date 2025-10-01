@@ -21,7 +21,6 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
 
             // Authorization Exceptions (403)
             MissingRoleException ex => (403, "Rol Faltante", ex.Message),
-            ForbiddenException ex => (403, "Prohibido", ex.Message),
 
             // Business Logic Layer Exceptions
             BusinessLogicException ex => (400, "Error de Lógica de Negocio", ex.Message),
@@ -38,7 +37,6 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             VisitNotFoundException ex => (404, "Visita No Encontrada", ex.Message),
 
             // Domain Layer Exceptions - Business Rules (400/409/410/422)
-            ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
             CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
             VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
             InvalidAttractionDataException ex => (400, "Datos de Atracción Inválidos", ex.Message),
