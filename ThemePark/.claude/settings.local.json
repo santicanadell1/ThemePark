@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//e/Facultad/DA2/305108-282542-281987/Coverage Report(6)/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
