@@ -178,6 +178,7 @@ public class UserServiceTests
 
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
                           .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
         _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
                           .Returns(privilegeUser);
 
@@ -234,6 +235,7 @@ public class UserServiceTests
     public void Delete_ShouldCallRepositoryDelete_WhenValidId()
     {
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
         _mockUserRepository.Setup(r => r.Delete(_testUser.Id));
 
         _userService.Delete(_testUser.Id);
