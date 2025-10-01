@@ -30,6 +30,11 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
+
+        // Setup default para GetVisitsByDateRange para no romper tests existentes
+        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            .Returns(new List<Visit>());
+
         _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object);
     }
 
@@ -1386,8 +1391,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenNoGeneralTicketAvailable_NFC()
+    [ExpectedException(typeof(WrongAttractionException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowWrongAttractionException_WhenNoGeneralTicketAvailable_NFC()
     {
         var nombre = "Carrusel";
         var codigoIdentificacion = "USER999";
@@ -1476,8 +1481,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(TicketNotValidForDateException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenTicketDateMismatch()
+    [ExpectedException(typeof(ExpiredTicketException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowExpiredTicketException_WhenTicketIsExpired()
     {
         var nombre = "Rueda Gigante";
         var qrCode = Guid.NewGuid();
