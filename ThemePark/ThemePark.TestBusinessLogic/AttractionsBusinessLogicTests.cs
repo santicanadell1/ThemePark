@@ -1565,7 +1565,7 @@ public class AttractionsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = user.CodigoIdentificacion,
             CodigoQR = qrCode,
-            FechaVisita = new DateTime(2025, 10, 10), // Fecha diferente a currentDate
+            FechaVisita = new DateTime(2025, 10, 20), // Fecha futura diferente a currentDate
             FechaCompra = currentDate.AddDays(-5)
         };
 
@@ -1607,7 +1607,7 @@ public class AttractionsBusinessLogicTests
         };
 
         var completedVisit = new Visit(userId, nombre, currentDate.AddHours(-1));
-        completedVisit.RegistrarSalida(currentDate.AddMinutes(-30));
+        completedVisit.MarkExit(currentDate.AddMinutes(-30));
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -1615,7 +1615,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
-        _mockVisitRepository.Setup(x => x.GetVisitsByUserAttractionAndDate(userId, nombre, currentDate.Date))
+        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(currentDate.Date, currentDate.Date))
             .Returns(new List<Visit> { completedVisit });
 
         _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());

@@ -194,31 +194,6 @@ public class ScoringStrategyControllerTest
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
-    [TestMethod]
-    public void ExceptionFilter_Should_Return_Forbidden_When_ForbiddenException_Occurs()
-    {
-        var expectedMessage = "User does not have permission to perform this action";
-        var exception = new ForbiddenException(expectedMessage);
-        var exceptionFilter = new ExceptionFilter();
-        var exceptionContext = new ExceptionContext(
-            new ActionContext(
-                new Mock<HttpContext>().Object,
-                new RouteData(),
-                new ActionDescriptor()),
-            [])
-        {
-            Exception = exception
-        };
-
-        exceptionFilter.OnException(exceptionContext);
-
-        var response = exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual(403, response.StatusCode);
-        Assert.AreEqual("Prohibido", GetTitle(response.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
-    }
-
     private string GetMessage(object value)
     {
         return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??

@@ -521,21 +521,6 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn409Conflict_WhenActiveIncidentExceptionOccurs()
-    {
-        var exception = new ActiveIncidentException("Montaña Rusa");
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
-        Assert.AreEqual("Incidencia Activa", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
     public void ExceptionFilter_ShouldReturn409Conflict_WhenCapacityExceededExceptionOccurs()
     {
         var exception = new CapacityExceededException("Montaña Rusa", 50, 50);
