@@ -1,7 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities.Tickets;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;

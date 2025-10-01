@@ -1,6 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.Exceptions;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;
@@ -62,6 +62,13 @@ public class DateTimeBusinessLogicTests
         var invalidDateTime = "2025-13-45T25:70";
 
         _dateTimeBusinessLogic.SetCurrentDateTime(invalidDateTime);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(DateTimeBusinessLogicException))]
+    public void SetCurrentDateTime_ShouldThrowDateTimeBusinessLogicException_WhenDateTimeIsNull()
+    {
+        _dateTimeBusinessLogic.SetCurrentDateTime(string.Empty);
     }
 
     [TestMethod]

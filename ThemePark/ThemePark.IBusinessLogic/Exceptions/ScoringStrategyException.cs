@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.BusinessLogic.Exceptions;
+namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class ScoringStrategyException(string message) : BaseCustomException(message, $"Scoring strategy error: {message}")
 {
@@ -9,9 +9,6 @@ public sealed class ScoringStrategyException(string message) : BaseCustomExcepti
 
     public static ScoringStrategyException CannotActivateStrategy()
         => new("No se puede activar la estrategia: ya hay otra estrategia activa");
-
-    public static ScoringStrategyException InvalidConfigurationFormat()
-        => new("La configuración debe tener un formato JSON válido");
 
     public static ScoringStrategyException UnsupportedAlgorithmType(string algorithmType)
         => new($"Tipo de algoritmo {algorithmType} no compatible");

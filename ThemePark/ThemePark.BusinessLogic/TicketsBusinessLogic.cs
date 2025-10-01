@@ -1,6 +1,6 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities.Tickets;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;

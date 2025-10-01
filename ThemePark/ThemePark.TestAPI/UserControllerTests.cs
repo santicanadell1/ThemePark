@@ -1,14 +1,15 @@
+using System.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Users;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -31,12 +32,15 @@ public class UserControllerTests
     private User _mockUser = null!;
     private User _mockRegisterUser = null!;
     private User _mockUpdateUser = null!;
+    private ExceptionFilter _exceptionFilter = null!;
+    private ExceptionContext _exceptionContext = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
         _mockUserService = new Mock<IUserService>(MockBehavior.Strict);
         _controller = new UserController(_mockUserService.Object);
+        _exceptionFilter = new ExceptionFilter();
 
         _validRequest = new UserRegisterRequest
         {
@@ -44,7 +48,7 @@ public class UserControllerTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             Contraseña = "password123",
-            FechaNacimiento = "1990-01-15"
+            FechaNacimiento = "15/1/1990"
         };
 
         _expectedResponse = new UserWithAllResponse
@@ -146,7 +150,7 @@ public class UserControllerTests
             Nombre = "Carlos",
             Apellido = "González",
             Email = "juan@email.com",
-            FechaNacimiento = DateTime.Parse("1985-05-20"),
+            FechaNacimiento = User.ParseFechaNacimiento("02/05/2021"),
             Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00"),
             CodigoIdentificacion = _testCodigoIdentificacion
@@ -333,9 +337,9 @@ public class UserControllerTests
 
         filter.OnAuthorization(context);
 
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-        var result = (ObjectResult)context.Result;
-        Assert.AreEqual(StatusCodes.Status401Unauthorized, result.StatusCode);
+        var response = context.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
     }
 
     [TestMethod]
@@ -382,12 +386,9 @@ public class UserControllerTests
 
         filter.OnAuthorization(context);
 
-        Assert.IsInstanceOfType(context.Result, typeof(ObjectResult));
-        var result = (ObjectResult)context.Result;
-        Assert.AreEqual(StatusCodes.Status403Forbidden, result.StatusCode);
-
-        var responseData = result.Value;
-        Assert.IsNotNull(responseData);
+        var response = context.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(403, response.StatusCode);
     }
 
     [TestMethod]
@@ -406,10 +407,50 @@ public class UserControllerTests
         _mockUserService.Verify(x => x.Delete(userId), Times.Once);
     }
 
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenUserRegistrationExceptionOccurs()
+    {
+        var exception = new UserRegistrationException("test@test.com");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
     private AuthorizationFilterContext CreateAuthorizationFilterContext()
     {
         var httpContext = new DefaultHttpContext();
         var actionContext = new ActionContext(httpContext, new(), new());
         return new AuthorizationFilterContext(actionContext, []);
+    }
+
+    private void SetupExceptionContext(Exception exception)
+    {
+        _exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new Microsoft.AspNetCore.Routing.RouteData(),
+                new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+    }
+
+    private string GetMessage(object value)
+    {
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

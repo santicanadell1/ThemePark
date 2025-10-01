@@ -1,8 +1,8 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
@@ -93,18 +93,33 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
-            throw BusinessLogicException.AgeRestriction(attraction.EdadMinima);
+            throw new AgeLimitException(attraction.Nombre, attraction.EdadMinima, edad);
+        }
+
+        if(ticket.FechaVisita.Date < entryTime.Date)
+        {
+            throw new ExpiredTicketException(ticket.CodigoQR.ToString(), ticket.FechaVisita);
         }
 
         if(ticket.FechaVisita.Date != entryTime.Date)
         {
-            throw BusinessLogicException.InvalidTicketDate();
+            throw new TicketNotValidForDateException(ticket.CodigoQR.ToString(), ticket.FechaVisita, entryTime);
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(existingVisit != null)
         {
-            throw BusinessLogicException.ActiveVisitExists();
+            throw new VisitAlreadyActiveException(attraction.Nombre);
+        }
+
+        // Verificar si ya usó el ticket hoy (tiene visita completada)
+        var todayVisits = _visitRepository.GetVisitsByDateRange(entryTime.Date, entryTime.Date)
+            .Where(v => v.UserId == user.Id && v.AttractionName == nombre && v.ExitTime != null)
+            .ToList();
+
+        if(todayVisits.Any())
+        {
+            throw new TicketAlreadyUsedException(ticket.CodigoQR.ToString(), attraction.Nombre);
         }
 
         var visit = new Visit(user.Id, nombre, entryTime);
@@ -149,7 +164,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
         {
-            throw BusinessLogicException.NoActiveVisit();
+            throw new NoActiveVisitException(attraction.Nombre, user.CodigoIdentificacion);
         }
 
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
@@ -264,7 +279,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
         }
 
-        throw BusinessLogicException.NoValidTicketForAttraction();
+        throw new WrongAttractionException("la atracción solicitada");
     }
 
     public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)

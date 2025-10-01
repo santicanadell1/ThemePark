@@ -132,4 +132,67 @@ public class AttractionTests
 
         Assert.IsFalse(attraction.TieneIncidenciaActiva);
     }
+
+    [TestMethod]
+    public void UpdateInfo_ShouldUpdateDescription_WhenDescriptionProvided()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion Original", DateTime.Now);
+        var newDescription = "Nueva Descripcion";
+
+        attraction.UpdateInfo(descripcion: newDescription);
+
+        Assert.AreEqual(newDescription, attraction.Descripcion);
+        Assert.IsNotNull(attraction.FechaModificacion);
+    }
+
+    [TestMethod]
+    public void UpdateInfo_ShouldUpdateCapacidadMaxima_WhenValidCapacidadProvided()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
+        var newCapacidad = 100;
+
+        attraction.UpdateInfo(capacidadMaxima: newCapacidad);
+
+        Assert.AreEqual(newCapacidad, attraction.CapacidadMaxima);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidAttractionDataException))]
+    public void UpdateInfo_ShouldThrowException_WhenCapacidadMaximaIsNegative()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
+
+        attraction.UpdateInfo(capacidadMaxima: -10);
+    }
+
+    [TestMethod]
+    public void UpdateInfo_ShouldUpdateEdadMinima_WhenValidEdadProvided()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
+        var newEdad = 18;
+
+        attraction.UpdateInfo(edadMinima: newEdad);
+
+        Assert.AreEqual(newEdad, attraction.EdadMinima);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidAttractionDataException))]
+    public void UpdateInfo_ShouldThrowException_WhenEdadMinimaIsNegative()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
+
+        attraction.UpdateInfo(edadMinima: -1);
+    }
+
+    [TestMethod]
+    public void UpdateInfo_ShouldSetCustomFechaModificacion_WhenFechaModificacionProvided()
+    {
+        var attraction = new Attraction("Test", TipoAtraccion.MontañaRusa, 12, 50, "Descripcion", DateTime.Now);
+        var customDate = new DateTime(2025, 12, 25);
+
+        attraction.UpdateInfo(fechaModificacion: customDate);
+
+        Assert.AreEqual(customDate, attraction.FechaModificacion);
+    }
 }

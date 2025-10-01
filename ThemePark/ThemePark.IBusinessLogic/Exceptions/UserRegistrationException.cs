@@ -1,6 +1,6 @@
 using ThemePark.Exceptions;
 
-namespace ThemePark.BusinessLogic.Exceptions;
+namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class UserRegistrationException(string email) : BaseCustomException($"Ya existe un usuario registrado con el email: {email}", $"User with email '{email}' already exists")
 {

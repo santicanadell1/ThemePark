@@ -16,7 +16,7 @@ namespace ThemePark.DataAccess.Migrations
                 columns: table => new
                 {
                     Nombre = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Tipo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Tipo = table.Column<int>(type: "int", maxLength: 50, nullable: false),
                     EdadMinima = table.Column<int>(type: "int", nullable: false),
                     CapacidadMaxima = table.Column<int>(type: "int", nullable: false),
                     Descripcion = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),

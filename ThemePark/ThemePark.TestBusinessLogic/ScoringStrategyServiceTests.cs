@@ -1,9 +1,9 @@
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 
