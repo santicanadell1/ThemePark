@@ -56,6 +56,15 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
+        // Validar que todos los roles tengan TipoRol válido
+        foreach(var role in user.Roles)
+        {
+            if(!Enum.IsDefined(typeof(Enums.Rol), role.TipoRol))
+            {
+                throw BusinessLogicException.InvalidRoleType(((int)role.TipoRol).ToString());
+            }
+        }
+
         var founderId = _userRepository.GetFounderAdminId();
         if(founderId.HasValue && founderId.Value == user.Id)
         {
