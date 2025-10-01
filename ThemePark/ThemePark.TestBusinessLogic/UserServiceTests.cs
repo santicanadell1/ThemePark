@@ -282,4 +282,27 @@ public class UserServiceTests
         Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
         _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(CannotModifyFounderAdminException))]
+    public void Delete_ShouldThrowCannotModifyFounderAdminException_WhenDeletingFounderAdmin()
+    {
+        var founderId = Guid.NewGuid();
+        var founderAdmin = new User
+        {
+            Id = founderId,
+            Nombre = "Admin",
+            Apellido = "Fundador",
+            Email = "admin@themepark.com",
+            Contraseña = "admin123",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = new DateTime(2025, 1, 1),
+            Roles = [new RolAdministradorParque(), new RolVisitante()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(founderId)).Returns(founderAdmin);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns(founderId);
+
+        _userService.Delete(founderId);
+    }
 }
