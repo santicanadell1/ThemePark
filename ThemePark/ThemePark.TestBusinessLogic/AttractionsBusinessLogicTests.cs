@@ -33,7 +33,7 @@ public class AttractionsBusinessLogicTests
 
         // Setup default para GetVisitsByDateRange para no romper tests existentes
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-            .Returns(new List<Visit>());
+            .Returns([]);
 
         _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object);
     }
@@ -1616,7 +1616,7 @@ public class AttractionsBusinessLogicTests
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(currentDate.Date, currentDate.Date))
-            .Returns(new List<Visit> { completedVisit });
+            .Returns([completedVisit]);
 
         _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
     }

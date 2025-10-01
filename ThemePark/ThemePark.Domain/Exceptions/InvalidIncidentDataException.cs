@@ -1,10 +1,6 @@
 namespace ThemePark.Exceptions;
 
-public sealed class InvalidIncidentDataException : BaseCustomException
+public sealed class InvalidIncidentDataException(string fieldName) : BaseCustomException($"Los datos del incidente son inválidos: {fieldName} es requerido",
+           $"Invalid incident data: {fieldName} is required")
 {
-    public InvalidIncidentDataException(string fieldName)
-        : base($"Los datos del incidente son inválidos: {fieldName} es requerido",
-               $"Invalid incident data: {fieldName} is required")
-    {
-    }
 }
