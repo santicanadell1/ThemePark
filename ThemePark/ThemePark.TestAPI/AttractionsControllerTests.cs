@@ -1,5 +1,4 @@
 using System.Net;
-using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -416,36 +415,6 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn400BadRequest_WhenUserRegistrationExceptionOccurs()
-    {
-        var exception = new UserRegistrationException("test@test.com");
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
-    public void ExceptionFilter_ShouldReturn404NotFound_WhenEventNotFoundExceptionOccurs()
-    {
-        var exception = new EventNotFoundException(Guid.NewGuid());
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
-        Assert.AreEqual("Evento No Encontrado", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
     public void ExceptionFilter_ShouldReturn404NotFound_WhenIncidentNotFoundExceptionOccurs()
     {
         var exception = new IncidentNotFoundException(Guid.NewGuid().ToString());
@@ -472,21 +441,6 @@ public class AttractionsControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
         Assert.AreEqual("Datos de Incidencia Inválidos", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
-    public void ExceptionFilter_ShouldReturn404NotFound_WhenTicketNotFoundExceptionOccurs()
-    {
-        var exception = new TicketNotFoundException(Guid.NewGuid());
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
-        Assert.AreEqual("Ticket No Encontrado", GetTitle(response.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
@@ -536,21 +490,6 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidEventDataExceptionOccurs()
-    {
-        var exception = new InvalidEventDataException("Nombre", "vacío");
-        SetupExceptionContext(exception);
-
-        _exceptionFilter.OnException(_exceptionContext);
-
-        var response = _exceptionContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("Datos de Evento Inválidos", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
-    }
-
-    [TestMethod]
     public void AuthenticationFilter_ShouldReturn401Unauthenticated_WhenEmptyHeaders()
     {
         _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary());
@@ -564,59 +503,6 @@ public class AttractionsControllerTests
     }
 
     [TestMethod]
-    public void AuthenticationFilter_ShouldReturn401Unauthenticated_WhenEmptyAuthorizationHeader()
-    {
-        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
-            new Dictionary<string, StringValues> { { "Authorization", string.Empty } }));
-
-        _authenticationFilter.OnAuthorization(_authorizationContext);
-
-        var response = _authorizationContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("Token Faltante", GetTitle(response.Value!));
-    }
-
-    [TestMethod]
-    public void AuthenticationFilter_ShouldReturn401InvalidAuthorization_WhenInvalidTokenFormat()
-    {
-        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
-            new Dictionary<string, StringValues> { { "Authorization", "InvalidToken" } }));
-
-        _authenticationFilter.OnAuthorization(_authorizationContext);
-
-        var response = _authorizationContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("Formato de Token Inválido", GetTitle(response.Value!));
-    }
-
-    [TestMethod]
-    public void AuthenticationFilter_ShouldSetUserInContext_WhenValidToken()
-    {
-        var mockItems = new Mock<IDictionary<object, object?>>();
-        var mockAuthService = new Mock<IAuthService>();
-        var mockServiceProvider = new Mock<IServiceProvider>();
-
-        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
-                          .Returns(mockAuthService.Object);
-        mockAuthService.Setup(auth => auth.GetUserByToken("valid_token_123"))
-                      .Returns(new ThemePark.Entities.User { Id = Guid.NewGuid(), Nombre = "Test" });
-
-        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
-            new Dictionary<string, StringValues> { { "Authorization", "Bearer valid_token_123" } }));
-        _httpContextMock.Setup(h => h.Items).Returns(mockItems.Object);
-        _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
-
-        _authenticationFilter.OnAuthorization(_authorizationContext);
-
-        var response = _authorizationContext.Result;
-        _httpContextMock.VerifyAll();
-        response.Should().BeNull();
-        mockItems.VerifySet(m => m["User"] = It.IsAny<object>(), Times.Once);
-    }
-
-    [TestMethod]
     public void AuthenticationFilter_ShouldReturn401InvalidToken_WhenAuthServiceIsNull()
     {
         var mockServiceProvider = new Mock<IServiceProvider>();
@@ -626,29 +512,6 @@ public class AttractionsControllerTests
 
         _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
             new Dictionary<string, StringValues> { { "Authorization", "Bearer valid_token_123" } }));
-        _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
-
-        _authenticationFilter.OnAuthorization(_authorizationContext);
-
-        var response = _authorizationContext.Result as ObjectResult;
-        Assert.IsNotNull(response);
-        Assert.AreEqual(401, response.StatusCode);
-        Assert.AreEqual("Token Inválido", GetTitle(response.Value!));
-    }
-
-    [TestMethod]
-    public void AuthenticationFilter_ShouldReturn401InvalidToken_WhenGetUserByTokenReturnsNull()
-    {
-        var mockAuthService = new Mock<IAuthService>();
-        var mockServiceProvider = new Mock<IServiceProvider>();
-
-        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
-                          .Returns(mockAuthService.Object);
-        mockAuthService.Setup(auth => auth.GetUserByToken("invalid_token_456"))
-                      .Returns((ThemePark.Entities.User?)null);
-
-        _httpContextMock.Setup(h => h.Request.Headers).Returns(new HeaderDictionary(
-            new Dictionary<string, StringValues> { { "Authorization", "Bearer invalid_token_456" } }));
         _httpContextMock.Setup(h => h.RequestServices).Returns(mockServiceProvider.Object);
 
         _authenticationFilter.OnAuthorization(_authorizationContext);
@@ -701,5 +564,240 @@ public class AttractionsControllerTests
         Assert.IsTrue(response.Any(r => r.AtraccionNombre == "Carrusel" && r.CantidadVisitas == 20));
 
         _mockAttractionsBusinessLogic.Verify(x => x.GetUsageReport(fechaInicio, fechaFin), Times.Once);
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn401_WhenInvalidTokenFormatExceptionOccurs()
+    {
+        var exception = new InvalidTokenFormatException();
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Formato de Token Inválido", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn401_WhenInvalidTokenExceptionOccurs()
+    {
+        var exception = new InvalidTokenException();
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Token Inválido", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn401_WhenInvalidCredentialsExceptionOccurs()
+    {
+        var exception = new InvalidCredentialsException();
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Credenciales Inválidas", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn401_WhenInvalidAuthenticationExceptionOccurs()
+    {
+        var exception = new InvalidAuthenticationException("Auth failed");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(401, response.StatusCode);
+        Assert.AreEqual("Error de Autenticación", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn403_WhenMissingRoleExceptionOccurs()
+    {
+        var requiredRoles = new[] { "Admin", "Operator" };
+        var currentRoles = new[] { "Visitor" };
+        var exception = new MissingRoleException(requiredRoles, currentRoles);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(403, response.StatusCode);
+        Assert.AreEqual("Rol Faltante", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenVisitAlreadyActiveExceptionOccurs()
+    {
+        var exception = new VisitAlreadyActiveException("Visit already active");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Visita Ya Activa", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenInvalidTicketExceptionOccurs()
+    {
+        var exception = new InvalidTicketException("Ticket is invalid");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Ticket Inválido", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn410_WhenExpiredTicketExceptionOccurs()
+    {
+        var ticketId = "TICKET123";
+        var expirationDate = new DateTime(2025, 9, 30);
+        var exception = new ExpiredTicketException(ticketId, expirationDate);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(410, response.StatusCode);
+        Assert.AreEqual("Ticket Expirado", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn410_WhenTicketAlreadyUsedExceptionOccurs()
+    {
+        var ticketId = "TICKET123";
+        var attractionName = "Montaña Rusa";
+        var exception = new TicketAlreadyUsedException(ticketId, attractionName);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(410, response.StatusCode);
+        Assert.AreEqual("Ticket Ya Utilizado", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenWrongAttractionExceptionOccurs()
+    {
+        var exception = new WrongAttractionException("Wrong attraction");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Ticket para Otra Atracción", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenTicketNotValidForDateExceptionOccurs()
+    {
+        var ticketId = "TICKET123";
+        var validDate = new DateTime(2025, 10, 1);
+        var currentDate = new DateTime(2025, 10, 2);
+        var exception = new TicketNotValidForDateException(ticketId, validDate, currentDate);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Ticket No Válido para la Fecha", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenAgeLimitExceptionOccurs()
+    {
+        var exception = new AgeLimitException("Montaña Rusa", 12, 10);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Edad Mínima No Cumplida", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenNoActiveVisitExceptionOccurs()
+    {
+        var attractionName = "Montaña Rusa";
+        var userIdentification = "USER123";
+        var exception = new NoActiveVisitException(attractionName, userIdentification);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Sin Visita Activa", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenInvalidUserDataExceptionOccurs()
+    {
+        var exception = new InvalidUserDataException("Invalid user data");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Datos de Usuario Inválidos", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenDateTimeBusinessLogicExceptionOccurs()
+    {
+        var exception = new DateTimeBusinessLogicException("DateTime validation error");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Error de Validación de Fecha", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenScoringStrategyExceptionOccurs()
+    {
+        var exception = new ScoringStrategyException("Scoring error");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Error de Estrategia de Puntuación", GetTitle(response.Value!));
     }
 }

@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -31,12 +32,15 @@ public class UserControllerTests
     private User _mockUser = null!;
     private User _mockRegisterUser = null!;
     private User _mockUpdateUser = null!;
+    private ExceptionFilter _exceptionFilter = null!;
+    private ExceptionContext _exceptionContext = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
         _mockUserService = new Mock<IUserService>(MockBehavior.Strict);
         _controller = new UserController(_mockUserService.Object);
+        _exceptionFilter = new ExceptionFilter();
 
         _validRequest = new UserRegisterRequest
         {
@@ -403,10 +407,50 @@ public class UserControllerTests
         _mockUserService.Verify(x => x.Delete(userId), Times.Once);
     }
 
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenUserRegistrationExceptionOccurs()
+    {
+        var exception = new UserRegistrationException("test@test.com");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
     private AuthorizationFilterContext CreateAuthorizationFilterContext()
     {
         var httpContext = new DefaultHttpContext();
         var actionContext = new ActionContext(httpContext, new(), new());
         return new AuthorizationFilterContext(actionContext, []);
+    }
+
+    private void SetupExceptionContext(Exception exception)
+    {
+        _exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new Microsoft.AspNetCore.Routing.RouteData(),
+                new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+    }
+
+    private string GetMessage(object value)
+    {
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }

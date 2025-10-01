@@ -1,10 +1,14 @@
+using System.Net;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Events;
 using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
 
 namespace ThemePark.TestAPI;
 
@@ -13,12 +17,15 @@ public class EventsControllerTests
 {
     private Mock<IEventsService> _mockEventsBusinessLogic = null!;
     private EventsController _controller = null!;
+    private ExceptionFilter _exceptionFilter = null!;
+    private ExceptionContext _exceptionContext = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _mockEventsBusinessLogic = new Mock<IEventsService>(MockBehavior.Strict);
         _controller = new EventsController(_mockEventsBusinessLogic.Object);
+        _exceptionFilter = new ExceptionFilter();
     }
 
     [TestCleanup]
@@ -147,5 +154,60 @@ public class EventsControllerTests
             .Throws(new EventNotFoundException(Guid.Parse(eventId)));
 
         _controller.GetEventById(eventId);
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404NotFound_WhenEventNotFoundExceptionOccurs()
+    {
+        var exception = new EventNotFoundException(Guid.NewGuid());
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.NotFound, response.StatusCode);
+        Assert.AreEqual("Evento No Encontrado", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidEventDataExceptionOccurs()
+    {
+        var exception = new InvalidEventDataException("Nombre", "vacío");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Datos de Evento Inválidos", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
+    private void SetupExceptionContext(Exception exception)
+    {
+        _exceptionContext = new ExceptionContext(
+            new ActionContext(
+                new Mock<HttpContext>().Object,
+                new Microsoft.AspNetCore.Routing.RouteData(),
+                new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor()),
+            [])
+        {
+            Exception = exception
+        };
+    }
+
+    private string GetMessage(object value)
+    {
+        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
+    }
+
+    private string GetTitle(object value)
+    {
+        return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
+               value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
 }
