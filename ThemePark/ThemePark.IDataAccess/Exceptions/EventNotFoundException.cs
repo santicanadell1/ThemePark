@@ -9,9 +9,4 @@ public sealed class EventNotFoundException : BaseCustomException
                $"Event with ID {eventId} not found")
     {
     }
-
-    public EventNotFoundException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

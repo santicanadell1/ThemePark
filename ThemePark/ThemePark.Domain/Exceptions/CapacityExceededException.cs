@@ -7,9 +7,4 @@ public sealed class CapacityExceededException : BaseCustomException
                $"Attraction '{attractionName}' has reached maximum capacity ({currentCapacity}/{maxCapacity})")
     {
     }
-
-    public CapacityExceededException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

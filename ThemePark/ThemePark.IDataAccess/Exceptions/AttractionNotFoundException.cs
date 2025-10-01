@@ -9,9 +9,4 @@ public sealed class AttractionNotFoundException : BaseCustomException
                $"Attraction '{nombre}' not found")
     {
     }
-
-    public AttractionNotFoundException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

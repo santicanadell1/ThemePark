@@ -7,9 +7,4 @@ public sealed class ActiveIncidentException : BaseCustomException
                $"Attraction '{attractionName}' is not available due to an active incident")
     {
     }
-
-    public ActiveIncidentException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

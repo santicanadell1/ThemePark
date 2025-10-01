@@ -7,15 +7,4 @@ public sealed class InvalidTicketException : BaseCustomException
                $"Ticket is invalid: {reason}")
     {
     }
-
-    public InvalidTicketException(string ticketId, string reason)
-        : base($"El ticket '{ticketId}' no es válido: {reason}",
-               $"Ticket '{ticketId}' is invalid: {reason}")
-    {
-    }
-
-    public InvalidTicketException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

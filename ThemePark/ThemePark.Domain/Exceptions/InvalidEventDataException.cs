@@ -13,9 +13,4 @@ public sealed class InvalidEventDataException : BaseCustomException
                $"Invalid event data: {fieldName} is required")
     {
     }
-
-    public InvalidEventDataException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

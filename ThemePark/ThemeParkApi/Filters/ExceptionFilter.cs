@@ -40,7 +40,6 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             // Domain Layer Exceptions - Business Rules (400/409/410/422)
             ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
             CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
-            EventCapacityExceededException ex => (409, "Capacidad de Evento Excedida", ex.Message),
             VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
             InvalidAttractionDataException ex => (400, "Datos de Atracción Inválidos", ex.Message),
             InvalidEventDataException ex => (400, "Datos de Evento Inválidos", ex.Message),
@@ -52,7 +51,6 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             TicketNotValidForDateException ex => (422, "Ticket No Válido para la Fecha", ex.Message),
             AgeLimitException ex => (422, "Edad Mínima No Cumplida", ex.Message),
             NoActiveVisitException ex => (422, "Sin Visita Activa", ex.Message),
-            EventNotStartedException ex => (422, "Evento No Iniciado", ex.Message),
             InvalidUserDataException ex => (400, "Datos de Usuario Inválidos", ex.Message),
 
             // Generic Error

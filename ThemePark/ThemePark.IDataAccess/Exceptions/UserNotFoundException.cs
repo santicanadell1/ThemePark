@@ -15,9 +15,4 @@ public sealed class UserNotFoundException : BaseCustomException
                $"User with identification code {codigoIdentificacion} not found")
     {
     }
-
-    public UserNotFoundException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

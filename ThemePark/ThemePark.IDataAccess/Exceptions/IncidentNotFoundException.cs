@@ -9,9 +9,4 @@ public sealed class IncidentNotFoundException : BaseCustomException
                $"Incident with ID '{id}' not found")
     {
     }
-
-    public IncidentNotFoundException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

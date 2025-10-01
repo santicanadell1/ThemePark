@@ -9,10 +9,4 @@ public sealed class VisitAlreadyActiveException : BaseCustomException
                $"An active visit already exists at attraction '{attractionName}'. Must register exit before entering again")
     {
     }
-
-    public VisitAlreadyActiveException(Guid visitId, string attractionName)
-        : base($"La visita '{visitId}' ya está activa en la atracción '{attractionName}'. Debe registrar la salida antes de ingresar nuevamente",
-               $"Visit '{visitId}' is already active at attraction '{attractionName}'. Must register exit before entering again")
-    {
-    }
 }
