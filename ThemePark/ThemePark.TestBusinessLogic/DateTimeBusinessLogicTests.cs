@@ -65,6 +65,13 @@ public class DateTimeBusinessLogicTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(DateTimeBusinessLogicException))]
+    public void SetCurrentDateTime_ShouldThrowDateTimeBusinessLogicException_WhenDateTimeIsNull()
+    {
+        _dateTimeBusinessLogic.SetCurrentDateTime(string.Empty);
+    }
+
+    [TestMethod]
     public void Constructor_ShouldInitializeSystemDateTime_WhenNoDateTimeExistsInDatabase()
     {
         var mockRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
