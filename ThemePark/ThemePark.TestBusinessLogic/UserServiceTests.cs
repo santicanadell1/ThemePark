@@ -305,4 +305,33 @@ public class UserServiceTests
 
         _userService.Delete(founderId);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(CannotModifyFounderAdminException))]
+    public void UpdateUserPrivileges_ShouldThrowCannotModifyFounderAdminException_WhenRemovingAdminRoleFromFounder()
+    {
+        var founderId = Guid.NewGuid();
+        var founderAdmin = new User
+        {
+            Id = founderId,
+            Nombre = "Admin",
+            Apellido = "Fundador",
+            Email = "admin@themepark.com",
+            Contraseña = "admin123",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = new DateTime(2025, 1, 1),
+            Roles = [new RolAdministradorParque(), new RolVisitante()]
+        };
+
+        var updatedUser = new User
+        {
+            Id = founderId,
+            Roles = [new RolVisitante()] // Sin rol admin
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(founderId)).Returns(founderAdmin);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns(founderId);
+
+        _userService.UpdateUserPrivileges(updatedUser);
+    }
 }
