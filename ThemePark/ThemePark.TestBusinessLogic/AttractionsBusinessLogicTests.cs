@@ -1168,6 +1168,21 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateAttraction_ShouldThrowBusinessLogicException_WhenInvalidAttractionTypeProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var tipoInvalido = 999; // Tipo que no existe en el enum TipoAtraccion
+        var edadMinima = 12;
+        var capacidadMaxima = 50;
+        var descripcion = "Emocionante montaña rusa temática de dinosaurios";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        _attractionsBusinessLogic.CreateAttraction(nombre, tipoInvalido, edadMinima, capacidadMaxima, descripcion);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoung()
     {
