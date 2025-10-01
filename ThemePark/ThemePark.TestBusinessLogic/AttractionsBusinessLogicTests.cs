@@ -1594,8 +1594,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(TicketAlreadyUsedException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowTicketAlreadyUsedException_WhenTicketWasAlreadyUsed()
+    public void ValidateTicketAndRegisterAccess_ShouldAllowMultipleEntries_WhenUserExitsAndReenters()
     {
         var nombre = "Montaña Rusa";
         var qrCode = Guid.NewGuid();
@@ -1630,9 +1629,14 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
         _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
-        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(currentDate.Date, currentDate.Date))
-            .Returns([completedVisit]);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(userId, result.UserId);
+        Assert.AreEqual(nombre, result.AttractionName);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
     }
 }
