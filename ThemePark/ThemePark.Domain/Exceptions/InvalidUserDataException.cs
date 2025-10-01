@@ -13,9 +13,4 @@ public sealed class InvalidUserDataException : BaseCustomException
                $"Invalid user data: {fieldName} is required")
     {
     }
-
-    public InvalidUserDataException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

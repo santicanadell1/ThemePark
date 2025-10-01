@@ -15,9 +15,4 @@ public sealed class TicketNotFoundException : BaseCustomException
                $"Ticket with QR code {qrCode} not found")
     {
     }
-
-    public TicketNotFoundException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }
