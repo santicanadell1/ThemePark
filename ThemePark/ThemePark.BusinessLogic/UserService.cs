@@ -56,6 +56,16 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
+        var founderId = _userRepository.GetFounderAdminId();
+        if(founderId.HasValue && founderId.Value == user.Id)
+        {
+            var hasAdminRole = user.Roles.Any(r => r is Entities.Roles.RolAdministradorParque);
+            if(!hasAdminRole)
+            {
+                throw new CannotModifyFounderAdminException();
+            }
+        }
+
         return _userRepository.UpdateAdmin(user);
     }
 
