@@ -336,4 +336,40 @@ public class UserServiceTests
 
         _userService.UpdateUserPrivileges(updatedUser);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void UpdateUserPrivileges_ShouldThrowBusinessLogicException_WhenInvalidRoleType()
+    {
+        var userId = Guid.NewGuid();
+        var existingUser = new User
+        {
+            Id = userId,
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now,
+            Roles = [new RolVisitante()]
+        };
+
+        var invalidRole = new InvalidRolMock();
+
+        var updatedUser = new User
+        {
+            Id = userId,
+            Roles = [invalidRole]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(userId)).Returns(existingUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
+
+        _userService.UpdateUserPrivileges(updatedUser);
+    }
+
+    private class InvalidRolMock : Entities.Roles.Rol
+    {
+        public override Enums.Rol TipoRol => (Enums.Rol)999;
+    }
 }
