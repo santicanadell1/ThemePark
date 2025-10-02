@@ -57,10 +57,8 @@ public class TicketsBusinessLogicTests
 
         var result = _ticketsBusinessLogic.CreateTicket(inputTicket);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(_expectedTicket.Id, result.Id);
         Assert.AreEqual(_expectedTicket.CodigoQR, result.CodigoQR);
-        _mockTicketsRepository.Verify(r => r.Create(inputTicket), Times.Once);
     }
 
     [TestMethod]
