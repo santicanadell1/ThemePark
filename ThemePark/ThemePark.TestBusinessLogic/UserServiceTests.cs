@@ -368,7 +368,7 @@ public class UserServiceTests
         _userService.UpdateUserPrivileges(updatedUser);
     }
 
-    private class InvalidRolMock : Entities.Roles.Rol
+    private sealed class InvalidRolMock : Entities.Roles.Rol
     {
         public override Enums.Rol TipoRol => (Enums.Rol)999;
     }

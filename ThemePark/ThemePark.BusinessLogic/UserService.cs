@@ -56,6 +56,12 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
+        // Validar que se hayan proporcionado roles
+        if(user.Roles.Count == 0)
+        {
+            throw BusinessLogicException.InvalidRoleType("valor desconocido");
+        }
+
         // Validar que todos los roles tengan TipoRol válido
         foreach(var role in user.Roles)
         {
