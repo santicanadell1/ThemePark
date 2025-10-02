@@ -56,7 +56,6 @@ public class AttractionsBusinessLogicTests
             a.Descripcion == descripcion &&
             a.FechaCreacion == fechaCreacion)), Times.Once);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
         Assert.AreEqual(tipo, result.Tipo);
     }
