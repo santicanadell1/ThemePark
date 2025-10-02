@@ -178,6 +178,7 @@ public class UserServiceTests
 
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
                           .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
         _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
                           .Returns(privilegeUser);
 
@@ -234,6 +235,7 @@ public class UserServiceTests
     public void Delete_ShouldCallRepositoryDelete_WhenValidId()
     {
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
         _mockUserRepository.Setup(r => r.Delete(_testUser.Id));
 
         _userService.Delete(_testUser.Id);
@@ -281,5 +283,93 @@ public class UserServiceTests
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
         _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CannotModifyFounderAdminException))]
+    public void Delete_ShouldThrowCannotModifyFounderAdminException_WhenDeletingFounderAdmin()
+    {
+        var founderId = Guid.NewGuid();
+        var founderAdmin = new User
+        {
+            Id = founderId,
+            Nombre = "Admin",
+            Apellido = "Fundador",
+            Email = "admin@themepark.com",
+            Contraseña = "admin123",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = new DateTime(2025, 1, 1),
+            Roles = [new RolAdministradorParque(), new RolVisitante()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(founderId)).Returns(founderAdmin);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns(founderId);
+
+        _userService.Delete(founderId);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CannotModifyFounderAdminException))]
+    public void UpdateUserPrivileges_ShouldThrowCannotModifyFounderAdminException_WhenRemovingAdminRoleFromFounder()
+    {
+        var founderId = Guid.NewGuid();
+        var founderAdmin = new User
+        {
+            Id = founderId,
+            Nombre = "Admin",
+            Apellido = "Fundador",
+            Email = "admin@themepark.com",
+            Contraseña = "admin123",
+            FechaNacimiento = DateTime.Now.AddYears(-30),
+            FechaRegistro = new DateTime(2025, 1, 1),
+            Roles = [new RolAdministradorParque(), new RolVisitante()]
+        };
+
+        var updatedUser = new User
+        {
+            Id = founderId,
+            Roles = [new RolVisitante()] // Sin rol admin
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(founderId)).Returns(founderAdmin);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns(founderId);
+
+        _userService.UpdateUserPrivileges(updatedUser);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void UpdateUserPrivileges_ShouldThrowBusinessLogicException_WhenInvalidRoleType()
+    {
+        var userId = Guid.NewGuid();
+        var existingUser = new User
+        {
+            Id = userId,
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now,
+            Roles = [new RolVisitante()]
+        };
+
+        var invalidRole = new InvalidRolMock();
+
+        var updatedUser = new User
+        {
+            Id = userId,
+            Roles = [invalidRole]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(userId)).Returns(existingUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId()).Returns((Guid?)null);
+
+        _userService.UpdateUserPrivileges(updatedUser);
+    }
+
+    private sealed class InvalidRolMock : Entities.Roles.Rol
+    {
+        public override Enums.Rol TipoRol => (Enums.Rol)999;
     }
 }

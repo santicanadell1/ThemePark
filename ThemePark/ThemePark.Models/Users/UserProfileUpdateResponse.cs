@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.Models.Users;
 
@@ -14,6 +15,9 @@ public class UserProfileUpdateResponse
 
     public static UserProfileUpdateResponse FromEntity(User user)
     {
+        var hasVisitanteRole = user.Roles.Any(r => r.TipoRol == Rol.Visitante);
+        var nivelMembresia = hasVisitanteRole ? user.GetMembresia().ToString() : string.Empty;
+
         return new UserProfileUpdateResponse
         {
             Id = user.Id,
@@ -21,7 +25,7 @@ public class UserProfileUpdateResponse
             Apellido = user.Apellido,
             Email = user.Email,
             FechaNacimiento = user.FechaNacimiento.ToString("yyyy-MM-dd"),
-            NivelMembresia = user.GetMembresia().ToString(),
+            NivelMembresia = nivelMembresia,
             FechaRegistro = user.FechaRegistro.ToString("yyyy-MM-dd")
         };
     }

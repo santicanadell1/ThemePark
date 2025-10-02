@@ -135,4 +135,15 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         _context.Users.Remove(user!);
         _context.SaveChanges();
     }
+
+    public Guid? GetFounderAdminId()
+    {
+        var founderAdmin = _context.Users
+            .Include(u => u.Roles)
+            .Where(u => u.Roles.Any(r => r is RolAdministradorParque))
+            .OrderBy(u => u.FechaRegistro)
+            .FirstOrDefault();
+
+        return founderAdmin?.Id;
+    }
 }

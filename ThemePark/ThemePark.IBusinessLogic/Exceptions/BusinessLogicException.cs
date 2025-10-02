@@ -20,6 +20,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException InvalidAttractionType(string tipo)
         => new($"Tipo de atracción inválido: '{tipo}'. Los tipos válidos son: 0=MontañaRusa, 1=Simulador, 2=Espectaculo, 3=ZonaInteractiva");
 
+    public static BusinessLogicException InvalidRoleType(string role)
+        => new($"Tipo de rol inválido: '{role}'. Los roles válidos son: 0=OperadorAtraccion, 1=Visitante, 2=AdministradorParque");
+
     public static BusinessLogicException InvalidQRCode()
         => new("Código QR inválido");
 
