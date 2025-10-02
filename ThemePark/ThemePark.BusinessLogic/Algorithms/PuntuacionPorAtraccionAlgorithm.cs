@@ -1,6 +1,6 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 
 namespace ThemePark.BusinessLogic.Algorithms;
 

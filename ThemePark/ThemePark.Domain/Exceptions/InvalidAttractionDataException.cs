@@ -13,9 +13,4 @@ public sealed class InvalidAttractionDataException : BaseCustomException
                $"Invalid attraction data: {fieldName} is required")
     {
     }
-
-    public InvalidAttractionDataException(string clientMessage, string technicalDetails, Exception innerException)
-        : base(clientMessage, technicalDetails, innerException)
-    {
-    }
 }

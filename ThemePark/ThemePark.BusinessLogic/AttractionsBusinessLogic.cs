@@ -1,7 +1,8 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
@@ -15,15 +16,21 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
     private readonly IIncidentRepository _incidentRepository = incidentRepository;
 
-    public Attraction CreateAttraction(string nombre, string tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
         if(_attractionRepository.ExistsByName(nombre))
         {
             throw BusinessLogicException.AttractionAlreadyExists(nombre);
         }
 
+        if(!Enum.IsDefined(typeof(TipoAtraccion), tipo))
+        {
+            throw BusinessLogicException.InvalidAttractionType(tipo.ToString());
+        }
+
+        var tipoAtraccion = (TipoAtraccion)tipo;
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
+        var attraction = new Attraction(nombre, tipoAtraccion, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
 
         _attractionRepository.Save(attraction);
 
@@ -86,18 +93,23 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var edad = CalculateAge(user.FechaNacimiento, entryTime);
         if(edad < attraction.EdadMinima)
         {
-            throw BusinessLogicException.AgeRestriction(attraction.EdadMinima);
+            throw new AgeLimitException(attraction.Nombre, attraction.EdadMinima, edad);
+        }
+
+        if(ticket.FechaVisita.Date < entryTime.Date)
+        {
+            throw new ExpiredTicketException(ticket.CodigoQR.ToString(), ticket.FechaVisita);
         }
 
         if(ticket.FechaVisita.Date != entryTime.Date)
         {
-            throw BusinessLogicException.InvalidTicketDate();
+            throw new TicketNotValidForDateException(ticket.CodigoQR.ToString(), ticket.FechaVisita, entryTime);
         }
 
         var existingVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(existingVisit != null)
         {
-            throw BusinessLogicException.ActiveVisitExists();
+            throw new VisitAlreadyActiveException(attraction.Nombre);
         }
 
         var visit = new Visit(user.Id, nombre, entryTime);
@@ -142,7 +154,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
         var activeVisit = _visitRepository.GetActiveVisitByUserAndAttraction(user.Id, nombre);
         if(activeVisit == null)
         {
-            throw BusinessLogicException.NoActiveVisit();
+            throw new NoActiveVisitException(attraction.Nombre, user.CodigoIdentificacion);
         }
 
         var exitTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
@@ -257,7 +269,7 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             }
         }
 
-        throw BusinessLogicException.NoValidTicketForAttraction();
+        throw new WrongAttractionException("la atracción solicitada");
     }
 
     public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)

@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Scoring;
+using ThemeParkApi.Filters;
 
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring")]
+[ExceptionFilter]
 [ThemeParkApi.Filters.AuthenticationFilter]
 public class ScoringController(IRankingService rankingService) : ControllerBase
 {

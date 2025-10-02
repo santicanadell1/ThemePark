@@ -1,9 +1,10 @@
 using Moq;
 using ThemePark.BusinessLogic;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 using ThemePark.Models.Attractions;
 
@@ -29,6 +30,11 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
+
+        // Setup default para GetVisitsByDateRange para no romper tests existentes
+        _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+            .Returns([]);
+
         _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object);
     }
 
@@ -36,7 +42,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldCreateAndSaveAttraction_WhenValidDataProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var tipo = "montaña rusa";
+        var tipo = 0;
         var edadMinima = 12;
         var capacidadMaxima = 50;
         var descripcion = "Emocionante montaña rusa temática de dinosaurios";
@@ -50,14 +56,15 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Verify(x => x.Save(It.Is<Attraction>(a =>
             a.Nombre == nombre &&
-            a.Tipo == tipo &&
+            a.Tipo == TipoAtraccion.MontañaRusa &&
             a.EdadMinima == edadMinima &&
             a.CapacidadMaxima == capacidadMaxima &&
             a.Descripcion == descripcion &&
             a.FechaCreacion == fechaCreacion)), Times.Once);
 
+        Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
-        Assert.AreEqual(tipo, result.Tipo);
+        Assert.AreEqual(TipoAtraccion.MontañaRusa, result.Tipo);
     }
 
     [TestMethod]
@@ -65,7 +72,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldThrowBusinessLogicException_WhenAttractionNameAlreadyExists()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var tipo = "montaña rusa";
+        var tipo = 0;
         var edadMinima = 12;
         var capacidadMaxima = 50;
         var descripcion = "Emocionante montaña rusa temática de dinosaurios";
@@ -103,7 +110,7 @@ public class AttractionsBusinessLogicTests
     public void GetCapacity_ShouldReturnCapacityInfo_WhenAttractionExists()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -131,7 +138,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa T-Rex";
         var incidentId = Guid.NewGuid();
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.ActivarIncidencia();
         var incident = new Incident(nombre, "Falla en frenos", DateTime.Now);
         var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
@@ -166,7 +173,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa T-Rex";
         var descripcion = "Falla en el sistema de frenos";
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
         var fechaIncident = new DateTime(2025, 9, 18, 16, 0, 0);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
@@ -201,7 +208,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa T-Rex";
         var descripcion = "Segunda falla en el sistema de frenos";
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
         var existingIncident = new Incident(nombre, "Falla en el sistema de frenos", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
@@ -216,7 +223,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa T-Rex";
         var incidentId = Guid.NewGuid();
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.ActivarIncidencia();
         var incident = new Incident(nombre, "Falla en frenos", DateTime.Now);
         var fechaResolucion = new DateTime(2025, 9, 29, 15, 0, 0);
@@ -233,6 +240,7 @@ public class AttractionsBusinessLogicTests
 
         Assert.IsFalse(attraction.TieneIncidenciaActiva);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
+        _mockIncidentRepository.Verify(x => x.GetById(incidentId), Times.Once);
         _mockIncidentRepository.Verify(x => x.Update(It.Is<Incident>(i =>
             !i.IsActive &&
             i.FechaResolucion == fechaResolucion)), Times.Once);
@@ -248,7 +256,7 @@ public class AttractionsBusinessLogicTests
             CapacidadMaxima = 60,
             EdadMinima = 14
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Descripción original", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Descripción original", DateTime.Now);
         var fechaModificacion = new DateTime(2025, 9, 18, 17, 0, 0);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
@@ -297,7 +305,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
         var entryTime = DateTime.Now.AddDays(1);
         var validTicket = new GeneralTicket
         {
@@ -319,6 +327,7 @@ public class AttractionsBusinessLogicTests
 
         var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
+        Assert.IsNotNull(result);
         _mockVisitRepository.Verify(x => x.Save(It.Is<Visit>(v =>
             v.UserId == userId &&
             v.AttractionName == nombre &&
@@ -348,7 +357,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.ActivarIncidencia();
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
@@ -379,7 +388,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 2, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 2, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo();
         attraction.IncrementarAforo();
 
@@ -392,7 +401,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoung_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
@@ -412,7 +421,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2020, 1, 1), // Menor de edad (5 años)
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -448,7 +457,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -491,7 +500,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -535,7 +544,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo(); // Simular que hay 1 persona
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
@@ -571,7 +580,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo(); // Simular que hay 1 persona
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
@@ -609,7 +618,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = birthDate
         };
 
-        var attraction = new Attraction(nombre, "montaña rusa", edadMinima, 50, "Descripción", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, edadMinima, 50, "Descripción", DateTime.Now);
 
         var request = new RegisterVisitByNFCRequest { CodigoIdentificacion = codigoIdentificacion };
 
@@ -638,7 +647,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(VisitAlreadyActiveException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserAlreadyHasActiveVisit_NFC()
     {
         var nombre = "Montaña Rusa T-Rex";
@@ -657,7 +666,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
         var existingVisit = new Visit(userId, nombre, DateTime.Now.AddMinutes(-30));
 
         var validTicket = new GeneralTicket
@@ -680,7 +689,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(NoActiveVisitException))]
     public void RegisterExit_ShouldThrowBusinessLogicException_WhenNoActiveVisitFound()
     {
         var nombre = "Montaña Rusa";
@@ -695,7 +704,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -709,7 +718,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldSetBasicProperties_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Casa del Terror";
-        var tipo = "terror";
+        var tipo = 0;
         var edadMinima = 16;
         var capacidadMaxima = 20;
         var descripcion = "Escalofriante experiencia de terror";
@@ -722,14 +731,14 @@ public class AttractionsBusinessLogicTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
-        Assert.AreEqual(tipo, result.Tipo);
+        Assert.AreEqual((TipoAtraccion)tipo, result.Tipo);
     }
 
     [TestMethod]
     public void CreateAttraction_ShouldSetAdditionalProperties_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Casa del Terror";
-        var tipo = "terror";
+        var tipo = 0; // MontañaRusa
         var edadMinima = 16;
         var capacidadMaxima = 20;
         var descripcion = "Escalofriante experiencia de terror";
@@ -740,9 +749,17 @@ public class AttractionsBusinessLogicTests
 
         var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
 
+        Assert.AreEqual(TipoAtraccion.MontañaRusa, result.Tipo);
         Assert.AreEqual(edadMinima, result.EdadMinima);
         Assert.AreEqual(capacidadMaxima, result.CapacidadMaxima);
         Assert.AreEqual(descripcion, result.Descripcion);
+
+        _mockAttractionRepository.Verify(x => x.Save(It.Is<Attraction>(a =>
+            a.Nombre == nombre &&
+            a.Tipo == TipoAtraccion.MontañaRusa &&
+            a.EdadMinima == edadMinima &&
+            a.CapacidadMaxima == capacidadMaxima &&
+            a.Descripcion == descripcion)), Times.Once);
     }
 
     [TestMethod]
@@ -763,7 +780,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.ActivarIncidencia();
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
@@ -778,7 +795,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
-        var attraction = new Attraction(nombre, "montaña rusa", 10, 2, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 2, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo();
         attraction.IncrementarAforo();
 
@@ -789,7 +806,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoungForAttraction()
     {
         var nombre = "Montaña Rusa Extrema";
@@ -806,7 +823,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2020, 1, 1), // 5 años
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 16, 50, "Solo para mayores de 16", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 16, 50, "Solo para mayores de 16", DateTime.Now);
 
         var ticket = new GeneralTicket
         {
@@ -830,7 +847,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldReturnValidAttraction_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Carrusel Clásico";
-        var tipo = "familiar";
+        var tipo = 1;
         var edadMinima = 3;
         var capacidadMaxima = 30;
         var descripcion = "Un carrusel tradicional para toda la familia";
@@ -849,7 +866,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldSetCurrentFechaCreacion_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Carrusel Clásico";
-        var tipo = "familiar";
+        var tipo = 0; // MontañaRusa
         var edadMinima = 3;
         var capacidadMaxima = 30;
         var descripcion = "Un carrusel tradicional para toda la familia";
@@ -879,7 +896,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1985, 5, 15),
             CodigoIdentificacion = "ID789456"
         };
-        var attraction = new Attraction(nombre, "extrema", 16, 40, "Torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 16, 40, "Torre de caída libre", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -921,7 +938,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1985, 5, 15),
             CodigoIdentificacion = "ID789456"
         };
-        var attraction = new Attraction(nombre, "extrema", 16, 40, "Torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 16, 40, "Torre de caída libre", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -963,7 +980,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1992, 8, 20),
             CodigoIdentificacion = "ID321987"
         };
-        var attraction = new Attraction(nombre, "acuática", 8, 25, "Emocionante río rápido", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.ZonaInteractiva, 8, 25, "Emocionante río rápido", DateTime.Now);
         attraction.IncrementarAforo();
 
         var existingVisit = new Visit(user.Id, nombre, DateTime.Now.AddMinutes(-30));
@@ -998,7 +1015,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1992, 8, 20),
             CodigoIdentificacion = "ID321987"
         };
-        var attraction = new Attraction(nombre, "acuática", 8, 25, "Emocionante río rápido", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.ZonaInteractiva, 8, 25, "Emocionante río rápido", DateTime.Now);
         attraction.IncrementarAforo();
 
         var existingVisit = new Visit(user.Id, nombre, DateTime.Now.AddMinutes(-30));
@@ -1038,7 +1055,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = birthDate,
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "montaña rusa", 14, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 14, 50, "Emocionante montaña rusa", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -1085,7 +1102,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = birthDate,
             CodigoIdentificacion = "ID789456"
         };
-        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Carrusel familiar", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -1122,7 +1139,7 @@ public class AttractionsBusinessLogicTests
         var capacidadMaxima = 40;
         var edadMinima = 8;
 
-        var attraction = new Attraction(nombre, "familiar", 5, 30, "Rueda gigante clásica", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Rueda gigante clásica", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -1163,7 +1180,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1995, 3, 15),
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 15, 10, "Una torre de caída libre", DateTime.Now);
 
         var validTicket = new GeneralTicket
         {
@@ -1205,7 +1222,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2000, 8, 20),
             CodigoIdentificacion = "USER999"
         };
-        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Carrusel familiar", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
@@ -1248,7 +1265,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2000, 5, 15),
             CodigoIdentificacion = "USER888"
         };
-        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Carrusel familiar", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
@@ -1291,7 +1308,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 3, 10),
             CodigoIdentificacion = "USER789"
         };
-        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 15, 10, "Una torre de caída libre", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
@@ -1320,6 +1337,21 @@ public class AttractionsBusinessLogicTests
 
     [TestMethod]
     [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateAttraction_ShouldThrowBusinessLogicException_WhenInvalidAttractionTypeProvided()
+    {
+        var nombre = "Montaña Rusa T-Rex";
+        var tipoInvalido = 999; // Tipo que no existe en el enum TipoAtraccion
+        var edadMinima = 12;
+        var capacidadMaxima = 50;
+        var descripcion = "Emocionante montaña rusa temática de dinosaurios";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+
+        _attractionsBusinessLogic.CreateAttraction(nombre, tipoInvalido, edadMinima, capacidadMaxima, descripcion);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenUserIsTooYoung()
     {
         var nombre = "Torre de Caída";
@@ -1334,7 +1366,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2020, 1, 1), // Muy joven para la atracción
             CodigoIdentificacion = "ID123456"
         };
-        var attraction = new Attraction(nombre, "extrema", 15, 10, "Una torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 15, 10, "Una torre de caída libre", DateTime.Now);
 
         var ticket = new GeneralTicket
         {
@@ -1369,7 +1401,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1995, 8, 20),
             CodigoIdentificacion = "USER123"
         };
-        var attraction = new Attraction(nombre, "extrema", 12, 20, "Montaña rusa emocionante", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 20, "Montaña rusa emocionante", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
@@ -1412,7 +1444,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1985, 12, 25),
             CodigoIdentificacion = "USER456"
         };
-        var attraction = new Attraction(nombre, "familiar", 5, 40, "Rueda gigante panorámica", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 40, "Rueda gigante panorámica", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var validTicket = new GeneralTicket
@@ -1466,7 +1498,7 @@ public class AttractionsBusinessLogicTests
             FechaCompra = DateTime.Now.AddDays(-1)
         };
 
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -1479,6 +1511,7 @@ public class AttractionsBusinessLogicTests
 
         var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, tipoEntrada, qrCode);
 
+        Assert.IsNotNull(result);
         Assert.AreEqual(user.Id, result.UserId);
         Assert.AreEqual(nombre, result.AttractionName);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
@@ -1511,7 +1544,7 @@ public class AttractionsBusinessLogicTests
             FechaCompra = DateTime.Now.AddDays(-1)
         };
 
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo();
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
@@ -1559,7 +1592,7 @@ public class AttractionsBusinessLogicTests
             FechaCompra = DateTime.Now.AddDays(-1)
         };
 
-        var attraction = new Attraction(nombre, "montaña rusa", 18, 50, "Emocionante montaña rusa", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
         attraction.IncrementarAforo();
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
@@ -1580,8 +1613,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenNoGeneralTicketAvailable_NFC()
+    [ExpectedException(typeof(WrongAttractionException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowWrongAttractionException_WhenNoGeneralTicketAvailable_NFC()
     {
         var nombre = "Carrusel";
         var codigoIdentificacion = "USER999";
@@ -1595,7 +1628,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2000, 8, 20),
             CodigoIdentificacion = codigoIdentificacion
         };
-        var attraction = new Attraction(nombre, "familiar", 5, 30, "Carrusel familiar", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Carrusel familiar", DateTime.Now);
 
         var today = DateTime.Now.Date;
         var eventTicket = new EventTicket
@@ -1618,7 +1651,7 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(AgeLimitException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenCurrentDateIsBeforeBirthday()
     {
         var nombre = "Montaña Rusa";
@@ -1633,7 +1666,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(2008, 10, 15),
             CodigoIdentificacion = "USER888"
         };
-        var attraction = new Attraction(nombre, "extrema", 17, 50, "Montaña rusa emocionante", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 17, 50, "Montaña rusa emocionante", DateTime.Now);
 
         var currentDate = DateTime.Now.AddDays(10);
         var ticket = new GeneralTicket
@@ -1661,7 +1694,7 @@ public class AttractionsBusinessLogicTests
         var nombre = "Torre de Caída";
         var invalidQRCode = "INVALID-QR-CODE";
 
-        var attraction = new Attraction(nombre, "extrema", 15, 25, "Torre de caída libre", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 15, 25, "Torre de caída libre", DateTime.Now);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
@@ -1670,8 +1703,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenTicketDateMismatch()
+    [ExpectedException(typeof(ExpiredTicketException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowExpiredTicketException_WhenTicketIsExpired()
     {
         var nombre = "Rueda Gigante";
         var qrCode = Guid.NewGuid();
@@ -1685,7 +1718,7 @@ public class AttractionsBusinessLogicTests
             FechaNacimiento = new DateTime(1990, 5, 10),
             CodigoIdentificacion = "USER777"
         };
-        var attraction = new Attraction(nombre, "familiar", 3, 40, "Rueda gigante panorámica", DateTime.Now);
+        var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 3, 40, "Rueda gigante panorámica", DateTime.Now);
 
         var currentDate = DateTime.Now.AddDays(5);
         var ticket = new GeneralTicket
@@ -1750,5 +1783,88 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual(1, result["Torre de Caída"]);
         Assert.AreEqual(1, result["Carrusel"]);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(TicketNotValidForDateException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowTicketNotValidForDateException_WhenTicketDateDoesNotMatch()
+    {
+        var nombre = "Montaña Rusa";
+        var qrCode = Guid.NewGuid();
+        var user = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            Contraseña = "password123",
+            FechaNacimiento = new DateTime(1990, 1, 1),
+            CodigoIdentificacion = "ID123456"
+        };
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
+        var currentDate = new DateTime(2025, 10, 15);
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
+            CodigoQR = qrCode,
+            FechaVisita = new DateTime(2025, 10, 20), // Fecha futura diferente a currentDate
+            FechaCompra = currentDate.AddDays(-5)
+        };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+
+        _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldAllowMultipleEntries_WhenUserExitsAndReenters()
+    {
+        var nombre = "Montaña Rusa";
+        var qrCode = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "María",
+            Apellido = "González",
+            Email = "maria@email.com",
+            Contraseña = "password456",
+            FechaNacimiento = new DateTime(1995, 5, 10),
+            CodigoIdentificacion = "ID789456"
+        };
+        var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        var currentDate = new DateTime(2025, 10, 20);
+        var ticket = new GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoIdentificacionUsuario = user.CodigoIdentificacion,
+            CodigoQR = qrCode,
+            FechaVisita = currentDate.Date,
+            FechaCompra = currentDate.AddDays(-2)
+        };
+
+        var completedVisit = new Visit(userId, nombre, currentDate.AddHours(-1));
+        completedVisit.MarkExit(currentDate.AddMinutes(-30));
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
+        _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(userId, nombre)).Returns((Visit?)null);
+        _mockVisitRepository.Setup(x => x.Save(It.IsAny<Visit>())).Returns((Visit v) => v);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(userId, result.UserId);
+        Assert.AreEqual(nombre, result.AttractionName);
+        _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
     }
 }

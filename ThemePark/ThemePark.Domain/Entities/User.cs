@@ -1,3 +1,4 @@
+using System.Globalization;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.Exceptions;
@@ -136,5 +137,20 @@ public class User
         {
             throw new InvalidUserDataException("El usuario no tiene rol de visitante", "User does not have visitor role");
         }
+    }
+
+    public static DateTime ParseFechaNacimiento(string fechaNacimiento)
+    {
+        if(!DateTime.TryParseExact(
+            fechaNacimiento,
+            "d/M/yyyy",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var fecha))
+        {
+            throw new InvalidUserDataException("FechaNacimiento", "formato inválido. Debe ser dd/MM/yyyy");
+        }
+
+        return fecha;
     }
 }

@@ -11,6 +11,7 @@
         <Configuration>
           <ExcludeByFile>**/*Migrations/*.cs,**/Program.cs,**/*DbContext.cs,**/*Context.cs</ExcludeByFile>
           <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
+          <Exclude>[ThemePark.ServiceFactory]*,[ThemePark.Models]*</Exclude>
         </Configuration>
       </DataCollector>
     </DataCollectors>

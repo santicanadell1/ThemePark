@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using ThemePark.DataAccess.Exceptions;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.DataAccess.Repositories;
 
@@ -134,5 +134,16 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
         var user = GetById(id);
         _context.Users.Remove(user!);
         _context.SaveChanges();
+    }
+
+    public Guid? GetFounderAdminId()
+    {
+        var founderAdmin = _context.Users
+            .Include(u => u.Roles)
+            .Where(u => u.Roles.Any(r => r is RolAdministradorParque))
+            .OrderBy(u => u.FechaRegistro)
+            .FirstOrDefault();
+
+        return founderAdmin?.Id;
     }
 }

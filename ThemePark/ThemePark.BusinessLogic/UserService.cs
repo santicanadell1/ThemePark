@@ -1,6 +1,6 @@
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
@@ -56,12 +56,44 @@ public class UserService(IUserRepository userRepository) : IUserService
     {
         _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
 
+        // Validar que se hayan proporcionado roles
+        if(user.Roles.Count == 0)
+        {
+            throw BusinessLogicException.InvalidRoleType("valor desconocido");
+        }
+
+        // Validar que todos los roles tengan TipoRol válido
+        foreach(var role in user.Roles)
+        {
+            if(!Enum.IsDefined(typeof(Enums.Rol), role.TipoRol))
+            {
+                throw BusinessLogicException.InvalidRoleType(((int)role.TipoRol).ToString());
+            }
+        }
+
+        var founderId = _userRepository.GetFounderAdminId();
+        if(founderId.HasValue && founderId.Value == user.Id)
+        {
+            var hasAdminRole = user.Roles.Any(r => r is Entities.Roles.RolAdministradorParque);
+            if(!hasAdminRole)
+            {
+                throw new CannotModifyFounderAdminException();
+            }
+        }
+
         return _userRepository.UpdateAdmin(user);
     }
 
     public void Delete(Guid id)
     {
         _userRepository.GetById(id); // Solo verifica que existe, lanza excepción si no
+
+        var founderId = _userRepository.GetFounderAdminId();
+        if(founderId.HasValue && founderId.Value == id)
+        {
+            throw new CannotModifyFounderAdminException();
+        }
+
         _userRepository.Delete(id);
     }
 

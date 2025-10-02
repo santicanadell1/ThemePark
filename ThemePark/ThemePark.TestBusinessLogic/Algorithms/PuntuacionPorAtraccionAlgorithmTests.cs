@@ -1,7 +1,8 @@
 using ThemePark.BusinessLogic.Algorithms;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 
 namespace ThemePark.TestBusinessLogic.Algorithms;
 
@@ -15,7 +16,7 @@ public class PuntuacionPorAtraccionAlgorithmTests
     public void TestInitialize()
     {
         _algorithm = new PuntuacionPorAtraccionAlgorithm();
-        var testAttraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var testAttraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         _testVisit = new Visit(Guid.NewGuid(), testAttraction, DateTime.Now);
     }
 

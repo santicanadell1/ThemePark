@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.Models.Users;
 
@@ -16,6 +17,9 @@ public class UserWithAllResponse
 
     public static UserWithAllResponse FromEntity(User user)
     {
+        var hasVisitanteRole = user.Roles.Any(r => r.TipoRol == Rol.Visitante);
+        var nivelMembresia = hasVisitanteRole ? user.GetMembresia().ToString() : string.Empty;
+
         return new UserWithAllResponse
         {
             Id = user.Id,
@@ -24,7 +28,7 @@ public class UserWithAllResponse
             Apellido = user.Apellido,
             Email = user.Email,
             FechaNacimiento = user.FechaNacimiento.ToString("yyyy-MM-dd"),
-            NivelMembresia = user.GetMembresia().ToString(),
+            NivelMembresia = nivelMembresia,
             Roles = user.Roles.Select(r => r.TipoRol.ToString()).ToList(),
             FechaRegistro = user.FechaRegistro.ToString("yyyy-MM-dd")
         };

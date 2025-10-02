@@ -1,9 +1,9 @@
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 
@@ -174,7 +174,7 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void CalculateVisitPoints_ShouldUseActiveStrategyAndFactory_WhenActiveStrategyExists()
     {
-        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
+        var attraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now, 100);
         var visit = new Visit(Guid.NewGuid(), attraction, DateTime.Now);
         var userVisits = new List<Visit>();
 

@@ -1,8 +1,8 @@
 using Moq;
-using ThemePark.BusinessLogic.Exceptions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic.ScoringStrategy;

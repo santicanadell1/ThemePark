@@ -2,6 +2,7 @@ using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.DataAccess.Utils;
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.TestDataAccess;
 
@@ -41,7 +42,7 @@ public class AttractionRepositoryTests
     [TestMethod]
     public void Save_ShouldStoreAttraction_WhenValidAttractionProvided()
     {
-        var attraction = new Attraction("Montaña Rusa", "montaña rusa", 12, 50, "Emocionante", DateTime.Now);
+        var attraction = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now);
 
         _repository.Save(attraction);
 
@@ -52,20 +53,20 @@ public class AttractionRepositoryTests
     [TestMethod]
     public void GetByName_ShouldReturnAttraction_WhenAttractionExists()
     {
-        var originalAttraction = new Attraction("Simulador", "simulador", 8, 30, "Tecnología avanzada", DateTime.Now);
+        var originalAttraction = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 30, "Tecnología avanzada", DateTime.Now);
         _repository.Save(originalAttraction);
 
         Attraction result = _repository.GetByName("Simulador");
 
         Assert.AreEqual("Simulador", result.Nombre);
-        Assert.AreEqual("simulador", result.Tipo);
+        Assert.AreEqual(TipoAtraccion.Simulador, result.Tipo);
         Assert.AreEqual(8, result.EdadMinima);
     }
 
     [TestMethod]
     public void GetByName_ShouldReturnAttractionWithCorrectCapacityAndDescription_WhenAttractionExists()
     {
-        var originalAttraction = new Attraction("Simulador", "simulador", 8, 30, "Tecnología avanzada", DateTime.Now);
+        var originalAttraction = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 30, "Tecnología avanzada", DateTime.Now);
         _repository.Save(originalAttraction);
 
         Attraction result = _repository.GetByName("Simulador");
@@ -77,7 +78,7 @@ public class AttractionRepositoryTests
     [TestMethod]
     public void Delete_ShouldRemoveAttraction_WhenAttractionExists()
     {
-        var attraction = new Attraction("Casa Embrujada", "terror", 16, 20, "Experiencia aterradora", DateTime.Now);
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
         _repository.Save(attraction);
 
         _repository.Delete("Casa Embrujada");
@@ -89,11 +90,11 @@ public class AttractionRepositoryTests
     [TestMethod]
     public void Save_ShouldUpdateAttraction_WhenAttractionAlreadyExists()
     {
-        var originalAttraction = new Attraction("Carrusel", "familiar", 5, 40, "Descripción original", DateTime.Now);
+        var originalAttraction = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Descripción original", DateTime.Now);
         _repository.Save(originalAttraction);
 
         // Crear una atracción con el mismo nombre pero propiedades diferentes
-        var updatedAttraction = new Attraction("Carrusel", "familiar", 3, 50, "Descripción actualizada", DateTime.Now);
+        var updatedAttraction = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 3, 50, "Descripción actualizada", DateTime.Now);
 
         _repository.Save(updatedAttraction);
 
@@ -105,10 +106,10 @@ public class AttractionRepositoryTests
     [TestMethod]
     public void Save_ShouldUpdateAttractionCapacityAndDescription_WhenAttractionAlreadyExists()
     {
-        var originalAttraction = new Attraction("Carrusel", "familiar", 5, 40, "Descripción original", DateTime.Now);
+        var originalAttraction = new Attraction("Carrusel", TipoAtraccion.MontañaRusa, 5, 40, "Descripción original", DateTime.Now);
         _repository.Save(originalAttraction);
 
-        var updatedAttraction = new Attraction("Carrusel", "familiar", 3, 50, "Descripción actualizada", DateTime.Now);
+        var updatedAttraction = new Attraction("Carrusel", TipoAtraccion.MontañaRusa, 3, 50, "Descripción actualizada", DateTime.Now);
 
         _repository.Save(updatedAttraction);
 
