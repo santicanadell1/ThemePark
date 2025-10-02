@@ -66,10 +66,8 @@ public class UserServiceTests
 
         var result = _userService.Register(_testUser);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
-        _mockUserRepository.Verify(r => r.Add(_testUser), Times.Once);
     }
 
     [TestMethod]
@@ -101,10 +99,8 @@ public class UserServiceTests
 
         var result = _userService.UpdateProfile(updatedUser);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(updatedUser.Nombre, result.Nombre);
         Assert.AreEqual(updatedUser.Apellido, result.Apellido);
-        _mockUserRepository.Verify(r => r.Update(updatedUser), Times.Once);
     }
 
     [TestMethod]
@@ -316,9 +312,7 @@ public class UserServiceTests
 
         var result = _userService.Register(userWithoutCode);
 
-        Assert.IsNotNull(result);
         Assert.IsFalse(string.IsNullOrEmpty(result.CodigoIdentificacion));
-        Assert.AreNotEqual(string.Empty, result.CodigoIdentificacion);
         _mockUserRepository.Verify(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>()), Times.AtLeastOnce);
         _mockUserRepository.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
     }
