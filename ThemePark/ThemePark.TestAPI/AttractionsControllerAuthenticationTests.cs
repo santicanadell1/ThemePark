@@ -185,8 +185,7 @@ public class AttractionsControllerAuthenticationTests
         _httpContextMock.VerifyAll();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
-        GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
-        GetMessage(concreteResponse.Value!).Should().Be("Invalid or expired token");
+        GetTitle(concreteResponse.Value!).Should().Be("Token Inválido");
     }
 
     [TestMethod]

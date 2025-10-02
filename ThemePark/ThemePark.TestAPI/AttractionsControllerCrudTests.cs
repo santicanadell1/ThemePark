@@ -181,7 +181,7 @@ public class AttractionsControllerCrudTests
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as AttractionResponseModel;
         Assert.AreEqual("Montaña Rusa T-Rex", response!.Nombre);
-        Assert.AreEqual("simulador", response.Tipo);
+        Assert.AreEqual("Simulador", response.Tipo);
     }
 
     [TestMethod]
@@ -237,7 +237,6 @@ public class AttractionsControllerCrudTests
         Assert.AreEqual("Carrusel Clásico", response!.Nombre);
         Assert.AreEqual("Simulador", response.Tipo);
         Assert.AreEqual(5, response.EdadMinima);
-        Assert.AreEqual("familiar", response.Tipo);
     }
 
     [TestMethod]

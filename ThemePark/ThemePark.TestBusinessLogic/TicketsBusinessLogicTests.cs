@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
@@ -62,8 +63,8 @@ public class TicketsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void CreateTicket_ShouldThrowArgumentNullException_WhenTicketIsNull()
+    [ExpectedException(typeof(InvalidTicketException))]
+    public void CreateTicket_ShouldThrowInvalidTicketException_WhenTicketIsNull()
     {
         _ticketsBusinessLogic.CreateTicket(null!);
     }

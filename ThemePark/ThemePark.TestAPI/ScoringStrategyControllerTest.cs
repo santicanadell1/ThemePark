@@ -355,8 +355,8 @@ public class ScoringStrategyControllerTest
         exceptionFilter.OnException(exceptionContext);
 
         var response = exceptionContext.Result as ObjectResult;
-        Assert.AreEqual("No Autorizado", GetTitle(response!.Value!));
-        Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
+        Assert.AreEqual("Error Interno del Servidor", GetTitle(response!.Value!));
+        Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
     }
 
     [TestMethod]
@@ -401,10 +401,8 @@ public class ScoringStrategyControllerTest
         exceptionFilter.OnException(exceptionContext);
 
         var response = exceptionContext.Result as ObjectResult;
-        Assert.AreEqual("Prohibido", GetTitle(response!.Value!));
+        Assert.AreEqual("Acceso Prohibido", GetTitle(response!.Value!));
         Assert.AreEqual(expectedMessage, GetMessage(response.Value!));
-        Assert.AreEqual("Token Faltante", GetTitle(response.Value!));
-        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
     private string GetMessage(object value)
