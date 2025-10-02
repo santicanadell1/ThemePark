@@ -809,7 +809,6 @@ public class AttractionsControllerTests
 
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
         GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
@@ -826,7 +825,6 @@ public class AttractionsControllerTests
 
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
         GetInnerCode(concreteResponse.Value!).Should().Be("Unauthenticated");
@@ -843,7 +841,6 @@ public class AttractionsControllerTests
 
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
         GetInnerCode(concreteResponse.Value!).Should().Be("InvalidAuthorization");
@@ -891,7 +888,6 @@ public class AttractionsControllerTests
 
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
         GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
@@ -917,7 +913,6 @@ public class AttractionsControllerTests
 
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
-        response.Should().NotBeNull();
         var concreteResponse = response as ObjectResult;
         concreteResponse!.StatusCode.Should().Be((int)HttpStatusCode.Unauthorized);
         GetInnerCode(concreteResponse.Value!).Should().Be("InvalidToken");
