@@ -7,13 +7,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Primitives;
 using Moq;
-using ThemePark.Entities;
-using ThemePark.Enums;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
-using ThemePark.IBusinessLogic.Exceptions;
-using ThemePark.IDataAccess.Exceptions;
-using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
 

@@ -50,7 +50,7 @@ public class ScoringStrategyRepositoryTests
     [TestMethod]
     public void Add_ShouldSaveStrategyWithCorrectProperties()
     {
-        var result = _repository.Add(_testStrategy);
+        _ = _repository.Add(_testStrategy);
 
         var savedStrategy = _context.ScoringStrategies.First();
         Assert.AreEqual(_testStrategy.Name, savedStrategy.Name);

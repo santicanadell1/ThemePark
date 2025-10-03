@@ -147,8 +147,7 @@ public class EventRepositoryTests
 
         _testEvent.Name = "Evento Actualizado";
         _testEvent.Aforo = 200;
-
-        var result = _repository.Update(_testEvent);
+        _ = _repository.Update(_testEvent);
 
         var updatedEvent = _context.Events.Find(_testEvent.Id);
         Assert.AreEqual("Evento Actualizado", updatedEvent?.Name);
