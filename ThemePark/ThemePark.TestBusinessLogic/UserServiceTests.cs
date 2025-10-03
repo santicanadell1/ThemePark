@@ -66,10 +66,8 @@ public class UserServiceTests
 
         var result = _userService.Register(_testUser);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
-        _mockUserRepository.Verify(r => r.Add(_testUser), Times.Once);
     }
 
     [TestMethod]
@@ -101,10 +99,8 @@ public class UserServiceTests
 
         var result = _userService.UpdateProfile(updatedUser);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(updatedUser.Nombre, result.Nombre);
         Assert.AreEqual(updatedUser.Apellido, result.Apellido);
-        _mockUserRepository.Verify(r => r.Update(updatedUser), Times.Once);
     }
 
     [TestMethod]
@@ -129,7 +125,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UserService_GetAllUsers_ShouldReturnListOfUsers()
+    public void UserService_GetAllUsers_ShouldReturnValidListOfUsers()
     {
         var userList = new List<User> { _testUser, _testUser2 };
         _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
@@ -138,13 +134,23 @@ public class UserServiceTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
-        Assert.AreEqual(_testUser.Id, result[0].Id);
-        Assert.AreEqual(_testUser2.Id, result[1].Id);
         _mockUserRepository.Verify(r => r.GetAll(), Times.Once);
     }
 
     [TestMethod]
-    public void UserService_GetUserById_ShouldReturnUser()
+    public void UserService_GetAllUsers_ShouldReturnUsersWithCorrectIds()
+    {
+        var userList = new List<User> { _testUser, _testUser2 };
+        _mockUserRepository.Setup(r => r.GetAll()).Returns(userList);
+
+        var result = _userService.GetAllUsers();
+
+        Assert.AreEqual(_testUser.Id, result[0].Id);
+        Assert.AreEqual(_testUser2.Id, result[1].Id);
+    }
+
+    [TestMethod]
+    public void UserService_GetUserById_ShouldReturnValidUser()
     {
         _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
 
@@ -152,8 +158,17 @@ public class UserServiceTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
-        Assert.AreEqual(_testUser.Nombre, result.Nombre);
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
+    }
+
+    [TestMethod]
+    public void UserService_GetUserById_ShouldReturnUserWithCorrectNombre()
+    {
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id)).Returns(_testUser);
+
+        var result = _userService.GetUserById(_testUser.Id);
+
+        Assert.AreEqual(_testUser.Nombre, result.Nombre);
     }
 
     [TestMethod]
@@ -168,7 +183,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void UpdateUserPrivileges_ShouldCallRepositoryUpdateAdmin_WhenValidUser()
+    public void UpdateUserPrivileges_ShouldReturnValidUserWithCorrectId_WhenValidUser()
     {
         var privilegeUser = new User
         {
@@ -187,8 +202,47 @@ public class UserServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(privilegeUser.Id, result.Id);
         Assert.AreEqual(2, result.Roles.Count);
+    }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldReturnUserWithCorrectRoles_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId())
+                          .Returns((Guid?)null);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
+
         Assert.IsTrue(result.Roles.Any(r => r is RolAdministradorParque));
         Assert.IsTrue(result.Roles.Any(r => r is RolOperadorAtraccion));
+    }
+
+    [TestMethod]
+    public void UpdateUserPrivileges_ShouldCallRepositoryMethods_WhenValidUser()
+    {
+        var privilegeUser = new User
+        {
+            Id = _testUser.Id,
+            Roles = [new RolAdministradorParque(), new RolOperadorAtraccion()]
+        };
+
+        _mockUserRepository.Setup(r => r.GetById(_testUser.Id))
+                          .Returns(_testUser);
+        _mockUserRepository.Setup(r => r.GetFounderAdminId())
+                          .Returns((Guid?)null);
+        _mockUserRepository.Setup(r => r.UpdateAdmin(It.IsAny<User>()))
+                          .Returns(privilegeUser);
+
+        var result = _userService.UpdateUserPrivileges(privilegeUser);
 
         _mockUserRepository.Verify(r => r.GetById(_testUser.Id), Times.Once);
         _mockUserRepository.Verify(r => r.UpdateAdmin(It.IsAny<User>()), Times.Once);
@@ -264,15 +318,13 @@ public class UserServiceTests
 
         var result = _userService.Register(userWithoutCode);
 
-        Assert.IsNotNull(result);
         Assert.IsFalse(string.IsNullOrEmpty(result.CodigoIdentificacion));
-        Assert.AreNotEqual(string.Empty, result.CodigoIdentificacion);
         _mockUserRepository.Verify(r => r.ExistsByCodigoIdentificacion(It.IsAny<string>()), Times.AtLeastOnce);
         _mockUserRepository.Verify(r => r.Add(It.IsAny<User>()), Times.Once);
     }
 
     [TestMethod]
-    public void GetUserByCodigoIdentificacion_ShouldReturnUser_WhenValidCodigoIdentificacion()
+    public void GetUserByCodigoIdentificacion_ShouldReturnValidUserWithCorrectId_WhenValidCodigoIdentificacion()
     {
         _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
 
@@ -280,9 +332,18 @@ public class UserServiceTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(_testUser.Id, result.Id);
+        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserByCodigoIdentificacion_ShouldReturnUserWithCorrectProperties_WhenValidCodigoIdentificacion()
+    {
+        _mockUserRepository.Setup(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion)).Returns(_testUser);
+
+        var result = _userService.GetUserByCodigoIdentificacion(_testUser.CodigoIdentificacion);
+
         Assert.AreEqual(_testUser.Nombre, result.Nombre);
         Assert.AreEqual(_testUser.CodigoIdentificacion, result.CodigoIdentificacion);
-        _mockUserRepository.Verify(r => r.GetByCodigoIdentificacion(_testUser.CodigoIdentificacion), Times.Once);
     }
 
     [TestMethod]

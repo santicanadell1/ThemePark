@@ -80,7 +80,18 @@ public class DateTimeControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.AreEqual("Error de Validación de Fecha", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenDateTimeBusinessLogicExceptionOccurs()
+    {
+        var exception = new DateTimeBusinessLogicException("Invalid date format");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Error de Validación de Fecha", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
@@ -95,7 +106,18 @@ public class DateTimeControllerTests
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
         Assert.AreEqual((int)HttpStatusCode.InternalServerError, response.StatusCode);
-        Assert.AreEqual("Error Interno del Servidor", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturnCorrectTitleAndMessage_WhenUnknownExceptionOccurs()
+    {
+        var exception = new Exception("Unknown error");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.AreEqual("Error Interno del Servidor", GetTitle(response!.Value!));
         Assert.AreEqual("Ocurrió un error inesperado", GetMessage(response.Value!));
     }
 
