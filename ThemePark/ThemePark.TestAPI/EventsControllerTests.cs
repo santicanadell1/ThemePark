@@ -186,6 +186,21 @@ public class EventsControllerTests
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400BadRequest_WhenInvalidTimeFormatExceptionOccurs()
+    {
+        var exception = new InvalidTimeFormatException("25:00");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual("Formato de Hora Inválido", GetTitle(response.Value!));
+        Assert.AreEqual(exception.Message, GetMessage(response.Value!));
+    }
+
     private void SetupExceptionContext(Exception exception)
     {
         _exceptionContext = new ExceptionContext(

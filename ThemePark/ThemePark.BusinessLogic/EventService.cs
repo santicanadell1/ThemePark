@@ -14,6 +14,15 @@ public class EventService(IEventRepository repository, IAttractionRepository att
             throw BusinessLogicException.EventAlreadyExists(nombre);
         }
 
+        var atraccionesNoExistentes = atraccionesIncluidas
+            .Where(nombreAtraccion => !attractionRepository.ExistsByName(nombreAtraccion))
+            .ToList();
+
+        if(atraccionesNoExistentes.Count != 0)
+        {
+            throw BusinessLogicException.AttractionsNotFound(atraccionesNoExistentes);
+        }
+
         var newEvent = new Event
         {
             Id = Guid.NewGuid(),

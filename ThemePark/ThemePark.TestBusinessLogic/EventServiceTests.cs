@@ -79,6 +79,8 @@ public class EventServiceTests
         var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
         _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>())).Returns((Event e) => e);
@@ -161,6 +163,8 @@ public class EventServiceTests
         Event? capturedEvent = null;
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
         _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
@@ -190,6 +194,8 @@ public class EventServiceTests
         Event? capturedEvent = null;
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
         _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
@@ -199,5 +205,23 @@ public class EventServiceTests
         var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, nombreAtracciones);
 
         Assert.IsTrue(capturedEvent!.Atracciones.Any(a => a.Nombre == "Simulador"));
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateEvent_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "Evento Test";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var atracciones = new List<string> { "Montaña Rusa", "AtraccionInexistente" };
+
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("AtraccionInexistente")).Returns(false);
+
+        _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
     }
 }
