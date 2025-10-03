@@ -10,6 +10,7 @@ public interface IScoringStrategyService
     ScoringStrategy Create(ScoringStrategy entity);
     int CalculateVisitPoints(Visit visit, List<Visit> userVisits);
     ScoringStrategy ToggleActive(string name);
+    void Deactivate();
     ScoringStrategy Update(string name, ScoringStrategy partialUpdate);
     void Delete(string name);
 }

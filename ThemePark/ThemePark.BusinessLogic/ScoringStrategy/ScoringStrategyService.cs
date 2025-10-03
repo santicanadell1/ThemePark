@@ -60,6 +60,18 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         return repository.Update(strategy);
     }
 
+    public void Deactivate()
+    {
+        var activeStrategy = repository.GetActiveStrategy();
+        if(activeStrategy == null)
+        {
+            throw ScoringStrategyException.NoActiveStrategyToDeactivate();
+        }
+
+        activeStrategy.Active = false;
+        repository.Update(activeStrategy);
+    }
+
     public Entities.ScoringStrategy Update(string name, Entities.ScoringStrategy partialUpdate)
     {
         var existingStrategy = repository.GetAll().First(s => s.Name == name);
