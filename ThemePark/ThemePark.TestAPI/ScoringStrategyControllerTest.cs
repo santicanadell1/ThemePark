@@ -432,6 +432,6 @@ public class ScoringStrategyControllerTest
     {
         _mockService.Setup(x => x.Deactivate()).Throws(ScoringStrategyException.NoActiveStrategyToDeactivate());
 
-        Assert.ThrowsException<ScoringStrategyException>(() => _controller.DeactivateStrategy());
+        Assert.ThrowsException<ScoringStrategyException>(_controller.DeactivateStrategy);
     }
 }

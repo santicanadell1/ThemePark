@@ -1,7 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities;
-using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 

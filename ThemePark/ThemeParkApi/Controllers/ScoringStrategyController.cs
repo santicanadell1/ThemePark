@@ -13,6 +13,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;
 
     [HttpGet]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetStrategies()
     {
         var strategiesDto = ScoringStrategyDto.FromEntities(_scoringStrategyService.GetAllStrategies());
@@ -20,6 +22,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpGet("{nombre}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetStrategy(string nombre)
     {
         var strategyDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.GetByName(nombre));
@@ -27,6 +31,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpPost]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
         var createdDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.Create(createDto.ToEntity()));
@@ -34,6 +40,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpPatch("{nombre}/activate")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult ToggleActiveStrategy(string nombre)
     {
         var updatedDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.ToggleActive(nombre));
@@ -41,6 +49,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpPatch("deactivate")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult DeactivateStrategy()
     {
         _scoringStrategyService.Deactivate();
@@ -48,6 +58,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpPatch("{nombre}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult UpdateStrategy(string nombre, [FromBody] UpdateScoringStrategyDto updateDto)
     {
         var updatedEntity = _scoringStrategyService.Update(nombre, updateDto.ToEntity());
@@ -56,6 +68,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     }
 
     [HttpDelete("{nombre}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult DeleteStrategy(string nombre)
     {
         _scoringStrategyService.Delete(nombre);
