@@ -19,6 +19,8 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
         var events = _eventRepository.Get(e => e.Name == eventoConfig.Evento);
         var activeEvent = events.FirstOrDefault();
 
+        var basePoints = visit.Attraction?.Points ?? 0;
+
         if(activeEvent != null && visit.Attraction != null)
         {
             var eventStart = activeEvent.Fecha.Date + activeEvent.Hora;
@@ -29,10 +31,10 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 
             if(isDuringEvent && isAttractionInEvent)
             {
-                return eventoConfig.Puntos + visit.Attraction!.Points;
+                return eventoConfig.Puntos + basePoints;
             }
         }
 
-        return visit.Attraction!.Points;
+        return basePoints;
     }
 }
