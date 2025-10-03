@@ -17,9 +17,9 @@ public class CreateEventRequest
         set
         {
             _horaString = value;
-            if (!string.IsNullOrEmpty(value))
+            if(!string.IsNullOrEmpty(value))
             {
-                if (!System.TimeSpan.TryParse(value, out var timeSpan))
+                if(!System.TimeSpan.TryParse(value, out var timeSpan))
                 {
                     throw new InvalidTimeFormatException(value);
                 }
