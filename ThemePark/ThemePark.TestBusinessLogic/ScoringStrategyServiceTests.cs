@@ -129,6 +129,18 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
+    public void Deactivate_ShouldDeactivateActiveStrategy_WhenStrategyExists()
+    {
+        _testStrategy.Active = true;
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(_testStrategy);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns((ScoringStrategyEntity s) => s);
+
+        _service.Deactivate();
+
+        Assert.IsFalse(_testStrategy.Active);
+    }
+
+    [TestMethod]
     public void Update_ShouldMergePartialUpdateAndUpdateRepository()
     {
         var strategyName = "Estrategia Test";
