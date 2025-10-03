@@ -1,4 +1,5 @@
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -13,7 +14,10 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
 
     public Ticket CreateTicket(Ticket ticket)
     {
-        ArgumentNullException.ThrowIfNull(ticket);
+        if(ticket == null)
+        {
+            throw new InvalidTicketException("El ticket no puede ser nulo");
+        }
 
         if(!_userRepository.ExistsByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario))
         {

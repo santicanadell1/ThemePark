@@ -172,6 +172,32 @@ public class EventServiceTests
         Assert.IsNotNull(capturedEvent);
         Assert.AreEqual(2, capturedEvent.Atracciones.Count);
         Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Montaña Rusa"));
-        Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Simulador"));
+    }
+
+    [TestMethod]
+    public void CreateEvent_ShouldIncludeAllAttractions_WhenAtraccionesIncluidasProvided()
+    {
+        var nombre = "Evento con Atracciones";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var nombreAtracciones = new List<string> { "Montaña Rusa", "Simulador" };
+
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+
+        Event? capturedEvent = null;
+
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
+        _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
+            .Callback<Event>(e => capturedEvent = e)
+            .Returns((Event e) => e);
+
+        var result = _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, nombreAtracciones);
+
+        Assert.IsTrue(capturedEvent!.Atracciones.Any(a => a.Nombre == "Simulador"));
     }
 }

@@ -39,19 +39,20 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
         }
         catch(Exception ex)
         {
-            var (statusCode, title, message) = ex switch
+            var (statusCode, title, message, innerCode) = ex switch
             {
-                MissingTokenException exception => (401, "Token Faltante", exception.Message),
-                InvalidTokenFormatException exception => (401, "Formato de Token Inválido", exception.Message),
-                InvalidTokenException exception => (401, "Token Inválido", exception.Message),
-                _ => (500, "Error Interno del Servidor", "Ocurrió un error inesperado")
+                MissingTokenException exception => (401, "Token Faltante", exception.Message, "MissingToken"),
+                InvalidTokenFormatException exception => (401, "Formato de Token Inválido", exception.Message, "InvalidTokenFormat"),
+                InvalidTokenException exception => (401, "Token Inválido", exception.Message, "InvalidToken"),
+                _ => (500, "Error Interno del Servidor", "Ocurrió un error inesperado", "InternalServerError")
             };
 
             context.Result = new ObjectResult(new
             {
                 title = title,
                 status = statusCode,
-                message = message
+                message = message,
+                innerCode = innerCode
             })
             {
                 StatusCode = statusCode

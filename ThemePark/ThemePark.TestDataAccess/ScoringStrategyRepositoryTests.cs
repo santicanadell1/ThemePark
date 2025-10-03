@@ -45,6 +45,13 @@ public class ScoringStrategyRepositoryTests
 
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual(1, _context.ScoringStrategies.Count());
+    }
+
+    [TestMethod]
+    public void Add_ShouldSaveStrategyWithCorrectProperties()
+    {
+        _ = _repository.Add(_testStrategy);
+
         var savedStrategy = _context.ScoringStrategies.First();
         Assert.AreEqual(_testStrategy.Name, savedStrategy.Name);
         Assert.AreEqual(_testStrategy.Type, savedStrategy.Type);
@@ -62,7 +69,31 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual(strategy, result);
         var savedStrategy = _context.ScoringStrategies.Include(s => s.ConfiguracionTyped).First();
         Assert.IsNotNull(savedStrategy.ConfiguracionTyped);
+    }
+
+    [TestMethod]
+    public void Add_ShouldSaveConfiguracionTypedWithCorrectType()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
+
+        var result = _repository.Add(strategy);
+        _context.SaveChanges();
+
+        var savedStrategy = _context.ScoringStrategies.Include(s => s.ConfiguracionTyped).First();
         Assert.IsInstanceOfType(savedStrategy.ConfiguracionTyped, typeof(ConfiguracionPorCombo));
+    }
+
+    [TestMethod]
+    public void Add_ShouldSaveConfiguracionTypedWithCorrectValues()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Test Strategy", TipoEstrategia.PuntuacionCombo, "Test Description", configuracion);
+
+        var result = _repository.Add(strategy);
+        _context.SaveChanges();
+
+        var savedStrategy = _context.ScoringStrategies.Include(s => s.ConfiguracionTyped).First();
         var savedConfig = (ConfiguracionPorCombo)savedStrategy.ConfiguracionTyped;
         Assert.AreEqual(15, savedConfig.VentanaTemporalMinutos);
         Assert.AreEqual(2, savedConfig.BonusMultiplicador);
@@ -159,7 +190,36 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual(_testStrategy, result);
         Assert.AreEqual("Descripción actualizada", result.Description);
         Assert.IsInstanceOfType(result.ConfiguracionTyped, typeof(ConfiguracionPorAtraccion));
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateActiveStatus()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        _testStrategy.Description = "Descripción actualizada";
+        var nuevaConfiguracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 200 });
+        _testStrategy.ConfiguracionTyped = nuevaConfiguracion;
+        _testStrategy.Active = true;
+
+        var result = _repository.Update(_testStrategy);
+
         Assert.IsTrue(result.Active);
+    }
+
+    [TestMethod]
+    public void Update_ShouldPersistChangesInDatabase()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        _testStrategy.Description = "Descripción actualizada";
+        var nuevaConfiguracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 200 });
+        _testStrategy.ConfiguracionTyped = nuevaConfiguracion;
+        _testStrategy.Active = true;
+
+        var result = _repository.Update(_testStrategy);
 
         var updatedInDb = _context.ScoringStrategies.First(s => s.Id == _testStrategy.Id);
         Assert.AreEqual("Descripción actualizada", updatedInDb.Description);

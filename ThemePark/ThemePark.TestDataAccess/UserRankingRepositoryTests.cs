@@ -54,6 +54,16 @@ public class UserRankingRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.Posicion);
         Assert.AreEqual(_testUser.Id, result.Usuario.Id);
+    }
+
+    [TestMethod]
+    public void Save_ShouldReturnUserRankingWithCorrectPoints_WhenValidUserRankingProvided()
+    {
+        var today = DateTime.Today;
+        var userRanking = new UserRanking(1, _testUser, 100, today);
+
+        var result = _repository.Save(userRanking);
+
         Assert.AreEqual(100, result.Puntos);
         Assert.AreEqual(today, result.Fecha);
     }

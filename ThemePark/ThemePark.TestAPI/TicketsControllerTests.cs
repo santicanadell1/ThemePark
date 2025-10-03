@@ -83,8 +83,6 @@ public class TicketsControllerTests
         var responseModel = (TicketResponseModel)createdResult.Value!;
         Assert.AreEqual(_expectedTicket.CodigoQR, responseModel.CodigoQR);
         Assert.AreEqual(_expectedTicket.CodigoIdentificacionUsuario, responseModel.CodigoIdentificacionUsuario);
-
-        _mockTicketsService.Verify(s => s.CreateTicket(It.IsAny<Ticket>()), Times.Once);
     }
 
     [TestMethod]

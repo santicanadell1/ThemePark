@@ -61,6 +61,16 @@ public class AttractionRepositoryTests
         Assert.AreEqual("Simulador", result.Nombre);
         Assert.AreEqual(TipoAtraccion.Simulador, result.Tipo);
         Assert.AreEqual(8, result.EdadMinima);
+    }
+
+    [TestMethod]
+    public void GetByName_ShouldReturnAttractionWithCorrectCapacityAndDescription_WhenAttractionExists()
+    {
+        var originalAttraction = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 30, "Tecnología avanzada", DateTime.Now);
+        _repository.Save(originalAttraction);
+
+        Attraction result = _repository.GetByName("Simulador");
+
         Assert.AreEqual(30, result.CapacidadMaxima);
         Assert.AreEqual("Tecnología avanzada", result.Descripcion);
     }
@@ -90,8 +100,21 @@ public class AttractionRepositoryTests
 
         var result = _repository.GetByName("Carrusel");
         Assert.AreEqual("Carrusel", result.Nombre);
-        Assert.AreEqual(3, result.EdadMinima); // Verificar que se actualizó
-        Assert.AreEqual(50, result.CapacidadMaxima); // Verificar que se actualizó
-        Assert.AreEqual("Descripción actualizada", result.Descripcion); // Verificar que se actualizó
+        Assert.AreEqual(3, result.EdadMinima);
+    }
+
+    [TestMethod]
+    public void Save_ShouldUpdateAttractionCapacityAndDescription_WhenAttractionAlreadyExists()
+    {
+        var originalAttraction = new Attraction("Carrusel", TipoAtraccion.MontañaRusa, 5, 40, "Descripción original", DateTime.Now);
+        _repository.Save(originalAttraction);
+
+        var updatedAttraction = new Attraction("Carrusel", TipoAtraccion.MontañaRusa, 3, 50, "Descripción actualizada", DateTime.Now);
+
+        _repository.Save(updatedAttraction);
+
+        var result = _repository.GetByName("Carrusel");
+        Assert.AreEqual(50, result.CapacidadMaxima);
+        Assert.AreEqual("Descripción actualizada", result.Descripcion);
     }
 }
