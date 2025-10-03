@@ -416,4 +416,14 @@ public class ScoringStrategyControllerTest
         return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
+
+    [TestMethod]
+    public void DeactivateStrategy_ShouldReturn200_WhenActiveStrategyExists()
+    {
+        _mockService.Setup(x => x.Deactivate());
+
+        var result = _controller.DeactivateStrategy();
+
+        Assert.IsInstanceOfType(result, typeof(OkResult));
+    }
 }
