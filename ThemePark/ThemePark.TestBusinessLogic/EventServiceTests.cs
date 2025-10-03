@@ -174,4 +174,22 @@ public class EventServiceTests
         Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Montaña Rusa"));
         Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Simulador"));
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CreateEvent_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    {
+        var nombre = "Evento Test";
+        var fecha = DateTime.Today.AddDays(2);
+        var hora = new TimeSpan(19, 0, 0);
+        var aforo = 150;
+        var costoAdicional = 75.0m;
+        var atracciones = new List<string> { "Montaña Rusa", "AtraccionInexistente" };
+
+        _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("AtraccionInexistente")).Returns(false);
+
+        _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
+    }
 }
