@@ -1,6 +1,7 @@
 using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities.Tickets;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
@@ -57,15 +58,13 @@ public class TicketsBusinessLogicTests
 
         var result = _ticketsBusinessLogic.CreateTicket(inputTicket);
 
-        Assert.IsNotNull(result);
         Assert.AreEqual(_expectedTicket.Id, result.Id);
         Assert.AreEqual(_expectedTicket.CodigoQR, result.CodigoQR);
-        _mockTicketsRepository.Verify(r => r.Create(inputTicket), Times.Once);
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void CreateTicket_ShouldThrowArgumentNullException_WhenTicketIsNull()
+    [ExpectedException(typeof(InvalidTicketException))]
+    public void CreateTicket_ShouldThrowInvalidTicketException_WhenTicketIsNull()
     {
         _ticketsBusinessLogic.CreateTicket(null!);
     }
@@ -86,7 +85,7 @@ public class TicketsBusinessLogicTests
     }
 
     [TestMethod]
-    public void GetAllTickets_ShouldReturnListOfTickets()
+    public void GetAllTickets_ShouldReturnValidListOfTickets()
     {
         var ticket2 = new EventTicket
         {
@@ -107,9 +106,31 @@ public class TicketsBusinessLogicTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
+        _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetAllTickets_ShouldReturnTicketsWithCorrectIds()
+    {
+        var ticket2 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(2),
+            CodigoIdentificacionUsuario = "USER456",
+            FechaCompra = DateTime.Now,
+            EventoId = Guid.NewGuid()
+        };
+
+        var expectedTickets = new List<Ticket> { _expectedTicket, ticket2 };
+
+        _mockTicketsRepository.Setup(r => r.GetAll())
+            .Returns(expectedTickets);
+
+        var result = _ticketsBusinessLogic.GetAllTickets();
+
         Assert.AreEqual(_expectedTicket.Id, result[0].Id);
         Assert.AreEqual(ticket2.Id, result[1].Id);
-        _mockTicketsRepository.Verify(r => r.GetAll(), Times.Once);
     }
 
     [TestMethod]

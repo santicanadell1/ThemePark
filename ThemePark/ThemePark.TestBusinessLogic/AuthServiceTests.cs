@@ -41,7 +41,7 @@ public class AuthServiceTests
     }
 
     [TestMethod]
-    public void Login_ShouldReturnSession_WhenCredentialsAreValid()
+    public void Login_ShouldReturnValidSession_WhenCredentialsAreValid()
     {
         var email = "test@example.com";
         var password = "password123";
@@ -55,6 +55,20 @@ public class AuthServiceTests
         Assert.IsNotNull(session);
         Assert.IsNotNull(session.Token);
         Assert.AreNotEqual(string.Empty, session.Token);
+    }
+
+    [TestMethod]
+    public void Login_ShouldReturnUserWithCorrectId_WhenCredentialsAreValid()
+    {
+        var email = "test@example.com";
+        var password = "password123";
+
+        _mockUserRepository.Setup(r => r.GetByEmailAndPassword(email, password))
+                          .Returns(_testUser);
+        _mockSessionRepository.Setup(r => r.Add(It.IsAny<Session>()));
+
+        var (session, user) = _authService.Login(email, password);
+
         Assert.AreEqual(_testUser.Id, session.UserId);
         Assert.IsNotNull(user);
         Assert.AreEqual(_testUser.Id, user.Id);

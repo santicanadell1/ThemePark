@@ -38,8 +38,10 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             VisitNotFoundException ex => (404, "Visita No Encontrada", ex.Message),
 
             // Domain Layer Exceptions - Business Rules (400/409/410/422)
+            ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
             CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
             VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
+            ForbiddenException ex => (403, "Acceso Prohibido", ex.Message),
             InvalidAttractionDataException ex => (400, "Datos de Atracción Inválidos", ex.Message),
             InvalidEventDataException ex => (400, "Datos de Evento Inválidos", ex.Message),
             InvalidIncidentDataException ex => (400, "Datos de Incidencia Inválidos", ex.Message),
