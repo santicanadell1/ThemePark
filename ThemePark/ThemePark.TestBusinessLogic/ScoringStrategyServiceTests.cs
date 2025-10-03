@@ -82,10 +82,10 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
-    public void ToggleActive_ShouldChangeActiveStatusAndUpdateRepository()
+    public void ToggleActive_ShouldActivateInactiveStrategy_WhenNoOtherStrategyIsActive()
     {
         var strategyName = "Estrategia Test";
-        var originalActive = _testStrategy.Active;
+        _testStrategy.Active = false;
         var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
@@ -94,8 +94,7 @@ public class ScoringStrategyServiceTests
         var result = _service.ToggleActive(strategyName);
 
         Assert.AreEqual(_testStrategy, result);
-        Assert.AreNotEqual(originalActive, result.Active);
-        Assert.AreEqual(!originalActive, result.Active);
+        Assert.IsTrue(result.Active);
     }
 
     [TestMethod]
@@ -117,6 +116,39 @@ public class ScoringStrategyServiceTests
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
 
         _service.ToggleActive("Estrategia Inactiva");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void ToggleActive_ShouldThrowException_WhenTryingToDeactivateActiveStrategy()
+    {
+        _testStrategy.Active = true;
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
+
+        _service.ToggleActive(_testStrategy.Name);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Deactivate_ShouldThrowException_WhenNoActiveStrategy()
+    {
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns((ScoringStrategyEntity?)null);
+
+        _service.Deactivate();
+    }
+
+    [TestMethod]
+    public void Deactivate_ShouldDeactivateActiveStrategy_WhenStrategyExists()
+    {
+        _testStrategy.Active = true;
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(_testStrategy);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns((ScoringStrategyEntity s) => s);
+
+        _service.Deactivate();
+
+        Assert.IsFalse(_testStrategy.Active);
     }
 
     [TestMethod]

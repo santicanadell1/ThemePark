@@ -35,7 +35,6 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IDateTimeRepository, DateTimeRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
-        services.AddScoped<IUserRankingRepository, UserRankingRepository>();
         services.AddScoped<IVisitRepository, VisitRepository>();
         services.AddScoped<IIncidentRepository, IncidentRepository>();
         services.AddScoped<ITicketsRepository, TicketsRepository>();

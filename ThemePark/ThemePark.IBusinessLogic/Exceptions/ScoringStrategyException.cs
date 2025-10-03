@@ -7,6 +7,9 @@ public sealed class ScoringStrategyException(string message) : BaseCustomExcepti
     public static ScoringStrategyException NoActiveStrategy()
         => new("No se encontró una estrategia de puntuación activa");
 
+    public static ScoringStrategyException NoActiveStrategyToDeactivate()
+        => new("No hay ninguna estrategia activa para desactivar");
+
     public static ScoringStrategyException CannotActivateStrategy()
         => new("No se puede activar la estrategia: ya hay otra estrategia activa");
 

@@ -147,7 +147,8 @@ namespace ThemePark.DataAccess.Migrations
                     AttractionNombre = table.Column<string>(type: "nvarchar(100)", nullable: true),
                     EntryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ExitTime = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    Points = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -283,27 +284,6 @@ namespace ThemePark.DataAccess.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "UserRankings",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Posicion = table.Column<int>(type: "int", nullable: false),
-                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Puntos = table.Column<int>(type: "int", nullable: false),
-                    Fecha = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserRankings", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_UserRankings_Users_UserId",
-                        column: x => x.UserId,
-                        principalTable: "Users",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_EventAttractions_EventId",
                 table: "EventAttractions",
@@ -343,11 +323,6 @@ namespace ThemePark.DataAccess.Migrations
                 table: "Tickets",
                 column: "CodigoQR",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_UserRankings_UserId",
-                table: "UserRankings",
-                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Email",
@@ -395,19 +370,16 @@ namespace ThemePark.DataAccess.Migrations
                 name: "Tickets");
 
             migrationBuilder.DropTable(
-                name: "UserRankings");
-
-            migrationBuilder.DropTable(
                 name: "Visits");
 
             migrationBuilder.DropTable(
                 name: "Events");
 
             migrationBuilder.DropTable(
-                name: "Configuraciones");
+                name: "Users");
 
             migrationBuilder.DropTable(
-                name: "Users");
+                name: "Configuraciones");
 
             migrationBuilder.DropTable(
                 name: "Attractions");

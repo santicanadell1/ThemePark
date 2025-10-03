@@ -11,13 +11,15 @@ namespace ThemePark.TestBusinessLogic.ScoringStrategy;
 public class ScoringAlgorithmFactoryTests
 {
     private Mock<IEventRepository> _mockEventRepository = null!;
+    private Mock<IAttractionRepository> _mockAttractionRepository = null!;
     private IScoringAlgorithmFactory _factory = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
         _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
-        _factory = new ScoringAlgorithmFactory(_mockEventRepository.Object);
+        _mockAttractionRepository = new Mock<IAttractionRepository>(MockBehavior.Strict);
+        _factory = new ScoringAlgorithmFactory(_mockEventRepository.Object, _mockAttractionRepository.Object);
     }
 
     [TestMethod]

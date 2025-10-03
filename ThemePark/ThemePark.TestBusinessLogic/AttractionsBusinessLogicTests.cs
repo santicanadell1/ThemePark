@@ -19,6 +19,8 @@ public class AttractionsBusinessLogicTests
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
     private Mock<IIncidentRepository> _mockIncidentRepository = null!;
+    private Mock<IScoringStrategyRepository> _mockScoringStrategyRepository = null!;
+    private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
 
     [TestInitialize]
@@ -30,12 +32,22 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
+        _mockScoringStrategyRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
+        _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
 
         // Setup default para GetVisitsByDateRange para no romper tests existentes
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .Returns([]);
 
-        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object);
+        // Setup default para scoring (retornar null = sin estrategia activa = 0 puntos)
+        _mockScoringStrategyRepository.Setup(x => x.GetActiveStrategy())
+            .Returns((Entities.ScoringStrategy?)null);
+
+        // Setup default para GetVisitsByUserAndDate
+        _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
+            .Returns([]);
+
+        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object, _mockScoringStrategyRepository.Object, _mockAlgorithmFactory.Object);
     }
 
     [TestMethod]

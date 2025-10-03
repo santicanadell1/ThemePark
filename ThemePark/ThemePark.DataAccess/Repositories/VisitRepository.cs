@@ -64,4 +64,11 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
             .Where(v => v.EntryTime.Date >= fechaInicio.Date && v.EntryTime.Date <= fechaFin.Date)
             .ToList();
     }
+
+    public List<Visit> GetVisitsByUserAndDate(Guid userId, DateTime date)
+    {
+        return _context.Visits
+            .Where(v => v.UserId == userId && v.EntryTime.Date == date.Date)
+            .ToList();
+    }
 }

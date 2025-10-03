@@ -15,7 +15,6 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<ScoringStrategy> ScoringStrategies { get; set; }
     public DbSet<Event> Events { get; set; }
     public DbSet<Ticket> Tickets { get; set; }
-    public DbSet<UserRanking> UserRankings { get; set; }
     public DbSet<Entities.Roles.Rol> Roles { get; set; }
     public DbSet<Incident> Incidents { get; set; }
     public DbSet<Configuracion> Configuraciones { get; set; }
@@ -31,7 +30,6 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         ConfigureConfiguracion(modelBuilder);
         ConfigureEvent(modelBuilder);
         ConfigureTicket(modelBuilder);
-        ConfigureUserRanking(modelBuilder);
         ConfigureRoles(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
@@ -91,6 +89,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.EntryTime).IsRequired();
             entity.Property(e => e.ExitTime).IsRequired(false);
             entity.Property(e => e.IsActive).IsRequired();
+            entity.Property(e => e.Points).IsRequired();
         });
     }
 
@@ -196,18 +195,6 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         modelBuilder.Entity<EventTicket>(entity =>
         {
             entity.Property(e => e.EventoId).IsRequired();
-        });
-    }
-
-    private static void ConfigureUserRanking(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<UserRanking>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            entity.Property(e => e.Posicion).IsRequired();
-            entity.Property(e => e.Puntos).IsRequired();
-            entity.Property(e => e.Fecha).IsRequired();
-            entity.HasOne(e => e.Usuario).WithMany().HasForeignKey("UserId");
         });
     }
 

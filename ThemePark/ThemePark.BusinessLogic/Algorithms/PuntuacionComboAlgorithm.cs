@@ -21,11 +21,13 @@ public class PuntuacionComboAlgorithm : IScoringAlgorithm
             v.AttractionName != visit.AttractionName)
             .ToList();
 
+        var basePoints = visit.Attraction?.Points ?? 0;
+
         if(recentVisits.Count + 1 >= comboConfig.MinimoAtracciones)
         {
-            return comboConfig.BonusMultiplicador + visit.Attraction!.Points;
+            return comboConfig.BonusMultiplicador + basePoints;
         }
 
-        return visit.Attraction!.Points;
+        return basePoints;
     }
 }
