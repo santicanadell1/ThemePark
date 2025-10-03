@@ -120,6 +120,15 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Deactivate_ShouldThrowException_WhenNoActiveStrategy()
+    {
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns((ScoringStrategyEntity?)null);
+
+        _service.Deactivate();
+    }
+
+    [TestMethod]
     public void Update_ShouldMergePartialUpdateAndUpdateRepository()
     {
         var strategyName = "Estrategia Test";
