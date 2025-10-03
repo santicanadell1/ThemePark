@@ -40,6 +40,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException EventAlreadyExists(string name)
         => new($"Ya existe un evento con el nombre '{name}'");
 
+    public static BusinessLogicException AttractionsNotFound(List<string> attractionNames)
+        => new($"Las siguientes atracciones no existen: {string.Join(", ", attractionNames)}");
+
     // Ticket exceptions
     public static BusinessLogicException UserNotExists()
         => new("Usuario no existe");

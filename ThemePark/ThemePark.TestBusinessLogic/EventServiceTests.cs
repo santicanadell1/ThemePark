@@ -79,6 +79,8 @@ public class EventServiceTests
         var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
         _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>())).Returns((Event e) => e);
@@ -161,6 +163,8 @@ public class EventServiceTests
         Event? capturedEvent = null;
 
         _mockRepository.Setup(r => r.ExistsByName(nombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
         _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
         _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
         _mockRepository.Setup(r => r.Add(It.IsAny<Event>()))
