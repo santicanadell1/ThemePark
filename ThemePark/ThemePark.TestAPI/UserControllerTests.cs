@@ -174,7 +174,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void Register_ShouldReturnCreated_WhenValidRequest()
+    public void Register_ShouldReturnCreatedWithCorrectStatusCode_WhenValidRequest()
     {
         _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
                        .Returns(_mockRegisterUser);
@@ -184,11 +184,30 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = (CreatedResult)result;
         Assert.AreEqual(201, createdResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void Register_ShouldReturnResponseWithCorrectProperties_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Returns(_mockRegisterUser);
+
+        var result = _controller.Register(_validRequest);
+        var createdResult = (CreatedResult)result;
         var response = (UserWithAllResponse)createdResult.Value!;
+
         Assert.AreEqual(_expectedResponse.Nombre, response.Nombre);
         Assert.AreEqual("Estándar", response.NivelMembresia);
         Assert.AreEqual("Visitante", response.Roles[0]);
+    }
+
+    [TestMethod]
+    public void Register_ShouldCallUserService_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.Register(It.IsAny<User>()))
+                       .Returns(_mockRegisterUser);
+
+        var result = _controller.Register(_validRequest);
 
         _mockUserService.Verify(x => x.Register(It.IsAny<User>()), Times.Once);
     }
@@ -214,7 +233,7 @@ public class UserControllerTests
     }
 
     [TestMethod]
-    public void UpdateProfile_ShouldReturnOk_WhenValidRequest()
+    public void UpdateProfile_ShouldReturnOkWithCorrectStatusCode_WhenValidRequest()
     {
         _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
                        .Returns(_mockUser);
@@ -226,10 +245,33 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void UpdateProfile_ShouldReturnResponseWithCorrectProperties_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
+        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
+                       .Returns(_mockUpdateUser);
+
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
+        var okResult = (OkObjectResult)result;
         var response = (UserProfileUpdateResponse)okResult.Value!;
+
         Assert.AreEqual(_expectedProfileResponse.Nombre, response.Nombre);
         Assert.AreEqual(_expectedProfileResponse.Apellido, response.Apellido);
+    }
+
+    [TestMethod]
+    public void UpdateProfile_ShouldCallUserServiceMethods_WhenValidRequest()
+    {
+        _mockUserService.Setup(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion))
+                       .Returns(_mockUser);
+        _mockUserService.Setup(x => x.UpdateProfile(It.IsAny<User>()))
+                       .Returns(_mockUpdateUser);
+
+        var result = _controller.UpdateProfile(_testCodigoIdentificacion, _profileUpdateRequest);
 
         _mockUserService.Verify(x => x.GetUserByCodigoIdentificacion(_testCodigoIdentificacion), Times.Once);
         _mockUserService.Verify(x => x.UpdateProfile(It.IsAny<User>()), Times.Once);
@@ -268,17 +310,80 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void GetAllUsers_ShouldReturnListWithCorrectCount_WhenRequestedByAdmin()
+    {
+        var mockUser1 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var mockUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            FechaNacimiento = DateTime.Parse("1985-03-20"),
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserService.Setup(x => x.GetAllUsers())
+                       .Returns([mockUser1, mockUser2]);
+
+        var result = _controller.GetAllUsers();
+        var okResult = (OkObjectResult)result;
         var response = (List<UserWithAllResponse>)okResult.Value!;
+
         Assert.AreEqual(2, response.Count);
         Assert.AreEqual(_expectedUsersList[0].Nombre, response[0].Nombre);
         Assert.AreEqual(_expectedUsersList[1].Roles[0], response[1].Roles[0]);
+    }
+
+    [TestMethod]
+    public void GetAllUsers_ShouldCallUserService_WhenRequestedByAdmin()
+    {
+        var mockUser1 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@email.com",
+            FechaNacimiento = DateTime.Parse("1990-01-15"),
+            Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
+            FechaRegistro = DateTime.Now
+        };
+
+        var mockUser2 = new User
+        {
+            Id = Guid.NewGuid(),
+            Nombre = "María",
+            Apellido = "García",
+            Email = "maria@email.com",
+            FechaNacimiento = DateTime.Parse("1985-03-20"),
+            Roles = [new RolAdministradorParque(), new RolVisitante { NivelMembresia = NivelMembresia.Premium }],
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockUserService.Setup(x => x.GetAllUsers())
+                       .Returns([mockUser1, mockUser2]);
+
+        var result = _controller.GetAllUsers();
 
         _mockUserService.Verify(x => x.GetAllUsers(), Times.Once);
     }
 
     [TestMethod]
-    public void GetUserById_ShouldReturnOk_WhenRequestedByAdmin()
+    public void GetUserById_ShouldReturnOkWithCorrectStatusCode_WhenRequestedByAdmin()
     {
         _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
                        .Returns(_mockUser);
@@ -288,11 +393,30 @@ public class UserControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
+    }
 
+    [TestMethod]
+    public void GetUserById_ShouldReturnResponseWithCorrectProperties_WhenRequestedByAdmin()
+    {
+        _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
+                       .Returns(_mockUser);
+
+        var result = _controller.GetUserById(_testUserId);
+        var okResult = (OkObjectResult)result;
         var response = (UserWithAllResponse)okResult.Value!;
+
         Assert.AreEqual(_expectedUserById.Id, response.Id);
         Assert.AreEqual(_expectedUserById.Nombre, response.Nombre);
         Assert.AreEqual(_expectedUserById.Email, response.Email);
+    }
+
+    [TestMethod]
+    public void GetUserById_ShouldCallUserService_WhenRequestedByAdmin()
+    {
+        _mockUserService.Setup(x => x.GetUserById(It.IsAny<Guid>()))
+                       .Returns(_mockUser);
+
+        var result = _controller.GetUserById(_testUserId);
 
         _mockUserService.Verify(x => x.GetUserById(_testUserId), Times.Once);
     }

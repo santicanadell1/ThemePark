@@ -15,14 +15,21 @@ public class TicketTests
     }
 
     [TestMethod]
-    public void Ticket_ShouldHaveRequiredProperties()
+    public void Ticket_ShouldHaveIdentificationProperties()
     {
         var ticketType = typeof(Ticket);
 
         Assert.IsNotNull(ticketType.GetProperty("Id"));
         Assert.IsNotNull(ticketType.GetProperty("CodigoQR"));
-        Assert.IsNotNull(ticketType.GetProperty("FechaVisita"));
         Assert.IsNotNull(ticketType.GetProperty("CodigoIdentificacionUsuario"));
+    }
+
+    [TestMethod]
+    public void Ticket_ShouldHaveDateProperties()
+    {
+        var ticketType = typeof(Ticket);
+
+        Assert.IsNotNull(ticketType.GetProperty("FechaVisita"));
         Assert.IsNotNull(ticketType.GetProperty("FechaCompra"));
     }
 

@@ -96,7 +96,7 @@ public class ScoringStrategyTests
     }
 
     [TestMethod]
-    public void ScoringStrategy_ShouldCreateWithValidParameters()
+    public void ScoringStrategy_ShouldSetBasicProperties_WhenCreatedWithValidParameters()
     {
         var configuracion = new ConfiguracionPorCombo(15, 2, 3);
         var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", configuracion);
@@ -104,8 +104,24 @@ public class ScoringStrategyTests
         Assert.AreEqual("Estrategia Test", strategy.Name);
         Assert.AreEqual(TipoEstrategia.PuntuacionCombo, strategy.Type);
         Assert.AreEqual("Descripción test", strategy.Description);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetConfigurationAndState_WhenCreatedWithValidParameters()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", configuracion);
+
         Assert.AreEqual(configuracion, strategy.ConfiguracionTyped);
         Assert.AreEqual(false, strategy.Active);
+    }
+
+    [TestMethod]
+    public void ScoringStrategy_ShouldSetGeneratedValues_WhenCreatedWithValidParameters()
+    {
+        var configuracion = new ConfiguracionPorCombo(15, 2, 3);
+        var strategy = new ScoringStrategy("Estrategia Test", TipoEstrategia.PuntuacionCombo, "Descripción test", configuracion);
+
         Assert.AreEqual(Guid.Empty, strategy.Id);
         Assert.IsTrue(strategy.CreatedDate > DateTime.MinValue);
     }
