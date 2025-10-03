@@ -426,4 +426,12 @@ public class ScoringStrategyControllerTest
 
         Assert.IsInstanceOfType(result, typeof(OkResult));
     }
+
+    [TestMethod]
+    public void DeactivateStrategy_ShouldThrowException_WhenNoActiveStrategy()
+    {
+        _mockService.Setup(x => x.Deactivate()).Throws(ScoringStrategyException.NoActiveStrategyToDeactivate());
+
+        Assert.ThrowsException<ScoringStrategyException>(() => _controller.DeactivateStrategy());
+    }
 }
