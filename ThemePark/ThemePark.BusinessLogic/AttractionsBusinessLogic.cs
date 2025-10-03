@@ -7,7 +7,15 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class AttractionsBusinessLogic(IAttractionRepository attractionRepository, IDateTimeRepository dateTimeRepository, IUserRepository userRepository, IVisitRepository visitRepository, ITicketsRepository ticketsRepository, IIncidentRepository incidentRepository) : IAttractionsBusinessLogic
+public class AttractionsBusinessLogic(
+    IAttractionRepository attractionRepository,
+    IDateTimeRepository dateTimeRepository,
+    IUserRepository userRepository,
+    IVisitRepository visitRepository,
+    ITicketsRepository ticketsRepository,
+    IIncidentRepository incidentRepository,
+    IScoringStrategyRepository scoringStrategyRepository,
+    IScoringAlgorithmFactory algorithmFactory) : IAttractionsBusinessLogic
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
@@ -15,6 +23,8 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
     private readonly IVisitRepository _visitRepository = visitRepository;
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
     private readonly IIncidentRepository _incidentRepository = incidentRepository;
+    private readonly IScoringStrategyRepository _scoringStrategyRepository = scoringStrategyRepository;
+    private readonly IScoringAlgorithmFactory _algorithmFactory = algorithmFactory;
 
     public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
@@ -112,7 +122,19 @@ public class AttractionsBusinessLogic(IAttractionRepository attractionRepository
             throw new VisitAlreadyActiveException(attraction.Nombre);
         }
 
-        var visit = new Visit(user.Id, nombre, entryTime);
+        // Calcular puntos con estrategia activa
+        var points = 0;
+        var activeStrategy = _scoringStrategyRepository.GetActiveStrategy();
+
+        if(activeStrategy != null)
+        {
+            var algorithm = _algorithmFactory.CreateAlgorithm(activeStrategy.Type);
+            var userVisitsToday = _visitRepository.GetVisitsByUserAndDate(user.Id, entryTime.Date);
+            var tempVisit = new Visit(user.Id, attraction, entryTime);
+            points = algorithm.CalculatePoints(tempVisit, activeStrategy.ConfiguracionTyped, userVisitsToday);
+        }
+
+        var visit = new Visit(user.Id, nombre, entryTime, points);
 
         _visitRepository.Save(visit);
         attraction.IncrementarAforo();

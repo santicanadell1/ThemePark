@@ -10,8 +10,9 @@ public class Visit
     public DateTime EntryTime { get; private set; }
     public DateTime? ExitTime { get; private set; }
     public bool IsActive { get; private set; }
+    public int Points { get; private set; }
 
-    public Visit(Guid userId, string attractionName, DateTime entryTime)
+    public Visit(Guid userId, string attractionName, DateTime entryTime, int points = 0)
     {
         if(userId == Guid.Empty)
         {
@@ -30,9 +31,10 @@ public class Visit
         EntryTime = entryTime;
         ExitTime = null;
         IsActive = true;
+        Points = points;
     }
 
-    public Visit(Guid userId, Attraction attraction, DateTime entryTime)
+    public Visit(Guid userId, Attraction attraction, DateTime entryTime, int points = 0)
     {
         if(userId == Guid.Empty)
         {
@@ -51,6 +53,7 @@ public class Visit
         EntryTime = entryTime;
         ExitTime = null;
         IsActive = true;
+        Points = points;
     }
 
     public void MarkExit(DateTime exitTime)

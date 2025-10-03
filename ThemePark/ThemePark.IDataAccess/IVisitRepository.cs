@@ -12,4 +12,5 @@ public interface IVisitRepository
     Visit? GetActiveVisitByUserAndAttraction(Guid userId, string attractionName);
     List<Visit> GetVisitsByDate(DateTime date);
     List<Visit> GetVisitsByDateRange(DateTime fechaInicio, DateTime fechaFin);
+    List<Visit> GetVisitsByUserAndDate(Guid userId, DateTime date);
 }
