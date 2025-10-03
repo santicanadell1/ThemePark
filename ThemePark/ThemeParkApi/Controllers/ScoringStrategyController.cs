@@ -40,6 +40,13 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
         return Ok(updatedDto);
     }
 
+    [HttpPatch("deactivate")]
+    public IActionResult DeactivateStrategy()
+    {
+        _scoringStrategyService.Deactivate();
+        return Ok();
+    }
+
     [HttpPatch("{nombre}")]
     public IActionResult UpdateStrategy(string nombre, [FromBody] UpdateScoringStrategyDto updateDto)
     {
