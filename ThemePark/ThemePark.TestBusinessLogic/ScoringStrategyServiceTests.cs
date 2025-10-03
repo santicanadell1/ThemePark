@@ -82,10 +82,10 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
-    public void ToggleActive_ShouldChangeActiveStatusAndUpdateRepository()
+    public void ToggleActive_ShouldActivateInactiveStrategy_WhenNoOtherStrategyIsActive()
     {
         var strategyName = "Estrategia Test";
-        var originalActive = _testStrategy.Active;
+        _testStrategy.Active = false;
         var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
 
         _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
@@ -94,8 +94,7 @@ public class ScoringStrategyServiceTests
         var result = _service.ToggleActive(strategyName);
 
         Assert.AreEqual(_testStrategy, result);
-        Assert.AreNotEqual(originalActive, result.Active);
-        Assert.AreEqual(!originalActive, result.Active);
+        Assert.IsTrue(result.Active);
     }
 
     [TestMethod]

@@ -46,17 +46,20 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public Entities.ScoringStrategy ToggleActive(string name)
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
-        var allStrategies = repository.GetAll();
-        if(!strategy.Active)
+
+        if(strategy.Active)
         {
-            var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
-            if(hasAnotherActive)
-            {
-                throw ScoringStrategyException.CannotActivateStrategy();
-            }
+            throw ScoringStrategyException.CannotActivateStrategy();
         }
 
-        strategy.Active = !strategy.Active;
+        var allStrategies = repository.GetAll();
+        var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
+        if(hasAnotherActive)
+        {
+            throw ScoringStrategyException.CannotActivateStrategy();
+        }
+
+        strategy.Active = true;
         return repository.Update(strategy);
     }
 
