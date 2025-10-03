@@ -14,6 +14,8 @@ public class ScoringController(IRankingService rankingService) : ControllerBase
 
     [HttpGet("ranking")]
     [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+
     public IActionResult GetRanking()
     {
         var ranking = _rankingService.GetDailyRanking();
