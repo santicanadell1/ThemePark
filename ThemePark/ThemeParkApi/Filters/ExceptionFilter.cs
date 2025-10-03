@@ -44,6 +44,7 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             InvalidEventDataException ex => (400, "Datos de Evento Inválidos", ex.Message),
             InvalidIncidentDataException ex => (400, "Datos de Incidencia Inválidos", ex.Message),
             InvalidTicketException ex => (400, "Ticket Inválido", ex.Message),
+            InvalidTimeFormatException ex => (400, "Formato de Hora Inválido", ex.Message),
             ExpiredTicketException ex => (410, "Ticket Expirado", ex.Message),
             TicketAlreadyUsedException ex => (410, "Ticket Ya Utilizado", ex.Message),
             WrongAttractionException ex => (422, "Ticket para Otra Atracción", ex.Message),
