@@ -51,18 +51,6 @@ public class AttractionsControllerAuthenticationTests
         };
     }
 
-    private string GetInnerCode(object value)
-    {
-        return value.GetType().GetProperty("innerCode")?.GetValue(value)?.ToString() ??
-               value.GetType().GetProperty("InnerCode")?.GetValue(value)?.ToString() ?? string.Empty;
-    }
-
-    private string GetMessage(object value)
-    {
-        return value.GetType().GetProperty("message")?.GetValue(value)?.ToString() ??
-               value.GetType().GetProperty("Message")?.GetValue(value)?.ToString() ?? string.Empty;
-    }
-
     private string GetTitle(object value)
     {
         return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
