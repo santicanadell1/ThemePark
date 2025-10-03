@@ -31,7 +31,7 @@ public class PuntuacionPorEventoAlgorithm(IEventRepository eventRepository) : IS
 
             if(isDuringEvent && isAttractionInEvent)
             {
-                return eventoConfig.Puntos + basePoints;
+                return eventoConfig.Puntos * basePoints;
             }
         }
 

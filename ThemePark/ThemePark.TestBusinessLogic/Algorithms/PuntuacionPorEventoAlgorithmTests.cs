@@ -58,7 +58,7 @@ public class PuntuacionPorEventoAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnEventPoints_WhenVisitDuringEventAndAttractionInEvent()
     {
-        var configuracion = new ConfiguracionPorEvento(100, "Noche de Dinosaurios");
+        var configuracion = new ConfiguracionPorEvento(2, "Noche de Dinosaurios");
         var userVisits = new List<Visit>();
 
         _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
@@ -86,7 +86,7 @@ public class PuntuacionPorEventoAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnEventPoints_WhenUsingConfiguracionPorEvento()
     {
-        var configuracion = new ConfiguracionPorEvento(300, "Noche de Dinosaurios");
+        var configuracion = new ConfiguracionPorEvento(4, "Noche de Dinosaurios");
         var userVisits = new List<Visit>();
 
         _mockEventRepository.Setup(r => r.Get(It.IsAny<System.Linq.Expressions.Expression<System.Func<Event, bool>>>()))
@@ -109,7 +109,7 @@ public class PuntuacionPorEventoAlgorithmTests
     [TestMethod]
     public void CalculatePoints_ShouldReturnBasePoints_WhenVisitOutsideEventTimeWindow()
     {
-        var configuracion = new ConfiguracionPorEvento(100, "Noche de Dinosaurios");
+        var configuracion = new ConfiguracionPorEvento(2, "Noche de Dinosaurios");
         var userVisits = new List<Visit>();
         var lateVisit = new Visit(Guid.NewGuid(), _testAttraction, DateTime.Parse("2026-03-14 05:00:00"));
 
