@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities.Tickets;
 using ThemePark.Exceptions;
+using static ThemePark.DateParser;
 
 namespace ThemePark.Models.Tickets;
 
@@ -21,7 +22,7 @@ public class CreateTicketRequest
 
     public Ticket ToEntity()
     {
-        var fechaVisita = System.DateTime.Parse(FechaVisita);
+        var fechaVisita = ParseDate(FechaVisita, "fechaVisita");
 
         if(TipoEntrada == "general")
         {

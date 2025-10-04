@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities;
+using static ThemePark.DateParser;
 
 namespace ThemePark.Models.Users;
 
@@ -31,7 +32,7 @@ public class UserProfileUpdateRequest
             Apellido = Apellido,
             Email = Email,
             Contraseña = Contraseña,
-            FechaNacimiento = System.DateTime.Parse(FechaNacimiento)
+            FechaNacimiento = ParseDate(FechaNacimiento, "fechaNacimiento")
         };
     }
 }

@@ -1,6 +1,8 @@
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using static ThemePark.DateParser;
 
 namespace ThemePark.BusinessLogic;
 
@@ -33,24 +35,20 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
             throw DateTimeBusinessLogicException.NullOrEmptyDateTime();
         }
 
-        ValidateDateTimeFormat(fechaHora);
-
-        var parsedDateTime = DateTime.ParseExact(fechaHora, ["yyyy-MM-ddTHH:mm", "yyyy-M-dd HH:mm"], null, System.Globalization.DateTimeStyles.None);
+        DateTime parsedDateTime;
+        try
+        {
+            parsedDateTime = ParseDateTime(fechaHora, "fechaHora");
+        }
+        catch(InvalidRequestDataException)
+        {
+            throw DateTimeBusinessLogicException.InvalidFormat();
+        }
 
         ValidateNotInThePast(parsedDateTime);
 
         _dateTimeRepository.SetCurrentDateTime(parsedDateTime);
         return fechaHora;
-    }
-
-    private static void ValidateDateTimeFormat(string dateTimeValue)
-    {
-        string[] validFormats = ["yyyy-MM-ddTHH:mm", "yyyy-M-dd HH:mm"];
-
-        if(!DateTime.TryParseExact(dateTimeValue, validFormats, null, System.Globalization.DateTimeStyles.None, out _))
-        {
-            throw DateTimeBusinessLogicException.InvalidFormat();
-        }
     }
 
     private void ValidateNotInThePast(DateTime newDateTime)

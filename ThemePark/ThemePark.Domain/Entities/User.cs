@@ -141,14 +141,16 @@ public class User
 
     public static DateTime ParseFechaNacimiento(string fechaNacimiento)
     {
+        string[] formatosAceptados = ["d/M/yyyy", "yyyy-MM-dd"];
+
         if(!DateTime.TryParseExact(
             fechaNacimiento,
-            "d/M/yyyy",
+            formatosAceptados,
             CultureInfo.InvariantCulture,
             DateTimeStyles.None,
             out var fecha))
         {
-            throw new InvalidUserDataException("FechaNacimiento", "formato inválido. Debe ser dd/MM/yyyy");
+            throw new InvalidUserDataException("FechaNacimiento", "formato inválido. Debe ser dd/MM/yyyy o yyyy-MM-dd");
         }
 
         return fecha;
