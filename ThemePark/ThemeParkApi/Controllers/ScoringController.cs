@@ -7,7 +7,6 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring")]
-[ExceptionFilter]
 public class ScoringController(IRankingService rankingService) : ControllerBase
 {
     private readonly IRankingService _rankingService = rankingService;

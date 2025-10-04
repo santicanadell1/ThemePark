@@ -7,7 +7,6 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("tickets")]
-[ExceptionFilter]
 public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : ControllerBase
 {
     private readonly ITicketsBusinessLogic _ticketsBusinessLogic = ticketsBusinessLogic;

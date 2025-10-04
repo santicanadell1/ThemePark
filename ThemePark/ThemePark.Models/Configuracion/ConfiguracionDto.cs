@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities;
 using ThemePark.Models.Enums;
@@ -8,8 +9,10 @@ namespace ThemePark.Models.Configuracion;
 [JsonDerivedType(typeof(ConfiguracionPorAtraccionDto), typeDiscriminator: "PuntuacionPorAtraccion")]
 [JsonDerivedType(typeof(ConfiguracionPorEventoDto), typeDiscriminator: "PuntuacionPorEvento")]
 [JsonDerivedType(typeof(ConfiguracionPorComboDto), typeDiscriminator: "PuntuacionCombo")]
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public abstract class ConfiguracionDto
 {
+    [Required(ErrorMessage = "El campo 'tipo' es requerido")]
     public abstract TipoAlgoritmoDto Tipo { get; }
 
     public abstract Entities.Configuracion ToEntity();
@@ -21,7 +24,7 @@ public abstract class ConfiguracionDto
             ConfiguracionPorAtraccion porAtraccion => ConfiguracionPorAtraccionDto.FromEntity(porAtraccion),
             ConfiguracionPorEvento porEvento => ConfiguracionPorEventoDto.FromEntity(porEvento),
             ConfiguracionPorCombo porCombo => ConfiguracionPorComboDto.FromEntity(porCombo),
-            _ => throw new ArgumentException($"Tipo de configuración no soportado: {configuracion.GetType()}")
+            _ => throw new ThemePark.Exceptions.UnsupportedConfigurationTypeException(configuracion.GetType().Name)
         };
     }
 }

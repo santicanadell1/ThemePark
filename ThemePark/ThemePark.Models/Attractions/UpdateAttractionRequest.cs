@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace ThemePark.Models.Attractions;
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class UpdateAttractionRequest
 {
     public string? Descripcion { get; set; }

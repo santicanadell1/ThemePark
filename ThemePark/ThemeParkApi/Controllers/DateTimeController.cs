@@ -7,7 +7,6 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("datetime")]
-[ExceptionFilter]
 public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : ControllerBase
 {
     private readonly IDateTimeBusinessLogic _dateTimeBusinessLogic = dateTimeBusinessLogic;

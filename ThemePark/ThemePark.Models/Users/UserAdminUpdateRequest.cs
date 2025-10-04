@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using ThemePark.Entities;
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
@@ -5,9 +7,12 @@ using ThemePark.Models.Enums;
 
 namespace ThemePark.Models.Users;
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class UserAdminUpdateRequest
 {
+    [Required(ErrorMessage = "El campo 'roles' es requerido")]
     public List<RolModel> Roles { get; set; } = [];
+
     public NivelMembresiaModel NivelMembresia { get; set; }
 
     public User ToEntity(Guid userId)

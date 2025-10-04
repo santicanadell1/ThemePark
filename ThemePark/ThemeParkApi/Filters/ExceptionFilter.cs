@@ -23,11 +23,36 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             MissingRoleException ex => (403, "Rol Faltante", ex.Message),
             CannotModifyFounderAdminException ex => (403, "Operación No Permitida", ex.Message),
 
-            // Business Logic Layer Exceptions
+            // Business Logic Layer Exceptions (400)
             BusinessLogicException ex => (400, "Error de Lógica de Negocio", ex.Message),
             DateTimeBusinessLogicException ex => (400, "Error de Validación de Fecha", ex.Message),
             ScoringStrategyException ex => (400, "Error de Estrategia de Puntuación", ex.Message),
-            UserRegistrationException ex => (400, "Error de Registro de Usuario", ex.Message),
+            InvalidRequestDataException ex => (400, "Error de Validación", ex.Message),
+            InvalidAttractionDataException ex => (400, "Datos de Atracción Inválidos", ex.Message),
+            InvalidEventDataException ex => (400, "Datos de Evento Inválidos", ex.Message),
+            InvalidIncidentDataException ex => (400, "Datos de Incidencia Inválidos", ex.Message),
+            InvalidTicketException ex => (400, "Ticket Inválido", ex.Message),
+            InvalidTimeFormatException ex => (400, "Formato de Hora Inválido", ex.Message),
+            InvalidUserDataException ex => (400, "Datos de Usuario Inválidos", ex.Message),
+
+            // Domain Exceptions - Forbidden (403)
+            ForbiddenException ex => (403, "Acceso Prohibido", ex.Message),
+
+            // Domain Exceptions - Conflict (409)
+            ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
+            CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
+            VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
+            UserRegistrationException ex => (409, "Email Duplicado", ex.Message),
+
+            // Domain Exceptions - Gone (410)
+            ExpiredTicketException ex => (410, "Ticket Expirado", ex.Message),
+            TicketAlreadyUsedException ex => (410, "Ticket Ya Utilizado", ex.Message),
+
+            // Domain Exceptions - Unprocessable Entity (422)
+            WrongAttractionException ex => (422, "Ticket para Otra Atracción", ex.Message),
+            TicketNotValidForDateException ex => (422, "Ticket No Válido para la Fecha", ex.Message),
+            AgeLimitException ex => (422, "Edad Mínima No Cumplida", ex.Message),
+            NoActiveVisitException ex => (422, "Sin Visita Activa", ex.Message),
 
             // Data Access Layer Exceptions - Not Found (404)
             AttractionNotFoundException ex => (404, "Atracción No Encontrada", ex.Message),
@@ -37,23 +62,8 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             UserNotFoundException ex => (404, "Usuario No Encontrado", ex.Message),
             VisitNotFoundException ex => (404, "Visita No Encontrada", ex.Message),
 
-            // Domain Layer Exceptions - Business Rules (400/409/410/422)
-            ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
-            CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
-            VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
-            ForbiddenException ex => (403, "Acceso Prohibido", ex.Message),
-            InvalidAttractionDataException ex => (400, "Datos de Atracción Inválidos", ex.Message),
-            InvalidEventDataException ex => (400, "Datos de Evento Inválidos", ex.Message),
-            InvalidIncidentDataException ex => (400, "Datos de Incidencia Inválidos", ex.Message),
-            InvalidTicketException ex => (400, "Ticket Inválido", ex.Message),
-            InvalidTimeFormatException ex => (400, "Formato de Hora Inválido", ex.Message),
-            ExpiredTicketException ex => (410, "Ticket Expirado", ex.Message),
-            TicketAlreadyUsedException ex => (410, "Ticket Ya Utilizado", ex.Message),
-            WrongAttractionException ex => (422, "Ticket para Otra Atracción", ex.Message),
-            TicketNotValidForDateException ex => (422, "Ticket No Válido para la Fecha", ex.Message),
-            AgeLimitException ex => (422, "Edad Mínima No Cumplida", ex.Message),
-            NoActiveVisitException ex => (422, "Sin Visita Activa", ex.Message),
-            InvalidUserDataException ex => (400, "Datos de Usuario Inválidos", ex.Message),
+            // JSON Parsing Exceptions (400)
+            System.Text.Json.JsonException => (400, "Error de Formato JSON", "El request contiene campos no reconocidos o tiene formato inválido"),
 
             // Generic Error
             _ => (500, "Error Interno del Servidor", "Ocurrió un error inesperado")
