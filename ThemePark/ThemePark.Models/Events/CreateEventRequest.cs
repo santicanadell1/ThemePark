@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Exceptions;
+using static ThemePark.Entities.DateParser;
 
 namespace ThemePark.Models.Events;
 
@@ -10,7 +11,24 @@ public class CreateEventRequest
     [Required(ErrorMessage = "El campo 'nombre' es requerido")]
     public string Nombre { get; set; } = string.Empty;
 
+    private string _fechaString = string.Empty;
+
     [Required(ErrorMessage = "El campo 'fecha' es requerido")]
+    [JsonPropertyName("fecha")]
+    public string FechaString
+    {
+        get => _fechaString;
+        set
+        {
+            _fechaString = value;
+            if(!string.IsNullOrEmpty(value))
+            {
+                Fecha = ParseDate(value, "fecha");
+            }
+        }
+    }
+
+    [JsonIgnore]
     public System.DateTime Fecha { get; set; }
 
     private string _horaString = string.Empty;
