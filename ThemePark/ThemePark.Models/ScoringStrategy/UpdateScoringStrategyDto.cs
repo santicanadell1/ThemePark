@@ -25,7 +25,7 @@ public class UpdateScoringStrategyDto
         var validationResults = new List<ValidationResult>();
         var validationContext = new ValidationContext(ConfiguracionTyped);
 
-        if (!Validator.TryValidateObject(ConfiguracionTyped, validationContext, validationResults, validateAllProperties: true))
+        if(!Validator.TryValidateObject(ConfiguracionTyped, validationContext, validationResults, validateAllProperties: true))
         {
             var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
             throw new ThemePark.Exceptions.InvalidRequestDataException(errors);

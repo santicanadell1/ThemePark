@@ -8,7 +8,7 @@ public class ConfiguracionPorEventoDto : ConfiguracionDto
     public override TipoAlgoritmoDto Tipo => TipoAlgoritmoDto.PuntuacionPorEvento;
 
     [Required(ErrorMessage = "El campo 'puntos' es requerido")]
-    public int Puntos { get; set; }
+    public int? Puntos { get; set; }
 
     [Required(ErrorMessage = "El campo 'evento' es requerido")]
     public string Evento { get; set; } = string.Empty;
@@ -25,7 +25,7 @@ public class ConfiguracionPorEventoDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        return new Entities.ConfiguracionPorEvento(Puntos, Evento);
+        return new Entities.ConfiguracionPorEvento(Puntos!.Value, Evento);
     }
 
     public static ConfiguracionPorEventoDto FromEntity(Entities.ConfiguracionPorEvento entity)

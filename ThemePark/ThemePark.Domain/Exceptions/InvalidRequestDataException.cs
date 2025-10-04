@@ -1,9 +1,5 @@
 namespace ThemePark.Exceptions;
 
-public sealed class InvalidRequestDataException : BaseCustomException
+public sealed class InvalidRequestDataException(string message) : BaseCustomException(message, $"Invalid request data: {message}")
 {
-    public InvalidRequestDataException(string message)
-        : base(message, $"Invalid request data: {message}")
-    {
-    }
 }

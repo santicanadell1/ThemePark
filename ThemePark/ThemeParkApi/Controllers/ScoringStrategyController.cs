@@ -7,7 +7,6 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring/strategies")]
-[ExceptionFilter]
 public class ScoringStrategyController(IScoringStrategyService scoringStrategyService) : ControllerBase
 {
     private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;

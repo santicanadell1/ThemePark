@@ -8,13 +8,13 @@ public class ConfiguracionPorComboDto : ConfiguracionDto
     public override TipoAlgoritmoDto Tipo => TipoAlgoritmoDto.PuntuacionCombo;
 
     [Required(ErrorMessage = "El campo 'ventanaTemporalMinutos' es requerido")]
-    public int VentanaTemporalMinutos { get; set; }
+    public int? VentanaTemporalMinutos { get; set; }
 
     [Required(ErrorMessage = "El campo 'bonusMultiplicador' es requerido")]
-    public int BonusMultiplicador { get; set; }
+    public int? BonusMultiplicador { get; set; }
 
     [Required(ErrorMessage = "El campo 'minimoAtracciones' es requerido")]
-    public int MinimoAtracciones { get; set; }
+    public int? MinimoAtracciones { get; set; }
 
     public ConfiguracionPorComboDto()
     {
@@ -29,7 +29,7 @@ public class ConfiguracionPorComboDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        return new Entities.ConfiguracionPorCombo(VentanaTemporalMinutos, BonusMultiplicador, MinimoAtracciones);
+        return new Entities.ConfiguracionPorCombo(VentanaTemporalMinutos!.Value, BonusMultiplicador!.Value, MinimoAtracciones!.Value);
     }
 
     public static ConfiguracionPorComboDto FromEntity(Entities.ConfiguracionPorCombo entity)

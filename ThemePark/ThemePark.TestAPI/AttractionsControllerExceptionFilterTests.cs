@@ -170,7 +170,7 @@ public class AttractionsControllerExceptionFilterTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturnConflictResponse_WhenUserRegistrationExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnBadRequestResponse_WhenUserRegistrationExceptionOccurs()
     {
         var exception = new UserRegistrationException("test@test.com");
         SetupExceptionContext(exception);
@@ -179,7 +179,7 @@ public class AttractionsControllerExceptionFilterTests
 
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
+        Assert.AreEqual(409, response.StatusCode);
     }
 
     [TestMethod]

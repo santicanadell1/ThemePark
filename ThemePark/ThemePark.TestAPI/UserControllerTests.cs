@@ -537,7 +537,10 @@ public class UserControllerTests
         var exception = new UserRegistrationException("test@test.com");
         SetupExceptionContext(exception);
 
-        _exceptionFilter.OnException(_exceptionContext);
+        if(!_exceptionContext.ExceptionHandled)
+        {
+            _exceptionFilter.OnException(_exceptionContext);
+        }
 
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);

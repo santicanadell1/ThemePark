@@ -7,7 +7,6 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("users")]
-[ExceptionFilter]
 public class UserController(IUserService userService) : ControllerBase
 {
     private readonly IUserService _userService = userService;

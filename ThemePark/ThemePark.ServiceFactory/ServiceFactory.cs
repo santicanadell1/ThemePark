@@ -1,4 +1,3 @@
-using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -7,7 +6,6 @@ using ThemePark.BusinessLogic;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
-using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -56,8 +54,7 @@ public static class DependencyInjectionExtensions
                     .Where(e => e.Value?.Errors.Count > 0)
                     .ToDictionary(
                         e => e.Key,
-                        e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray()
-                    );
+                        e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray());
 
                 return new ObjectResult(new
                 {

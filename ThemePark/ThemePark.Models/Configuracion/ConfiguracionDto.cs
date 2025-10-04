@@ -24,7 +24,7 @@ public abstract class ConfiguracionDto
             ConfiguracionPorAtraccion porAtraccion => ConfiguracionPorAtraccionDto.FromEntity(porAtraccion),
             ConfiguracionPorEvento porEvento => ConfiguracionPorEventoDto.FromEntity(porEvento),
             ConfiguracionPorCombo porCombo => ConfiguracionPorComboDto.FromEntity(porCombo),
-            _ => throw new ArgumentException($"Tipo de configuración no soportado: {configuracion.GetType()}")
+            _ => throw new ThemePark.Exceptions.UnsupportedConfigurationTypeException(configuracion.GetType().Name)
         };
     }
 }
