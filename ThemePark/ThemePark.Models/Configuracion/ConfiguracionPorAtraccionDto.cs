@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ThemePark.Models.Enums;
 
 namespace ThemePark.Models.Configuracion;
@@ -6,6 +7,7 @@ public class ConfiguracionPorAtraccionDto : ConfiguracionDto
 {
     public override TipoAlgoritmoDto Tipo => TipoAlgoritmoDto.PuntuacionPorAtraccion;
 
+    [Required(ErrorMessage = "El campo 'valores' es requerido")]
     public Dictionary<string, int> Valores { get; set; } = [];
 
     public ConfiguracionPorAtraccionDto()

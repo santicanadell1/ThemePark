@@ -170,7 +170,7 @@ public class AttractionsControllerExceptionFilterTests
     }
 
     [TestMethod]
-    public void ExceptionFilter_ShouldReturnBadRequestResponse_WhenUserRegistrationExceptionOccurs()
+    public void ExceptionFilter_ShouldReturnConflictResponse_WhenUserRegistrationExceptionOccurs()
     {
         var exception = new UserRegistrationException("test@test.com");
         SetupExceptionContext(exception);
@@ -179,7 +179,7 @@ public class AttractionsControllerExceptionFilterTests
 
         var response = _exceptionContext.Result as ObjectResult;
         Assert.IsNotNull(response);
-        Assert.AreEqual((int)HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.AreEqual((int)HttpStatusCode.Conflict, response.StatusCode);
     }
 
     [TestMethod]
@@ -191,7 +191,7 @@ public class AttractionsControllerExceptionFilterTests
         _exceptionFilter.OnException(_exceptionContext);
 
         var response = _exceptionContext.Result as ObjectResult;
-        Assert.AreEqual("Error de Registro de Usuario", GetTitle(response!.Value!));
+        Assert.AreEqual("Email Duplicado", GetTitle(response!.Value!));
         Assert.AreEqual(exception.Message, GetMessage(response.Value!));
     }
 

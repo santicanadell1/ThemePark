@@ -1,3 +1,5 @@
+using System.Linq;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,6 +7,7 @@ using ThemePark.BusinessLogic;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess;
 
@@ -41,5 +44,32 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IEventRepository, EventRepository>();
 
         return services;
+    }
+
+    public static IMvcBuilder ConfigureModelValidation(this IMvcBuilder mvcBuilder)
+    {
+        return mvcBuilder.ConfigureApiBehaviorOptions(options =>
+        {
+            options.InvalidModelStateResponseFactory = context =>
+            {
+                var errors = context.ModelState
+                    .Where(e => e.Value?.Errors.Count > 0)
+                    .ToDictionary(
+                        e => e.Key,
+                        e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray()
+                    );
+
+                return new ObjectResult(new
+                {
+                    title = "Error de Validación",
+                    status = 400,
+                    message = "El request contiene errores de validación",
+                    errors = errors
+                })
+                {
+                    StatusCode = 400
+                };
+            };
+        });
     }
 }

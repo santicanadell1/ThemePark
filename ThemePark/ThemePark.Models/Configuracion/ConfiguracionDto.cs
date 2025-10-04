@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities;
 using ThemePark.Models.Enums;
@@ -8,8 +9,10 @@ namespace ThemePark.Models.Configuracion;
 [JsonDerivedType(typeof(ConfiguracionPorAtraccionDto), typeDiscriminator: "PuntuacionPorAtraccion")]
 [JsonDerivedType(typeof(ConfiguracionPorEventoDto), typeDiscriminator: "PuntuacionPorEvento")]
 [JsonDerivedType(typeof(ConfiguracionPorComboDto), typeDiscriminator: "PuntuacionCombo")]
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public abstract class ConfiguracionDto
 {
+    [Required(ErrorMessage = "El campo 'tipo' es requerido")]
     public abstract TipoAlgoritmoDto Tipo { get; }
 
     public abstract Entities.Configuracion ToEntity();
