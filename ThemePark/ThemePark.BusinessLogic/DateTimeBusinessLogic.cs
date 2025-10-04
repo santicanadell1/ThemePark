@@ -2,7 +2,7 @@ using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
-using static ThemePark.Entities.DateParser;
+using static ThemePark.DateParser;
 
 namespace ThemePark.BusinessLogic;
 

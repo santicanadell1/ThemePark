@@ -1,7 +1,7 @@
 using System.Globalization;
 using ThemePark.Exceptions;
 
-namespace ThemePark.Entities;
+namespace ThemePark;
 
 public static class DateParser
 {

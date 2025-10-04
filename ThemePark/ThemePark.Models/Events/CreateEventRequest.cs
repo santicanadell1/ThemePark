@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Exceptions;
-using static ThemePark.Entities.DateParser;
+using static ThemePark.DateParser;
 
 namespace ThemePark.Models.Events;
 
