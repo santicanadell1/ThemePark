@@ -31,7 +31,7 @@ public class UserProfileUpdateRequest
             Apellido = Apellido,
             Email = Email,
             Contraseña = Contraseña,
-            FechaNacimiento = System.DateTime.Parse(FechaNacimiento)
+            FechaNacimiento = User.ParseFechaNacimiento(FechaNacimiento)
         };
     }
 }
