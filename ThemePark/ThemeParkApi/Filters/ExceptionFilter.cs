@@ -41,6 +41,7 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
             // Domain Exceptions - Conflict (409)
             ActiveIncidentException ex => (409, "Incidencia Activa", ex.Message),
             CapacityExceededException ex => (409, "Capacidad Excedida", ex.Message),
+            EventCapacityExceededException ex => (409, "Aforo Completo", ex.Message),
             VisitAlreadyActiveException ex => (409, "Visita Ya Activa", ex.Message),
             UserRegistrationException ex => (409, "Email Duplicado", ex.Message),
 

@@ -264,4 +264,49 @@ public class TicketsRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(0, result.Count);
     }
+
+    [TestMethod]
+    public void CountTicketsByEventId_ShouldReturnCorrectCount_WhenEventTicketsExist()
+    {
+        var eventId = Guid.NewGuid();
+        var eventTicket1 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(1),
+            CodigoIdentificacionUsuario = "USER123",
+            FechaCompra = DateTime.Now,
+            EventoId = eventId
+        };
+
+        var eventTicket2 = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(1),
+            CodigoIdentificacionUsuario = "USER456",
+            FechaCompra = DateTime.Now,
+            EventoId = eventId
+        };
+
+        var differentEventTicket = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Now.AddDays(1),
+            CodigoIdentificacionUsuario = "USER789",
+            FechaCompra = DateTime.Now,
+            EventoId = Guid.NewGuid()
+        };
+
+        _context.Tickets.Add(eventTicket1);
+        _context.Tickets.Add(eventTicket2);
+        _context.Tickets.Add(differentEventTicket);
+        _context.Tickets.Add(_testTicket);
+        _context.SaveChanges();
+
+        var result = _repository.CountTicketsByEventId(eventId);
+
+        Assert.AreEqual(2, result);
+    }
 }
