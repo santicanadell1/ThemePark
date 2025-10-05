@@ -32,6 +32,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
 
     [HttpPost("{nombre}/access")]
     [AuthenticationFilter]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult ValidateTicketAndAccess(string nombre, AccessAttractionRequest request)
     {
         var (tipoEntrada, codigo) = request.ToEntity();
@@ -41,6 +42,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
 
     [HttpPost("{nombre}/exit")]
     [AuthenticationFilter]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult RegisterExit(string nombre, AccessAttractionRequest request)
     {
         var (tipoEntrada, codigo) = request.ToEntity();
