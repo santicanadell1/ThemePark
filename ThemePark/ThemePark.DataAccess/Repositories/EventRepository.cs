@@ -63,6 +63,6 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
 
     public List<Event> Get(Expression<Func<Event, bool>> predicate)
     {
-        throw new NotImplementedException();
+        return _context.Events.Where(predicate).ToList();
     }
 }

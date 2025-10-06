@@ -28,11 +28,16 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
         }
         else
         {
+            // Log de excepción no mapeada para debugging
+            var unmappedExceptionInfo = $"Unmapped exception: {exceptionType.FullName} - {context.Exception.Message}";
+            Console.WriteLine(unmappedExceptionInfo);
+
             context.Result = new ObjectResult(new
             {
                 title = "Error Interno del Servidor",
                 status = 500,
-                message = "Ocurrió un error inesperado"
+                message = "Ocurrió un error inesperado",
+                details = context.Exception.Message // Agregar detalles en desarrollo
             })
             {
                 StatusCode = 500
