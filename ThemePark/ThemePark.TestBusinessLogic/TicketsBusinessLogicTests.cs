@@ -174,4 +174,42 @@ public class TicketsBusinessLogicTests
 
         _ticketsBusinessLogic.CreateTicket(inputTicket);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(EventCapacityExceededException))]
+    public void CreateTicket_ShouldThrowEventCapacityExceededException_WhenEventIsFull()
+    {
+        var eventoId = Guid.NewGuid();
+        var aforo = 2;
+        var evento = new Entities.Event
+        {
+            Id = eventoId,
+            Name = "Evento Test",
+            Fecha = DateTime.Now.AddDays(1),
+            Hora = TimeSpan.FromHours(18),
+            Aforo = aforo,
+            CostoAdicional = 10.0m
+        };
+
+        var inputTicket = new EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = Guid.NewGuid(),
+            FechaVisita = DateTime.Parse(_fechaVisita),
+            CodigoIdentificacionUsuario = _codigoIdentificacionUsuario,
+            FechaCompra = DateTime.Now,
+            EventoId = eventoId
+        };
+
+        _mockUserRepository.Setup(r => r.ExistsByCodigoIdentificacion(_codigoIdentificacionUsuario))
+            .Returns(true);
+        _mockEventRepository.Setup(r => r.Exists(eventoId))
+            .Returns(true);
+        _mockEventRepository.Setup(r => r.GetById(eventoId))
+            .Returns(evento);
+        _mockTicketsRepository.Setup(r => r.CountTicketsByEventId(eventoId))
+            .Returns(aforo);
+
+        _ticketsBusinessLogic.CreateTicket(inputTicket);
+    }
 }

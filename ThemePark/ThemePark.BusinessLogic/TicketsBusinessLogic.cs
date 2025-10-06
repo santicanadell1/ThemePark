@@ -24,9 +24,20 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
             throw BusinessLogicException.UserNotExists();
         }
 
-        if(ticket is EventTicket eventTicket && !_eventRepository.Exists(eventTicket.EventoId))
+        if(ticket is EventTicket eventTicket)
         {
-            throw BusinessLogicException.EventNotExists();
+            if(!_eventRepository.Exists(eventTicket.EventoId))
+            {
+                throw BusinessLogicException.EventNotExists();
+            }
+
+            var evento = _eventRepository.GetById(eventTicket.EventoId);
+            var ticketsVendidos = _ticketsRepository.CountTicketsByEventId(eventTicket.EventoId);
+
+            if(ticketsVendidos >= evento.Aforo)
+            {
+                throw new EventCapacityExceededException(evento.Name, evento.Aforo);
+            }
         }
 
         return _ticketsRepository.Create(ticket);

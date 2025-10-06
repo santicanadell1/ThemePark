@@ -1680,7 +1680,7 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 17, 50, "Montaña rusa emocionante", DateTime.Now);
 
-        var currentDate = DateTime.Now.AddDays(10);
+        var currentDate = new DateTime(2025, 10, 10); // Antes del cumpleaños del 15 de octubre
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
@@ -1695,6 +1695,7 @@ public class AttractionsBusinessLogicTests
         _mockTicketsRepository.Setup(x => x.GetByQRCode(qrCode)).Returns(ticket);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(user.CodigoIdentificacion)).Returns(user);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDate);
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUserAndAttraction(user.Id, nombre)).Returns((Visit)null);
 
         _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "QR", qrCode.ToString());
     }

@@ -9,4 +9,5 @@ public interface ITicketsRepository
     Ticket GetByQRCode(Guid codigoQR);
     List<Ticket> GetByCodigoIdentificacionUsuario(string codigoIdentificacionUsuario);
     List<Ticket> GetAll();
+    int CountTicketsByEventId(Guid eventId);
 }
