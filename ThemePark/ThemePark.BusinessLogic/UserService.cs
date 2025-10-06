@@ -71,6 +71,18 @@ public class UserService(IUserRepository userRepository) : IUserService
             }
         }
 
+        // Validar NivelMembresia para roles de tipo Visitante
+        foreach(var role in user.Roles)
+        {
+            if(role is Entities.Roles.RolVisitante visitante)
+            {
+                if(!Enum.IsDefined(typeof(Enums.NivelMembresia), visitante.NivelMembresia))
+                {
+                    throw BusinessLogicException.InvalidMembershipType(((int)visitante.NivelMembresia).ToString());
+                }
+            }
+        }
+
         var founderId = _userRepository.GetFounderAdminId();
         if(founderId.HasValue && founderId.Value == user.Id)
         {

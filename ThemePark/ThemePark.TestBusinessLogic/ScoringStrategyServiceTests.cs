@@ -229,4 +229,79 @@ public class ScoringStrategyServiceTests
         mockFactory.Verify(f => f.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion), Times.Once);
         mockAlgorithm.Verify(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits), Times.Once);
     }
+
+    // ScoringStrategyException coverage tests
+    [TestMethod]
+    public void ScoringStrategyException_NoActiveStrategy_ShouldHaveCorrectMessageAndInheritance()
+    {
+        var exception = ScoringStrategyException.NoActiveStrategy();
+
+        Assert.IsInstanceOfType(exception, typeof(ScoringStrategyException));
+        Assert.AreEqual("No se encontró una estrategia de puntuación activa", exception.Message);
+        Assert.IsTrue(exception.TechnicalDetails.Contains("Scoring strategy error"));
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_NoActiveStrategyToDeactivate_ShouldBeThrowable()
+    {
+        try
+        {
+            throw ScoringStrategyException.NoActiveStrategyToDeactivate();
+        }
+        catch(ScoringStrategyException ex)
+        {
+            Assert.AreEqual("No hay ninguna estrategia activa para desactivar", ex.Message);
+            Assert.IsNotNull(ex.TechnicalDetails);
+        }
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_CannotActivateStrategy_ShouldHaveCorrectMessage()
+    {
+        var exception = ScoringStrategyException.CannotActivateStrategy();
+
+        Assert.AreEqual("No se puede activar la estrategia: ya hay otra estrategia activa", exception.Message);
+        Assert.IsInstanceOfType(exception, typeof(ScoringStrategyException));
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_UnsupportedAlgorithmType_ShouldContainAlgorithmType()
+    {
+        var exception = ScoringStrategyException.UnsupportedAlgorithmType("AlgoritmoDesconocido");
+
+        Assert.AreEqual("Tipo de algoritmo AlgoritmoDesconocido no compatible", exception.Message);
+        Assert.IsTrue(exception.TechnicalDetails.Contains("Scoring strategy error"));
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_NoTypedConfiguration_ShouldHaveCorrectMessageAndType()
+    {
+        var exception = ScoringStrategyException.NoTypedConfiguration();
+
+        Assert.IsInstanceOfType(exception, typeof(ScoringStrategyException));
+        Assert.AreEqual("La estrategia activa no tiene configuración tipada", exception.Message);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_InvalidConfigurationType_ShouldContainExpectedType()
+    {
+        var exception = ScoringStrategyException.InvalidConfigurationType("ConfiguracionPorCombo");
+
+        Assert.AreEqual("La configuración debe ser de tipo ConfiguracionPorCombo para este algoritmo", exception.Message);
+        Assert.IsNotNull(exception.TechnicalDetails);
+    }
+
+    [TestMethod]
+    public void ScoringStrategyException_CannotDeleteActiveStrategy_ShouldBeThrowableWithCorrectMessage()
+    {
+        try
+        {
+            throw ScoringStrategyException.CannotDeleteActiveStrategy();
+        }
+        catch(ScoringStrategyException ex)
+        {
+            Assert.AreEqual("No se puede eliminar una estrategia de puntuación activa", ex.Message);
+            Assert.IsInstanceOfType(ex, typeof(ScoringStrategyException));
+        }
+    }
 }

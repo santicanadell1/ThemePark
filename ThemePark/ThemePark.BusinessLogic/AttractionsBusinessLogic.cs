@@ -296,6 +296,11 @@ public class AttractionsBusinessLogic(
 
     public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)
     {
+        if(fechaInicio > fechaFin)
+        {
+            throw BusinessLogicException.InvalidDateRange();
+        }
+
         var visits = _visitRepository.GetVisitsByDateRange(fechaInicio, fechaFin);
         return visits
             .GroupBy(v => v.AttractionName)
