@@ -10,5 +10,5 @@ public class UserLoginRequest
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El campo 'password' es requerido")]
-    public string Password { get; set; } = string.Empty;
+    public string Contraseña { get; set; } = string.Empty;
 }

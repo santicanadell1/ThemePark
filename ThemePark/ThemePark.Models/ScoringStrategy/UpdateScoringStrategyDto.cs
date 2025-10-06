@@ -10,21 +10,21 @@ namespace ThemePark.Models.ScoringStrategy;
 public class UpdateScoringStrategyDto
 {
     [Required(ErrorMessage = "El campo 'description' es requerido")]
-    public string Description { get; set; } = string.Empty;
+    public string Descripcion { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El campo 'algorithm' es requerido")]
     [EnumDataType(typeof(TipoAlgoritmoDto), ErrorMessage = "El campo 'algorithm' debe ser un valor válido")]
-    public TipoAlgoritmoDto Algorithm { get; set; }
+    public TipoAlgoritmoDto Algoritmo { get; set; }
 
     [Required(ErrorMessage = "El campo 'configuracionTyped' es requerido")]
-    public ConfiguracionDto ConfiguracionTyped { get; set; } = null!;
+    public ConfiguracionDto Configuracion { get; set; } = null!;
 
     public Entities.ScoringStrategy ToEntity()
     {
         var validationResults = new List<ValidationResult>();
-        var validationContext = new ValidationContext(ConfiguracionTyped);
+        var validationContext = new ValidationContext(Configuracion);
 
-        if(!Validator.TryValidateObject(ConfiguracionTyped, validationContext, validationResults, validateAllProperties: true))
+        if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
         {
             var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
             throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
@@ -32,9 +32,9 @@ public class UpdateScoringStrategyDto
 
         var entity = new Entities.ScoringStrategy
         {
-            Description = Description,
-            Type = MapToEntity(Algorithm),
-            ConfiguracionTyped = ConfiguracionTyped.ToEntity()
+            Description = Descripcion,
+            Type = MapToEntity(Algoritmo),
+            ConfiguracionTyped = Configuracion.ToEntity()
         };
 
         return entity;

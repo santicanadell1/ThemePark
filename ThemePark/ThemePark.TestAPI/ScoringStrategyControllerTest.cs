@@ -86,8 +86,8 @@ public class ScoringStrategyControllerTest
         var okResult = result as OkObjectResult;
         var strategiesDto = okResult!.Value as List<ScoringStrategyDto>;
 
-        Assert.AreEqual("PuntuacionPorAtraccion", strategiesDto![0].Name);
-        Assert.AreEqual("PuntuacionCombo", strategiesDto[1].Name);
+        Assert.AreEqual("PuntuacionPorAtraccion", strategiesDto![0].Nombre);
+        Assert.AreEqual("PuntuacionCombo", strategiesDto[1].Nombre);
     }
 
     [TestMethod]
@@ -118,7 +118,7 @@ public class ScoringStrategyControllerTest
         var strategyDto = okResult!.Value as ScoringStrategyDto;
 
         Assert.IsNotNull(strategyDto);
-        Assert.AreEqual("PuntuacionPorAtraccion", strategyDto.Name);
+        Assert.AreEqual("PuntuacionPorAtraccion", strategyDto.Nombre);
     }
 
     [TestMethod]
@@ -126,10 +126,10 @@ public class ScoringStrategyControllerTest
     {
         var createDto = new CreateScoringStrategyDto
         {
-            Name = "PuntuacionCombo",
-            Description = "Bonifica cadenas de atracciones diferentes",
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
+            Nombre = "PuntuacionCombo",
+            Descripcion = "Bonifica cadenas de atracciones diferentes",
+            Algoritmo = TipoAlgoritmoDto.PuntuacionCombo,
+            Configuracion = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, Bonus = 50, MinimoAtracciones = 3 }
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
@@ -146,10 +146,10 @@ public class ScoringStrategyControllerTest
     {
         var createDto = new CreateScoringStrategyDto
         {
-            Name = "PuntuacionCombo",
-            Description = "Bonifica cadenas de atracciones diferentes",
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
+            Nombre = "PuntuacionCombo",
+            Descripcion = "Bonifica cadenas de atracciones diferentes",
+            Algoritmo = TipoAlgoritmoDto.PuntuacionCombo,
+            Configuracion = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, Bonus = 50, MinimoAtracciones = 3 }
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
@@ -168,10 +168,10 @@ public class ScoringStrategyControllerTest
     {
         var createDto = new CreateScoringStrategyDto
         {
-            Name = "PuntuacionCombo",
-            Description = "Bonifica cadenas de atracciones diferentes",
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, BonusMultiplicador = 50, MinimoAtracciones = 3 }
+            Nombre = "PuntuacionCombo",
+            Descripcion = "Bonifica cadenas de atracciones diferentes",
+            Algoritmo = TipoAlgoritmoDto.PuntuacionCombo,
+            Configuracion = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 15, Bonus = 50, MinimoAtracciones = 3 }
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
@@ -183,7 +183,7 @@ public class ScoringStrategyControllerTest
         var createdDto = createdResult!.Value as ScoringStrategyDto;
 
         Assert.IsNotNull(createdDto);
-        Assert.AreEqual("PuntuacionCombo", createdDto.Name);
+        Assert.AreEqual("PuntuacionCombo", createdDto.Nombre);
     }
 
     [TestMethod]
@@ -214,7 +214,7 @@ public class ScoringStrategyControllerTest
         var toggledDto = okResult!.Value as ScoringStrategyDto;
 
         Assert.IsNotNull(toggledDto);
-        Assert.AreEqual("PuntuacionPorAtraccion", toggledDto.Name);
+        Assert.AreEqual("PuntuacionPorAtraccion", toggledDto.Nombre);
     }
 
     [TestMethod]
@@ -223,9 +223,9 @@ public class ScoringStrategyControllerTest
         const string strategyName = "PuntuacionCombo";
         var updateDto = new UpdateScoringStrategyDto
         {
-            Description = "Nueva descripción actualizada",
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, BonusMultiplicador = 75, MinimoAtracciones = 2 }
+            Descripcion = "Nueva descripción actualizada",
+            Algoritmo = TipoAlgoritmoDto.PuntuacionCombo,
+            Configuracion = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, Bonus = 75, MinimoAtracciones = 2 }
         };
         var updateConfig = new ThemePark.Entities.ConfiguracionPorCombo(20, 75, 2);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", updateConfig) { Id = Guid.NewGuid(), Active = false };
@@ -244,9 +244,9 @@ public class ScoringStrategyControllerTest
         const string strategyName = "PuntuacionCombo";
         var updateDto = new UpdateScoringStrategyDto
         {
-            Description = "Nueva descripción actualizada",
-            Algorithm = TipoAlgoritmoDto.PuntuacionCombo,
-            ConfiguracionTyped = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, BonusMultiplicador = 75, MinimoAtracciones = 2 }
+            Descripcion = "Nueva descripción actualizada",
+            Algoritmo = TipoAlgoritmoDto.PuntuacionCombo,
+            Configuracion = new ThemePark.Models.Configuracion.ConfiguracionPorComboDto { VentanaTemporalMinutos = 20, Bonus = 75, MinimoAtracciones = 2 }
         };
         var updateConfig = new ThemePark.Entities.ConfiguracionPorCombo(20, 75, 2);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Nueva descripción actualizada", updateConfig) { Id = Guid.NewGuid(), Active = false };
@@ -258,7 +258,7 @@ public class ScoringStrategyControllerTest
         var updatedDto = okResult!.Value as ScoringStrategyDto;
 
         Assert.IsNotNull(updatedDto);
-        Assert.AreEqual("PuntuacionCombo", updatedDto.Name);
+        Assert.AreEqual("PuntuacionCombo", updatedDto.Nombre);
     }
 
     [TestMethod]

@@ -44,10 +44,10 @@ public class AuthControllerTests
         var request = new UserLoginRequest
         {
             Email = "test@example.com",
-            Password = "password123"
+            Contraseña = "password123"
         };
 
-        _mockAuthService.Setup(x => x.Login(request.Email, request.Password))
+        _mockAuthService.Setup(x => x.Login(request.Email, request.Contraseña))
             .Returns(default((ThemePark.Entities.Session, ThemePark.Entities.User)));
 
         Assert.ThrowsException<NullReferenceException>(() => _controller.Login(request));
@@ -60,10 +60,10 @@ public class AuthControllerTests
         var request = new UserLoginRequest
         {
             Email = "wrong@example.com",
-            Password = "wrongpassword"
+            Contraseña = "wrongpassword"
         };
 
-        _mockAuthService.Setup(x => x.Login(request.Email, request.Password))
+        _mockAuthService.Setup(x => x.Login(request.Email, request.Contraseña))
             .Throws(new UnauthorizedAccessException("Invalid credentials"));
 
         _controller.Login(request);
