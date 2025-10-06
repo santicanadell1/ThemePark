@@ -22,7 +22,6 @@ public class ConfiguracionPorAtraccionDto : ConfiguracionDto
 
     public override Entities.Configuracion ToEntity()
     {
-        // Validar que existan los 4 tipos de atracción requeridos
         var tiposRequeridos = new[] { "MontañaRusa", "Simulador", "Espectaculo", "ZonaInteractiva" };
         var tiposFaltantes = tiposRequeridos.Where(t => !Valores.ContainsKey(t)).ToList();
 

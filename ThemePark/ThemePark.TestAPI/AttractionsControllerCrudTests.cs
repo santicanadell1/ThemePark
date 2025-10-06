@@ -180,7 +180,7 @@ public class AttractionsControllerCrudTests
         var nombre = "Carrusel Clásico";
         var request = new UpdateAttractionRequest
         {
-            Descripcion = null, // Descripcion nula para probar rama ??
+            Descripcion = null,
             EdadMinima = 5,
             CapacidadMaxima = 25
         };
@@ -207,7 +207,7 @@ public class AttractionsControllerCrudTests
         var nombre = "Carrusel Clásico";
         var request = new UpdateAttractionRequest
         {
-            Descripcion = null, // Descripcion nula para probar rama ??
+            Descripcion = null,
             EdadMinima = 5,
             CapacidadMaxima = 25
         };

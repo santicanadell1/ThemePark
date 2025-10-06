@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 using ThemePark.IDataAccess.Exceptions;
@@ -25,7 +26,9 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
 
     public Event GetById(Guid id)
     {
-        var evento = _context.Events.Find(id);
+        var evento = _context.Events
+            .Include(e => e.Atracciones)
+            .FirstOrDefault(e => e.Id == id);
         if(evento == null)
         {
             throw new EventNotFoundException(id);
@@ -36,7 +39,9 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
 
     public List<Event> GetAll()
     {
-        return _context.Events.ToList();
+        return _context.Events
+            .Include(e => e.Atracciones)
+            .ToList();
     }
 
     public bool ExistsByName(string name)
@@ -63,6 +68,9 @@ public class EventRepository(ThemeParkDbContext context) : IEventRepository
 
     public List<Event> Get(Expression<Func<Event, bool>> predicate)
     {
-        return _context.Events.Where(predicate).ToList();
+        return _context.Events
+            .Include(e => e.Atracciones)
+            .Where(predicate)
+            .ToList();
     }
 }

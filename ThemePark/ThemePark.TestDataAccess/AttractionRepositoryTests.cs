@@ -93,7 +93,6 @@ public class AttractionRepositoryTests
         var originalAttraction = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Descripción original", DateTime.Now);
         _repository.Save(originalAttraction);
 
-        // Crear una atracción con el mismo nombre pero propiedades diferentes
         var updatedAttraction = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 3, 50, "Descripción actualizada", DateTime.Now);
 
         _repository.Save(updatedAttraction);

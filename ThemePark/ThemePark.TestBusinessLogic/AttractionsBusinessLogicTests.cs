@@ -35,15 +35,12 @@ public class AttractionsBusinessLogicTests
         _mockScoringStrategyRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
 
-        // Setup default para GetVisitsByDateRange para no romper tests existentes
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .Returns([]);
 
-        // Setup default para scoring (retornar null = sin estrategia activa = 0 puntos)
         _mockScoringStrategyRepository.Setup(x => x.GetActiveStrategy())
             .Returns((Entities.ScoringStrategy?)null);
 
-        // Setup default para GetVisitsByUserAndDate
         _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
             .Returns([]);
 
@@ -323,7 +320,7 @@ public class AttractionsBusinessLogicTests
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = "ID123456",
-            FechaVisita = entryTime.Date, // Fecha debe coincidir con entryTime
+            FechaVisita = entryTime.Date,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -430,7 +427,7 @@ public class AttractionsBusinessLogicTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             Contraseña = "password123",
-            FechaNacimiento = new DateTime(2020, 1, 1), // Menor de edad (5 años)
+            FechaNacimiento = new DateTime(2020, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
@@ -475,7 +472,7 @@ public class AttractionsBusinessLogicTests
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = "ID123456",
-            FechaVisita = entryTime.Date, // Fecha debe coincidir con entryTime
+            FechaVisita = entryTime.Date,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -518,7 +515,7 @@ public class AttractionsBusinessLogicTests
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = "ID123456",
-            FechaVisita = entryTime.Date, // Fecha debe coincidir con entryTime
+            FechaVisita = entryTime.Date,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -557,7 +554,7 @@ public class AttractionsBusinessLogicTests
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
-        attraction.IncrementarAforo(); // Simular que hay 1 persona
+        attraction.IncrementarAforo();
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
 
@@ -593,7 +590,7 @@ public class AttractionsBusinessLogicTests
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 18, 50, "Emocionante montaña rusa", DateTime.Now);
-        attraction.IncrementarAforo(); // Simular que hay 1 persona
+        attraction.IncrementarAforo();
 
         var activeVisit = new Visit(user.Id, nombre, DateTime.Now.AddHours(-1));
 
@@ -618,10 +615,8 @@ public class AttractionsBusinessLogicTests
         var nombre = "Montaña Rusa";
         var codigoIdentificacion = "12345678";
         var edadMinima = 15;
-        var birthDate = new DateTime(2008, 6, 15); // Nacido el 15 de junio 2008
-        var currentDate = DateTime.Now.AddDays(1); // Fecha actual válida
-
-        // Usuario tiene 15 años pero aún no cumplió 16
+        var birthDate = new DateTime(2008, 6, 15);
+        var currentDate = DateTime.Now.AddDays(1);
 
         var user = new User
         {
@@ -638,7 +633,7 @@ public class AttractionsBusinessLogicTests
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = codigoIdentificacion,
-            FechaVisita = currentDate.Date, // Fecha debe coincidir con currentDate
+            FechaVisita = currentDate.Date,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid()
         };
@@ -750,7 +745,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldSetAdditionalProperties_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Casa del Terror";
-        var tipo = 0; // MontañaRusa
+        var tipo = 0;
         var edadMinima = 16;
         var capacidadMaxima = 20;
         var descripcion = "Escalofriante experiencia de terror";
@@ -832,7 +827,7 @@ public class AttractionsBusinessLogicTests
             Apellido = "Pérez",
             Email = "juan@email.com",
             Contraseña = "password123",
-            FechaNacimiento = new DateTime(2020, 1, 1), // 5 años
+            FechaNacimiento = new DateTime(2020, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 16, 50, "Solo para mayores de 16", DateTime.Now);
@@ -878,7 +873,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldSetCurrentFechaCreacion_WhenGetCurrentDateTimeReturnsNull()
     {
         var nombre = "Carrusel Clásico";
-        var tipo = 0; // MontañaRusa
+        var tipo = 0;
         var edadMinima = 3;
         var capacidadMaxima = 30;
         var descripcion = "Un carrusel tradicional para toda la familia";
@@ -1052,9 +1047,9 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Montaña Rusa";
         var currentDate = DateTime.Now.AddDays(1);
-        var birthdayThisYear = currentDate.AddMonths(2); // Cumpleaños aún no llegó este año
+        var birthdayThisYear = currentDate.AddMonths(2);
         var birthYear = 2010;
-        var birthDate = new DateTime(birthYear, 8, 20); // Nacido en 2010, cumpleaños el 20 de agosto
+        var birthDate = new DateTime(birthYear, 8, 20);
 
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
         var user = new User
@@ -1089,9 +1084,8 @@ public class AttractionsBusinessLogicTests
 
         var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
-        // La edad debe ser 14 (currentDate.Year - birthYear - 1 porque el cumpleaños no llegó)
         var expectedAge = currentDate.Year - birthYear - 1;
-        Assert.AreEqual(expectedAge, attraction.EdadMinima); // Verifica que la edad calculada cumple el requisito
+        Assert.AreEqual(expectedAge, attraction.EdadMinima);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
@@ -1101,7 +1095,7 @@ public class AttractionsBusinessLogicTests
     {
         var nombre = "Carrusel";
         var currentDate = new DateTime(2025, 10, 15);
-        var birthDate = new DateTime(2010, 8, 20); // Nacido en 2010, cumpleaños ya pasó este año
+        var birthDate = new DateTime(2010, 8, 20);
 
         var request = new { QRCode = "QR789456", CodigoIdentificacion = "ID789456" };
         var user = new User
@@ -1136,9 +1130,8 @@ public class AttractionsBusinessLogicTests
 
         var result = _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", request.CodigoIdentificacion);
 
-        // La edad debe ser 15 (2025 - 2010, sin restar porque el cumpleaños ya pasó)
         var expectedAge = currentDate.Year - birthDate.Year;
-        Assert.AreEqual(expectedAge, currentDate.Year - birthDate.Year); // Verifica que la edad calculada es correcta
+        Assert.AreEqual(expectedAge, currentDate.Year - birthDate.Year);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
         _mockAttractionRepository.Verify(x => x.Save(attraction), Times.Once);
     }
@@ -1309,7 +1302,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldHandleRequestWithoutCodigoIdentificacionProperty()
     {
         var nombre = "Torre de Caída";
-        var codigoIdentificacion = "USER789"; // Usuario válido
+        var codigoIdentificacion = "USER789";
         var user = new User
         {
             Id = Guid.NewGuid(),
@@ -1352,7 +1345,7 @@ public class AttractionsBusinessLogicTests
     public void CreateAttraction_ShouldThrowBusinessLogicException_WhenInvalidAttractionTypeProvided()
     {
         var nombre = "Montaña Rusa T-Rex";
-        var tipoInvalido = 999; // Tipo que no existe en el enum TipoAtraccion
+        var tipoInvalido = 999;
         var edadMinima = 12;
         var capacidadMaxima = 50;
         var descripcion = "Emocionante montaña rusa temática de dinosaurios";
@@ -1375,7 +1368,7 @@ public class AttractionsBusinessLogicTests
             Apellido = "Pequeño",
             Email = "nino@email.com",
             Contraseña = "password123",
-            FechaNacimiento = new DateTime(2020, 1, 1), // Muy joven para la atracción
+            FechaNacimiento = new DateTime(2020, 1, 1),
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 15, 10, "Una torre de caída libre", DateTime.Now);
@@ -1680,7 +1673,7 @@ public class AttractionsBusinessLogicTests
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 17, 50, "Montaña rusa emocionante", DateTime.Now);
 
-        var currentDate = new DateTime(2025, 10, 10); // Antes del cumpleaños del 15 de octubre
+        var currentDate = new DateTime(2025, 10, 10);
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
@@ -1821,7 +1814,7 @@ public class AttractionsBusinessLogicTests
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = user.CodigoIdentificacion,
             CodigoQR = qrCode,
-            FechaVisita = new DateTime(2025, 10, 20), // Fecha futura diferente a currentDate
+            FechaVisita = new DateTime(2025, 10, 20),
             FechaCompra = currentDate.AddDays(-5)
         };
 

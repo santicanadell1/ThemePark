@@ -144,8 +144,8 @@ public class UserRepositoryTests
             Email = "nuevo@email.com",
             Contraseña = "nuevapassword123",
             FechaNacimiento = DateTime.Parse("1985-03-10"),
-            Roles = [new RolAdministradorParque()], // Esto NO debería cambiar
-            FechaRegistro = DateTime.Now // Esto NO debería cambiar
+            Roles = [new RolAdministradorParque()],
+            FechaRegistro = DateTime.Now
         };
 
         var result = _repository.Update(updatedUser);
@@ -418,7 +418,7 @@ public class UserRepositoryTests
             Email = "primero@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            Roles = null!, // Sin roles
+            Roles = null!,
             FechaRegistro = DateTime.Now
         };
 
@@ -538,10 +538,7 @@ public class UserRepositoryTests
     [TestMethod]
     public void Add_ShouldNotAssignAdminRole_WhenUsersAlreadyExist()
     {
-        // Agregar un usuario primero
         _repository.Add(_testUser);
-
-        // Intentar agregar segundo usuario sin roles
         var secondUser = new User
         {
             Id = Guid.NewGuid(),
@@ -550,17 +547,15 @@ public class UserRepositoryTests
             Email = "segundo@email.com",
             Contraseña = "password123",
             FechaNacimiento = DateTime.Parse("1990-01-01"),
-            Roles = [], // Lista vacía
+            Roles = [],
             FechaRegistro = DateTime.Now
         };
 
         var result = _repository.Add(secondUser);
 
         Assert.IsNotNull(result);
-
-        // Como ya existen usuarios, no debe asignar rol de admin automáticamente
         Assert.IsNotNull(result.Roles);
-        Assert.AreEqual(0, result.Roles.Count); // Mantiene lista vacía (no se asigna admin)
+        Assert.AreEqual(0, result.Roles.Count);
     }
 
     [TestMethod]
@@ -609,7 +604,6 @@ public class UserRepositoryTests
     [TestMethod]
     public void TPH_ShouldPersistNivelMembresia_WhenUserHasRolVisitante()
     {
-        // Primero agregar un usuario dummy para que no sea el primero
         _repository.Add(_testUser);
 
         var userWithVIP = new User

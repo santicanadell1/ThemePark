@@ -4,7 +4,6 @@ namespace ThemePark.IBusinessLogic.Exceptions;
 
 public sealed class BusinessLogicException(string message) : BaseCustomException(message, $"Business logic error: {message}")
 {
-    // Atracción exceptions
     public static BusinessLogicException AttractionAlreadyExists(string name)
         => new($"Ya existe una atracción con el nombre '{name}'");
 
@@ -38,18 +37,15 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException NoValidTickets()
         => new("El usuario no tiene tickets válidos para la fecha actual");
 
-    // Incidente exceptions
     public static BusinessLogicException ActiveIncidentAlreadyExists(string attractionName)
         => new($"Ya existe una incidencia activa para la atracción '{attractionName}'");
 
-    // Evento exceptions
     public static BusinessLogicException EventAlreadyExists(string name)
         => new($"Ya existe un evento con el nombre '{name}'");
 
     public static BusinessLogicException AttractionsNotFound(List<string> attractionNames)
         => new($"Las siguientes atracciones no existen: {string.Join(", ", attractionNames)}");
 
-    // Ticket exceptions
     public static BusinessLogicException UserNotExists()
         => new("Usuario no existe");
 

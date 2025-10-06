@@ -52,12 +52,10 @@ public class DateTimeRepositoryTests
         var firstDateTime = new DateTime(2024, 12, 25, 10, 30, 0);
         var secondDateTime = new DateTime(2025, 1, 15, 14, 45, 0);
 
-        // Establecer fecha inicial
         _repository.SetCurrentDateTime(firstDateTime);
         var initialResult = _repository.GetCurrentDateTime();
         Assert.AreEqual(firstDateTime, initialResult);
 
-        // Actualizar fecha existente (esto debería entrar al branch 'else')
         _repository.SetCurrentDateTime(secondDateTime);
         var updatedResult = _repository.GetCurrentDateTime();
 

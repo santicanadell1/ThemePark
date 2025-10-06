@@ -21,7 +21,6 @@ public class UpdateScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        // Validar ConfiguracionTyped y sus propiedades anidadas
         var validationResults = new List<ValidationResult>();
         var validationContext = new ValidationContext(ConfiguracionTyped);
 
