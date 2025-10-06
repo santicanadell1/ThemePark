@@ -26,6 +26,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException InvalidMembershipType(string membershipLevel)
         => new($"Tipo de nivelMembresia inválido: '{membershipLevel}'. Los valores válidos son: 0=Estándar, 1=Premium, 2=VIP");
 
+    public static BusinessLogicException InvalidDateRange()
+        => new("La fecha de inicio debe ser menor o igual a la fecha de fin");
+
     public static BusinessLogicException InvalidQRCode()
         => new("Código QR inválido");
 
