@@ -91,8 +91,9 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [HttpGet("report")]
     [AuthenticationFilter]
     [AuthorizationFilter("AdministradorParque")]
-    public IActionResult GetUsageReport([FromQuery] DateTime fechaInicio, [FromQuery] DateTime fechaFin)
+    public IActionResult GetUsageReport([FromBody] UsageReportRequest request)
     {
+        var (fechaInicio, fechaFin) = request.ToDateTimes();
         return Ok(UsageReportModel.FromDictionary(
             _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin)));
     }

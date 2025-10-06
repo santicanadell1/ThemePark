@@ -97,7 +97,8 @@ public class AttractionsControllerCapacityTests
         _mockAttractionsBusinessLogic.Setup(x => x.GetUsageReport(fechaInicio, fechaFin))
             .Returns(usageData);
 
-        var result = _controller.GetUsageReport(fechaInicio, fechaFin);
+        var request = new UsageReportRequest { FechaInicio = "2025-09-01", FechaFin = "2025-09-30" };
+        var result = _controller.GetUsageReport(request);
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         var okResult = result as OkObjectResult;
@@ -122,7 +123,8 @@ public class AttractionsControllerCapacityTests
         _mockAttractionsBusinessLogic.Setup(x => x.GetUsageReport(fechaInicio, fechaFin))
             .Returns(usageData);
 
-        var result = _controller.GetUsageReport(fechaInicio, fechaFin);
+        var request = new UsageReportRequest { FechaInicio = "2025-09-01", FechaFin = "2025-09-30" };
+        var result = _controller.GetUsageReport(request);
 
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as List<UsageReportModel>;
@@ -146,7 +148,8 @@ public class AttractionsControllerCapacityTests
         _mockAttractionsBusinessLogic.Setup(x => x.GetUsageReport(fechaInicio, fechaFin))
             .Returns(usageData);
 
-        var result = _controller.GetUsageReport(fechaInicio, fechaFin);
+        var request = new UsageReportRequest { FechaInicio = "2025-09-01", FechaFin = "2025-09-30" };
+        var result = _controller.GetUsageReport(request);
 
         var okResult = result as OkObjectResult;
         var response = okResult!.Value as List<UsageReportModel>;
