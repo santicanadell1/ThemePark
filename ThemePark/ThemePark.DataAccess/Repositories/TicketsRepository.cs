@@ -46,4 +46,9 @@ public class TicketsRepository(ThemeParkDbContext context) : ITicketsRepository
     {
         return _context.Tickets.ToList();
     }
+
+    public int CountTicketsByEventId(Guid eventId)
+    {
+        return _context.Tickets.OfType<EventTicket>().Count(t => t.EventoId == eventId);
+    }
 }

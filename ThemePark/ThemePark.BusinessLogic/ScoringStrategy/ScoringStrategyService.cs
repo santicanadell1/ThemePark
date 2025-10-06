@@ -95,6 +95,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public void Delete(string name)
     {
         var strategy = repository.GetAll().First(s => s.Name == name);
+        if(strategy.Active)
+        {
+            throw ScoringStrategyException.CannotDeleteActiveStrategy();
+        }
+
         repository.Delete(strategy.Id);
     }
 }

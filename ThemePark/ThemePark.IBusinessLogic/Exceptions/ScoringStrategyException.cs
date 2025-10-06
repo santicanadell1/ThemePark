@@ -21,4 +21,7 @@ public sealed class ScoringStrategyException(string message) : BaseCustomExcepti
 
     public static ScoringStrategyException InvalidConfigurationType(string expectedType)
         => new($"La configuración debe ser de tipo {expectedType} para este algoritmo");
+
+    public static ScoringStrategyException CannotDeleteActiveStrategy()
+        => new("No se puede eliminar una estrategia de puntuación activa");
 }
