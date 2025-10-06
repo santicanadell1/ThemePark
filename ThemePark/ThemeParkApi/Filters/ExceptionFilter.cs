@@ -10,7 +10,7 @@ public sealed class ExceptionFilter : Attribute, IExceptionFilter
         var exceptionType = context.Exception.GetType();
         var mapping = ExceptionMappings.GetMapping(exceptionType);
 
-        if (mapping.HasValue)
+        if(mapping.HasValue)
         {
             var message = exceptionType.Name == "JsonException"
                 ? "El request contiene campos no reconocidos o tiene formato inválido"
