@@ -433,4 +433,48 @@ public class UserServiceTests
     {
         public override Enums.Rol TipoRol => (Enums.Rol)999;
     }
+
+    // BusinessLogicException coverage tests
+    [TestMethod]
+    public void BusinessLogicException_InvalidMembershipType_ShouldInheritFromBaseCustomException()
+    {
+        var exception = BusinessLogicException.InvalidMembershipType("3");
+
+        Assert.IsInstanceOfType(exception, typeof(BusinessLogicException));
+        Assert.AreEqual("Tipo de nivelMembresia inválido: '3'. Los valores válidos son: 0=Estándar, 1=Premium, 2=VIP", exception.Message);
+        Assert.IsTrue(exception.TechnicalDetails.Contains("Business logic error"));
+    }
+
+    [TestMethod]
+    public void BusinessLogicException_InvalidDateRange_ShouldHaveCorrectMessageAndType()
+    {
+        var exception = BusinessLogicException.InvalidDateRange();
+
+        Assert.IsInstanceOfType(exception, typeof(BusinessLogicException));
+        Assert.AreEqual("La fecha de inicio debe ser menor o igual a la fecha de fin", exception.Message);
+        Assert.IsNotNull(exception.TechnicalDetails);
+    }
+
+    [TestMethod]
+    public void BusinessLogicException_UserNotExists_ShouldBeThrowable()
+    {
+        try
+        {
+            throw BusinessLogicException.UserNotExists();
+        }
+        catch(BusinessLogicException ex)
+        {
+            Assert.AreEqual("Usuario no existe", ex.Message);
+            Assert.IsTrue(ex.TechnicalDetails.Contains("Business logic error"));
+        }
+    }
+
+    [TestMethod]
+    public void BusinessLogicException_EventNotExists_ShouldHaveCorrectMessage()
+    {
+        var exception = BusinessLogicException.EventNotExists();
+
+        Assert.AreEqual("Evento no existe", exception.Message);
+        Assert.IsInstanceOfType(exception, typeof(BusinessLogicException));
+    }
 }
