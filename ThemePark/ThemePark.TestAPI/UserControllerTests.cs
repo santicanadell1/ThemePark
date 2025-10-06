@@ -504,7 +504,7 @@ public class UserControllerTests
         var user = new UserWithAllResponse
         {
             Id = Guid.NewGuid(),
-            Roles = ["Visitante"] // Solo tiene rol Visitante, necesita AdministradorParque
+            Roles = ["Visitante"]
         };
         context.HttpContext.Items["User"] = user;
 

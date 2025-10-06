@@ -15,9 +15,6 @@ public class DateTimeBusinessLogicTests
     public void Setup()
     {
         _mockDateTimeRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
-
-        // Configurar mock para la inicialización automática en el constructor
-        // Simular que ya existe una fecha en la base de datos
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime())
             .Returns(new DateTime(2025, 9, 18, 15, 30, 0));
 
@@ -91,7 +88,7 @@ public class DateTimeBusinessLogicTests
     public void SetCurrentDateTime_ShouldThrowDateTimeBusinessLogicException_WhenDateTimeIsInThePast()
     {
         var currentDateTime = new DateTime(2025, 9, 18, 15, 30, 0);
-        var pastDateTime = "2025-09-17T14:00"; // Un día antes
+        var pastDateTime = "2025-09-17T14:00";
 
         var mockRepository = new Mock<IDateTimeRepository>(MockBehavior.Strict);
         mockRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);

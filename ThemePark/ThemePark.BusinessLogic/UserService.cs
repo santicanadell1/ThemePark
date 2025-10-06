@@ -44,7 +44,7 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User GetUserById(Guid id)
     {
-        return _userRepository.GetById(id); // Repository ya lanza excepción si no existe
+        return _userRepository.GetById(id);
     }
 
     public User GetUserByCodigoIdentificacion(string codigoIdentificacion)
@@ -54,15 +54,12 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public User UpdateUserPrivileges(User user)
     {
-        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
-
-        // Validar que se hayan proporcionado roles
+        _userRepository.GetById(user.Id);
         if(user.Roles.Count == 0)
         {
             throw BusinessLogicException.InvalidRoleType("valor desconocido");
         }
 
-        // Validar que todos los roles tengan TipoRol válido
         foreach(var role in user.Roles)
         {
             if(!Enum.IsDefined(typeof(Enums.Rol), role.TipoRol))
@@ -71,7 +68,6 @@ public class UserService(IUserRepository userRepository) : IUserService
             }
         }
 
-        // Validar NivelMembresia para roles de tipo Visitante
         foreach(var role in user.Roles)
         {
             if(role is Entities.Roles.RolVisitante visitante)
@@ -98,7 +94,7 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public void Delete(Guid id)
     {
-        _userRepository.GetById(id); // Solo verifica que existe, lanza excepción si no
+        _userRepository.GetById(id);
 
         var founderId = _userRepository.GetFounderAdminId();
         if(founderId.HasValue && founderId.Value == id)

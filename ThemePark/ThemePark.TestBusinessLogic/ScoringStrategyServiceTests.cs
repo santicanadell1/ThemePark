@@ -230,7 +230,6 @@ public class ScoringStrategyServiceTests
         mockAlgorithm.Verify(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits), Times.Once);
     }
 
-    // ScoringStrategyException coverage tests
     [TestMethod]
     public void ScoringStrategyException_NoActiveStrategy_ShouldHaveCorrectMessageAndInheritance()
     {

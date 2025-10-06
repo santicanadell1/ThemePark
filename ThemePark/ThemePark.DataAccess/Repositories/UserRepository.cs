@@ -13,7 +13,6 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User Add(User user)
     {
-        // Asegurar que todos los roles tengan IDs únicos y UserId correcto
         if(user.Roles != null)
         {
             foreach(var rol in user.Roles)
@@ -27,7 +26,6 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
             }
         }
 
-        // Si es el primer usuario en la base de datos Y viene con roles por defecto (Visitante), asignar rol AdministradorParque
         if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Any(r => r is RolVisitante))))
         {
             var adminRol = new RolAdministradorParque { Id = Guid.NewGuid(), UserId = user.Id };
@@ -84,9 +82,6 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public User Update(User user)
     {
         var existingUser = GetById(user.Id);
-
-        // Solo actualizar campos que el usuario puede modificar según especificación
-        // NO actualizar: Id, Roles, FechaRegistro
         existingUser.Nombre = user.Nombre;
         existingUser.Apellido = user.Apellido;
         existingUser.Email = user.Email;
@@ -100,8 +95,6 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public User UpdateAdmin(User user)
     {
         var existingUser = GetById(user.Id);
-
-        // Admin puede actualizar roles - asegurar IDs únicos
         foreach(var rol in user.Roles)
         {
             if(rol.Id == Guid.Empty)

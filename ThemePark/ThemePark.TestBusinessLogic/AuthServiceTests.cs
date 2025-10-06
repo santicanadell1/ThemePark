@@ -169,7 +169,7 @@ public class AuthServiceTests
             Id = Guid.NewGuid(),
             UserId = _testUser.Id,
             Token = expiredToken,
-            ExpirationDate = DateTime.Now.AddHours(-1) // Token expirado
+            ExpirationDate = DateTime.Now.AddHours(-1)
         };
 
         _mockSessionRepository.Setup(r => r.GetByToken(expiredToken))

@@ -257,7 +257,7 @@ public class UserServiceTests
             Id = _testUser.Id,
             Nombre = "Juan Updated",
             Apellido = "Pérez Updated",
-            Email = string.Empty, // Esto lanza InvalidUserDataException desde el Domain
+            Email = string.Empty,
             Contraseña = _testUser.Contraseña,
             FechaNacimiento = _testUser.FechaNacimiento,
             FechaRegistro = _testUser.FechaRegistro
@@ -273,7 +273,7 @@ public class UserServiceTests
             Id = _testUser.Id,
             Nombre = "Juan Updated",
             Apellido = "Pérez Updated",
-            Email = "maria@example.com", // Email que ya existe en otro usuario
+            Email = "maria@example.com",
             Contraseña = _testUser.Contraseña,
             FechaNacimiento = _testUser.FechaNacimiento,
             FechaRegistro = _testUser.FechaRegistro
@@ -389,7 +389,7 @@ public class UserServiceTests
         var updatedUser = new User
         {
             Id = founderId,
-            Roles = [new RolVisitante()] // Sin rol admin
+            Roles = [new RolVisitante()]
         };
 
         _mockUserRepository.Setup(r => r.GetById(founderId)).Returns(founderAdmin);
@@ -434,7 +434,6 @@ public class UserServiceTests
         public override Enums.Rol TipoRol => (Enums.Rol)999;
     }
 
-    // BusinessLogicException coverage tests
     [TestMethod]
     public void BusinessLogicException_InvalidMembershipType_ShouldInheritFromBaseCustomException()
     {

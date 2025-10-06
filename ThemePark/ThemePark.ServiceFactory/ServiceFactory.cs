@@ -15,11 +15,8 @@ public static class DependencyInjectionExtensions
 {
     public static IServiceCollection AddThemeParkServices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Configure Entity Framework
         services.AddDbContext<ThemeParkDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
-
-        // Business Logic Services
         services.AddScoped<IAttractionsBusinessLogic, AttractionsBusinessLogic>();
         services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
         services.AddScoped<IUserService, UserService>();
@@ -30,8 +27,6 @@ public static class DependencyInjectionExtensions
         services.AddScoped<ITicketsBusinessLogic, TicketsBusinessLogic>();
         services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
         services.AddScoped<IRankingService, RankingService>();
-
-        // Data Access Repositories
         services.AddScoped<IAttractionRepository, AttractionRepository>();
         services.AddScoped<IDateTimeRepository, DateTimeRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
