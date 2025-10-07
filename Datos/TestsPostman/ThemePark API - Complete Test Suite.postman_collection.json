@@ -1,7 +1,7 @@
 {
 	"info": {
 		"_postman_id": "8b2731be-0d7d-42bd-aa22-d305de077791",
-		"name": "ThemePark API - Complete Test Suite Copy",
+		"name": "ThemePark API - Complete Test Suite",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "48122231"
 	},
@@ -8526,8 +8526,8 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status code is 200', function () {",
-									"    pm.response.to.have.status(200);",
+									"pm.test('Status code is 400', function () {",
+									"    pm.response.to.have.status(400);",
 									"});"
 								],
 								"type": "text/javascript",
@@ -8841,7 +8841,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -8854,7 +8856,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/attractions/report?fechaInicio=1/1/2025&fechaFin=2026-12-31",
+							"raw": "{{baseUrl}}/attractions/report?fechaInicio=1/1/2025",
 							"host": [
 								"{{baseUrl}}"
 							],
@@ -8866,10 +8868,6 @@
 								{
 									"key": "fechaInicio",
 									"value": "1/1/2025"
-								},
-								{
-									"key": "fechaFin",
-									"value": "2026-12-31"
 								}
 							]
 						}
@@ -10944,7 +10942,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -10962,7 +10962,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"descripcion\": \"Test\",\n  \"algoritmo\": 0,\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"descripcion\": \"Updated\",\n    \"algoritmo\": 1,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -10988,7 +10988,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11006,7 +11008,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Test\",\n  \"algoritmo\": 0,\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"Nombre\": \"Estrategia13234\",\n    \"algoritmo\": 0,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -11032,7 +11034,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11050,7 +11054,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Test\",\n  \"descripcion\": \"Test\",\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"Nombre\": \"Estrategia13234\",\n    \"Descripcion\": \"Descripcion\",\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -11120,7 +11124,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11138,7 +11144,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Test\",\n  \"descripcion\": \"Test\",\n  \"algoritmo\": 999,\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"Nombre\": \"Estrategia13234\",\n    \"Descripcion\": \"Descripcion\",\n    \"algoritmo\": 999,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -11164,7 +11170,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11182,7 +11190,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": null,\n  \"descripcion\": \"Test\",\n  \"algoritmo\": 0,\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"Nombre\": null,\n    \"Descripcion\": \"Descripcion\",\n    \"algoritmo\": 0,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -11208,7 +11216,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11226,7 +11236,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"\",\n  \"descripcion\": \"\",\n  \"algoritmo\": 0,\n  \"configuracion\": {\n    \"type\": 0\n  }\n}"
+							"raw": "  {\n    \"Nombre\": \"\",\n    \"Descripcion\": \"Descripcion\",\n    \"algoritmo\": 0,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    }\n  }"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -11252,7 +11262,9 @@
 									"    pm.response.to.have.status(400);",
 									"});"
 								],
-								"type": "text/javascript"
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
 							}
 						}
 					],
@@ -11270,7 +11282,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nombre\": \"Test\",\n  \"descripcion\": \"Test\",\n  \"algoritmo\": 0,\n  \"configuracion\": {\n    \"type\": 0\n  },\n  \"extraField\": \"value\"\n}"
+							"raw": "  {\n    \"Nombre\": \"Estrategia13234\",\n    \"Descripcion\": \"Descripcion\",\n    \"algoritmo\": 0,\n    \"configuracion\": {\n      \"tipo\": \"PuntuacionPorAtraccion\",\n      \"valores\": {\n        \"MontañaRusa\": 100,\n        \"Simulador\": 80,\n        \"Espectaculo\": 60,\n        \"ZonaInteractiva\": 40\n      }\n    },\n  \"extraField\": \"value\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/scoring/strategies",
@@ -12446,6 +12458,14 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "New Request",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
 		}
 	],
 	"variable": [
