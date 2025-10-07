@@ -88,7 +88,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy Update(string name, Entities.ScoringStrategy partialUpdate)
     {
-        var existingStrategy = repository.GetAll().First(s => s.Name == name);
+        var existingStrategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if (existingStrategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
 
         if(!string.IsNullOrEmpty(partialUpdate.Description))
         {
