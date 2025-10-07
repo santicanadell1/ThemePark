@@ -339,4 +339,15 @@ public class ScoringStrategyServiceTests
 
         _service.Update(nombre, partialUpdate);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void Delete_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+
+        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+
+        _service.Delete(nombre);
+    }
 }
