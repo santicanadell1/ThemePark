@@ -9,14 +9,13 @@ namespace ThemePark.Models.ScoringStrategy;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class UpdateScoringStrategyDto
 {
-    [Required(ErrorMessage = "El campo 'description' es requerido")]
+    [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algorithm' es requerido")]
-    [EnumDataType(typeof(TipoAlgoritmoDto), ErrorMessage = "El campo 'algorithm' debe ser un valor válido")]
-    public TipoAlgoritmoDto Algoritmo { get; set; }
+    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracionTyped' es requerido")]
+    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
     public ConfiguracionDto Configuracion { get; set; } = null!;
 
     public Entities.ScoringStrategy ToEntity()
@@ -33,7 +32,7 @@ public class UpdateScoringStrategyDto
         var entity = new Entities.ScoringStrategy
         {
             Description = Descripcion,
-            Type = MapToEntity(Algoritmo),
+            Type = MapToEntity(Algoritmo!.Value),
             ConfiguracionTyped = Configuracion.ToEntity()
         };
 
