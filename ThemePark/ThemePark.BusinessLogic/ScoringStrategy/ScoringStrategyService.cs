@@ -1,6 +1,7 @@
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.BusinessLogic.ScoringStrategy;
 
@@ -13,7 +14,13 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy GetByName(string name)
     {
-        return repository.GetAll().First(s => s.Name == name);
+        var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if (strategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
+
+        return strategy;
     }
 
     public Entities.ScoringStrategy? GetActiveStrategy()
