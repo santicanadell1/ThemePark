@@ -326,4 +326,17 @@ public class ScoringStrategyServiceTests
 
         _service.ToggleActive(nombre);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void Update_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 50 });
+        var partialUpdate = new ScoringStrategyEntity("Estrategia", TipoEstrategia.PuntuacionPorAtraccion, "Nueva descripcion", configuracion);
+
+        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+
+        _service.Update(nombre, partialUpdate);
+    }
 }
