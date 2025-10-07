@@ -5,6 +5,7 @@ using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 
 namespace ThemePark.TestBusinessLogic;
@@ -302,5 +303,16 @@ public class ScoringStrategyServiceTests
             Assert.AreEqual("No se puede eliminar una estrategia de puntuación activa", ex.Message);
             Assert.IsInstanceOfType(ex, typeof(ScoringStrategyException));
         }
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void GetByName_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+
+        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+
+        _service.GetByName(nombre);
     }
 }
