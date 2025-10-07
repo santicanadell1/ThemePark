@@ -52,7 +52,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy ToggleActive(string name)
     {
-        var strategy = repository.GetAll().First(s => s.Name == name);
+        var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if (strategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
 
         if(strategy.Active)
         {
