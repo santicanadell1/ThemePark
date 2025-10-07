@@ -6,6 +6,7 @@ using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Attractions;
 
 namespace ThemePark.TestBusinessLogic;
@@ -105,8 +106,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void DeleteAttraction_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void DeleteAttraction_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
 
@@ -132,8 +133,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void GetCapacity_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetCapacity_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
 
@@ -166,8 +167,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ResolveIncident_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void ResolveIncident_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
         var incidentId = Guid.NewGuid();
@@ -200,8 +201,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void CreateIncident_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void CreateIncident_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
         var descripcion = "Falla en el sistema";
@@ -280,8 +281,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void UpdateAttraction_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void UpdateAttraction_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
         var request = new UpdateAttractionRequest
@@ -770,8 +771,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
     {
         var nombre = "Atracción Inexistente";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };
@@ -1159,8 +1160,8 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
-    public void ValidateTicketAndRegisterAccess_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist_NFC()
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist_NFC()
     {
         var nombre = "AtraccionInexistente";
         var request = new { QRCode = "QR123456", CodigoIdentificacion = "ID123456" };

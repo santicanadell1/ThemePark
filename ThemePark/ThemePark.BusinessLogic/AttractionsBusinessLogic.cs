@@ -4,6 +4,7 @@ using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.BusinessLogic;
 
@@ -51,7 +52,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         _attractionRepository.Delete(nombre);
@@ -61,7 +62,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -147,7 +148,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -193,7 +194,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -205,7 +206,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var activeIncidents = _incidentRepository.GetActiveByAttractionName(nombre);
@@ -229,7 +230,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);
@@ -248,7 +249,7 @@ public class AttractionsBusinessLogic(
     {
         if(!_attractionRepository.ExistsByName(nombre))
         {
-            throw BusinessLogicException.AttractionNotFound(nombre);
+            throw new AttractionNotFoundException(nombre);
         }
 
         var attraction = _attractionRepository.GetByName(nombre);

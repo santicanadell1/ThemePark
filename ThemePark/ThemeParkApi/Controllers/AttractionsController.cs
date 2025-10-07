@@ -17,7 +17,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(
-            _attractionsBusinessLogic.CreateAttraction(request.Nombre, request.Tipo, request.EdadMinima, request.CapacidadMaxima, request.Descripcion));
+            _attractionsBusinessLogic.CreateAttraction(request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion));
         return Created(string.Empty, response);
     }
 
@@ -85,6 +85,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     [AuthorizationFilter("AdministradorParque")]
     public IActionResult UpdateAttraction(string nombre, UpdateAttractionRequest request)
     {
+        request.Validate();
         var response = AttractionResponseModel.FromAttraction(
             _attractionsBusinessLogic.UpdateAttraction(nombre, request.Descripcion ?? string.Empty, request.CapacidadMaxima, request.EdadMinima));
         return Ok(response);
