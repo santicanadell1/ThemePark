@@ -150,7 +150,7 @@ public class UserControllerTests
             Nombre = "Carlos",
             Apellido = "González",
             Email = "juan@email.com",
-            FechaNacimiento = User.ParseFechaNacimiento("02/05/2021"),
+            FechaNacimiento = DateParser.ParseDate("02/05/2021"),
             Roles = [new RolVisitante { NivelMembresia = NivelMembresia.Estándar }],
             FechaRegistro = DateTime.Parse("2025-09-19T10:30:00"),
             CodigoIdentificacion = _testCodigoIdentificacion
