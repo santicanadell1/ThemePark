@@ -23,7 +23,7 @@ public class CreateScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        if (!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
+        if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
         {
             throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
         }

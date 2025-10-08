@@ -311,7 +311,7 @@ public class ScoringStrategyServiceTests
     {
         var nombre = "Estrategia Inexistente";
 
-        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
 
         _service.GetByName(nombre);
     }
@@ -322,7 +322,7 @@ public class ScoringStrategyServiceTests
     {
         var nombre = "Estrategia Inexistente";
 
-        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
 
         _service.ToggleActive(nombre);
     }
@@ -335,7 +335,7 @@ public class ScoringStrategyServiceTests
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 50 });
         var partialUpdate = new ScoringStrategyEntity("Estrategia", TipoEstrategia.PuntuacionPorAtraccion, "Nueva descripcion", configuracion);
 
-        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
 
         _service.Update(nombre, partialUpdate);
     }
@@ -346,7 +346,7 @@ public class ScoringStrategyServiceTests
     {
         var nombre = "Estrategia Inexistente";
 
-        _mockRepository.Setup(x => x.GetAll()).Returns(new List<ScoringStrategyEntity>());
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
 
         _service.Delete(nombre);
     }

@@ -15,7 +15,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public Entities.ScoringStrategy GetByName(string name)
     {
         var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
-        if (strategy == null)
+        if(strategy == null)
         {
             throw new ScoringStrategyNotFoundException(name);
         }
@@ -53,7 +53,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public Entities.ScoringStrategy ToggleActive(string name)
     {
         var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
-        if (strategy == null)
+        if(strategy == null)
         {
             throw new ScoringStrategyNotFoundException(name);
         }
@@ -89,7 +89,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public Entities.ScoringStrategy Update(string name, Entities.ScoringStrategy partialUpdate)
     {
         var existingStrategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
-        if (existingStrategy == null)
+        if(existingStrategy == null)
         {
             throw new ScoringStrategyNotFoundException(name);
         }
@@ -110,7 +110,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public void Delete(string name)
     {
         var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
-        if (strategy == null)
+        if(strategy == null)
         {
             throw new ScoringStrategyNotFoundException(name);
         }

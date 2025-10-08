@@ -12,7 +12,7 @@ public class UpdateAttractionRequest
 
     public void Validate()
     {
-        if (Descripcion == null && CapacidadMaxima == null && EdadMinima == null)
+        if(Descripcion == null && CapacidadMaxima == null && EdadMinima == null)
         {
             throw new InvalidRequestDataException("Debe proporcionar al menos un campo para actualizar: 'descripcion', 'capacidadMaxima' o 'edadMinima'");
         }
