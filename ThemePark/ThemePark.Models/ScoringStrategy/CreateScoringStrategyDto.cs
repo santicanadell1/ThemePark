@@ -9,21 +9,25 @@ namespace ThemePark.Models.ScoringStrategy;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class CreateScoringStrategyDto
 {
-    [Required(ErrorMessage = "El campo 'name' es requerido")]
+    [Required(ErrorMessage = "El campo 'nombre' es requerido")]
     public string Nombre { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'description' es requerido")]
+    [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algorithm' es requerido")]
-    [EnumDataType(typeof(TipoAlgoritmoDto), ErrorMessage = "El campo 'algorithm' debe ser un valor válido")]
-    public TipoAlgoritmoDto Algoritmo { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
+    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracionTyped' es requerido")]
+    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
     public ConfiguracionDto Configuracion { get; set; } = null!;
 
     public Entities.ScoringStrategy ToEntity()
     {
+        if (!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
+        {
+            throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+        }
+
         var validationResults = new List<ValidationResult>();
         var validationContext = new ValidationContext(Configuracion);
 
@@ -33,7 +37,7 @@ public class CreateScoringStrategyDto
             throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
         }
 
-        var type = MapToEntity(Algoritmo);
+        var type = MapToEntity(Algoritmo.Value);
         var configuration = Configuracion.ToEntity();
         return new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration);
     }
