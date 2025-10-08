@@ -5,6 +5,7 @@ using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 
 namespace ThemePark.TestBusinessLogic;
@@ -302,5 +303,51 @@ public class ScoringStrategyServiceTests
             Assert.AreEqual("No se puede eliminar una estrategia de puntuación activa", ex.Message);
             Assert.IsInstanceOfType(ex, typeof(ScoringStrategyException));
         }
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void GetByName_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
+
+        _service.GetByName(nombre);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void ToggleActive_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
+
+        _service.ToggleActive(nombre);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void Update_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 50 });
+        var partialUpdate = new ScoringStrategyEntity("Estrategia", TipoEstrategia.PuntuacionPorAtraccion, "Nueva descripcion", configuracion);
+
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
+
+        _service.Update(nombre, partialUpdate);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyNotFoundException))]
+    public void Delete_ShouldThrowScoringStrategyNotFoundException_WhenStrategyDoesNotExist()
+    {
+        var nombre = "Estrategia Inexistente";
+
+        _mockRepository.Setup(x => x.GetAll()).Returns([]);
+
+        _service.Delete(nombre);
     }
 }

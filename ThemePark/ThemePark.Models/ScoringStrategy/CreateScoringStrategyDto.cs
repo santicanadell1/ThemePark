@@ -9,34 +9,37 @@ namespace ThemePark.Models.ScoringStrategy;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class CreateScoringStrategyDto
 {
-    [Required(ErrorMessage = "El campo 'name' es requerido")]
-    public string Name { get; set; } = string.Empty;
+    [Required(ErrorMessage = "El campo 'nombre' es requerido")]
+    public string Nombre { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'description' es requerido")]
-    public string Description { get; set; } = string.Empty;
+    [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
+    public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algorithm' es requerido")]
-    [EnumDataType(typeof(TipoAlgoritmoDto), ErrorMessage = "El campo 'algorithm' debe ser un valor válido")]
-    public TipoAlgoritmoDto Algorithm { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
+    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracionTyped' es requerido")]
-    public ConfiguracionDto ConfiguracionTyped { get; set; } = null!;
+    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
+    public ConfiguracionDto Configuracion { get; set; } = null!;
 
     public Entities.ScoringStrategy ToEntity()
     {
-        // Validar ConfiguracionTyped y sus propiedades anidadas
-        var validationResults = new List<ValidationResult>();
-        var validationContext = new ValidationContext(ConfiguracionTyped);
+        if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
+        {
+            throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+        }
 
-        if(!Validator.TryValidateObject(ConfiguracionTyped, validationContext, validationResults, validateAllProperties: true))
+        var validationResults = new List<ValidationResult>();
+        var validationContext = new ValidationContext(Configuracion);
+
+        if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
         {
             var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
             throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
         }
 
-        var type = MapToEntity(Algorithm);
-        var configuration = ConfiguracionTyped.ToEntity();
-        return new Entities.ScoringStrategy(Name, type, Description, configuration);
+        var type = MapToEntity(Algoritmo.Value);
+        var configuration = Configuracion.ToEntity();
+        return new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration);
     }
 
     private static TipoEstrategia MapToEntity(TipoAlgoritmoDto dtoType)

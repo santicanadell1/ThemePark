@@ -35,7 +35,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
         var createdDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.Create(createDto.ToEntity()));
-        return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Name }, createdDto);
+        return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Nombre }, createdDto);
     }
 
     [HttpPatch("{nombre}/activate")]

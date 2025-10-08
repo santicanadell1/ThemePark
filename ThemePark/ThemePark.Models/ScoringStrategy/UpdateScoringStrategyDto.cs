@@ -9,22 +9,26 @@ namespace ThemePark.Models.ScoringStrategy;
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class UpdateScoringStrategyDto
 {
-    [Required(ErrorMessage = "El campo 'description' es requerido")]
-    public string Description { get; set; } = string.Empty;
+    [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
+    public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algorithm' es requerido")]
-    [EnumDataType(typeof(TipoAlgoritmoDto), ErrorMessage = "El campo 'algorithm' debe ser un valor válido")]
-    public TipoAlgoritmoDto Algorithm { get; set; }
+    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracionTyped' es requerido")]
-    public ConfiguracionDto ConfiguracionTyped { get; set; } = null!;
+    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
+    public ConfiguracionDto Configuracion { get; set; } = null!;
 
     public Entities.ScoringStrategy ToEntity()
     {
-        var validationResults = new List<ValidationResult>();
-        var validationContext = new ValidationContext(ConfiguracionTyped);
+        if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
+        {
+            throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+        }
 
-        if(!Validator.TryValidateObject(ConfiguracionTyped, validationContext, validationResults, validateAllProperties: true))
+        var validationResults = new List<ValidationResult>();
+        var validationContext = new ValidationContext(Configuracion);
+
+        if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
         {
             var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
             throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
@@ -32,9 +36,9 @@ public class UpdateScoringStrategyDto
 
         var entity = new Entities.ScoringStrategy
         {
-            Description = Description,
-            Type = MapToEntity(Algorithm),
-            ConfiguracionTyped = ConfiguracionTyped.ToEntity()
+            Description = Descripcion,
+            Type = MapToEntity(Algoritmo!.Value),
+            ConfiguracionTyped = Configuracion.ToEntity()
         };
 
         return entity;

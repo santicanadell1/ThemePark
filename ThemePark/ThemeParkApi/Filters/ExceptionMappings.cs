@@ -44,6 +44,7 @@ public static class ExceptionMappings
             "AttractionNotFoundException" => (404, "Atracción No Encontrada"),
             "EventNotFoundException" => (404, "Evento No Encontrado"),
             "IncidentNotFoundException" => (404, "Incidencia No Encontrada"),
+            "ScoringStrategyNotFoundException" => (404, "Estrategia de Puntuación No Encontrada"),
             "TicketNotFoundException" => (404, "Ticket No Encontrado"),
             "UserNotFoundException" => (404, "Usuario No Encontrado"),
             "VisitNotFoundException" => (404, "Visita No Encontrada"),

@@ -10,13 +10,13 @@ public class CreateAttractionRequest
     public string Nombre { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El campo 'tipo' es requerido")]
-    public int Tipo { get; set; }
+    public int? Tipo { get; set; }
 
     [Required(ErrorMessage = "El campo 'edadMinima' es requerido")]
-    public int EdadMinima { get; set; }
+    public int? EdadMinima { get; set; }
 
     [Required(ErrorMessage = "El campo 'capacidadMaxima' es requerido")]
-    public int CapacidadMaxima { get; set; }
+    public int? CapacidadMaxima { get; set; }
 
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;

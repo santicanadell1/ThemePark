@@ -13,6 +13,6 @@ public class AuthController(IAuthService authService) : ControllerBase
     [HttpPost("login")]
     public IActionResult Login([FromBody] UserLoginRequest request)
     {
-        return Ok(UserLoginResponse.FromEntity(_authService.Login(request.Email, request.Password)));
+        return Ok(UserLoginResponse.FromEntity(_authService.Login(request.Email, request.Contraseña)));
     }
 }

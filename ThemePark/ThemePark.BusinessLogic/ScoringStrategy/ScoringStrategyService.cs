@@ -1,6 +1,7 @@
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.BusinessLogic.ScoringStrategy;
 
@@ -13,7 +14,13 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy GetByName(string name)
     {
-        return repository.GetAll().First(s => s.Name == name);
+        var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if(strategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
+
+        return strategy;
     }
 
     public Entities.ScoringStrategy? GetActiveStrategy()
@@ -45,7 +52,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy ToggleActive(string name)
     {
-        var strategy = repository.GetAll().First(s => s.Name == name);
+        var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if(strategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
 
         if(strategy.Active)
         {
@@ -77,7 +88,11 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy Update(string name, Entities.ScoringStrategy partialUpdate)
     {
-        var existingStrategy = repository.GetAll().First(s => s.Name == name);
+        var existingStrategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if(existingStrategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
 
         if(!string.IsNullOrEmpty(partialUpdate.Description))
         {
@@ -94,7 +109,12 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public void Delete(string name)
     {
-        var strategy = repository.GetAll().First(s => s.Name == name);
+        var strategy = repository.GetAll().FirstOrDefault(s => s.Name == name);
+        if(strategy == null)
+        {
+            throw new ScoringStrategyNotFoundException(name);
+        }
+
         if(strategy.Active)
         {
             throw ScoringStrategyException.CannotDeleteActiveStrategy();

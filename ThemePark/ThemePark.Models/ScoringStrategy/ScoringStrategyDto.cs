@@ -7,22 +7,22 @@ namespace ThemePark.Models.ScoringStrategy;
 public class ScoringStrategyDto
 {
     public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public bool Active { get; set; }
-    public TipoAlgoritmoDto Algorithm { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
-    public ConfiguracionDto ConfiguracionTyped { get; set; } = new ConfiguracionPorAtraccionDto();
+    public string Nombre { get; set; } = string.Empty;
+    public string Descripcion { get; set; } = string.Empty;
+    public bool Activa { get; set; }
+    public TipoAlgoritmoDto Algoritmo { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
+    public ConfiguracionDto Configuracion { get; set; } = new ConfiguracionPorAtraccionDto();
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
         return new ScoringStrategyDto
         {
             Id = entity.Id,
-            Name = entity.Name,
-            Description = entity.Description,
-            Active = entity.Active,
-            Algorithm = MapToDto(entity.Type),
-            ConfiguracionTyped = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped)
+            Nombre = entity.Name,
+            Descripcion = entity.Description,
+            Activa = entity.Active,
+            Algoritmo = MapToDto(entity.Type),
+            Configuracion = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped)
         };
     }
 
@@ -33,12 +33,12 @@ public class ScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        var type = MapToEntity(Algorithm);
-        var configuration = ConfiguracionTyped.ToEntity();
-        var entity = new Entities.ScoringStrategy(Name, type, Description, configuration)
+        var type = MapToEntity(Algoritmo);
+        var configuration = Configuracion.ToEntity();
+        var entity = new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration)
         {
             Id = Id,
-            Active = Active
+            Active = Activa
         };
         return entity;
     }
