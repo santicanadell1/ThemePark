@@ -1,0 +1,165 @@
+Summary
+  Generated on: 10/6/2025 - 4:46:34 PM
+  Coverage date: 10/6/2025 - 4:45:12 PM - 10/6/2025 - 4:45:17 PM
+  Parser: MultiReport (4x Cobertura)
+  Assemblies: 8
+  Classes: 129
+  Files: 128
+  Line coverage: 79.4%
+  Covered lines: 2285
+  Uncovered lines: 591
+  Coverable lines: 2876
+  Total lines: 5069
+  Branch coverage: 85.9% (507 of 590)
+  Covered branches: 507
+  Total branches: 590
+  Method coverage: 94.2% (538 of 571)
+  Full method coverage: 89.3% (510 of 571)
+  Covered methods: 538
+  Fully covered methods: 510
+  Total methods: 571
+
+ThemePark.BusinessLogic                                                   94.3%
+  ThemePark.BusinessLogic.Algorithms.PuntuacionComboAlgorithm              100%
+  ThemePark.BusinessLogic.Algorithms.PuntuacionPorAtraccionAlgorithm       100%
+  ThemePark.BusinessLogic.Algorithms.PuntuacionPorEventoAlgorithm          100%
+  ThemePark.BusinessLogic.AttractionsBusinessLogic                          91%
+  ThemePark.BusinessLogic.AuthService                                     95.8%
+  ThemePark.BusinessLogic.DateTimeBusinessLogic                            100%
+  ThemePark.BusinessLogic.EventService                                     100%
+  ThemePark.BusinessLogic.RankingService                                   100%
+  ThemePark.BusinessLogic.ScoringStrategy.ScoringAlgorithmFactory          100%
+  ThemePark.BusinessLogic.ScoringStrategy.ScoringStrategyService          90.6%
+  ThemePark.BusinessLogic.TicketsBusinessLogic                            96.6%
+  ThemePark.BusinessLogic.UserService                                     93.1%
+
+ThemePark.DataAccess                                                      58.3%
+  ThemePark.DataAccess.Migrations.Initial                                    0%
+  ThemePark.DataAccess.Repositories.AttractionRepository                   100%
+  ThemePark.DataAccess.Repositories.DateTimeRepository                     100%
+  ThemePark.DataAccess.Repositories.EventRepository                       92.3%
+  ThemePark.DataAccess.Repositories.IncidentRepository                     100%
+  ThemePark.DataAccess.Repositories.ScoringStrategyRepository              100%
+  ThemePark.DataAccess.Repositories.SessionRepository                     66.6%
+  ThemePark.DataAccess.Repositories.TicketsRepository                      100%
+  ThemePark.DataAccess.Repositories.UserRepository                        91.3%
+  ThemePark.DataAccess.Repositories.VisitRepository                       89.1%
+  ThemePark.DataAccess.ThemeParkDbContext                                  100%
+  ThemePark.DataAccess.Utils.DbContextBuilder                              100%
+
+ThemePark.Domain                                                          95.6%
+  ThemePark.DateParser                                                    91.6%
+  ThemePark.Entities.Attraction                                            100%
+  ThemePark.Entities.Configuracion                                         100%
+  ThemePark.Entities.ConfiguracionPorAtraccion                             100%
+  ThemePark.Entities.ConfiguracionPorCombo                                 100%
+  ThemePark.Entities.ConfiguracionPorEvento                                100%
+  ThemePark.Entities.Event                                                 100%
+  ThemePark.Entities.Incident                                               84%
+  ThemePark.Entities.Roles.Rol                                             100%
+  ThemePark.Entities.Roles.RolAdministradorParque                          100%
+  ThemePark.Entities.Roles.RolOperadorAtraccion                            100%
+  ThemePark.Entities.Roles.RolVisitante                                    100%
+  ThemePark.Entities.ScoringStrategy                                       100%
+  ThemePark.Entities.Session                                               100%
+  ThemePark.Entities.SystemDateTime                                        100%
+  ThemePark.Entities.Tickets.EventTicket                                   100%
+  ThemePark.Entities.Tickets.Ticket                                        100%
+  ThemePark.Entities.User                                                 95.1%
+  ThemePark.Entities.UserRanking                                          71.4%
+  ThemePark.Entities.Visit                                                 100%
+  ThemePark.Exceptions.BaseCustomException                                55.5%
+  ThemePark.Exceptions.CapacityExceededException                           100%
+  ThemePark.Exceptions.EventCapacityExceededException                      100%
+  ThemePark.Exceptions.InvalidAttractionDataException                      100%
+  ThemePark.Exceptions.InvalidCredentialsException                         100%
+  ThemePark.Exceptions.InvalidEventDataException                           100%
+  ThemePark.Exceptions.InvalidIncidentDataException                        100%
+  ThemePark.Exceptions.InvalidRequestDataException                         100%
+  ThemePark.Exceptions.InvalidTicketException                              100%
+  ThemePark.Exceptions.InvalidTimeFormatException                          100%
+  ThemePark.Exceptions.InvalidTokenException                               100%
+  ThemePark.Exceptions.InvalidTokenFormatException                         100%
+  ThemePark.Exceptions.InvalidUserDataException                            100%
+  ThemePark.Exceptions.MissingRoleException                                100%
+  ThemePark.Exceptions.MissingTokenException                               100%
+  ThemePark.Exceptions.UnsupportedConfigurationTypeException                 0%
+
+ThemePark.IBusinessLogic                                                  96.2%
+  ThemePark.IBusinessLogic.Exceptions.ActiveIncidentException              100%
+  ThemePark.IBusinessLogic.Exceptions.AgeLimitException                    100%
+  ThemePark.IBusinessLogic.Exceptions.BusinessLogicException              88.2%
+  ThemePark.IBusinessLogic.Exceptions.CannotModifyFounderAdminException    100%
+  ThemePark.IBusinessLogic.Exceptions.DateTimeBusinessLogicException       100%
+  ThemePark.IBusinessLogic.Exceptions.ExpiredTicketException               100%
+  ThemePark.IBusinessLogic.Exceptions.ForbiddenException                   100%
+  ThemePark.IBusinessLogic.Exceptions.InvalidAuthenticationException       100%
+  ThemePark.IBusinessLogic.Exceptions.NoActiveVisitException               100%
+  ThemePark.IBusinessLogic.Exceptions.ScoringStrategyException             100%
+  ThemePark.IBusinessLogic.Exceptions.TicketAlreadyUsedException           100%
+  ThemePark.IBusinessLogic.Exceptions.TicketNotValidForDateException       100%
+  ThemePark.IBusinessLogic.Exceptions.UserRegistrationException            100%
+  ThemePark.IBusinessLogic.Exceptions.VisitAlreadyActiveException          100%
+  ThemePark.IBusinessLogic.Exceptions.WrongAttractionException             100%
+
+ThemePark.IDataAccess                                                      100%
+  ThemePark.IDataAccess.Exceptions.AttractionNotFoundException             100%
+  ThemePark.IDataAccess.Exceptions.EventNotFoundException                  100%
+  ThemePark.IDataAccess.Exceptions.IncidentNotFoundException               100%
+  ThemePark.IDataAccess.Exceptions.TicketNotFoundException                 100%
+  ThemePark.IDataAccess.Exceptions.UserNotFoundException                   100%
+  ThemePark.IDataAccess.Exceptions.VisitNotFoundException                  100%
+
+ThemePark.Models                                                          78.7%
+  ThemePark.Models.Attractions.AccessAttractionRequest                     100%
+  ThemePark.Models.Attractions.AttractionResponseModel                     100%
+  ThemePark.Models.Attractions.CapacityInfoModel                           100%
+  ThemePark.Models.Attractions.CreateAttractionRequest                     100%
+  ThemePark.Models.Attractions.CreateIncidentRequest                       100%
+  ThemePark.Models.Attractions.IncidentResponseModel                       100%
+  ThemePark.Models.Attractions.RegisterVisitByNFCRequest                    50%
+  ThemePark.Models.Attractions.UpdateAttractionRequest                     100%
+  ThemePark.Models.Attractions.UsageReportModel                            100%
+  ThemePark.Models.Attractions.UsageReportRequest                          100%
+  ThemePark.Models.Attractions.ValidateTicketAndRegisterAccessRequest       50%
+  ThemePark.Models.Attractions.VisitResponseModel                          100%
+  ThemePark.Models.Configuracion.ConfiguracionDto                         77.7%
+  ThemePark.Models.Configuracion.ConfiguracionPorAtraccionDto             52.3%
+  ThemePark.Models.Configuracion.ConfiguracionPorComboDto                  100%
+  ThemePark.Models.Configuracion.ConfiguracionPorEventoDto                   0%
+  ThemePark.Models.DateTime.DateTimePostResponse                           100%
+  ThemePark.Models.DateTime.DateTimeRequest                                100%
+  ThemePark.Models.DateTime.DateTimeResponse                               100%
+  ThemePark.Models.Events.CreateEventRequest                              29.6%
+  ThemePark.Models.Scoring.RankingResponseModel                            100%
+  ThemePark.Models.Scoring.UserRankingModel                                100%
+  ThemePark.Models.ScoringStrategy.CreateScoringStrategyDto                 75%
+  ThemePark.Models.ScoringStrategy.ScoringStrategyDto                     56.2%
+  ThemePark.Models.ScoringStrategy.UpdateScoringStrategyDto               77.7%
+  ThemePark.Models.Tickets.CreateTicketRequest                            55.1%
+  ThemePark.Models.Tickets.TicketResponseModel                            90.4%
+  ThemePark.Models.Users.UserAdminUpdateRequest                             90%
+  ThemePark.Models.Users.UserLoginRequest                                  100%
+  ThemePark.Models.Users.UserLoginResponse                                77.7%
+  ThemePark.Models.Users.UserProfileUpdateRequest                          100%
+  ThemePark.Models.Users.UserProfileUpdateResponse                         100%
+  ThemePark.Models.Users.UserRegisterRequest                               100%
+  ThemePark.Models.Users.UserWithAllResponse                               100%
+
+ThemePark.ServiceFactory                                                     0%
+  ThemePark.ServiceFactory.DependencyInjectionExtensions                     0%
+
+ThemeParkApi                                                              90.8%
+  Program                                                                    0%
+  ThemeParkApi.Controllers.AttractionsController                           100%
+  ThemeParkApi.Controllers.AuthController                                   80%
+  ThemeParkApi.Controllers.DateTimeController                              100%
+  ThemeParkApi.Controllers.EventsController                                100%
+  ThemeParkApi.Controllers.ScoringController                               100%
+  ThemeParkApi.Controllers.ScoringStrategyController                       100%
+  ThemeParkApi.Controllers.TicketsController                               100%
+  ThemeParkApi.Controllers.UserController                                  100%
+  ThemeParkApi.Filters.AuthenticationFilter                               97.8%
+  ThemeParkApi.Filters.AuthorizationFilterAttribute                       97.4%
+  ThemeParkApi.Filters.ExceptionFilter                                     100%
+  ThemeParkApi.Filters.ExceptionMappings                                  93.1%

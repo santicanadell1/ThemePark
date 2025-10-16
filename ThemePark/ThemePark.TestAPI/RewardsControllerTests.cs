@@ -1,0 +1,71 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
+using Moq;
+using ThemePark.IBusinessLogic;
+using ThemePark.Models.Rewards;
+using ThemeParkApi.Controllers;
+using ThemeParkApi.Filters;
+
+namespace ThemePark.TestAPI;
+
+[TestClass]
+public class RewardsControllerTests
+{
+    private Mock<IRewardsBusinessLogic> _mockRewardsBusinessLogic = null!;
+    private RewardsController _controller = null!;
+    private ExceptionFilter _exceptionFilter = null!;
+    private AuthenticationFilter _authenticationFilter = null!;
+    private Mock<HttpContext> _httpContextMock = null!;
+    private AuthorizationFilterContext _authorizationContext = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockRewardsBusinessLogic = new Mock<IRewardsBusinessLogic>(MockBehavior.Strict);
+        _controller = new RewardsController(_mockRewardsBusinessLogic.Object);
+        _exceptionFilter = new ExceptionFilter();
+        _authenticationFilter = new AuthenticationFilter();
+        _httpContextMock = new Mock<HttpContext>(MockBehavior.Strict);
+        _authorizationContext = new AuthorizationFilterContext(
+            new ActionContext(_httpContextMock.Object, new RouteData(), new ActionDescriptor()),
+            []);
+    }
+
+    [TestMethod]
+    public void CreateReward_ShouldReturnCreated_WhenValidRequestProvided()
+    {
+        var request = new CreateRewardRequest
+        {
+            Nombre = "Entrada VIP",
+            Descripcion = "Acceso prioritario a todas las atracciones",
+            CostoPuntos = 500,
+            CantidadDisponible = 10,
+            NivelMembresiaRequerido = 2
+        };
+
+        var mockReward = new
+        {
+            Id = 1,
+            Nombre = "Entrada VIP",
+            Descripcion = "Acceso prioritario a todas las atracciones",
+            CostoPuntos = 500,
+            CantidadDisponible = 10,
+            NivelMembresiaRequerido = 2
+        };
+
+        _mockRewardsBusinessLogic.Setup(x => x.CreateReward(
+            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido))
+            .Returns(mockReward);
+
+        var result = _controller.CreateReward(request);
+
+        Assert.IsInstanceOfType(result, typeof(CreatedResult));
+        var createdResult = result as CreatedResult;
+        Assert.AreEqual(201, createdResult!.StatusCode);
+        _mockRewardsBusinessLogic.Verify(x => x.CreateReward(
+            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Once);
+    }
+}

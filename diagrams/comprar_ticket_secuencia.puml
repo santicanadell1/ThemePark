@@ -1,0 +1,139 @@
+@startuml Comprar_Ticket_HappyPath
+
+title Diagrama de Secuencia - Comprar Ticket General (Happy Path)
+
+actor "Visitante" as Visitante
+participant "controller:\nTicketsController" as Controller
+participant "_ticketsBusinessLogic:\nITicketsBusinessLogic" as IBusinessLogic
+participant "ticketsBusinessLogic:\nTicketsBusinessLogic" as BusinessLogic
+participant "_userRepository:\nIUserRepository" as IUserRepo
+participant "userRepository:\nUserRepository" as UserRepo
+participant "_ticketsRepository:\nITicketsRepository" as ITicketsRepo
+participant "ticketsRepository:\nTicketsRepository" as TicketsRepo
+participant "request:\nCreateTicketRequest" as Request
+participant "ticket:\nGeneralTicket" as Ticket
+participant "_context:\nThemeParkDbContext" as DbContext
+
+' Llamada inicial
+Visitante -> Controller: 1: POST /tickets\n(CreateTicketRequest)
+activate Controller
+
+' Conversión Request a Entity
+Controller -> IBusinessLogic: 1.1: CreateTicket(request.ToEntity())
+activate IBusinessLogic
+
+Controller -> Request: 1.1.1: ToEntity()
+activate Request
+
+' Parsear fecha
+Request -> Request: 1.1.1.1: ParseDate(FechaVisita, "fechaVisita")
+activate Request
+Request --> Request: fechaVisita (DateTime)
+deactivate Request
+
+' Crear GeneralTicket (tipoEntrada == "general")
+Request -> Request: 1.1.1.2: new GeneralTicket { ... }
+activate Request
+
+' Generar IDs únicos
+Request -> Request: 1.1.1.2.1: Id = Guid.NewGuid()
+activate Request
+Request --> Request: id (Guid)
+deactivate Request
+
+Request -> Request: 1.1.1.2.2: CodigoQR = Guid.NewGuid()
+activate Request
+Request --> Request: codigoQR (Guid)
+deactivate Request
+
+' Crear instancia de GeneralTicket
+create Ticket
+Request -> Ticket: 1.1.1.2.3: <<create>>(Id, CodigoQR, FechaVisita, CodigoIdentificacionUsuario, FechaCompra)
+
+' Validar FechaVisita (setter de Ticket)
+Ticket -> Ticket: 1.1.1.2.3.1: FechaVisita.set(fechaVisita)
+activate Ticket
+Ticket -> Ticket: 1.1.1.2.3.1.1: validar fecha no está en pasado
+activate Ticket
+Ticket --> Ticket: válida
+deactivate Ticket
+Ticket --> Ticket: void
+deactivate Ticket
+
+' Validar CodigoIdentificacionUsuario (setter de Ticket)
+Ticket -> Ticket: 1.1.1.2.3.2: CodigoIdentificacionUsuario.set(codigo)
+activate Ticket
+Ticket -> Ticket: 1.1.1.2.3.2.1: validar no está vacío
+activate Ticket
+Ticket --> Ticket: válido
+deactivate Ticket
+Ticket --> Ticket: void
+deactivate Ticket
+
+Request --> Request: ticket
+deactivate Request
+
+Request --> IBusinessLogic: ticket
+deactivate Request
+
+' Interface delega a implementación concreta
+IBusinessLogic -> BusinessLogic: 1.1.2: CreateTicket(ticket)
+activate BusinessLogic
+
+' Validar que usuario existe
+BusinessLogic -> IUserRepo: 1.1.2.1: ExistsByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario)
+activate IUserRepo
+IUserRepo -> UserRepo: 1.1.2.1.1: ExistsByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario)
+activate UserRepo
+UserRepo --> IUserRepo: true
+deactivate UserRepo
+IUserRepo --> BusinessLogic: true
+deactivate IUserRepo
+
+' Crear ticket en repositorio
+BusinessLogic -> ITicketsRepo: 1.1.2.2: Create(ticket)
+activate ITicketsRepo
+ITicketsRepo -> TicketsRepo: 1.1.2.2.1: Create(ticket)
+activate TicketsRepo
+
+' Agregar a DbContext
+TicketsRepo -> DbContext: 1.1.2.2.1.1: Tickets.Add(ticket)
+activate DbContext
+DbContext --> TicketsRepo: void
+deactivate DbContext
+
+' Guardar cambios
+TicketsRepo -> DbContext: 1.1.2.2.1.2: SaveChanges()
+activate DbContext
+DbContext --> TicketsRepo: void
+deactivate DbContext
+
+TicketsRepo --> ITicketsRepo: ticket
+deactivate TicketsRepo
+
+ITicketsRepo --> BusinessLogic: ticket
+deactivate ITicketsRepo
+
+BusinessLogic --> IBusinessLogic: ticket
+deactivate BusinessLogic
+
+IBusinessLogic --> Controller: ticket
+deactivate IBusinessLogic
+
+' Convertir Entity a Response
+Controller -> Controller: 1.2: TicketResponseModel.FromEntity(ticket)
+activate Controller
+Controller --> Controller: response
+deactivate Controller
+
+' Retornar respuesta HTTP
+Controller --> Visitante: 1.3: 201 Created\n(TicketResponseModel con CodigoQR)
+deactivate Controller
+
+note right of Visitante
+  El visitante recibe su ticket
+  con el código QR único que
+  usará para acceder a las atracciones
+end note
+
+@enduml
