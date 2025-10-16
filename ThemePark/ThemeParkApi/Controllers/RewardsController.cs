@@ -28,4 +28,11 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
         _rewardsBusinessLogic.DeleteReward(id);
         return NoContent();
     }
+
+    [HttpGet]
+    [AuthenticationFilter]
+    public IActionResult GetAllRewards()
+    {
+        return Ok(_rewardsBusinessLogic.GetAllRewards());
+    }
 }
