@@ -42,4 +42,13 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     {
         return Ok(_rewardsBusinessLogic.GetRewardById(id));
     }
+
+    [HttpPut("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult UpdateReward(int id, UpdateRewardRequest request)
+    {
+        var result = _rewardsBusinessLogic.UpdateReward(id, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido);
+        return Ok(result);
+    }
 }
