@@ -146,4 +146,27 @@ public class RewardsControllerTests
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
         _mockRewardsBusinessLogic.Verify(x => x.GetRewardById(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void UpdateReward_ShouldReturnOk_WhenValidRequestProvided()
+    {
+        var rewardId = 1;
+        var request = new UpdateRewardRequest
+        {
+            Descripcion = "Nueva descripción",
+            CostoPuntos = 600
+        };
+
+        var expectedReward = new { Id = 1, Nombre = "Entrada VIP", Descripcion = "Nueva descripción" };
+
+        _mockRewardsBusinessLogic.Setup(x => x.UpdateReward(
+            rewardId, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido))
+            .Returns(expectedReward);
+
+        var result = _controller.UpdateReward(rewardId, request);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _mockRewardsBusinessLogic.Verify(x => x.UpdateReward(
+            rewardId, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido), Times.Once);
+    }
 }
