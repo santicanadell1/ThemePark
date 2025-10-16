@@ -19,4 +19,13 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
         var result = _rewardsBusinessLogic.CreateReward(request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido);
         return Created(string.Empty, result);
     }
+
+    [HttpDelete("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult DeleteReward(int id)
+    {
+        _rewardsBusinessLogic.DeleteReward(id);
+        return NoContent();
+    }
 }
