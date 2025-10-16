@@ -1,5 +1,6 @@
 using Moq;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Attractions;
 using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 using ThemePark.Enums;
@@ -45,7 +46,34 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
             .Returns([]);
 
-        _attractionsBusinessLogic = new AttractionsBusinessLogic(_mockAttractionRepository.Object, _mockDateTimeRepository.Object, _mockUserRepository.Object, _mockVisitRepository.Object, _mockTicketsRepository.Object, _mockIncidentRepository.Object, _mockScoringStrategyRepository.Object, _mockAlgorithmFactory.Object);
+        // Crear los 4 servicios internos con sus dependencias reales
+        var managementService = new AttractionManagementService(
+            _mockAttractionRepository.Object,
+            _mockDateTimeRepository.Object);
+
+        var accessControlService = new AccessControlService(
+            _mockAttractionRepository.Object,
+            _mockDateTimeRepository.Object,
+            _mockUserRepository.Object,
+            _mockVisitRepository.Object,
+            _mockTicketsRepository.Object,
+            _mockScoringStrategyRepository.Object,
+            _mockAlgorithmFactory.Object);
+
+        var incidentService = new IncidentManagementService(
+            _mockAttractionRepository.Object,
+            _mockIncidentRepository.Object,
+            _mockDateTimeRepository.Object);
+
+        var reportingService = new AttractionReportingService(
+            _mockVisitRepository.Object);
+
+        // Crear el Facade con los 4 servicios
+        _attractionsBusinessLogic = new AttractionsBusinessLogic(
+            managementService,
+            accessControlService,
+            incidentService,
+            reportingService);
     }
 
     [TestMethod]
@@ -1095,7 +1123,7 @@ public class AttractionsBusinessLogicTests
     public void ValidateTicketAndRegisterAccess_ShouldCalculateAgeCorrectly_WhenBirthdayAlreadyPassedThisYear()
     {
         var nombre = "Carrusel";
-        var currentDate = new DateTime(2025, 10, 15);
+        var currentDate = new DateTime(2030, 10, 15);
         var birthDate = new DateTime(2010, 8, 20);
 
         var request = new { QRCode = "QR789456", CodigoIdentificacion = "ID789456" };
@@ -1669,12 +1697,12 @@ public class AttractionsBusinessLogicTests
             Apellido = "Joven",
             Email = "carlos@email.com",
             Contraseña = "password123",
-            FechaNacimiento = new DateTime(2008, 10, 15),
+            FechaNacimiento = new DateTime(2014, 10, 15),
             CodigoIdentificacion = "USER888"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 17, 50, "Montaña rusa emocionante", DateTime.Now);
 
-        var currentDate = new DateTime(2025, 10, 10);
+        var currentDate = new DateTime(2030, 10, 10);
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),

@@ -13,4 +13,8 @@
       <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Attractions\" />
+    </ItemGroup>
+
 </Project>

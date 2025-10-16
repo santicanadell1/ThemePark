@@ -4,7 +4,7 @@ using ThemePark.IBusinessLogic;
 namespace ThemePark.TestBusinessLogic.Algorithms;
 
 [TestClass]
-public class IScoringAlgorithmTests
+public class ScoringAlgorithmTests
 {
     [TestMethod]
     public void IScoringAlgorithm_ShouldHaveCalculatePointsMethodWithConfiguracion()
