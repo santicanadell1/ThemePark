@@ -51,4 +51,11 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
         var result = _rewardsBusinessLogic.UpdateReward(id, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido);
         return Ok(result);
     }
+
+    [HttpGet("user")]
+    [AuthenticationFilter]
+    public IActionResult GetAvailableRewardsForUser()
+    {
+        return Ok(_rewardsBusinessLogic.GetAvailableRewardsForUser());
+    }
 }
