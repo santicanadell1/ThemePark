@@ -58,4 +58,12 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     {
         return Ok(_rewardsBusinessLogic.GetAvailableRewardsForUser());
     }
+
+    [HttpPost("{id}/exchange")]
+    [AuthenticationFilter]
+    public IActionResult ExchangeReward(int id)
+    {
+        var result = _rewardsBusinessLogic.ExchangeReward(id);
+        return Created(string.Empty, result);
+    }
 }
