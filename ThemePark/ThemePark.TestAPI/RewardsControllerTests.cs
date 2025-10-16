@@ -98,6 +98,6 @@ public class RewardsControllerTests
         _controller.CreateReward(request);
 
         _mockRewardsBusinessLogic.Verify(x => x.CreateReward(
-            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Exactly(2));
+            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Once);
     }
 }
