@@ -35,4 +35,11 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     {
         return Ok(_rewardsBusinessLogic.GetAllRewards());
     }
+
+    [HttpGet("{id}")]
+    [AuthenticationFilter]
+    public IActionResult GetRewardById(int id)
+    {
+        return Ok(_rewardsBusinessLogic.GetRewardById(id));
+    }
 }
