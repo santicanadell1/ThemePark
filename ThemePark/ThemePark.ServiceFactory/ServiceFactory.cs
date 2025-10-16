@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ThemePark.BusinessLogic;
+using ThemePark.BusinessLogic.Attractions;
 using ThemePark.BusinessLogic.ScoringStrategy;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
@@ -17,7 +18,16 @@ public static class DependencyInjectionExtensions
     {
         services.AddDbContext<ThemeParkDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+        // Servicios internos de Attractions
+        services.AddScoped<IAttractionManagementService, AttractionManagementService>();
+        services.AddScoped<IAccessControlService, AccessControlService>();
+        services.AddScoped<IIncidentManagementService, IncidentManagementService>();
+        services.AddScoped<IAttractionReportingService, AttractionReportingService>();
+
+        // Facade público
         services.AddScoped<IAttractionsBusinessLogic, AttractionsBusinessLogic>();
+
         services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IAuthService, AuthService>();
