@@ -100,4 +100,19 @@ public class RewardsControllerTests
         _mockRewardsBusinessLogic.Verify(x => x.CreateReward(
             request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteReward_ShouldReturnNoContent_WhenValidIdProvided()
+    {
+        var rewardId = 1;
+
+        _mockRewardsBusinessLogic.Setup(x => x.DeleteReward(rewardId));
+
+        var result = _controller.DeleteReward(rewardId);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+        var noContentResult = result as NoContentResult;
+        Assert.AreEqual(204, noContentResult!.StatusCode);
+        _mockRewardsBusinessLogic.Verify(x => x.DeleteReward(rewardId), Times.Once);
+    }
 }
