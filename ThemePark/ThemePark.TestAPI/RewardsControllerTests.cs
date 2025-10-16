@@ -169,4 +169,20 @@ public class RewardsControllerTests
         _mockRewardsBusinessLogic.Verify(x => x.UpdateReward(
             rewardId, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido), Times.Once);
     }
+
+    [TestMethod]
+    public void GetAvailableRewardsForUser_ShouldReturnOk_WhenCalled()
+    {
+        var expectedRewards = new List<object>
+        {
+            new { Id = 1, Nombre = "Entrada VIP" }
+        };
+
+        _mockRewardsBusinessLogic.Setup(x => x.GetAvailableRewardsForUser()).Returns(expectedRewards);
+
+        var result = _controller.GetAvailableRewardsForUser();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _mockRewardsBusinessLogic.Verify(x => x.GetAvailableRewardsForUser(), Times.Once);
+    }
 }
