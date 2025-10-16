@@ -1,0 +1,30 @@
+@startuml
+
+component [ThemeParkApi] as API
+component [ThemePark.Models] as Models
+component [ThemePark.BusinessLogic] as BL
+component [ThemePark.DataAccess] as DAL
+component [ThemePark.Domain] as Domain
+component [ThemePark.ServiceFactory] as Factory
+
+interface "IBusinessLogic" as IBL
+interface "IDataAccess" as IDAL
+
+API --> Models
+API --> IBL
+API --> Factory
+
+Factory --> BL
+Factory --> DAL
+
+BL - IBL
+BL --> IDAL
+BL --> Domain
+BL --> Models
+
+DAL - IDAL
+DAL --> Domain
+
+Models --> Domain
+
+@enduml

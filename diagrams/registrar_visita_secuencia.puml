@@ -1,0 +1,239 @@
+@startuml Registrar_Visita_Con_Puntos_HappyPath
+
+title Diagrama de Secuencia - Registrar Visita con Cálculo de Puntos (Happy Path)
+
+actor "Operador\nAtracción" as Operador
+participant "controller:\nAttractionsController" as Controller
+participant "_attractionsBusinessLogic:\nIAttractionsBusinessLogic" as IBusinessLogic
+participant "attractionsBusinessLogic:\nAttractionsBusinessLogic" as BusinessLogic
+participant "_attractionRepository:\nIAttractionRepository" as IAttractionRepo
+participant "attractionRepository:\nAttractionRepository" as AttractionRepo
+participant "_userRepository:\nIUserRepository" as IUserRepo
+participant "userRepository:\nUserRepository" as UserRepo
+participant "_ticketsRepository:\nITicketsRepository" as ITicketsRepo
+participant "ticketsRepository:\nTicketsRepository" as TicketsRepo
+participant "_visitRepository:\nIVisitRepository" as IVisitRepo
+participant "visitRepository:\nVisitRepository" as VisitRepo
+participant "_scoringStrategyRepository:\nIScoringStrategyRepository" as IStrategyRepo
+participant "scoringStrategyRepository:\nScoringStrategyRepository" as StrategyRepo
+participant "_algorithmFactory:\nIScoringAlgorithmFactory" as IFactory
+participant "algorithmFactory:\nScoringAlgorithmFactory" as Factory
+participant "algorithm:\nIScoringAlgorithm" as Algorithm
+participant "attraction:\nAttraction" as Attraction
+participant "visit:\nVisit" as Visit
+
+' Llamada inicial
+Operador -> Controller: 1: POST /attractions/{nombre}/access\n(AccessAttractionRequest)
+activate Controller
+
+' Conversión del request
+Controller -> Controller: 1.1: request.ToEntity()
+activate Controller
+Controller --> Controller: (tipoEntrada, codigo)
+deactivate Controller
+
+' Llamada a Business Logic Interface
+Controller -> IBusinessLogic: 1.2: ValidateTicketAndRegisterAccess(nombre, tipoEntrada, codigo)
+activate IBusinessLogic
+
+' Interface delega a implementación concreta
+IBusinessLogic -> BusinessLogic: 1.2.1: ValidateTicketAndRegisterAccess(nombre, tipoEntrada, codigo)
+activate BusinessLogic
+
+' Validar que la atracción existe
+BusinessLogic -> IAttractionRepo: 1.2.1.1: ExistsByName(nombre)
+activate IAttractionRepo
+IAttractionRepo -> AttractionRepo: 1.2.1.1.1: ExistsByName(nombre)
+activate AttractionRepo
+AttractionRepo --> IAttractionRepo: true
+deactivate AttractionRepo
+IAttractionRepo --> BusinessLogic: true
+deactivate IAttractionRepo
+
+' Obtener la atracción
+BusinessLogic -> IAttractionRepo: 1.2.1.2: GetByName(nombre)
+activate IAttractionRepo
+IAttractionRepo -> AttractionRepo: 1.2.1.2.1: GetByName(nombre)
+activate AttractionRepo
+AttractionRepo --> IAttractionRepo: attraction
+deactivate AttractionRepo
+IAttractionRepo --> BusinessLogic: attraction
+deactivate IAttractionRepo
+
+' Validar que no tiene incidencia
+BusinessLogic -> Attraction: 1.2.1.3: TieneIncidenciaActiva
+activate Attraction
+Attraction --> BusinessLogic: false
+deactivate Attraction
+
+' Validar aforo
+BusinessLogic -> Attraction: 1.2.1.4: AforoActual < CapacidadMaxima
+activate Attraction
+Attraction --> BusinessLogic: true
+deactivate Attraction
+
+' Flujo QR o NFC - usamos ALT porque es selección entre dos opciones
+alt tipoEntrada == "QR"
+    BusinessLogic -> ITicketsRepo: 1.2.1.5a: GetByQRCode(qrCode)
+    activate ITicketsRepo
+    ITicketsRepo -> TicketsRepo: 1.2.1.5a.1: GetByQRCode(qrCode)
+    activate TicketsRepo
+    TicketsRepo --> ITicketsRepo: ticket
+    deactivate TicketsRepo
+    ITicketsRepo --> BusinessLogic: ticket
+    deactivate ITicketsRepo
+
+    BusinessLogic -> IUserRepo: 1.2.1.6a: GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario)
+    activate IUserRepo
+    IUserRepo -> UserRepo: 1.2.1.6a.1: GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario)
+    activate UserRepo
+    UserRepo --> IUserRepo: user
+    deactivate UserRepo
+    IUserRepo --> BusinessLogic: user
+    deactivate IUserRepo
+
+else tipoEntrada == "NFC"
+    BusinessLogic -> IUserRepo: 1.2.1.5b: GetByCodigoIdentificacion(codigo)
+    activate IUserRepo
+    IUserRepo -> UserRepo: 1.2.1.5b.1: GetByCodigoIdentificacion(codigo)
+    activate UserRepo
+    UserRepo --> IUserRepo: user
+    deactivate UserRepo
+    IUserRepo --> BusinessLogic: user
+    deactivate IUserRepo
+
+    BusinessLogic -> BusinessLogic: 1.2.1.6b: GetValidTicketForAttraction(codigo)
+    activate BusinessLogic
+    BusinessLogic -> ITicketsRepo: 1.2.1.6b.1: GetByCodigoIdentificacionUsuario(codigo)
+    activate ITicketsRepo
+    ITicketsRepo -> TicketsRepo: 1.2.1.6b.1.1: GetByCodigoIdentificacionUsuario(codigo)
+    activate TicketsRepo
+    TicketsRepo --> ITicketsRepo: userTickets
+    deactivate TicketsRepo
+    ITicketsRepo --> BusinessLogic: userTickets
+    deactivate ITicketsRepo
+    BusinessLogic --> BusinessLogic: ticket
+    deactivate BusinessLogic
+end
+
+' Calcular edad
+BusinessLogic -> BusinessLogic: 1.2.1.7: CalculateAge(user.FechaNacimiento, entryTime)
+activate BusinessLogic
+BusinessLogic --> BusinessLogic: edad
+deactivate BusinessLogic
+
+' Validar que no hay visita activa
+BusinessLogic -> IVisitRepo: 1.2.1.8: GetActiveVisitByUserAndAttraction(user.Id, nombre)
+activate IVisitRepo
+IVisitRepo -> VisitRepo: 1.2.1.8.1: GetActiveVisitByUserAndAttraction(user.Id, nombre)
+activate VisitRepo
+VisitRepo --> IVisitRepo: null
+deactivate VisitRepo
+IVisitRepo --> BusinessLogic: null
+deactivate IVisitRepo
+
+' ====== CÁLCULO DE PUNTOS ======
+note over BusinessLogic, Algorithm #lightblue: **Cálculo de Puntos con Estrategia Activa**
+
+BusinessLogic -> IStrategyRepo: 1.2.1.9: GetActiveStrategy()
+activate IStrategyRepo
+IStrategyRepo -> StrategyRepo: 1.2.1.9.1: GetActiveStrategy()
+activate StrategyRepo
+StrategyRepo --> IStrategyRepo: activeStrategy
+deactivate StrategyRepo
+IStrategyRepo --> BusinessLogic: activeStrategy
+deactivate IStrategyRepo
+
+' Aquí SÍ usamos OPT porque es opcional que exista estrategia
+opt activeStrategy != null
+    BusinessLogic -> IFactory: 1.2.1.10: CreateAlgorithm(activeStrategy.Type)
+    activate IFactory
+    IFactory -> Factory: 1.2.1.10.1: CreateAlgorithm(activeStrategy.Type)
+    activate Factory
+    create Algorithm
+    Factory -> Algorithm: 1.2.1.10.1.1: <<create>>
+    Factory --> IFactory: algorithm
+    deactivate Factory
+    IFactory --> BusinessLogic: algorithm
+    deactivate IFactory
+
+    BusinessLogic -> IVisitRepo: 1.2.1.11: GetVisitsByUserAndDate(user.Id, entryTime.Date)
+    activate IVisitRepo
+    IVisitRepo -> VisitRepo: 1.2.1.11.1: GetVisitsByUserAndDate(user.Id, entryTime.Date)
+    activate VisitRepo
+    VisitRepo --> IVisitRepo: userVisitsToday
+    deactivate VisitRepo
+    IVisitRepo --> BusinessLogic: userVisitsToday
+    deactivate IVisitRepo
+
+    BusinessLogic -> BusinessLogic: 1.2.1.12: new Visit(user.Id, attraction, entryTime)
+    activate BusinessLogic
+    create participant "tempVisit:\nVisit" as TempVisit
+    BusinessLogic -> TempVisit: 1.2.1.12.1: <<create>>(user.Id, attraction, entryTime)
+    BusinessLogic --> BusinessLogic: tempVisit
+    deactivate BusinessLogic
+
+    BusinessLogic -> Algorithm: 1.2.1.13: CalculatePoints(tempVisit, activeStrategy.ConfiguracionTyped, userVisitsToday)
+    activate Algorithm
+    Algorithm -> Algorithm: 1.2.1.13.1: Evaluar configuración y tipo de atracción
+    activate Algorithm
+    Algorithm --> Algorithm: points
+    deactivate Algorithm
+    Algorithm --> BusinessLogic: points
+    deactivate Algorithm
+end
+
+' ====== CREAR VISITA ======
+note over BusinessLogic, Visit #lightgreen: **Creación de Visita con Puntos**
+
+BusinessLogic -> BusinessLogic: 1.2.1.14: new Visit(user.Id, nombre, entryTime, points)
+activate BusinessLogic
+create Visit
+BusinessLogic -> Visit: 1.2.1.14.1: <<create>>(user.Id, nombre, entryTime, points)
+BusinessLogic --> BusinessLogic: visit
+deactivate BusinessLogic
+
+' Guardar visita
+BusinessLogic -> IVisitRepo: 1.2.1.15: Save(visit)
+activate IVisitRepo
+IVisitRepo -> VisitRepo: 1.2.1.15.1: Save(visit)
+activate VisitRepo
+VisitRepo --> IVisitRepo: void
+deactivate VisitRepo
+IVisitRepo --> BusinessLogic: void
+deactivate IVisitRepo
+
+' Incrementar aforo
+BusinessLogic -> Attraction: 1.2.1.16: IncrementarAforo()
+activate Attraction
+Attraction -> Attraction: 1.2.1.16.1: AforoActual++
+Attraction --> BusinessLogic: void
+deactivate Attraction
+
+' Guardar atracción actualizada
+BusinessLogic -> IAttractionRepo: 1.2.1.17: Save(attraction)
+activate IAttractionRepo
+IAttractionRepo -> AttractionRepo: 1.2.1.17.1: Save(attraction)
+activate AttractionRepo
+AttractionRepo --> IAttractionRepo: void
+deactivate AttractionRepo
+IAttractionRepo --> BusinessLogic: void
+deactivate IAttractionRepo
+
+' Retornar visita
+BusinessLogic --> IBusinessLogic: visit
+deactivate BusinessLogic
+IBusinessLogic --> Controller: visit
+deactivate IBusinessLogic
+
+' Convertir a Response Model
+Controller -> Controller: 1.3: VisitResponseModel.FromVisit(visit)
+activate Controller
+Controller --> Controller: visitResponse
+deactivate Controller
+
+' Retornar respuesta HTTP
+Controller --> Operador: 1.4: 201 Created\n(VisitResponseModel)
+deactivate Controller
+
+@enduml
