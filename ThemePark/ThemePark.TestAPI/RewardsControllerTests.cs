@@ -115,4 +115,21 @@ public class RewardsControllerTests
         Assert.AreEqual(204, noContentResult!.StatusCode);
         _mockRewardsBusinessLogic.Verify(x => x.DeleteReward(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void GetAllRewards_ShouldReturnOk_WhenCalled()
+    {
+        var expectedRewards = new List<object>
+        {
+            new { Id = 1, Nombre = "Entrada VIP" },
+            new { Id = 2, Nombre = "Descuento Combo" }
+        };
+
+        _mockRewardsBusinessLogic.Setup(x => x.GetAllRewards()).Returns(expectedRewards);
+
+        var result = _controller.GetAllRewards();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _mockRewardsBusinessLogic.Verify(x => x.GetAllRewards(), Times.Once);
+    }
 }
