@@ -66,4 +66,11 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
         var result = _rewardsBusinessLogic.ExchangeReward(id);
         return Created(string.Empty, result);
     }
+
+    [HttpGet("user/exchanges")]
+    [AuthenticationFilter]
+    public IActionResult GetUserExchanges()
+    {
+        return Ok(_rewardsBusinessLogic.GetUserExchanges());
+    }
 }
