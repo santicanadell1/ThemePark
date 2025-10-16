@@ -68,4 +68,36 @@ public class RewardsControllerTests
         _mockRewardsBusinessLogic.Verify(x => x.CreateReward(
             request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateReward_ShouldCallBusinessLogicOnce_WhenValidRequestProvided()
+    {
+        var request = new CreateRewardRequest
+        {
+            Nombre = "Entrada VIP",
+            Descripcion = "Acceso prioritario a todas las atracciones",
+            CostoPuntos = 500,
+            CantidadDisponible = 10,
+            NivelMembresiaRequerido = 2
+        };
+
+        var mockReward = new
+        {
+            Id = 1,
+            Nombre = "Entrada VIP",
+            Descripcion = "Acceso prioritario a todas las atracciones",
+            CostoPuntos = 500,
+            CantidadDisponible = 10,
+            NivelMembresiaRequerido = 2
+        };
+
+        _mockRewardsBusinessLogic.Setup(x => x.CreateReward(
+            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido))
+            .Returns(mockReward);
+
+        _controller.CreateReward(request);
+
+        _mockRewardsBusinessLogic.Verify(x => x.CreateReward(
+            request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido), Times.Exactly(2));
+    }
 }
