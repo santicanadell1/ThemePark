@@ -9,17 +9,16 @@ public class RewardResponseModel
     public int CantidadDisponible { get; set; }
     public string NivelMembresiaRequerido { get; set; } = string.Empty;
 
-    public static RewardResponseModel FromReward(object reward)
+    public static RewardResponseModel FromReward(dynamic reward)
     {
-        dynamic r = reward;
         return new RewardResponseModel
         {
-            Id = r.Id,
-            Nombre = r.Nombre,
-            Descripcion = r.Descripcion,
-            CostoPuntos = r.CostoPuntos,
-            CantidadDisponible = r.CantidadDisponible,
-            NivelMembresiaRequerido = r.NivelMembresiaRequerido.ToString()
+            Id = reward.Id,
+            Nombre = reward.Nombre,
+            Descripcion = reward.Descripcion,
+            CostoPuntos = reward.CostoPuntos,
+            CantidadDisponible = reward.CantidadDisponible,
+            NivelMembresiaRequerido = reward.NivelMembresiaRequerido.ToString()
         };
     }
 }

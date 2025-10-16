@@ -10,4 +10,13 @@ namespace ThemeParkApi.Controllers;
 public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : ControllerBase
 {
     private readonly IRewardsBusinessLogic _rewardsBusinessLogic = rewardsBusinessLogic;
+
+    [HttpPost]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult CreateReward(CreateRewardRequest request)
+    {
+        var result = _rewardsBusinessLogic.CreateReward(request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido);
+        return Created(string.Empty, result);
+    }
 }
