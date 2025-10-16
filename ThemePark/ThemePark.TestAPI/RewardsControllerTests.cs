@@ -199,4 +199,20 @@ public class RewardsControllerTests
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         _mockRewardsBusinessLogic.Verify(x => x.ExchangeReward(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void GetUserExchanges_ShouldReturnOk_WhenCalled()
+    {
+        var expectedExchanges = new List<object>
+        {
+            new { Id = 1, RewardId = 1, FechaCanje = "2025-10-16" }
+        };
+
+        _mockRewardsBusinessLogic.Setup(x => x.GetUserExchanges()).Returns(expectedExchanges);
+
+        var result = _controller.GetUserExchanges();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        _mockRewardsBusinessLogic.Verify(x => x.GetUserExchanges(), Times.Once);
+    }
 }
