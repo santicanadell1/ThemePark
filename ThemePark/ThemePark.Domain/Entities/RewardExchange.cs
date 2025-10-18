@@ -29,6 +29,11 @@ public class RewardExchange
             throw new InvalidRequestDataException("Los puntos descontados deben ser mayores a 0");
         }
 
+        if (puntosRestantesUsuario < 0)
+        {
+            throw new InvalidRequestDataException("Los puntos restantes no pueden ser negativos");
+        }
+
         RewardId = rewardId;
         UserId = userId;
         PuntosDescontados = puntosDescontados;
