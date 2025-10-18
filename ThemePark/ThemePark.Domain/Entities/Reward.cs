@@ -21,6 +21,11 @@ public class Reward
             throw new InvalidRequestDataException("El nombre de la recompensa no puede estar vacío");
         }
 
+        if (string.IsNullOrWhiteSpace(descripcion))
+        {
+            throw new InvalidRequestDataException("La descripción de la recompensa no puede estar vacía");
+        }
+
         Nombre = nombre;
         Descripcion = descripcion;
         CostoPuntos = costoPuntos;
