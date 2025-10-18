@@ -24,6 +24,11 @@ public class RewardExchange
             throw new InvalidRequestDataException("El ID del usuario no puede estar vacío");
         }
 
+        if (puntosDescontados <= 0)
+        {
+            throw new InvalidRequestDataException("Los puntos descontados deben ser mayores a 0");
+        }
+
         RewardId = rewardId;
         UserId = userId;
         PuntosDescontados = puntosDescontados;
