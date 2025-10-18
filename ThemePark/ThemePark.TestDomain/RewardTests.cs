@@ -1,5 +1,6 @@
 using ThemePark.Entities;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -24,5 +25,18 @@ public class RewardTests
         Assert.AreEqual(nivelMembresiaRequerido, reward.NivelMembresiaRequerido);
         Assert.IsTrue(reward.Activa);
         Assert.IsTrue((DateTime.Now - reward.FechaCreacion).TotalSeconds < 2);
+    }
+
+    [TestMethod]
+    public void Reward_Constructor_ShouldThrowException_WhenNombreIsEmpty()
+    {
+        var nombre = string.Empty;
+        var descripcion = "Descripción válida";
+        var costoPuntos = 500;
+        var cantidadDisponible = 10;
+        NivelMembresia? nivelMembresiaRequerido = null;
+
+        Assert.ThrowsException<InvalidRequestDataException>(() =>
+            new Reward(nombre, descripcion, costoPuntos, cantidadDisponible, nivelMembresiaRequerido));
     }
 }
