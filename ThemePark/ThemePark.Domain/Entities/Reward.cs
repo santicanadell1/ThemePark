@@ -31,6 +31,11 @@ public class Reward
             throw new InvalidRequestDataException("El costo en puntos debe ser mayor a 0");
         }
 
+        if (cantidadDisponible < 0)
+        {
+            throw new InvalidRequestDataException("La cantidad disponible no puede ser negativa");
+        }
+
         Nombre = nombre;
         Descripcion = descripcion;
         CostoPuntos = costoPuntos;
