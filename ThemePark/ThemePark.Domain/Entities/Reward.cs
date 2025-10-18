@@ -47,6 +47,11 @@ public class Reward
 
     public void DecrementarStock()
     {
+        if (CantidadDisponible == 0)
+        {
+            throw new InvalidRequestDataException("No hay stock disponible de esta recompensa");
+        }
+
         CantidadDisponible--;
     }
 }
