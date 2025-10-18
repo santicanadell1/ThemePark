@@ -26,6 +26,11 @@ public class Reward
             throw new InvalidRequestDataException("La descripción de la recompensa no puede estar vacía");
         }
 
+        if (costoPuntos <= 0)
+        {
+            throw new InvalidRequestDataException("El costo en puntos debe ser mayor a 0");
+        }
+
         Nombre = nombre;
         Descripcion = descripcion;
         CostoPuntos = costoPuntos;
