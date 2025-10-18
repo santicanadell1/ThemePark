@@ -77,4 +77,9 @@ public class Reward
         CantidadDisponible = cantidadDisponible;
         NivelMembresiaRequerido = nivelMembresiaRequerido;
     }
+
+    public void Desactivar()
+    {
+        Activa = false;
+    }
 }
