@@ -35,4 +35,16 @@ public class RewardExchangeTests
         Assert.ThrowsException<InvalidRequestDataException>(() =>
             new RewardExchange(rewardId, userId, puntosDescontados, puntosRestantesUsuario));
     }
+
+    [TestMethod]
+    public void RewardExchange_Constructor_ShouldThrowException_WhenUserIdIsEmpty()
+    {
+        var rewardId = 1;
+        var userId = Guid.Empty;
+        var puntosDescontados = 500;
+        var puntosRestantesUsuario = 1000;
+
+        Assert.ThrowsException<InvalidRequestDataException>(() =>
+            new RewardExchange(rewardId, userId, puntosDescontados, puntosRestantesUsuario));
+    }
 }
