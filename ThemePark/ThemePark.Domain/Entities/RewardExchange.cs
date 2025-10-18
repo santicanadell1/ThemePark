@@ -1,3 +1,5 @@
+using ThemePark.Exceptions;
+
 namespace ThemePark.Entities;
 
 public class RewardExchange
@@ -12,6 +14,11 @@ public class RewardExchange
 
     public RewardExchange(int rewardId, Guid userId, int puntosDescontados, int puntosRestantesUsuario)
     {
+        if (rewardId <= 0)
+        {
+            throw new InvalidRequestDataException("El ID de la recompensa debe ser mayor a 0");
+        }
+
         RewardId = rewardId;
         UserId = userId;
         PuntosDescontados = puntosDescontados;
