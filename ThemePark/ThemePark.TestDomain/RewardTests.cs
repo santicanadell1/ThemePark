@@ -109,4 +109,14 @@ public class RewardTests
         Assert.AreEqual(20, reward.CantidadDisponible);
         Assert.AreEqual(NivelMembresia.Premium, reward.NivelMembresiaRequerido);
     }
+
+    [TestMethod]
+    public void Reward_Desactivar_ShouldSetActivaToFalse()
+    {
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
+
+        reward.Desactivar();
+
+        Assert.IsFalse(reward.Activa);
+    }
 }
