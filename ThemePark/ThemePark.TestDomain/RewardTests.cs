@@ -78,4 +78,14 @@ public class RewardTests
         Assert.ThrowsException<InvalidRequestDataException>(() =>
             new Reward(nombre, descripcion, costoPuntos, cantidadDisponible, nivelMembresiaRequerido));
     }
+
+    [TestMethod]
+    public void Reward_DecrementarStock_ShouldDecreaseQuantity_WhenStockAvailable()
+    {
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
+
+        reward.DecrementarStock();
+
+        Assert.AreEqual(9, reward.CantidadDisponible);
+    }
 }
