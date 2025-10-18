@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.TestDomain;
 
@@ -21,5 +22,17 @@ public class RewardExchangeTests
         Assert.AreEqual(puntosRestantesUsuario, exchange.PuntosRestantesUsuario);
         Assert.AreEqual("Confirmado", exchange.Estado);
         Assert.IsTrue((DateTime.Now - exchange.FechaCanje).TotalSeconds < 2);
+    }
+
+    [TestMethod]
+    public void RewardExchange_Constructor_ShouldThrowException_WhenRewardIdIsInvalid()
+    {
+        var rewardId = 0;
+        var userId = Guid.NewGuid();
+        var puntosDescontados = 500;
+        var puntosRestantesUsuario = 1000;
+
+        Assert.ThrowsException<InvalidRequestDataException>(() =>
+            new RewardExchange(rewardId, userId, puntosDescontados, puntosRestantesUsuario));
     }
 }
