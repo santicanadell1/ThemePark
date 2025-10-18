@@ -19,6 +19,11 @@ public class RewardExchange
             throw new InvalidRequestDataException("El ID de la recompensa debe ser mayor a 0");
         }
 
+        if (userId == Guid.Empty)
+        {
+            throw new InvalidRequestDataException("El ID del usuario no puede estar vacío");
+        }
+
         RewardId = rewardId;
         UserId = userId;
         PuntosDescontados = puntosDescontados;
