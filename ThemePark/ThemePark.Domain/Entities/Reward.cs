@@ -1,4 +1,5 @@
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Entities;
 
@@ -15,6 +16,11 @@ public class Reward
 
     public Reward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, NivelMembresia? nivelMembresiaRequerido)
     {
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            throw new InvalidRequestDataException("El nombre de la recompensa no puede estar vacío");
+        }
+
         Nombre = nombre;
         Descripcion = descripcion;
         CostoPuntos = costoPuntos;
