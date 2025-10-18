@@ -88,4 +88,12 @@ public class RewardTests
 
         Assert.AreEqual(9, reward.CantidadDisponible);
     }
+
+    [TestMethod]
+    public void Reward_DecrementarStock_ShouldThrowException_WhenNoStockAvailable()
+    {
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 0, null);
+
+        Assert.ThrowsException<InvalidRequestDataException>(() => reward.DecrementarStock());
+    }
 }
