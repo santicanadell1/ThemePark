@@ -44,4 +44,9 @@ public class Reward
         Activa = true;
         FechaCreacion = DateTime.Now;
     }
+
+    public void DecrementarStock()
+    {
+        CantidadDisponible--;
+    }
 }
