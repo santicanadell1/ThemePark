@@ -1,0 +1,26 @@
+using ThemePark.Enums;
+
+namespace ThemePark.Entities;
+
+public class Reward
+{
+    public int Id { get; private set; }
+    public string Nombre { get; private set; }
+    public string Descripcion { get; private set; }
+    public int CostoPuntos { get; private set; }
+    public int CantidadDisponible { get; private set; }
+    public NivelMembresia? NivelMembresiaRequerido { get; private set; }
+    public bool Activa { get; private set; }
+    public DateTime FechaCreacion { get; private set; }
+
+    public Reward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, NivelMembresia? nivelMembresiaRequerido)
+    {
+        Nombre = nombre;
+        Descripcion = descripcion;
+        CostoPuntos = costoPuntos;
+        CantidadDisponible = cantidadDisponible;
+        NivelMembresiaRequerido = nivelMembresiaRequerido;
+        Activa = true;
+        FechaCreacion = DateTime.Now;
+    }
+}
