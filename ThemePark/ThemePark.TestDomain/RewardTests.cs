@@ -39,4 +39,17 @@ public class RewardTests
         Assert.ThrowsException<InvalidRequestDataException>(() =>
             new Reward(nombre, descripcion, costoPuntos, cantidadDisponible, nivelMembresiaRequerido));
     }
+
+    [TestMethod]
+    public void Reward_Constructor_ShouldThrowException_WhenDescripcionIsEmpty()
+    {
+        var nombre = "Entrada VIP";
+        var descripcion = string.Empty;
+        var costoPuntos = 500;
+        var cantidadDisponible = 10;
+        NivelMembresia? nivelMembresiaRequerido = null;
+
+        Assert.ThrowsException<InvalidRequestDataException>(() =>
+            new Reward(nombre, descripcion, costoPuntos, cantidadDisponible, nivelMembresiaRequerido));
+    }
 }
