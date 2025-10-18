@@ -11,24 +11,14 @@ namespace ThemePark.TestBusinessLogic;
 public class RewardsBusinessLogicTests
 {
     private Mock<IRewardRepository> _mockRewardRepository = null!;
-    private Mock<IRewardExchangeRepository> _mockRewardExchangeRepository = null!;
-    private Mock<IUserRepository> _mockUserRepository = null!;
-    private Mock<ISessionRepository> _mockSessionRepository = null!;
     private IRewardsBusinessLogic _rewardsBusinessLogic = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _mockRewardRepository = new Mock<IRewardRepository>(MockBehavior.Strict);
-        _mockRewardExchangeRepository = new Mock<IRewardExchangeRepository>(MockBehavior.Strict);
-        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
-        _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
 
-        _rewardsBusinessLogic = new RewardsBusinessLogic(
-            _mockRewardRepository.Object,
-            _mockRewardExchangeRepository.Object,
-            _mockUserRepository.Object,
-            _mockSessionRepository.Object);
+        _rewardsBusinessLogic = new RewardsBusinessLogic(_mockRewardRepository.Object);
     }
 
     [TestMethod]

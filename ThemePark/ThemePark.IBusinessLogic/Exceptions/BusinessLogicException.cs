@@ -51,4 +51,10 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
 
     public static BusinessLogicException EventNotExists()
         => new("Evento no existe");
+
+    public static BusinessLogicException RewardAlreadyExists(string nombre)
+        => new($"Ya existe una recompensa con el nombre '{nombre}'");
+
+    public static BusinessLogicException RewardNotFound(int id)
+        => new($"No existe una recompensa con el ID '{id}'");
 }
