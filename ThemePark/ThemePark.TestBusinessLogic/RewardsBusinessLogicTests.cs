@@ -11,14 +11,24 @@ namespace ThemePark.TestBusinessLogic;
 public class RewardsBusinessLogicTests
 {
     private Mock<IRewardRepository> _mockRewardRepository = null!;
+    private Mock<IRewardExchangeRepository> _mockRewardExchangeRepository = null!;
+    private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<ISessionRepository> _mockSessionRepository = null!;
     private IRewardsBusinessLogic _rewardsBusinessLogic = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _mockRewardRepository = new Mock<IRewardRepository>(MockBehavior.Strict);
+        _mockRewardExchangeRepository = new Mock<IRewardExchangeRepository>(MockBehavior.Strict);
+        _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
 
-        _rewardsBusinessLogic = new RewardsBusinessLogic(_mockRewardRepository.Object);
+        _rewardsBusinessLogic = new RewardsBusinessLogic(
+            _mockRewardRepository.Object,
+            _mockRewardExchangeRepository.Object,
+            _mockUserRepository.Object,
+            _mockSessionRepository.Object);
     }
 
     [TestMethod]
@@ -105,5 +115,24 @@ public class RewardsBusinessLogicTests
 
         _mockRewardRepository.Verify(x => x.Save(reward), Times.Once);
         Assert.IsInstanceOfType(result, typeof(Reward));
+    }
+
+    [TestMethod]
+    public void GetUserExchanges_ShouldReturnUserExchanges_WhenCalled()
+    {
+        var userId = Guid.NewGuid();
+        var exchanges = new List<RewardExchange>
+        {
+            new RewardExchange(1, userId, 500, 500),
+            new RewardExchange(2, userId, 300, 200)
+        };
+
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(exchanges);
+
+        var result = _rewardsBusinessLogic.GetUserExchanges();
+
+        Assert.IsInstanceOfType(result, typeof(List<RewardExchange>));
+        _mockRewardExchangeRepository.Verify(x => x.GetByUserId(userId), Times.Once);
     }
 }

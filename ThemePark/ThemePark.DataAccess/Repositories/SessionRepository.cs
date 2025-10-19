@@ -17,4 +17,9 @@ public class SessionRepository(ThemeParkDbContext context) : ISessionRepository
     {
         return _context.Sessions.FirstOrDefault(s => s.Token == token);
     }
+
+    public Guid GetCurrentUserId()
+    {
+        throw new NotImplementedException("GetCurrentUserId will be implemented in DataAccess branch");
+    }
 }

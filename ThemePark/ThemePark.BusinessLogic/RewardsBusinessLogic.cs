@@ -8,9 +8,15 @@ using ThemePark.IDataAccess;
 namespace ThemePark.BusinessLogic;
 
 public class RewardsBusinessLogic(
-    IRewardRepository rewardRepository) : IRewardsBusinessLogic
+    IRewardRepository rewardRepository,
+    IRewardExchangeRepository rewardExchangeRepository,
+    IUserRepository userRepository,
+    ISessionRepository sessionRepository) : IRewardsBusinessLogic
 {
     private readonly IRewardRepository _rewardRepository = rewardRepository;
+    private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
+    private readonly IUserRepository _userRepository = userRepository;
+    private readonly ISessionRepository _sessionRepository = sessionRepository;
 
     public object CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
     {
@@ -89,6 +95,7 @@ public class RewardsBusinessLogic(
 
     public object GetUserExchanges()
     {
-        throw new NotImplementedException();
+        var userId = _sessionRepository.GetCurrentUserId();
+        return _rewardExchangeRepository.GetByUserId(userId);
     }
 }
