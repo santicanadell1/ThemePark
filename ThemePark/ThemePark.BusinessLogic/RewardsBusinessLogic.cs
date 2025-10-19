@@ -47,7 +47,13 @@ public class RewardsBusinessLogic(
 
     public object GetRewardById(int id)
     {
-        throw new NotImplementedException();
+        var reward = _rewardRepository.GetById(id);
+        if (reward == null)
+        {
+            throw BusinessLogicException.RewardNotFound(id);
+        }
+
+        return reward;
     }
 
     public object UpdateReward(int id, string? descripcion, int? costoPuntos, int? cantidadDisponible, int? nivelMembresiaRequerido)
