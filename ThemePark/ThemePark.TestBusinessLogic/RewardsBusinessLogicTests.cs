@@ -56,4 +56,21 @@ public class RewardsBusinessLogicTests
 
         _mockRewardRepository.Verify(x => x.Delete(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void GetAllRewards_ShouldReturnAllRewards_WhenCalled()
+    {
+        var rewards = new List<Reward>
+        {
+            new Reward("Entrada VIP", "Descripción 1", 500, 10, null),
+            new Reward("Descuento Combo", "Descripción 2", 300, 20, NivelMembresia.Premium)
+        };
+
+        _mockRewardRepository.Setup(x => x.GetAll()).Returns(rewards);
+
+        var result = _rewardsBusinessLogic.GetAllRewards();
+
+        Assert.IsInstanceOfType(result, typeof(List<Reward>));
+        _mockRewardRepository.Verify(x => x.GetAll(), Times.Once);
+    }
 }
