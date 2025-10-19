@@ -42,7 +42,7 @@ public class RewardsBusinessLogic(
 
     public object GetAllRewards()
     {
-        throw new NotImplementedException();
+        return _rewardRepository.GetAll();
     }
 
     public object GetRewardById(int id)
