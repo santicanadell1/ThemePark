@@ -58,7 +58,23 @@ public class RewardsBusinessLogic(
 
     public object UpdateReward(int id, string? descripcion, int? costoPuntos, int? cantidadDisponible, int? nivelMembresiaRequerido)
     {
-        throw new NotImplementedException();
+        var reward = _rewardRepository.GetById(id);
+        if (reward == null)
+        {
+            throw BusinessLogicException.RewardNotFound(id);
+        }
+
+        var descripcionFinal = descripcion ?? reward.Descripcion;
+        var costoFinal = costoPuntos ?? reward.CostoPuntos;
+        var cantidadFinal = cantidadDisponible ?? reward.CantidadDisponible;
+        NivelMembresia? nivelFinal = nivelMembresiaRequerido.HasValue
+            ? (NivelMembresia)nivelMembresiaRequerido.Value
+            : reward.NivelMembresiaRequerido;
+
+        reward.UpdateInfo(descripcionFinal, costoFinal, cantidadFinal, nivelFinal);
+        _rewardRepository.Save(reward);
+
+        return reward;
     }
 
     public object GetAvailableRewardsForUser()
