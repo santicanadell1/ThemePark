@@ -27,7 +27,6 @@ public class RewardsBusinessLogicTests
         _rewardsBusinessLogic = new RewardsBusinessLogic(
             _mockRewardRepository.Object,
             _mockRewardExchangeRepository.Object,
-            _mockUserRepository.Object,
             _mockSessionRepository.Object);
     }
 

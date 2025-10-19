@@ -10,12 +10,10 @@ namespace ThemePark.BusinessLogic;
 public class RewardsBusinessLogic(
     IRewardRepository rewardRepository,
     IRewardExchangeRepository rewardExchangeRepository,
-    IUserRepository userRepository,
     ISessionRepository sessionRepository) : IRewardsBusinessLogic
 {
     private readonly IRewardRepository _rewardRepository = rewardRepository;
     private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
-    private readonly IUserRepository _userRepository = userRepository;
     private readonly ISessionRepository _sessionRepository = sessionRepository;
 
     public object CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
@@ -85,7 +83,7 @@ public class RewardsBusinessLogic(
 
     public object GetAvailableRewardsForUser()
     {
-        throw new NotImplementedException();
+        return _rewardRepository.GetAll().Where(r => r.Activa && r.CantidadDisponible > 0).ToList();
     }
 
     public object ExchangeReward(int id)
