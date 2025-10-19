@@ -42,4 +42,18 @@ public class RewardsBusinessLogicTests
             r.CantidadDisponible == cantidadDisponible &&
             r.NivelMembresiaRequerido == (NivelMembresia)nivelMembresiaRequerido)), Times.Once);
     }
+
+    [TestMethod]
+    public void DeleteReward_ShouldDeleteReward_WhenIdExists()
+    {
+        var rewardId = 1;
+        var existingReward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(existingReward);
+        _mockRewardRepository.Setup(x => x.Delete(rewardId));
+
+        _rewardsBusinessLogic.DeleteReward(rewardId);
+
+        _mockRewardRepository.Verify(x => x.Delete(rewardId), Times.Once);
+    }
 }
