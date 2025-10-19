@@ -87,4 +87,23 @@ public class RewardsBusinessLogicTests
         Assert.IsInstanceOfType(result, typeof(Reward));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void UpdateReward_ShouldUpdateAndSaveReward_WhenValidDataProvided()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción original", 500, 10, NivelMembresia.Premium);
+        var nuevaDescripcion = "Nueva descripción";
+        int? nuevoCosto = 600;
+        int? nuevaCantidad = 20;
+        int? nuevoNivel = (int)NivelMembresia.VIP;
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+        _mockRewardRepository.Setup(x => x.Save(reward));
+
+        var result = _rewardsBusinessLogic.UpdateReward(rewardId, nuevaDescripcion, nuevoCosto, nuevaCantidad, nuevoNivel);
+
+        _mockRewardRepository.Verify(x => x.Save(reward), Times.Once);
+        Assert.IsInstanceOfType(result, typeof(Reward));
+    }
 }
