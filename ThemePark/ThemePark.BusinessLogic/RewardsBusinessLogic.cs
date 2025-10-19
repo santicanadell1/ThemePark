@@ -31,7 +31,13 @@ public class RewardsBusinessLogic(
 
     public void DeleteReward(int id)
     {
-        throw new NotImplementedException();
+        var reward = _rewardRepository.GetById(id);
+        if (reward == null)
+        {
+            throw BusinessLogicException.RewardNotFound(id);
+        }
+
+        _rewardRepository.Delete(id);
     }
 
     public object GetAllRewards()
