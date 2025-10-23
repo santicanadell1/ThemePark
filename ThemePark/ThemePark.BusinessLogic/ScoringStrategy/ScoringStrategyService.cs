@@ -122,4 +122,34 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
         repository.Delete(strategy.Id);
     }
+
+    public List<object> GetAvailableStrategyTypes()
+    {
+        var types = new List<object>
+        {
+            new
+            {
+                Id = "PuntuacionPorAtraccion",
+                Name = "Puntuación por Atracción",
+                Description = "Asigna puntos según el tipo de atracción visitada",
+                IsPlugin = false
+            },
+            new
+            {
+                Id = "PuntuacionCombo",
+                Name = "Puntuación Combo",
+                Description = "Bonifica al visitar combinaciones específicas de atracciones",
+                IsPlugin = false
+            },
+            new
+            {
+                Id = "PuntuacionPorEvento",
+                Name = "Puntuación por Evento",
+                Description = "Otorga puntos al participar en eventos especiales",
+                IsPlugin = false
+            }
+        };
+
+        return types;
+    }
 }
