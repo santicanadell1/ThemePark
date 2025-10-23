@@ -27,4 +27,14 @@ public class PluginLoaderTests
         var result = pluginLoader.GetAllPlugins();
         Assert.IsNotNull(result);
     }
+
+    [TestMethod]
+    public void GetPlugin_ShouldReturnNull_WhenPluginNotFound()
+    {
+        var pluginLoader = new ScoringStrategyPluginLoader();
+
+        var result = pluginLoader.GetPlugin("NonExistentPlugin");
+
+        Assert.IsNull(result);
+    }
 }

@@ -6,10 +6,17 @@ namespace ThemePark.BusinessLogic.ScoringStrategy;
 public class ScoringStrategyPluginLoader : IPluginLoader
 {
     private readonly List<IScoringStrategyPlugin> _plugins = new();
+    private readonly Dictionary<string, IScoringStrategyPlugin> _pluginsByIdentifier = new();
 
     public List<IScoringStrategyPlugin> GetAllPlugins()
     {
         return _plugins;
+    }
+
+    public IScoringStrategyPlugin? GetPlugin(string typeIdentifier)
+    {
+        _pluginsByIdentifier.TryGetValue(typeIdentifier, out var plugin);
+        return plugin;
     }
 
     public void LoadPlugins(string pluginsPath)
@@ -35,6 +42,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader
                     if (plugin != null)
                     {
                         _plugins.Add(plugin);
+                        _pluginsByIdentifier[plugin.StrategyTypeIdentifier] = plugin;
                     }
                 }
             }

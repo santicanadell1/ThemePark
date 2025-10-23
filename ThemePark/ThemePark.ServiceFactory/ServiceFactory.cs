@@ -34,6 +34,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IEventsService, EventService>();
         services.AddScoped<IScoringStrategyService, ScoringStrategyService>();
         services.AddScoped<IScoringAlgorithmFactory, ScoringAlgorithmFactory>();
+        services.AddSingleton<IPluginLoader, ScoringStrategyPluginLoader>();
         services.AddScoped<ITicketsBusinessLogic, TicketsBusinessLogic>();
         services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
         services.AddScoped<IRankingService, RankingService>();
