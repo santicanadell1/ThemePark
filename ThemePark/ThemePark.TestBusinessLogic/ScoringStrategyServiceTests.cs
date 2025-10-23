@@ -350,4 +350,13 @@ public class ScoringStrategyServiceTests
 
         _service.Delete(nombre);
     }
+
+    [TestMethod]
+    public void GetAvailableStrategyTypes_ShouldReturnList()
+    {
+        var result = _service.GetAvailableStrategyTypes();
+
+        Assert.IsNotNull(result);
+        Assert.IsInstanceOfType(result, typeof(List<object>));
+    }
 }
