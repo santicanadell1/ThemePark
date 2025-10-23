@@ -227,6 +227,8 @@ namespace ThemePark.DataAccess.Migrations
                     ConfiguracionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
                     Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PluginTypeIdentifier = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConfigurationJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
