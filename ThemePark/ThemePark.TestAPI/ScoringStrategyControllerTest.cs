@@ -434,4 +434,12 @@ public class ScoringStrategyControllerTest
 
         Assert.ThrowsException<ScoringStrategyException>(_controller.DeactivateStrategy);
     }
+
+    [TestMethod]
+    public void GetAvailableTypes_Should_Return_OkResult()
+    {
+        var result = _controller.GetAvailableTypes();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
 }
