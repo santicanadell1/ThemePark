@@ -18,18 +18,21 @@ namespace ThemePark.TestAPI;
 public class ScoringStrategyControllerTest
 {
     private Mock<IScoringStrategyService> _mockService = null!;
+    private Mock<IPluginLoader> _mockPluginLoader = null!;
     private ScoringStrategyController _controller = null!;
     [TestInitialize]
     public void TestInitialize()
     {
         _mockService = new Mock<IScoringStrategyService>(MockBehavior.Strict);
-        _controller = new ScoringStrategyController(_mockService.Object);
+        _mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        _controller = new ScoringStrategyController(_mockService.Object, _mockPluginLoader.Object);
     }
 
     [TestCleanup]
     public void TestCleanup()
     {
         _mockService.VerifyAll();
+        _mockPluginLoader.VerifyAll();
     }
 
     [TestMethod]
@@ -442,6 +445,22 @@ public class ScoringStrategyControllerTest
             .Returns(new List<object>());
 
         var result = _controller.GetAvailableTypes();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+    }
+
+    [TestMethod]
+    public void GetConfigSchema_ShouldReturnOkResult_WhenPluginExists()
+    {
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.StrategyTypeIdentifier).Returns("PuntuacionPorHora");
+        mockPlugin.Setup(p => p.StrategyName).Returns("Puntuación por Hora");
+        mockPlugin.Setup(p => p.Description).Returns("Multiplica puntos durante ciertas horas");
+        mockPlugin.Setup(p => p.GetConfigurationSchema()).Returns(new { Type = "object" });
+
+        _mockPluginLoader.Setup(l => l.GetPlugin("PuntuacionPorHora")).Returns(mockPlugin.Object);
+
+        var result = _controller.GetConfigSchema("PuntuacionPorHora");
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
