@@ -74,4 +74,13 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
         _scoringStrategyService.Delete(nombre);
         return NoContent();
     }
+
+    [HttpGet("available-types")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult GetAvailableTypes()
+    {
+        var types = _scoringStrategyService.GetAvailableStrategyTypes();
+        return Ok(types);
+    }
 }

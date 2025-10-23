@@ -13,4 +13,5 @@ public interface IScoringStrategyService
     void Deactivate();
     ScoringStrategy Update(string name, ScoringStrategy partialUpdate);
     void Delete(string name);
+    List<object> GetAvailableStrategyTypes();
 }

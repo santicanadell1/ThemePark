@@ -438,6 +438,9 @@ public class ScoringStrategyControllerTest
     [TestMethod]
     public void GetAvailableTypes_Should_Return_OkResult()
     {
+        _mockService.Setup(x => x.GetAvailableStrategyTypes())
+            .Returns(new List<object>());
+
         var result = _controller.GetAvailableTypes();
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
