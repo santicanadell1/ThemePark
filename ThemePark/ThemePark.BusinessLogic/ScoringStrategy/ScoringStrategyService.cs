@@ -5,8 +5,9 @@ using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.BusinessLogic.ScoringStrategy;
 
-public class ScoringStrategyService(IScoringStrategyRepository repository, IScoringAlgorithmFactory algorithmFactory) : IScoringStrategyService
+public class ScoringStrategyService(IScoringStrategyRepository repository, IScoringAlgorithmFactory algorithmFactory, IPluginLoader pluginLoader) : IScoringStrategyService
 {
+    private readonly IPluginLoader _pluginLoader = pluginLoader;
     public List<Entities.ScoringStrategy> GetAllStrategies()
     {
         return repository.GetAll();
@@ -149,6 +150,18 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
                 IsPlugin = false
             }
         };
+
+        var plugins = _pluginLoader.GetAllPlugins();
+        foreach (var plugin in plugins)
+        {
+            types.Add(new
+            {
+                Id = plugin.StrategyTypeIdentifier,
+                Name = plugin.StrategyName,
+                Description = plugin.Description,
+                IsPlugin = true
+            });
+        }
 
         return types;
     }
