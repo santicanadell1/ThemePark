@@ -53,7 +53,11 @@ public class ScoringStrategy
 
     public bool Active { get; set; } = false;
 
-    public TipoEstrategia Type { get; set; } = TipoEstrategia.PuntuacionPorAtraccion;
+    public TipoEstrategia? Type { get; set; } = TipoEstrategia.PuntuacionPorAtraccion;
+
+    public string? PluginTypeIdentifier { get; set; } = null;
+
+    public string ConfigurationJson { get; set; } = string.Empty;
 
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
@@ -61,11 +65,23 @@ public class ScoringStrategy
     {
     }
 
-    public ScoringStrategy(string name, TipoEstrategia type, string description, Configuracion configuracionTyped)
+    public ScoringStrategy(string name, TipoEstrategia? type, string description, Configuracion configuracionTyped)
     {
         Name = name;
         Type = type;
         Description = description;
         ConfiguracionTyped = configuracionTyped;
+        PluginTypeIdentifier = null;
+        ConfigurationJson = System.Text.Json.JsonSerializer.Serialize(configuracionTyped);
+    }
+
+    public ScoringStrategy(string name, string pluginTypeIdentifier, string description, Configuracion configuracionTyped, string configurationJson)
+    {
+        Name = name;
+        Type = null;
+        PluginTypeIdentifier = pluginTypeIdentifier;
+        Description = description;
+        ConfiguracionTyped = configuracionTyped;
+        ConfigurationJson = configurationJson;
     }
 }

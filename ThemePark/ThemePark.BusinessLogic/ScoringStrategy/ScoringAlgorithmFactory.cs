@@ -11,7 +11,7 @@ public class ScoringAlgorithmFactory(IEventRepository eventRepository, IAttracti
     private readonly IEventRepository _eventRepository = eventRepository;
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
 
-    public IScoringAlgorithm CreateAlgorithm(TipoEstrategia tipoEstrategia)
+    public IScoringAlgorithm CreateAlgorithm(TipoEstrategia? tipoEstrategia)
     {
         return tipoEstrategia switch
         {

@@ -43,7 +43,7 @@ public class ScoringStrategyDto
         return entity;
     }
 
-    private static TipoAlgoritmoDto MapToDto(TipoEstrategia entityType)
+    private static TipoAlgoritmoDto MapToDto(TipoEstrategia? entityType)
     {
         return entityType switch
         {

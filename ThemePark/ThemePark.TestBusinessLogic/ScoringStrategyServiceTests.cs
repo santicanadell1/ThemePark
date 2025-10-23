@@ -385,4 +385,33 @@ public class ScoringStrategyServiceTests
         Assert.IsTrue(result.Count >= 4, "Debe contener al menos 3 nativos + 1 plugin");
         mockPluginLoader.Verify(l => l.GetAllPlugins(), Times.Once);
     }
+
+    [TestMethod]
+    public void CreateFromPlugin_ShouldCreatePluginStrategyWithDeserializedConfiguration()
+    {
+        var pluginTypeId = "PuntuacionPorHora";
+        var configJson = "{\"HourMultipliers\":{\"18\":2.0,\"19\":2.0}}";
+
+        var mockConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int>()); // placeholder
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.StrategyTypeIdentifier).Returns(pluginTypeId);
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(configJson)).Returns(mockConfig);
+        mockPlugin.Setup(p => p.ValidateConfiguration(mockConfig)).Returns(true);
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+
+        var expectedStrategy = new ScoringStrategyEntity("Test Plugin", pluginTypeId, "Descripción", mockConfig, configJson);
+        _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        var result = service.CreateFromPlugin("Test Plugin", pluginTypeId, "Descripción", configJson);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(pluginTypeId, result.PluginTypeIdentifier);
+        Assert.AreEqual(configJson, result.ConfigurationJson);
+        mockPlugin.Verify(p => p.CreateConfigurationFromJson(configJson), Times.Once);
+        mockPlugin.Verify(p => p.ValidateConfiguration(mockConfig), Times.Once);
+    }
 }
