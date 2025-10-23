@@ -16,4 +16,15 @@ public class PluginLoaderTests
         Assert.IsNotNull(result);
         Assert.AreEqual(0, result.Count);
     }
+
+    [TestMethod]
+    public void LoadPlugins_ShouldScanPluginsFolderAndLoadDlls()
+    {
+        var pluginLoader = new ScoringStrategyPluginLoader();
+
+        pluginLoader.LoadPlugins("./Plugins");
+
+        var result = pluginLoader.GetAllPlugins();
+        Assert.IsNotNull(result);
+    }
 }
