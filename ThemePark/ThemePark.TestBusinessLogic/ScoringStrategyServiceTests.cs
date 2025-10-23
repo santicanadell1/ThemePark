@@ -15,6 +15,7 @@ public class ScoringStrategyServiceTests
 {
     private Mock<IScoringStrategyRepository> _mockRepository = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
+    private Mock<IPluginLoader> _mockPluginLoader = null!;
     private IScoringStrategyService _service = null!;
     private ScoringStrategyEntity _testStrategy = null!;
 
@@ -23,7 +24,9 @@ public class ScoringStrategyServiceTests
     {
         _mockRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
-        _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object);
+        _mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        _mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+        _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, _mockPluginLoader.Object);
 
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
         _testStrategy = new ScoringStrategyEntity(
@@ -224,7 +227,10 @@ public class ScoringStrategyServiceTests
         mockFactory.Setup(f => f.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion)).Returns(mockAlgorithm.Object);
         mockAlgorithm.Setup(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits)).Returns(150);
 
-        var service = new ScoringStrategyService(_mockRepository.Object, mockFactory.Object);
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+
+        var service = new ScoringStrategyService(_mockRepository.Object, mockFactory.Object, mockPluginLoader.Object);
         var result = service.CalculateVisitPoints(visit, userVisits);
         Assert.AreEqual(150, result);
         mockFactory.Verify(f => f.CreateAlgorithm(TipoEstrategia.PuntuacionPorAtraccion), Times.Once);
