@@ -359,4 +359,24 @@ public class ScoringStrategyServiceTests
         Assert.IsNotNull(result);
         Assert.IsInstanceOfType(result, typeof(List<object>));
     }
+
+    [TestMethod]
+    public void GetAvailableStrategyTypes_ShouldIncludePluginsFromLoader()
+    {
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        var mockPlugin = new Mock<IScoringStrategyPlugin>(MockBehavior.Strict);
+
+        mockPlugin.Setup(p => p.StrategyTypeIdentifier).Returns("PuntuacionPorHora");
+        mockPlugin.Setup(p => p.StrategyName).Returns("Puntuación por Hora");
+        mockPlugin.Setup(p => p.Description).Returns("Multiplica puntos durante ciertas horas del día");
+
+        var plugins = new List<IScoringStrategyPlugin> { mockPlugin.Object };
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns(plugins);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        var result = service.GetAvailableStrategyTypes();
+
+        Assert.IsTrue(result.Count >= 4, "Debe contener al menos 3 nativos + 1 plugin");
+        mockPluginLoader.Verify(l => l.GetAllPlugins(), Times.Once);
+    }
 }
