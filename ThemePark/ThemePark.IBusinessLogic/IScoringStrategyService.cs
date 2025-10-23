@@ -8,6 +8,7 @@ public interface IScoringStrategyService
     ScoringStrategy GetByName(string name);
     ScoringStrategy? GetActiveStrategy();
     ScoringStrategy Create(ScoringStrategy entity);
+    ScoringStrategy CreateStrategy(string nombre, string descripcion, Models.Enums.TipoAlgoritmoDto? algoritmo, Models.Configuracion.ConfiguracionDto? configuracion, string? pluginTypeIdentifier, string? configurationJson);
     int CalculateVisitPoints(Visit visit, List<Visit> userVisits);
     ScoringStrategy ToggleActive(string name);
     void Deactivate();

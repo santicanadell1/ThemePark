@@ -136,8 +136,14 @@ public class ScoringStrategyControllerTest
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
-        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
-                   .Returns(expectedEntity);
+        _mockService.Setup(x => x.CreateStrategy(
+            It.IsAny<string>(),
+            It.IsAny<string>(),
+            It.IsAny<TipoAlgoritmoDto?>(),
+            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<string>(),
+            It.IsAny<string>()))
+            .Returns(expectedEntity);
         var result = _controller.CreateStrategy(createDto);
         Assert.IsInstanceOfType(result, typeof(CreatedAtActionResult));
         var createdResult = result as CreatedAtActionResult;
@@ -156,8 +162,14 @@ public class ScoringStrategyControllerTest
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
-        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
-                   .Returns(expectedEntity);
+        _mockService.Setup(x => x.CreateStrategy(
+            It.IsAny<string>(),
+            It.IsAny<string>(),
+            It.IsAny<TipoAlgoritmoDto?>(),
+            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<string>(),
+            It.IsAny<string>()))
+            .Returns(expectedEntity);
 
         var result = _controller.CreateStrategy(createDto);
         var createdResult = result as CreatedAtActionResult;
@@ -178,8 +190,14 @@ public class ScoringStrategyControllerTest
         };
         var expectedConfig = new ThemePark.Entities.ConfiguracionPorCombo(15, 50, 3);
         var expectedEntity = new ThemePark.Entities.ScoringStrategy("PuntuacionCombo", ThemePark.Enums.TipoEstrategia.PuntuacionCombo, "Bonifica cadenas de atracciones diferentes", expectedConfig) { Id = Guid.NewGuid(), Active = false };
-        _mockService.Setup(x => x.Create(It.IsAny<ThemePark.Entities.ScoringStrategy>()))
-                   .Returns(expectedEntity);
+        _mockService.Setup(x => x.CreateStrategy(
+            It.IsAny<string>(),
+            It.IsAny<string>(),
+            It.IsAny<TipoAlgoritmoDto?>(),
+            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<string>(),
+            It.IsAny<string>()))
+            .Returns(expectedEntity);
 
         var result = _controller.CreateStrategy(createDto);
         var createdResult = result as CreatedAtActionResult;

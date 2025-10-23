@@ -165,4 +165,87 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
         return types;
     }
+
+    public Entities.ScoringStrategy CreateStrategy(string nombre, string descripcion, Models.Enums.TipoAlgoritmoDto? algoritmo, Models.Configuracion.ConfiguracionDto? configuracion, string? pluginTypeIdentifier, string? configurationJson)
+    {
+        if (algoritmo.HasValue && !string.IsNullOrEmpty(pluginTypeIdentifier))
+        {
+            throw new ScoringStrategyException(
+                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos"
+            );
+        }
+
+        if (!algoritmo.HasValue && string.IsNullOrEmpty(pluginTypeIdentifier))
+        {
+            throw new ScoringStrategyException(
+                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'"
+            );
+        }
+
+        Entities.ScoringStrategy entity;
+        if (!string.IsNullOrEmpty(pluginTypeIdentifier))
+        {
+            if (string.IsNullOrEmpty(configurationJson))
+            {
+                throw new ScoringStrategyException(
+                    "'configurationJson' es requerido para plugins"
+                );
+            }
+
+            var plugin = _pluginLoader.GetPlugin(pluginTypeIdentifier);
+            if (plugin == null)
+            {
+                throw new ScoringStrategyException(
+                    $"Plugin '{pluginTypeIdentifier}' no encontrado"
+                );
+            }
+
+            Entities.Configuracion config;
+            try
+            {
+                config = plugin.CreateConfigurationFromJson(configurationJson);
+            }
+            catch (Exception ex)
+            {
+                throw new ScoringStrategyException(
+                    $"Error al deserializar la configuración del plugin: {ex.Message}"
+                );
+            }
+
+            if (!plugin.ValidateConfiguration(config))
+            {
+                throw new ScoringStrategyException(
+                    "La configuración no es válida para este plugin"
+                );
+            }
+
+            entity = new Entities.ScoringStrategy(nombre, pluginTypeIdentifier, descripcion, config, configurationJson);
+        }
+        else
+        {
+            if (configuracion == null)
+            {
+                throw new ScoringStrategyException(
+                    "'configuracion' es requerido para estrategias nativas"
+                );
+            }
+
+            var tipoEstrategia = MapToEntity(algoritmo!.Value);
+            var config = configuracion.ToEntity();
+            entity = new Entities.ScoringStrategy(nombre, tipoEstrategia, descripcion, config);
+        }
+
+        return repository.Add(entity);
+    }
+
+    private static Enums.TipoEstrategia MapToEntity(Models.Enums.TipoAlgoritmoDto dtoType)
+    {
+        return dtoType switch
+        {
+            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion => Enums.TipoEstrategia.PuntuacionPorAtraccion,
+            Models.Enums.TipoAlgoritmoDto.PuntuacionCombo => Enums.TipoEstrategia.PuntuacionCombo,
+            Models.Enums.TipoAlgoritmoDto.PuntuacionPorEvento => Enums.TipoEstrategia.PuntuacionPorEvento,
+            _ => Enums.TipoEstrategia.PuntuacionPorAtraccion
+        };
+    }
 }

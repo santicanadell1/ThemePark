@@ -387,7 +387,7 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
-    public void CreateFromPlugin_ShouldCreatePluginStrategyWithDeserializedConfiguration()
+    public void CreateStrategy_ShouldCreatePluginStrategyWithDeserializedConfiguration()
     {
         var pluginTypeId = "PuntuacionPorHora";
         var configJson = "{\"HourMultipliers\":{\"18\":2.0,\"19\":2.0}}";
@@ -406,7 +406,7 @@ public class ScoringStrategyServiceTests
         _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
 
         var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
-        var result = service.CreateFromPlugin("Test Plugin", pluginTypeId, "Descripción", configJson);
+        var result = service.CreateStrategy("Test Plugin", "Descripción", (Models.Enums.TipoAlgoritmoDto?)null, null, pluginTypeId, configJson);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(pluginTypeId, result.PluginTypeIdentifier);
