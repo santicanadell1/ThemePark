@@ -51,4 +51,34 @@ public class MaintenancesControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual(expectedMaintenanceId, response.Id);
     }
+
+    [TestMethod]
+    public void GetMaintenances_ShouldReturnOk_WhenMaintenancesExist()
+    {
+        var attractionName = "Montaña Rusa T-Rex";
+        var maintenances = new List<MaintenanceResponseModel>
+        {
+            MaintenanceResponseModel.FromMaintenanceData(
+                Guid.NewGuid().ToString(),
+                attractionName,
+                new System.DateTime(2025, 11, 1),
+                new System.TimeSpan(9, 0, 0),
+                120,
+                "Mantenimiento preventivo",
+                "Programado",
+                Guid.NewGuid().ToString())
+        };
+
+        _mockAttractionsBusinessLogic
+            .Setup(x => x.GetMaintenancesByAttraction(attractionName))
+            .Returns(maintenances);
+
+        var result = _controller.GetMaintenances(attractionName);
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        var response = okResult.Value as List<MaintenanceResponseModel>;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(1, response.Count);
+    }
 }
