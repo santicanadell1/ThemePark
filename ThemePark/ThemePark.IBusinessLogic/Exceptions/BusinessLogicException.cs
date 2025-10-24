@@ -51,4 +51,7 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
 
     public static BusinessLogicException EventNotExists()
         => new("Evento no existe");
+
+    public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
+        => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
 }

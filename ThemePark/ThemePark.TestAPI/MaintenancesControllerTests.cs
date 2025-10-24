@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
@@ -35,12 +36,7 @@ public class MaintenancesControllerTests
         var expectedIncidentId = Guid.NewGuid().ToString();
 
         _mockAttractionsBusinessLogic
-            .Setup(x => x.CreatePreventiveMaintenance(
-                attractionName,
-                It.IsAny<DateTime>(),
-                It.IsAny<TimeSpan>(),
-                request.DuracionMinutos!.Value,
-                request.Descripcion))
+            .Setup(x => x.CreatePreventiveMaintenance(It.IsAny<Maintenance>()))
             .Returns((expectedMaintenanceId, expectedIncidentId));
 
         var result = _controller.CreateMaintenance(attractionName, request);

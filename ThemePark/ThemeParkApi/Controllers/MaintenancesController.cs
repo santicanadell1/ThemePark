@@ -16,21 +16,17 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
     [AuthorizationFilter("AdministradorParque")]
     public IActionResult CreateMaintenance(string attractionName, CreateMaintenanceRequest request)
     {
+        var maintenance = request.ToEntity(attractionName);
+
+        var (maintenanceId, incidentId) = _attractionsBusinessLogic.CreatePreventiveMaintenance(maintenance);
+
         var (fecha, horaInicio) = request.ParseDates();
-
-        var (maintenanceId, incidentId) = _attractionsBusinessLogic.CreatePreventiveMaintenance(
-            attractionName,
-            fecha,
-            horaInicio,
-            request.DuracionMinutos!.Value,
-            request.Descripcion);
-
         var response = MaintenanceResponseModel.FromMaintenanceData(
             maintenanceId,
             attractionName,
             fecha,
             horaInicio,
-            request.DuracionMinutos.Value,
+            request.DuracionMinutos!.Value,
             request.Descripcion,
             "Programado",
             incidentId);
