@@ -36,4 +36,20 @@ public class PuntuacionPorHoraPluginTests
         Assert.IsNotNull(algorithm);
         Assert.IsInstanceOfType(algorithm, typeof(PuntuacionPorHoraAlgorithm));
     }
+
+    [TestMethod]
+    public void CreateConfigurationFromJson_ShouldDeserializeCorrectly()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+        var json = "{\"HourMultipliers\":{\"18\":2.0,\"19\":2.5}}";
+
+        var config = plugin.CreateConfigurationFromJson(json);
+
+        Assert.IsNotNull(config);
+        Assert.IsInstanceOfType(config, typeof(ConfiguracionPorHora));
+        var porHoraConfig = (ConfiguracionPorHora)config;
+        Assert.AreEqual(2, porHoraConfig.HourMultipliers.Count);
+        Assert.AreEqual(2.0, porHoraConfig.HourMultipliers[18]);
+        Assert.AreEqual(2.5, porHoraConfig.HourMultipliers[19]);
+    }
 }
