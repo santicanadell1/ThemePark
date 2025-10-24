@@ -51,4 +51,12 @@ public class MaintenanceTests
 
         Assert.AreNotEqual(Guid.Empty, maintenance.Id);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidMaintenanceDataException))]
+    public void Constructor_ShouldThrowInvalidMaintenanceDataException_WhenFechaIsInPast()
+    {
+        var fechaPasada = DateTime.Now.Date.AddDays(-1);
+        new Maintenance("Montaña Rusa", fechaPasada, new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
+    }
 }
