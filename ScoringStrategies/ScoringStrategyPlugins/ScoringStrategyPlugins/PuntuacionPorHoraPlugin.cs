@@ -24,7 +24,24 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public Configuracion CreateConfigurationFromJson(string json)
     {
-        throw new NotImplementedException();
+        var data = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json);
+        if (data == null || !data.ContainsKey("HourMultipliers"))
+        {
+            throw new ArgumentException("El JSON debe contener 'HourMultipliers'");
+        }
+
+        var multipliers = new Dictionary<int, double>();
+        var hourMultipliers = data["HourMultipliers"];
+
+        foreach (var prop in hourMultipliers.EnumerateObject())
+        {
+            if (int.TryParse(prop.Name, out int hour))
+            {
+                multipliers[hour] = prop.Value.GetDouble();
+            }
+        }
+
+        return new ConfiguracionPorHora(multipliers);
     }
 
     public string SerializeConfiguration(Configuracion config)
