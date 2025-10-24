@@ -16,4 +16,17 @@
         <PackageReference Include="coverlet.collector" Version="6.0.0"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\ScoringStrategyPlugins\ScoringStrategyPlugins.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="ThemePark.IBusinessLogic">
+            <HintPath>..\..\libs\ThemePark.IBusinessLogic.dll</HintPath>
+        </Reference>
+        <Reference Include="ThemePark.Domain">
+            <HintPath>..\..\libs\ThemePark.Domain.dll</HintPath>
+        </Reference>
+    </ItemGroup>
+
 </Project>
