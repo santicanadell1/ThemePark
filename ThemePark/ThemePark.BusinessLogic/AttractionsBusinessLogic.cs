@@ -8,12 +8,14 @@ public class AttractionsBusinessLogic(
     IAttractionManagementService managementService,
     IAccessControlService accessControlService,
     IIncidentManagementService incidentService,
-    IAttractionReportingService reportingService) : IAttractionsBusinessLogic
+    IAttractionReportingService reportingService,
+    IMaintenanceManagementService maintenanceService) : IAttractionsBusinessLogic
 {
     private readonly IAttractionManagementService _managementService = managementService;
     private readonly IAccessControlService _accessControlService = accessControlService;
     private readonly IIncidentManagementService _incidentService = incidentService;
     private readonly IAttractionReportingService _reportingService = reportingService;
+    private readonly IMaintenanceManagementService _maintenanceService = maintenanceService;
 
     public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
     {
@@ -62,7 +64,7 @@ public class AttractionsBusinessLogic(
 
     public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
     {
-        throw new NotImplementedException();
+        return _maintenanceService.CreatePreventiveMaintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
     }
 
     public List<object> GetMaintenancesByAttraction(string attractionName)
