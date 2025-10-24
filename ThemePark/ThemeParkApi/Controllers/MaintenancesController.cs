@@ -47,4 +47,13 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
         var response = maintenances.Cast<MaintenanceResponseModel>().ToList();
         return Ok(response);
     }
+
+    [HttpDelete("{maintenanceId}")]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult DeleteMaintenance(string attractionName, string maintenanceId)
+    {
+        _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId);
+        return NoContent();
+    }
 }

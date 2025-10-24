@@ -69,4 +69,9 @@ public class AttractionsBusinessLogic(
     {
         return new List<object>();
     }
+
+    public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
+    {
+        throw new NotImplementedException();
+    }
 }

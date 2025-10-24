@@ -15,4 +15,5 @@ public interface IAttractionsBusinessLogic
     Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin);
     (string maintenanceId, string incidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion);
     List<object> GetMaintenancesByAttraction(string attractionName);
+    void CancelPreventiveMaintenance(string attractionName, string maintenanceId);
 }
