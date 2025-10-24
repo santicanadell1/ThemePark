@@ -17,4 +17,9 @@ public class ConfiguracionPorHora : Configuracion
     {
         HourMultipliers = new Dictionary<int, double>();
     }
+
+    public double GetMultiplierForHour(int hour)
+    {
+        return HourMultipliers.TryGetValue(hour, out var multiplier) ? multiplier : 1.0;
+    }
 }
