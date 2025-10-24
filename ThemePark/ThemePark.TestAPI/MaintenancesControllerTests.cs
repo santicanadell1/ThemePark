@@ -80,4 +80,20 @@ public class MaintenancesControllerTests
         Assert.IsNotNull(response);
         Assert.AreEqual(1, response.Count);
     }
+
+    [TestMethod]
+    public void DeleteMaintenance_ShouldReturnNoContent_WhenMaintenanceIsCanceled()
+    {
+        var attractionName = "Montaña Rusa T-Rex";
+        var maintenanceId = Guid.NewGuid().ToString();
+
+        _mockAttractionsBusinessLogic
+            .Setup(x => x.CancelPreventiveMaintenance(attractionName, maintenanceId))
+            .Verifiable();
+
+        var result = _controller.DeleteMaintenance(attractionName, maintenanceId);
+
+        Assert.IsInstanceOfType(result, typeof(NoContentResult));
+        _mockAttractionsBusinessLogic.Verify(x => x.CancelPreventiveMaintenance(attractionName, maintenanceId), Times.Once);
+    }
 }
