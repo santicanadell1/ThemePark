@@ -1,5 +1,3 @@
-using System;
-
 namespace ThemePark.Models.Attractions;
 
 public class MaintenanceResponseModel

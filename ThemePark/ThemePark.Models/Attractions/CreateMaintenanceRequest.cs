@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
@@ -19,7 +18,7 @@ public class CreateMaintenanceRequest
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    public (System.DateTime fecha, System.TimeSpan horaInicio) ParseDates()
+    public (System.DateTime Fecha, System.TimeSpan HoraInicio) ParseDates()
     {
         var fecha = System.DateTime.Parse(Fecha);
         var horaInicio = System.TimeSpan.Parse(HoraInicio);

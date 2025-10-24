@@ -1837,13 +1837,13 @@ public class AttractionsBusinessLogicTests
             CodigoIdentificacion = "ID123456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 10, 50, "Emocionante montaña rusa", DateTime.Now);
-        var currentDate = new DateTime(2025, 10, 15);
+        var currentDate = new DateTime(2030, 10, 15);
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
             CodigoIdentificacionUsuario = user.CodigoIdentificacion,
             CodigoQR = qrCode,
-            FechaVisita = new DateTime(2025, 10, 20),
+            FechaVisita = new DateTime(2030, 10, 20),
             FechaCompra = currentDate.AddDays(-5)
         };
 
@@ -1873,7 +1873,7 @@ public class AttractionsBusinessLogicTests
             CodigoIdentificacion = "ID789456"
         };
         var attraction = new Attraction(nombre, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
-        var currentDate = new DateTime(2025, 10, 20);
+        var currentDate = new DateTime(2030, 10, 20);
         var ticket = new GeneralTicket
         {
             Id = Guid.NewGuid(),
