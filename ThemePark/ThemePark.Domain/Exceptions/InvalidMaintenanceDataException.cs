@@ -13,4 +13,10 @@ public sealed class InvalidMaintenanceDataException : BaseCustomException
                $"Invalid maintenance data: {fieldName} is required")
     {
     }
+
+    public InvalidMaintenanceDataException(string fieldName, string value, string constraint)
+        : base($"Los datos del mantenimiento son inválidos: {fieldName} {constraint}, valor proporcionado: '{value}'",
+               $"Invalid maintenance data: {fieldName} {constraint}, provided value: '{value}'")
+    {
+    }
 }

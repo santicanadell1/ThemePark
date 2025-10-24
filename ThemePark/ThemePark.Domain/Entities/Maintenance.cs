@@ -6,6 +6,7 @@ public class Maintenance
 {
     private string _attractionName = string.Empty;
     private string _descripcion = string.Empty;
+    private int _duracionMinutos;
 
     public string AttractionName
     {
@@ -23,7 +24,20 @@ public class Maintenance
 
     public DateTime Fecha { get; private set; }
     public TimeSpan HoraInicio { get; private set; }
-    public int DuracionMinutos { get; private set; }
+
+    public int DuracionMinutos
+    {
+        get => _duracionMinutos;
+        private set
+        {
+            if (value <= 0)
+            {
+                throw new InvalidMaintenanceDataException(nameof(DuracionMinutos), value.ToString(), "debe ser mayor a 0");
+            }
+
+            _duracionMinutos = value;
+        }
+    }
 
     public string Descripcion
     {
