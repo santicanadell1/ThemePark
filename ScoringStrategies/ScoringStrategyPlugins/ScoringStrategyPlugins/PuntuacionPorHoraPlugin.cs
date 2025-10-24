@@ -46,7 +46,17 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public string SerializeConfiguration(Configuracion config)
     {
-        throw new NotImplementedException();
+        if (config is not ConfiguracionPorHora porHoraConfig)
+        {
+            throw new ArgumentException("La configuración debe ser de tipo ConfiguracionPorHora");
+        }
+
+        var data = new Dictionary<string, Dictionary<int, double>>
+        {
+            { "HourMultipliers", porHoraConfig.HourMultipliers }
+        };
+
+        return JsonSerializer.Serialize(data);
     }
 
     public bool ValidateConfiguration(Configuracion config)
