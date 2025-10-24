@@ -69,7 +69,7 @@ public class AttractionsBusinessLogic(
 
     public List<object> GetMaintenancesByAttraction(string attractionName)
     {
-        return [];
+        return _maintenanceService.GetMaintenancesByAttraction(attractionName);
     }
 
     public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
