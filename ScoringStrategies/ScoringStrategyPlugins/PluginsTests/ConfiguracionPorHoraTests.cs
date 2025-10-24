@@ -45,4 +45,18 @@ public class ConfiguracionPorHoraTests
         Assert.AreEqual(2.0, config.GetMultiplierForHour(18));
         Assert.AreEqual(2.5, config.GetMultiplierForHour(19));
     }
+
+    [TestMethod]
+    public void GetMultiplierForHour_ShouldReturnOneForUnconfiguredHour()
+    {
+        var multipliers = new Dictionary<int, double>
+        {
+            { 18, 2.0 }
+        };
+
+        var config = new ConfiguracionPorHora(multipliers);
+
+        Assert.AreEqual(1.0, config.GetMultiplierForHour(10));
+        Assert.AreEqual(1.0, config.GetMultiplierForHour(15));
+    }
 }
