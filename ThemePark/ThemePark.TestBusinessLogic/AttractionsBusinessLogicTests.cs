@@ -1977,4 +1977,31 @@ public class AttractionsBusinessLogicTests
         _mockIncidentRepository.Verify(x => x.Update(It.Is<Incident>(i => !i.IsActive)), Times.Once);
         Assert.IsFalse(attraction.TieneIncidenciaActiva);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void CancelPreventiveMaintenance_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        var attractionName = "Atracción Inexistente";
+        var maintenanceId = Guid.NewGuid();
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(false);
+
+        _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId.ToString());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void CancelPreventiveMaintenance_ShouldThrowBusinessLogicException_WhenMaintenanceDoesNotExist()
+    {
+        var attractionName = "Montaña Rusa";
+        var maintenanceId = Guid.NewGuid();
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockMaintenanceRepository.Setup(x => x.GetById(maintenanceId)).Returns((Maintenance?)null);
+
+        _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId.ToString());
+    }
 }
