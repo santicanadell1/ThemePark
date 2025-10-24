@@ -14,7 +14,7 @@ public class Maintenance
         get => _attractionName;
         private set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new InvalidMaintenanceDataException(nameof(AttractionName));
             }
@@ -28,7 +28,7 @@ public class Maintenance
         get => _fecha;
         private set
         {
-            if (value.Date < DateTime.Now.Date)
+            if(value.Date < DateTime.Now.Date)
             {
                 throw new InvalidMaintenanceDataException(nameof(Fecha), value.ToString("yyyy-MM-dd"), "no puede ser en el pasado");
             }
@@ -44,7 +44,7 @@ public class Maintenance
         get => _duracionMinutos;
         private set
         {
-            if (value <= 0)
+            if(value <= 0)
             {
                 throw new InvalidMaintenanceDataException(nameof(DuracionMinutos), value.ToString(), "debe ser mayor a 0");
             }
@@ -58,7 +58,7 @@ public class Maintenance
         get => _descripcion;
         private set
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if(string.IsNullOrWhiteSpace(value))
             {
                 throw new InvalidMaintenanceDataException(nameof(Descripcion));
             }
