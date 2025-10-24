@@ -1949,4 +1949,32 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public void CancelPreventiveMaintenance_ShouldResolveIncidentAndDeleteMaintenance_WhenMaintenanceExists()
+    {
+        var attractionName = "Montaña Rusa";
+        var maintenanceId = Guid.NewGuid();
+        var incidentId = Guid.NewGuid();
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
+        attraction.ActivarIncidencia();
+        var maintenance = new Maintenance(attractionName, DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0), 120, "Mantenimiento", incidentId);
+        var incident = new Incident(attractionName, "Mantenimiento programado", DateTime.Now);
+        var fechaResolucion = DateTime.Now;
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(attraction));
+        _mockMaintenanceRepository.Setup(x => x.GetById(maintenanceId)).Returns(maintenance);
+        _mockMaintenanceRepository.Setup(x => x.Delete(maintenanceId));
+        _mockIncidentRepository.Setup(x => x.GetById(incidentId)).Returns(incident);
+        _mockIncidentRepository.Setup(x => x.Update(incident)).Returns(incident);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(fechaResolucion);
+
+        _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId.ToString());
+
+        _mockMaintenanceRepository.Verify(x => x.Delete(maintenanceId), Times.Once);
+        _mockIncidentRepository.Verify(x => x.Update(It.Is<Incident>(i => !i.IsActive)), Times.Once);
+        Assert.IsFalse(attraction.TieneIncidenciaActiva);
+    }
 }
