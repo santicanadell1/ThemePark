@@ -19,7 +19,15 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public Configuracion CreateDefaultConfiguration()
     {
-        throw new NotImplementedException();
+        var defaultMultipliers = new Dictionary<int, double>
+        {
+            { 18, 1.5 },
+            { 19, 2.0 },
+            { 20, 2.0 },
+            { 21, 1.5 }
+        };
+
+        return new ConfiguracionPorHora(defaultMultipliers);
     }
 
     public Configuracion CreateConfigurationFromJson(string json)
