@@ -16,22 +16,22 @@ public class MaintenanceManagementService(
     private readonly IIncidentRepository _incidentRepository = incidentRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
 
-    public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
+    public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(Maintenance maintenance)
     {
-        if(!_attractionRepository.ExistsByName(attractionName))
+        if(!_attractionRepository.ExistsByName(maintenance.AttractionName))
         {
-            throw new AttractionNotFoundException(attractionName);
+            throw new AttractionNotFoundException(maintenance.AttractionName);
         }
 
-        var attraction = _attractionRepository.GetByName(attractionName);
+        var attraction = _attractionRepository.GetByName(maintenance.AttractionName);
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var incident = new Incident(attractionName, descripcion, fechaCreacion);
+        var incident = new Incident(maintenance.AttractionName, maintenance.Descripcion, fechaCreacion);
 
         attraction.ActivarIncidencia();
         _attractionRepository.Save(attraction);
         _incidentRepository.Save(incident);
 
-        var maintenance = new Maintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion, incident.Id);
+        maintenance.AssignIncident(incident.Id);
         _maintenanceRepository.Save(maintenance);
 
         return (maintenance.Id.ToString(), incident.Id.ToString());

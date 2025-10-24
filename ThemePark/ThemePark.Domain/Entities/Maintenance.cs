@@ -80,4 +80,19 @@ public class Maintenance
         IncidentId = incidentId;
         Id = Guid.NewGuid();
     }
+
+    public Maintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
+    {
+        AttractionName = attractionName;
+        Fecha = fecha;
+        HoraInicio = horaInicio;
+        DuracionMinutos = duracionMinutos;
+        Descripcion = descripcion;
+        Id = Guid.NewGuid();
+    }
+
+    public void AssignIncident(Guid incidentId)
+    {
+        IncidentId = incidentId;
+    }
 }

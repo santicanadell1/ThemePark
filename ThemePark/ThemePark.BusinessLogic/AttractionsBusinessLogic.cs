@@ -62,9 +62,9 @@ public class AttractionsBusinessLogic(
         return _reportingService.GetUsageReport(fechaInicio, fechaFin);
     }
 
-    public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
+    public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(Maintenance maintenance)
     {
-        return _maintenanceService.CreatePreventiveMaintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
+        return _maintenanceService.CreatePreventiveMaintenance(maintenance);
     }
 
     public List<object> GetMaintenancesByAttraction(string attractionName)

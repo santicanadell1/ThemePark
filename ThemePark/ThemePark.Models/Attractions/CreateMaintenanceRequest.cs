@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using ThemePark.Entities;
 
 namespace ThemePark.Models.Attractions;
 
@@ -23,5 +24,11 @@ public class CreateMaintenanceRequest
         var fecha = System.DateTime.Parse(Fecha);
         var horaInicio = System.TimeSpan.Parse(HoraInicio);
         return (fecha, horaInicio);
+    }
+
+    public Maintenance ToEntity(string attractionName)
+    {
+        var (fecha, horaInicio) = ParseDates();
+        return new Maintenance(attractionName, fecha, horaInicio, DuracionMinutos!.Value, Descripcion);
     }
 }

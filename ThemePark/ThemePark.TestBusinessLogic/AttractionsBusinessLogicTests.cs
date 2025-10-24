@@ -1922,6 +1922,7 @@ public class AttractionsBusinessLogicTests
         var descripcion = "Mantenimiento preventivo del motor";
         var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
         var fechaCreacion = DateTime.Now;
+        var maintenance = new Maintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
@@ -1930,7 +1931,7 @@ public class AttractionsBusinessLogicTests
         _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>())).Returns((Incident i) => i);
         _mockMaintenanceRepository.Setup(x => x.Save(It.IsAny<Maintenance>())).Returns((Maintenance m) => m);
 
-        var result = _attractionsBusinessLogic.CreatePreventiveMaintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
+        var result = _attractionsBusinessLogic.CreatePreventiveMaintenance(maintenance);
 
         Assert.IsNotNull(result.MaintenanceId);
         Assert.IsNotNull(result.IncidentId);
