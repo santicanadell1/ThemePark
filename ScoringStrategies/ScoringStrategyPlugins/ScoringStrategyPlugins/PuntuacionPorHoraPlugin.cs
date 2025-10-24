@@ -5,11 +5,11 @@ namespace ScoringStrategyPlugins;
 
 public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 {
-    public string StrategyName => throw new NotImplementedException();
+    public string StrategyName => "Puntuación por Hora";
 
-    public string Description => throw new NotImplementedException();
+    public string Description => "Aplica multiplicadores de puntuación basados en la hora del día de la visita";
 
-    public string StrategyTypeIdentifier => throw new NotImplementedException();
+    public string StrategyTypeIdentifier => "PuntuacionPorHora";
 
     public object GetConfigurationSchema()
     {
