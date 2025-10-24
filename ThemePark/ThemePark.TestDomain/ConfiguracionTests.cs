@@ -21,7 +21,7 @@ public class ConfiguracionTests
         var tipoProperty = configuracionType.GetProperty("Tipo");
 
         Assert.IsNotNull(tipoProperty, "Configuracion should have a Tipo property");
-        Assert.AreEqual(typeof(TipoEstrategia), tipoProperty.PropertyType, "Tipo property should be of type TipoEstrategia");
+        Assert.AreEqual(typeof(TipoEstrategia?), tipoProperty.PropertyType, "Tipo property should be of type TipoEstrategia");
         Assert.IsTrue(tipoProperty.GetGetMethod()?.IsAbstract == true, "Tipo property should be abstract");
     }
 

@@ -8,10 +8,10 @@
 
     <ItemGroup>
         <Reference Include="ThemePark.IBusinessLogic">
-            <HintPath>..\..\libs\ThemePark.IBusinessLogic.dll</HintPath>
+            <HintPath>..\libs\ThemePark.IBusinessLogic.dll</HintPath>
         </Reference>
         <Reference Include="ThemePark.Domain">
-            <HintPath>..\..\libs\ThemePark.Domain.dll</HintPath>
+            <HintPath>..\libs\ThemePark.Domain.dll</HintPath>
         </Reference>
     </ItemGroup>
 
