@@ -22,4 +22,11 @@ public class MaintenanceTests
         Assert.AreEqual(fecha, maintenance.Fecha);
         Assert.AreEqual(horaInicio, maintenance.HoraInicio);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidRequestDataException))]
+    public void Constructor_ShouldThrowInvalidRequestDataException_WhenAttractionNameIsEmpty()
+    {
+        new Maintenance(string.Empty, new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
+    }
 }
