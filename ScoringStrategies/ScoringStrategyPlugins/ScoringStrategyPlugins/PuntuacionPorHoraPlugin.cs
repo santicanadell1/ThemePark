@@ -61,7 +61,20 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public bool ValidateConfiguration(Configuracion config)
     {
-        throw new NotImplementedException();
+        if (config is not ConfiguracionPorHora porHoraConfig)
+        {
+            return false;
+        }
+
+        foreach (var hour in porHoraConfig.HourMultipliers.Keys)
+        {
+            if (hour < 0 || hour > 23)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public IScoringAlgorithm CreateAlgorithm(IServiceProvider serviceProvider)
