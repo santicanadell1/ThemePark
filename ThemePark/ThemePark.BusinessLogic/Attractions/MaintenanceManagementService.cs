@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 using ThemePark.IDataAccess.Exceptions;
 
@@ -52,17 +53,19 @@ public class MaintenanceManagementService(
         var attraction = _attractionRepository.GetByName(attractionName);
         var maintenanceGuid = Guid.Parse(maintenanceId);
         var maintenance = _maintenanceRepository.GetById(maintenanceGuid);
-        var fechaResolucion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
 
-        if(maintenance != null)
+        if(maintenance == null)
         {
-            var incident = _incidentRepository.GetById(maintenance.IncidentId);
-            incident.Resolve(fechaResolucion);
-            attraction.DesactivarIncidencia();
-
-            _attractionRepository.Save(attraction);
-            _incidentRepository.Update(incident);
-            _maintenanceRepository.Delete(maintenanceGuid);
+            throw BusinessLogicException.MaintenanceNotFound(maintenanceId);
         }
+
+        var fechaResolucion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var incident = _incidentRepository.GetById(maintenance.IncidentId);
+        incident.Resolve(fechaResolucion);
+        attraction.DesactivarIncidencia();
+
+        _attractionRepository.Save(attraction);
+        _incidentRepository.Update(incident);
+        _maintenanceRepository.Delete(maintenanceGuid);
     }
 }
