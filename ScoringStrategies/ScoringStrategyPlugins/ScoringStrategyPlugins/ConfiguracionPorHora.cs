@@ -6,4 +6,15 @@ namespace ScoringStrategyPlugins;
 public class ConfiguracionPorHora : Configuracion
 {
     public override TipoEstrategia? Tipo => null;
+    public Dictionary<int, double> HourMultipliers { get; set; }
+
+    public ConfiguracionPorHora(Dictionary<int, double> hourMultipliers)
+    {
+        HourMultipliers = hourMultipliers;
+    }
+
+    public ConfiguracionPorHora()
+    {
+        HourMultipliers = new Dictionary<int, double>();
+    }
 }
