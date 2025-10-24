@@ -64,4 +64,9 @@ public class AttractionsBusinessLogic(
     {
         throw new NotImplementedException();
     }
+
+    public List<object> GetMaintenancesByAttraction(string attractionName)
+    {
+        return new List<object>();
+    }
 }

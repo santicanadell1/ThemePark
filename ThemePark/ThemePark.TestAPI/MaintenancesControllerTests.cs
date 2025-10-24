@@ -56,18 +56,17 @@ public class MaintenancesControllerTests
     public void GetMaintenances_ShouldReturnOk_WhenMaintenancesExist()
     {
         var attractionName = "Montaña Rusa T-Rex";
-        var maintenances = new List<MaintenanceResponseModel>
-        {
-            MaintenanceResponseModel.FromMaintenanceData(
-                Guid.NewGuid().ToString(),
-                attractionName,
-                new System.DateTime(2025, 11, 1),
-                new System.TimeSpan(9, 0, 0),
-                120,
-                "Mantenimiento preventivo",
-                "Programado",
-                Guid.NewGuid().ToString())
-        };
+        var maintenance = MaintenanceResponseModel.FromMaintenanceData(
+            Guid.NewGuid().ToString(),
+            attractionName,
+            new System.DateTime(2025, 11, 1),
+            new System.TimeSpan(9, 0, 0),
+            120,
+            "Mantenimiento preventivo",
+            "Programado",
+            Guid.NewGuid().ToString());
+
+        var maintenances = new List<object> { maintenance };
 
         _mockAttractionsBusinessLogic
             .Setup(x => x.GetMaintenancesByAttraction(attractionName))

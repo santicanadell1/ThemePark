@@ -37,4 +37,14 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
 
         return Created(string.Empty, response);
     }
+
+    [HttpGet]
+    [AuthenticationFilter]
+    [AuthorizationFilter("AdministradorParque")]
+    public IActionResult GetMaintenances(string attractionName)
+    {
+        var maintenances = _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
+        var response = maintenances.Cast<MaintenanceResponseModel>().ToList();
+        return Ok(response);
+    }
 }

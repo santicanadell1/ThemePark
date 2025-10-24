@@ -14,4 +14,5 @@ public interface IAttractionsBusinessLogic
     Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima);
     Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin);
     (string maintenanceId, string incidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion);
+    List<object> GetMaintenancesByAttraction(string attractionName);
 }
