@@ -36,4 +36,11 @@ public class MaintenanceTests
     {
         new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, string.Empty, Guid.NewGuid());
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidMaintenanceDataException))]
+    public void Constructor_ShouldThrowInvalidMaintenanceDataException_WhenDuracionMinutosIsZero()
+    {
+        new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 0, "Descripcion", Guid.NewGuid());
+    }
 }
