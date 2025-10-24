@@ -1,0 +1,25 @@
+using ThemePark.Entities;
+using ThemePark.Exceptions;
+
+namespace ThemePark.TestDomain;
+
+[TestClass]
+public class MaintenanceTests
+{
+    [TestMethod]
+    public void Constructor_ShouldSetBasicProperties_WhenValidParametersProvided()
+    {
+        var attractionName = "Montaña Rusa";
+        var fecha = new DateTime(2025, 10, 15);
+        var horaInicio = new TimeSpan(10, 0, 0);
+        var duracionMinutos = 120;
+        var descripcion = "Mantenimiento preventivo del motor";
+        var incidentId = Guid.NewGuid();
+
+        var maintenance = new Maintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion, incidentId);
+
+        Assert.AreEqual(attractionName, maintenance.AttractionName);
+        Assert.AreEqual(fecha, maintenance.Fecha);
+        Assert.AreEqual(horaInicio, maintenance.HoraInicio);
+    }
+}
