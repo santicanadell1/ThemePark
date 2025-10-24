@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using ScoringStrategyPlugins;
 using ThemePark.IBusinessLogic;
 
@@ -22,5 +23,17 @@ public class PuntuacionPorHoraPluginTests
         Assert.AreEqual("Puntuación por Hora", plugin.StrategyName);
         Assert.AreEqual("PuntuacionPorHora", plugin.StrategyTypeIdentifier);
         Assert.IsFalse(string.IsNullOrEmpty(plugin.Description));
+    }
+
+    [TestMethod]
+    public void CreateAlgorithm_ShouldReturnPuntuacionPorHoraAlgorithm()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+        var serviceProvider = new Mock<IServiceProvider>();
+
+        var algorithm = plugin.CreateAlgorithm(serviceProvider.Object);
+
+        Assert.IsNotNull(algorithm);
+        Assert.IsInstanceOfType(algorithm, typeof(PuntuacionPorHoraAlgorithm));
     }
 }
