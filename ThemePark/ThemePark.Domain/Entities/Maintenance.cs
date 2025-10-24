@@ -54,6 +54,7 @@ public class Maintenance
     }
 
     public Guid IncidentId { get; private set; }
+    public Guid Id { get; private set; }
 
     public Maintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion, Guid incidentId)
     {
@@ -63,5 +64,6 @@ public class Maintenance
         DuracionMinutos = duracionMinutos;
         Descripcion = descripcion;
         IncidentId = incidentId;
+        Id = Guid.NewGuid();
     }
 }
