@@ -52,4 +52,25 @@ public class PuntuacionPorHoraPluginTests
         Assert.AreEqual(2.0, porHoraConfig.HourMultipliers[18]);
         Assert.AreEqual(2.5, porHoraConfig.HourMultipliers[19]);
     }
+
+    [TestMethod]
+    public void SerializeConfiguration_ShouldSerializeToJsonCorrectly()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+        var multipliers = new Dictionary<int, double>
+        {
+            { 18, 2.0 },
+            { 19, 2.5 }
+        };
+        var config = new ConfiguracionPorHora(multipliers);
+
+        var json = plugin.SerializeConfiguration(config);
+
+        Assert.IsNotNull(json);
+        Assert.IsTrue(json.Contains("\"HourMultipliers\""));
+        Assert.IsTrue(json.Contains("\"18\""));
+        Assert.IsTrue(json.Contains("2.0") || json.Contains("2"));
+        Assert.IsTrue(json.Contains("\"19\""));
+        Assert.IsTrue(json.Contains("2.5"));
+    }
 }
