@@ -1902,4 +1902,23 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual(nombre, result.AttractionName);
         _mockVisitRepository.Verify(x => x.Save(It.IsAny<Visit>()), Times.Once);
     }
+
+    [TestMethod]
+    public void CreatePreventiveMaintenance_ShouldCreateMaintenanceAndIncident_WhenAttractionExists()
+    {
+        var attractionName = "Montaña Rusa";
+        var fecha = DateTime.Now.AddDays(1);
+        var horaInicio = new TimeSpan(10, 0, 0);
+        var duracionMinutos = 120;
+        var descripcion = "Mantenimiento preventivo del motor";
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 12, 50, "Emocionante montaña rusa", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+
+        var result = _attractionsBusinessLogic.CreatePreventiveMaintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
+
+        Assert.IsNotNull(result.MaintenanceId);
+        Assert.IsNotNull(result.IncidentId);
+    }
 }
