@@ -59,4 +59,9 @@ public class AttractionsBusinessLogic(
     {
         return _reportingService.GetUsageReport(fechaInicio, fechaFin);
     }
+
+    public (string maintenanceId, string incidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
+    {
+        throw new NotImplementedException();
+    }
 }

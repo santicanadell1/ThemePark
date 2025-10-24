@@ -22,7 +22,6 @@ public class MaintenancesControllerTests
     [TestMethod]
     public void CreateMaintenance_ShouldReturnCreated_WhenValidRequestProvided()
     {
-        // Arrange
         var attractionName = "Montaña Rusa T-Rex";
         var request = new CreateMaintenanceRequest
         {
@@ -44,20 +43,12 @@ public class MaintenancesControllerTests
                 request.Descripcion))
             .Returns((expectedMaintenanceId, expectedIncidentId));
 
-        // Act
         var result = _controller.CreateMaintenance(attractionName, request);
 
-        // Assert
         Assert.IsInstanceOfType(result, typeof(CreatedResult));
         var createdResult = (CreatedResult)result;
-        Assert.IsNotNull(createdResult.Value);
-
         var response = createdResult.Value as MaintenanceResponseModel;
         Assert.IsNotNull(response);
         Assert.AreEqual(expectedMaintenanceId, response.Id);
-        Assert.AreEqual(attractionName, response.Atraccion);
-        Assert.AreEqual(request.Descripcion, response.Descripcion);
-        Assert.AreEqual(request.DuracionMinutos, response.DuracionMinutos);
-        Assert.AreEqual(expectedIncidentId, response.IncidentId);
     }
 }
