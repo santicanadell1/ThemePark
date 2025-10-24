@@ -1,8 +1,25 @@
+using ThemePark.Exceptions;
+
 namespace ThemePark.Entities;
 
 public class Maintenance
 {
-    public string AttractionName { get; private set; }
+    private string _attractionName = string.Empty;
+
+    public string AttractionName
+    {
+        get => _attractionName;
+        private set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new InvalidRequestDataException(nameof(AttractionName));
+            }
+
+            _attractionName = value;
+        }
+    }
+
     public DateTime Fecha { get; private set; }
     public TimeSpan HoraInicio { get; private set; }
     public int DuracionMinutos { get; private set; }
