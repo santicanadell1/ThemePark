@@ -117,4 +117,14 @@ public class PuntuacionPorHoraPluginTests
         var porHoraConfig = (ConfiguracionPorHora)config;
         Assert.IsTrue(porHoraConfig.HourMultipliers.Count > 0);
     }
+
+    [TestMethod]
+    public void GetConfigurationSchema_ShouldReturnSchemaObject()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+
+        var schema = plugin.GetConfigurationSchema();
+
+        Assert.IsNotNull(schema);
+    }
 }
