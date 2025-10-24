@@ -104,4 +104,17 @@ public class PuntuacionPorHoraPluginTests
 
         Assert.IsFalse(isValid);
     }
+
+    [TestMethod]
+    public void CreateDefaultConfiguration_ShouldReturnValidConfiguration()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+
+        var config = plugin.CreateDefaultConfiguration();
+
+        Assert.IsNotNull(config);
+        Assert.IsInstanceOfType(config, typeof(ConfiguracionPorHora));
+        var porHoraConfig = (ConfiguracionPorHora)config;
+        Assert.IsTrue(porHoraConfig.HourMultipliers.Count > 0);
+    }
 }
