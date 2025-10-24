@@ -5,6 +5,7 @@ namespace ThemePark.Entities;
 public class Maintenance
 {
     private string _attractionName = string.Empty;
+    private string _descripcion = string.Empty;
 
     public string AttractionName
     {
@@ -13,7 +14,7 @@ public class Maintenance
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new InvalidRequestDataException(nameof(AttractionName));
+                throw new InvalidMaintenanceDataException(nameof(AttractionName));
             }
 
             _attractionName = value;
@@ -23,7 +24,21 @@ public class Maintenance
     public DateTime Fecha { get; private set; }
     public TimeSpan HoraInicio { get; private set; }
     public int DuracionMinutos { get; private set; }
-    public string Descripcion { get; private set; }
+
+    public string Descripcion
+    {
+        get => _descripcion;
+        private set
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new InvalidMaintenanceDataException(nameof(Descripcion));
+            }
+
+            _descripcion = value;
+        }
+    }
+
     public Guid IncidentId { get; private set; }
 
     public Maintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion, Guid incidentId)

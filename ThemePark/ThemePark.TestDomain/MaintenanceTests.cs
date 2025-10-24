@@ -24,14 +24,14 @@ public class MaintenanceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidRequestDataException))]
+    [ExpectedException(typeof(InvalidMaintenanceDataException))]
     public void Constructor_ShouldThrowInvalidRequestDataException_WhenAttractionNameIsEmpty()
     {
         new Maintenance(string.Empty, new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
     }
 
     [TestMethod]
-    [ExpectedException(typeof(InvalidRequestDataException))]
+    [ExpectedException(typeof(InvalidMaintenanceDataException))]
     public void Constructor_ShouldThrowInvalidRequestDataException_WhenDescripcionIsEmpty()
     {
         new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, string.Empty, Guid.NewGuid());
