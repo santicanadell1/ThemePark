@@ -9,7 +9,8 @@ using ScoringStrategyEntity = ThemePark.Entities.ScoringStrategy;
 namespace ThemePark.TestBusinessLogic.ScoringStrategy;
 
 [TestClass]
-public class ScoringAlgorithmFactoryTests
+public class
+    ScoringAlgorithmFactoryTests
 {
     private Mock<IEventRepository> _mockEventRepository = null!;
     private Mock<IAttractionRepository> _mockAttractionRepository = null!;
@@ -59,7 +60,7 @@ public class ScoringAlgorithmFactoryTests
     }
 
     [TestMethod]
-    public void CreateAlgorithmFromStrategy_ShouldUsePluginAlgorithm_WhenStrategyIsPlugin()
+    public void CreateAlgorithm_ShouldUsePluginAlgorithm_WhenStrategyIsPlugin()
     {
         var pluginTypeId = "PuntuacionPorHora";
         var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
@@ -71,7 +72,7 @@ public class ScoringAlgorithmFactoryTests
 
         _mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
 
-        var result = _factory.CreateAlgorithmFromStrategy(pluginStrategy);
+        var result = _factory.CreateAlgorithm(pluginStrategy);
 
         Assert.IsNotNull(result);
         Assert.AreSame(mockAlgorithm.Object, result);
@@ -79,12 +80,12 @@ public class ScoringAlgorithmFactoryTests
     }
 
     [TestMethod]
-    public void CreateAlgorithmFromStrategy_ShouldUseNativeAlgorithm_WhenStrategyIsNative()
+    public void CreateAlgorithm_ShouldUseNativeAlgorithm_WhenStrategyIsNative()
     {
         var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
         var nativeStrategy = new ScoringStrategyEntity("Test Native", TipoEstrategia.PuntuacionPorAtraccion, "Native test", mockConfig);
 
-        var result = _factory.CreateAlgorithmFromStrategy(nativeStrategy);
+        var result = _factory.CreateAlgorithm(nativeStrategy);
 
         Assert.IsNotNull(result);
         Assert.AreEqual("ThemePark.BusinessLogic.Algorithms.PuntuacionPorAtraccionAlgorithm", result.GetType().FullName);

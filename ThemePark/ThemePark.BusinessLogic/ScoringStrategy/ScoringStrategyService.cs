@@ -47,7 +47,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw ScoringStrategyException.NoTypedConfiguration();
         }
 
-        var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy.Type);
+        var algorithm = algorithmFactory.CreateAlgorithm(activeStrategy);
         return algorithm.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits);
     }
 
