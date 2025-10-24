@@ -38,6 +38,6 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public IScoringAlgorithm CreateAlgorithm(IServiceProvider serviceProvider)
     {
-        throw new NotImplementedException();
+        return new PuntuacionPorHoraAlgorithm();
     }
 }
