@@ -74,6 +74,6 @@ public class AttractionsBusinessLogic(
 
     public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
     {
-        throw new NotImplementedException();
+        _maintenanceService.CancelPreventiveMaintenance(attractionName, maintenanceId);
     }
 }

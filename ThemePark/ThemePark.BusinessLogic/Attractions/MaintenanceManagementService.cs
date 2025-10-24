@@ -44,6 +44,25 @@ public class MaintenanceManagementService(
 
     public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
     {
-        throw new NotImplementedException();
+        if (!_attractionRepository.ExistsByName(attractionName))
+        {
+            throw new AttractionNotFoundException(attractionName);
+        }
+
+        var attraction = _attractionRepository.GetByName(attractionName);
+        var maintenanceGuid = Guid.Parse(maintenanceId);
+        var maintenance = _maintenanceRepository.GetById(maintenanceGuid);
+        var fechaResolucion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+
+        if (maintenance != null)
+        {
+            var incident = _incidentRepository.GetById(maintenance.IncidentId);
+            incident.Resolve(fechaResolucion);
+            attraction.DesactivarIncidencia();
+
+            _attractionRepository.Save(attraction);
+            _incidentRepository.Update(incident);
+            _maintenanceRepository.Delete(maintenanceGuid);
+        }
     }
 }
