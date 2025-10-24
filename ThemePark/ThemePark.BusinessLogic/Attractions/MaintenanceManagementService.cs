@@ -17,7 +17,7 @@ public class MaintenanceManagementService(
 
     public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(string attractionName, DateTime fecha, TimeSpan horaInicio, int duracionMinutos, string descripcion)
     {
-        if (!_attractionRepository.ExistsByName(attractionName))
+        if(!_attractionRepository.ExistsByName(attractionName))
         {
             throw new AttractionNotFoundException(attractionName);
         }
@@ -44,7 +44,7 @@ public class MaintenanceManagementService(
 
     public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
     {
-        if (!_attractionRepository.ExistsByName(attractionName))
+        if(!_attractionRepository.ExistsByName(attractionName))
         {
             throw new AttractionNotFoundException(attractionName);
         }
@@ -54,7 +54,7 @@ public class MaintenanceManagementService(
         var maintenance = _maintenanceRepository.GetById(maintenanceGuid);
         var fechaResolucion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
 
-        if (maintenance != null)
+        if(maintenance != null)
         {
             var incident = _incidentRepository.GetById(maintenance.IncidentId);
             incident.Resolve(fechaResolucion);
