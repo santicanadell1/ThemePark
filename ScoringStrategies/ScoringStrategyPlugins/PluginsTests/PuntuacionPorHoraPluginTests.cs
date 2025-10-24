@@ -73,4 +73,35 @@ public class PuntuacionPorHoraPluginTests
         Assert.IsTrue(json.Contains("\"19\""));
         Assert.IsTrue(json.Contains("2.5"));
     }
+
+    [TestMethod]
+    public void ValidateConfiguration_ShouldReturnTrueForValidConfiguration()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+        var multipliers = new Dictionary<int, double>
+        {
+            { 18, 2.0 },
+            { 19, 2.5 }
+        };
+        var config = new ConfiguracionPorHora(multipliers);
+
+        var isValid = plugin.ValidateConfiguration(config);
+
+        Assert.IsTrue(isValid);
+    }
+
+    [TestMethod]
+    public void ValidateConfiguration_ShouldReturnFalseForInvalidHourRange()
+    {
+        var plugin = new PuntuacionPorHoraPlugin();
+        var multipliers = new Dictionary<int, double>
+        {
+            { 25, 2.0 }
+        };
+        var config = new ConfiguracionPorHora(multipliers);
+
+        var isValid = plugin.ValidateConfiguration(config);
+
+        Assert.IsFalse(isValid);
+    }
 }
