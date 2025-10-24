@@ -10,7 +10,7 @@ public class MaintenanceTests
     public void Constructor_ShouldSetBasicProperties_WhenValidParametersProvided()
     {
         var attractionName = "Montaña Rusa";
-        var fecha = new DateTime(2025, 10, 15);
+        var fecha = DateTime.Now;
         var horaInicio = new TimeSpan(10, 0, 0);
         var duracionMinutos = 120;
         var descripcion = "Mantenimiento preventivo del motor";
@@ -27,27 +27,27 @@ public class MaintenanceTests
     [ExpectedException(typeof(InvalidMaintenanceDataException))]
     public void Constructor_ShouldThrowInvalidRequestDataException_WhenAttractionNameIsEmpty()
     {
-        new Maintenance(string.Empty, new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
+        new Maintenance(string.Empty, DateTime.Now, new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidMaintenanceDataException))]
     public void Constructor_ShouldThrowInvalidRequestDataException_WhenDescripcionIsEmpty()
     {
-        new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, string.Empty, Guid.NewGuid());
+        new Maintenance("Montaña Rusa", DateTime.Now, new TimeSpan(10, 0, 0), 120, string.Empty, Guid.NewGuid());
     }
 
     [TestMethod]
     [ExpectedException(typeof(InvalidMaintenanceDataException))]
     public void Constructor_ShouldThrowInvalidMaintenanceDataException_WhenDuracionMinutosIsZero()
     {
-        new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 0, "Descripcion", Guid.NewGuid());
+        new Maintenance("Montaña Rusa", DateTime.Now, new TimeSpan(10, 0, 0), 0, "Descripcion", Guid.NewGuid());
     }
 
     [TestMethod]
     public void Constructor_ShouldGenerateId_WhenValidParametersProvided()
     {
-        var maintenance = new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
+        var maintenance = new Maintenance("Montaña Rusa", DateTime.Now, new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
 
         Assert.AreNotEqual(Guid.Empty, maintenance.Id);
     }

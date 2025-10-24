@@ -7,6 +7,7 @@ public class Maintenance
     private string _attractionName = string.Empty;
     private string _descripcion = string.Empty;
     private int _duracionMinutos;
+    private DateTime _fecha;
 
     public string AttractionName
     {
@@ -22,7 +23,20 @@ public class Maintenance
         }
     }
 
-    public DateTime Fecha { get; private set; }
+    public DateTime Fecha
+    {
+        get => _fecha;
+        private set
+        {
+            if (value.Date < DateTime.Now.Date)
+            {
+                throw new InvalidMaintenanceDataException(nameof(Fecha), value.ToString("yyyy-MM-dd"), "no puede ser en el pasado");
+            }
+
+            _fecha = value;
+        }
+    }
+
     public TimeSpan HoraInicio { get; private set; }
 
     public int DuracionMinutos
