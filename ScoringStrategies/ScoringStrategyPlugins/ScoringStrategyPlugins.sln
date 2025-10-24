@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScoringStrategyPlugins", "ScoringStrategyPlugins\ScoringStrategyPlugins.csproj", "{0ED6B953-7B0E-4008-99F7-871880858F35}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PluginsTests", "PluginsTests\PluginsTests.csproj", "{CF807DB6-86C9-4734-B069-48027B763DD7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0ED6B953-7B0E-4008-99F7-871880858F35}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0ED6B953-7B0E-4008-99F7-871880858F35}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0ED6B953-7B0E-4008-99F7-871880858F35}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0ED6B953-7B0E-4008-99F7-871880858F35}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CF807DB6-86C9-4734-B069-48027B763DD7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CF807DB6-86C9-4734-B069-48027B763DD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CF807DB6-86C9-4734-B069-48027B763DD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CF807DB6-86C9-4734-B069-48027B763DD7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
