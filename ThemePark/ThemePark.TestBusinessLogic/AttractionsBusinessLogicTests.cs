@@ -1830,6 +1830,16 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void GetUsageReport_ShouldThrowBusinessLogicException_WhenStartDateIsAfterEndDate()
+    {
+        var fechaInicio = new DateTime(2025, 9, 30);
+        var fechaFin = new DateTime(2025, 9, 1);
+
+        _attractionsBusinessLogic.GetUsageReport(fechaInicio, fechaFin);
+    }
+
+    [TestMethod]
     [ExpectedException(typeof(TicketNotValidForDateException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowTicketNotValidForDateException_WhenTicketDateDoesNotMatch()
     {
