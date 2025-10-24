@@ -43,4 +43,12 @@ public class MaintenanceTests
     {
         new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 0, "Descripcion", Guid.NewGuid());
     }
+
+    [TestMethod]
+    public void Constructor_ShouldGenerateId_WhenValidParametersProvided()
+    {
+        var maintenance = new Maintenance("Montaña Rusa", new DateTime(2025, 10, 15), new TimeSpan(10, 0, 0), 120, "Descripcion", Guid.NewGuid());
+
+        Assert.AreNotEqual(Guid.Empty, maintenance.Id);
+    }
 }
