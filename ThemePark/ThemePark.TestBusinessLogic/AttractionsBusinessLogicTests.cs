@@ -1935,4 +1935,18 @@ public class AttractionsBusinessLogicTests
         Assert.IsNotNull(result.MaintenanceId);
         Assert.IsNotNull(result.IncidentId);
     }
+
+    [TestMethod]
+    public void GetMaintenancesByAttraction_ShouldReturnMaintenances_WhenMaintenancesExist()
+    {
+        var attractionName = "Montaña Rusa";
+        var maintenance1 = new Maintenance(attractionName, DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0), 120, "Mantenimiento 1", Guid.NewGuid());
+        var maintenance2 = new Maintenance(attractionName, DateTime.Now.AddDays(2), new TimeSpan(14, 0, 0), 90, "Mantenimiento 2", Guid.NewGuid());
+
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns([maintenance1, maintenance2]);
+
+        var result = _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
