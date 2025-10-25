@@ -1,0 +1,31 @@
+using ThemePark.Entities;
+using ThemePark.IDataAccess;
+
+namespace ThemePark.DataAccess.Repositories;
+
+public class MaintenanceRepository(ThemeParkDbContext context) : IMaintenanceRepository
+{
+    private readonly ThemeParkDbContext _context = context;
+
+    public Maintenance Save(Maintenance maintenance)
+    {
+        _context.Maintenances.Add(maintenance);
+        _context.SaveChanges();
+        return maintenance;
+    }
+
+    public List<Maintenance> GetByAttractionName(string attractionName)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Maintenance? GetById(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void Delete(Guid id)
+    {
+        throw new NotImplementedException();
+    }
+}
