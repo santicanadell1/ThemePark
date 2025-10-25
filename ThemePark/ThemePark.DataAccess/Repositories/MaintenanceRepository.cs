@@ -28,6 +28,11 @@ public class MaintenanceRepository(ThemeParkDbContext context) : IMaintenanceRep
 
     public void Delete(Guid id)
     {
-        throw new NotImplementedException();
+        var maintenance = _context.Maintenances.FirstOrDefault(m => m.Id == id);
+        if(maintenance != null)
+        {
+            _context.Maintenances.Remove(maintenance);
+            _context.SaveChanges();
+        }
     }
 }
