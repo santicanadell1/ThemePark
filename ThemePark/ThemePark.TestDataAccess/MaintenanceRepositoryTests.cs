@@ -41,4 +41,19 @@ public class MaintenanceRepositoryTests
         Assert.AreEqual(maintenance.Id, result.Id);
         Assert.AreEqual(maintenance.AttractionName, result.AttractionName);
     }
+
+    [TestMethod]
+    public void GetByAttractionName_ShouldReturnMaintenances_WhenMaintenancesExist()
+    {
+        var attractionName = "Montaña Rusa";
+        var maintenance1 = new Maintenance(attractionName, DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0), 120, "Mantenimiento 1");
+        var maintenance2 = new Maintenance(attractionName, DateTime.Now.AddDays(2), new TimeSpan(14, 0, 0), 90, "Mantenimiento 2");
+        _repository.Save(maintenance1);
+        _repository.Save(maintenance2);
+
+        var result = _repository.GetByAttractionName(attractionName);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.Any(m => m.Id == maintenance1.Id));
+    }
 }
