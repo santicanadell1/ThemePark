@@ -1,16 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Models.Attractions;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public class CreateMaintenanceRequest
 {
-    [Required(ErrorMessage = "El campo 'fecha' es requerido")]
+    [Required(ErrorMessage = "El campo 'fecha' es requerido. Formato esperado: yyyy-MM-dd (ejemplo: 2025-12-31)")]
     public string Fecha { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'horaInicio' es requerido")]
+    [Required(ErrorMessage = "El campo 'horaInicio' es requerido. Formato esperado: HH:mm (ejemplo: 14:30)")]
     public string HoraInicio { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El campo 'duracionMinutos' es requerido")]
@@ -21,9 +22,16 @@ public class CreateMaintenanceRequest
 
     public (System.DateTime Fecha, System.TimeSpan HoraInicio) ParseDates()
     {
-        var fecha = System.DateTime.Parse(Fecha);
-        var horaInicio = System.TimeSpan.Parse(HoraInicio);
-        return (fecha, horaInicio);
+        try
+        {
+            var fecha = System.DateTime.Parse(Fecha);
+            var horaInicio = System.TimeSpan.ParseExact(HoraInicio, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture);
+            return (fecha, horaInicio);
+        }
+        catch(FormatException)
+        {
+            throw new InvalidRequestDataException("Formato de fecha u hora inválido. Use formato 'yyyy-MM-dd' para fecha (ejemplo: 2025-12-31) y 'HH:mm' para hora (ejemplo: 14:30)");
+        }
     }
 
     public Maintenance ToEntity(string attractionName)

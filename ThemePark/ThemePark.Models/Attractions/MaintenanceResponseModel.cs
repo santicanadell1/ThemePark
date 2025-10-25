@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+
 namespace ThemePark.Models.Attractions;
 
 public class MaintenanceResponseModel
@@ -32,5 +34,25 @@ public class MaintenanceResponseModel
             Estado = estado,
             IncidentId = incidentId
         };
+    }
+
+    public static MaintenanceResponseModel FromEntity(Maintenance maintenance)
+    {
+        return new MaintenanceResponseModel
+        {
+            Id = maintenance.Id.ToString(),
+            Atraccion = maintenance.AttractionName,
+            Fecha = maintenance.Fecha.ToString("yyyy-MM-dd"),
+            HoraInicio = maintenance.HoraInicio.ToString(@"hh\:mm"),
+            DuracionMinutos = maintenance.DuracionMinutos,
+            Descripcion = maintenance.Descripcion,
+            Estado = "Programado",
+            IncidentId = maintenance.IncidentId.ToString()
+        };
+    }
+
+    public static List<MaintenanceResponseModel> FromEntities(List<Maintenance> maintenances)
+    {
+        return maintenances.Select(FromEntity).ToList();
     }
 }

@@ -23,6 +23,7 @@ public static class ExceptionMappings
             "InvalidAttractionDataException" => (400, "Datos de Atracción Inválidos"),
             "InvalidEventDataException" => (400, "Datos de Evento Inválidos"),
             "InvalidIncidentDataException" => (400, "Datos de Incidencia Inválidos"),
+            "InvalidMaintenanceDataException" => (400, "Datos de Mantenimiento Inválidos"),
             "InvalidTicketException" => (400, "Ticket Inválido"),
             "InvalidTimeFormatException" => (400, "Formato de Hora Inválido"),
             "InvalidUserDataException" => (400, "Datos de Usuario Inválidos"),
