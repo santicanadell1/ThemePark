@@ -56,4 +56,16 @@ public class MaintenanceRepositoryTests
         Assert.AreEqual(2, result.Count);
         Assert.IsTrue(result.Any(m => m.Id == maintenance1.Id));
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnMaintenance_WhenMaintenanceExists()
+    {
+        var maintenance = new Maintenance("Montaña Rusa", DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0), 120, "Mantenimiento");
+        _repository.Save(maintenance);
+
+        var result = _repository.GetById(maintenance.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(maintenance.Id, result.Id);
+    }
 }
