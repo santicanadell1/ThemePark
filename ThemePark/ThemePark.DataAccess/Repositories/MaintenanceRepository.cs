@@ -23,7 +23,7 @@ public class MaintenanceRepository(ThemeParkDbContext context) : IMaintenanceRep
 
     public Maintenance? GetById(Guid id)
     {
-        throw new NotImplementedException();
+        return _context.Maintenances.FirstOrDefault(m => m.Id == id);
     }
 
     public void Delete(Guid id)
