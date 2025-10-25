@@ -16,7 +16,9 @@ public class MaintenanceRepository(ThemeParkDbContext context) : IMaintenanceRep
 
     public List<Maintenance> GetByAttractionName(string attractionName)
     {
-        throw new NotImplementedException();
+        return _context.Maintenances
+            .Where(m => m.AttractionName == attractionName)
+            .ToList();
     }
 
     public Maintenance? GetById(Guid id)
