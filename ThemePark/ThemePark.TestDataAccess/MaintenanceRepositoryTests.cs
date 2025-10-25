@@ -68,4 +68,16 @@ public class MaintenanceRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(maintenance.Id, result.Id);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveMaintenance_WhenMaintenanceExists()
+    {
+        var maintenance = new Maintenance("Montaña Rusa", DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0), 120, "Mantenimiento");
+        _repository.Save(maintenance);
+
+        _repository.Delete(maintenance.Id);
+
+        var result = _repository.GetById(maintenance.Id);
+        Assert.IsNull(result);
+    }
 }
