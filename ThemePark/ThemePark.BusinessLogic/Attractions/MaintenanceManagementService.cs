@@ -39,6 +39,11 @@ public class MaintenanceManagementService(
 
     public List<Maintenance> GetMaintenancesByAttraction(string attractionName)
     {
+        if(!_attractionRepository.ExistsByName(attractionName))
+        {
+            throw new AttractionNotFoundException(attractionName);
+        }
+
         return _maintenanceRepository.GetByAttractionName(attractionName);
     }
 
