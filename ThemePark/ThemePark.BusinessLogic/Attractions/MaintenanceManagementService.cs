@@ -37,10 +37,9 @@ public class MaintenanceManagementService(
         return (maintenance.Id.ToString(), incident.Id.ToString());
     }
 
-    public List<object> GetMaintenancesByAttraction(string attractionName)
+    public List<Maintenance> GetMaintenancesByAttraction(string attractionName)
     {
-        var maintenances = _maintenanceRepository.GetByAttractionName(attractionName);
-        return maintenances.Cast<object>().ToList();
+        return _maintenanceRepository.GetByAttractionName(attractionName);
     }
 
     public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)

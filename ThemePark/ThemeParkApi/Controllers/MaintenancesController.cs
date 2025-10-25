@@ -6,6 +6,7 @@ using ThemeParkApi.Filters;
 namespace ThemeParkApi.Controllers;
 
 [ApiController]
+[ExceptionFilter]
 [Route("attractions/{attractionName}/maintenances")]
 public class MaintenancesController(IAttractionsBusinessLogic attractionsBusinessLogic) : ControllerBase
 {
@@ -40,7 +41,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
     public IActionResult GetMaintenances(string attractionName)
     {
         var maintenances = _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
-        var response = maintenances.Cast<MaintenanceResponseModel>().ToList();
+        var response = MaintenanceResponseModel.FromEntities(maintenances);
         return Ok(response);
     }
 

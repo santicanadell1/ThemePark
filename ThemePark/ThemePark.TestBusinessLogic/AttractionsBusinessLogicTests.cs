@@ -1962,6 +1962,17 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetMaintenancesByAttraction_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        var attractionName = "Atracción Inexistente";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(false);
+
+        _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
+    }
+
+    [TestMethod]
     public void CancelPreventiveMaintenance_ShouldResolveIncidentAndDeleteMaintenance_WhenMaintenanceExists()
     {
         var attractionName = "Montaña Rusa";

@@ -67,7 +67,7 @@ public class AttractionsBusinessLogic(
         return _maintenanceService.CreatePreventiveMaintenance(maintenance);
     }
 
-    public List<object> GetMaintenancesByAttraction(string attractionName)
+    public List<Maintenance> GetMaintenancesByAttraction(string attractionName)
     {
         return _maintenanceService.GetMaintenancesByAttraction(attractionName);
     }
