@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using ThemePark.Entities;
+using ThemePark.Exceptions;
 
 namespace ThemePark.Models.Attractions;
 
@@ -24,7 +25,7 @@ public class CreateMaintenanceRequest
         try
         {
             var fecha = System.DateTime.Parse(Fecha);
-            var horaInicio = System.TimeSpan.Parse(HoraInicio);
+            var horaInicio = System.TimeSpan.ParseExact(HoraInicio, @"hh\:mm", System.Globalization.CultureInfo.InvariantCulture);
             return (fecha, horaInicio);
         }
         catch(FormatException)
