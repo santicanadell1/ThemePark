@@ -197,4 +197,35 @@ public class RewardsBusinessLogicTests
         Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void ExchangeReward_ShouldThrowException_WhenUserDoesNotMeetMembershipLevel()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 10, NivelMembresia.VIP);
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Perez",
+            Email = "juan@test.com",
+            Contraseña = "Password123!",
+            FechaNacimiento = DateTime.Now.AddYears(-25)
+        };
+        var userVisits = new List<Visit>
+        {
+            new Visit(userId, "Atracción 1", DateTime.Now, 600)
+        };
+        var previousExchanges = new List<RewardExchange>();
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(userVisits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(previousExchanges);
+        _mockUserRepository.Setup(x => x.GetById(userId)).Returns(user);
+
+        Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
+        _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
+    }
 }
