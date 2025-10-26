@@ -88,6 +88,12 @@ public class RewardsBusinessLogic(
 
     public RewardExchange ExchangeReward(int id)
     {
+        var reward = _rewardRepository.GetById(id);
+        if (reward == null)
+        {
+            throw BusinessLogicException.RewardNotFound(id);
+        }
+
         throw new NotImplementedException();
     }
 
