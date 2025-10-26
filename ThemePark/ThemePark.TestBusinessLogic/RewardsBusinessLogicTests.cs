@@ -145,4 +145,17 @@ public class RewardsBusinessLogicTests
         Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
+
+    [TestMethod]
+    public void ExchangeReward_ShouldThrowException_WhenRewardIsInactive()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
+        reward.Desactivar();
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+
+        Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
+        _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
+    }
 }
