@@ -114,6 +114,22 @@ public class RewardsBusinessLogicTests
     }
 
     [TestMethod]
+    public void CreateReward_ShouldCreateRewardWithoutMembership_WhenNivelMembresiaIsNull()
+    {
+        var nombre = "Descuento General";
+        var descripcion = "Descuento sin requisitos";
+        var costoPuntos = 200;
+        var cantidadDisponible = 50;
+
+        _mockRewardRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+        _mockRewardRepository.Setup(x => x.Save(It.IsAny<Reward>()));
+
+        var result = _rewardsBusinessLogic.CreateReward(nombre, descripcion, costoPuntos, cantidadDisponible, (int)NivelMembresia.Premium);
+
+        Assert.IsNull(result.NivelMembresiaRequerido);
+    }
+
+    [TestMethod]
     public void UpdateReward_ShouldUpdateAndSaveReward_WhenValidDataProvided()
     {
         var rewardId = 1;
