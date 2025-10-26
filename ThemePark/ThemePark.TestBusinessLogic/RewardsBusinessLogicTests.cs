@@ -107,7 +107,7 @@ public class RewardsBusinessLogicTests
     public void CreateReward_ShouldThrowException_WhenRewardAlreadyExists()
     {
         var nombre = "Entrada VIP";
-        _mockRewardRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
+        _mockRewardRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
 
         Assert.ThrowsException<BusinessLogicException>(() =>
             _rewardsBusinessLogic.CreateReward(nombre, "Descripción", 500, 10, null));
