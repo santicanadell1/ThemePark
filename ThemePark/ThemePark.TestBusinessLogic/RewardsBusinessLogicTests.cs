@@ -2,6 +2,7 @@ using Moq;
 using ThemePark.BusinessLogic;
 using ThemePark.Entities;
 using ThemePark.Enums;
+using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -156,6 +157,18 @@ public class RewardsBusinessLogicTests
         _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
 
         Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
+        _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
+    }
+
+    [TestMethod]
+    public void ExchangeReward_ShouldThrowException_WhenRewardHasNoStock()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 0, null);
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+
+        Assert.ThrowsException<InvalidRequestDataException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
 }
