@@ -112,6 +112,11 @@ public class RewardsBusinessLogic(
 
         var puntosDisponibles = puntosAcumulados - puntosGastados;
 
+        if (puntosDisponibles < reward.CostoPuntos)
+        {
+            throw BusinessLogicException.InsufficientPoints(puntosDisponibles, reward.CostoPuntos);
+        }
+
         var user = _userRepository.GetById(userId);
 
         reward.DecrementarStock();

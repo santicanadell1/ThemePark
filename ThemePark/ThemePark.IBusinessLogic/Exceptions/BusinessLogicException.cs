@@ -61,6 +61,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException RewardInactive()
         => new("La recompensa no está activa");
 
+    public static BusinessLogicException InsufficientPoints(int puntosDisponibles, int puntosRequeridos)
+        => new($"Puntos insuficientes. Tienes {puntosDisponibles} puntos, pero necesitas {puntosRequeridos}");
+
     public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
         => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
 }
