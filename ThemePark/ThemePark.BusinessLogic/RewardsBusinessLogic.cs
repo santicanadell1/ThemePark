@@ -130,7 +130,13 @@ public class RewardsBusinessLogic(
 
         reward.DecrementarStock();
 
-        throw new NotImplementedException();
+        var puntosRestantes = puntosDisponibles - reward.CostoPuntos;
+        var exchange = new RewardExchange(id, userId, reward.CostoPuntos, puntosRestantes);
+
+        _rewardExchangeRepository.Save(exchange);
+        _rewardRepository.Save(reward);
+
+        return exchange;
     }
 
     public List<RewardExchange> GetUserExchanges()
