@@ -16,7 +16,7 @@ public class RewardsBusinessLogic(
     private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
     private readonly ISessionRepository _sessionRepository = sessionRepository;
 
-    public object CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
+    public Reward CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
     {
         if (_rewardRepository.ExistsByName(nombre))
         {
@@ -44,12 +44,12 @@ public class RewardsBusinessLogic(
         _rewardRepository.Delete(id);
     }
 
-    public object GetAllRewards()
+    public List<Reward> GetAllRewards()
     {
         return _rewardRepository.GetAll();
     }
 
-    public object GetRewardById(int id)
+    public Reward GetRewardById(int id)
     {
         var reward = _rewardRepository.GetById(id);
         if (reward == null)
@@ -60,7 +60,7 @@ public class RewardsBusinessLogic(
         return reward;
     }
 
-    public object UpdateReward(int id, string? descripcion, int? costoPuntos, int? cantidadDisponible, int? nivelMembresiaRequerido)
+    public Reward UpdateReward(int id, string? descripcion, int? costoPuntos, int? cantidadDisponible, int? nivelMembresiaRequerido)
     {
         var reward = _rewardRepository.GetById(id);
         if (reward == null)
@@ -81,17 +81,17 @@ public class RewardsBusinessLogic(
         return reward;
     }
 
-    public object GetAvailableRewardsForUser()
+    public List<Reward> GetAvailableRewardsForUser()
     {
         return _rewardRepository.GetAll().Where(r => r.Activa && r.CantidadDisponible > 0).ToList();
     }
 
-    public object ExchangeReward(int id)
+    public RewardExchange ExchangeReward(int id)
     {
         throw new NotImplementedException();
     }
 
-    public object GetUserExchanges()
+    public List<RewardExchange> GetUserExchanges()
     {
         var userId = _sessionRepository.GetCurrentUserId();
         return _rewardExchangeRepository.GetByUserId(userId);
