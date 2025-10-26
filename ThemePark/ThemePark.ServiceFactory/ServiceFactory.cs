@@ -24,6 +24,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IAccessControlService, AccessControlService>();
         services.AddScoped<IIncidentManagementService, IncidentManagementService>();
         services.AddScoped<IAttractionReportingService, AttractionReportingService>();
+        services.AddScoped<IMaintenanceManagementService, MaintenanceManagementService>();
 
         // Facade público
         services.AddScoped<IAttractionsBusinessLogic, AttractionsBusinessLogic>();
@@ -45,6 +46,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<IIncidentRepository, IncidentRepository>();
         services.AddScoped<ITicketsRepository, TicketsRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
 
         return services;
     }

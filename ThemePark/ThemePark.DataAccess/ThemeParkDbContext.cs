@@ -18,6 +18,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Entities.Roles.Rol> Roles { get; set; }
     public DbSet<Incident> Incidents { get; set; }
     public DbSet<Configuracion> Configuraciones { get; set; }
+    public DbSet<Maintenance> Maintenances { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,7 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         ConfigureEvent(modelBuilder);
         ConfigureTicket(modelBuilder);
         ConfigureRoles(modelBuilder);
+        ConfigureMaintenance(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
     }
@@ -225,5 +227,19 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             .Property(e => e.NivelMembresia)
             .IsRequired()
             .HasConversion<string>();
+    }
+
+    private static void ConfigureMaintenance(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Maintenance>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.AttractionName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Fecha).IsRequired();
+            entity.Property(e => e.HoraInicio).IsRequired();
+            entity.Property(e => e.DuracionMinutos).IsRequired();
+            entity.Property(e => e.Descripcion).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.IncidentId).IsRequired();
+        });
     }
 }
