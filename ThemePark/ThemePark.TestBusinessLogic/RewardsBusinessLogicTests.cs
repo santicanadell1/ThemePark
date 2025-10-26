@@ -15,6 +15,7 @@ public class RewardsBusinessLogicTests
     private Mock<IRewardRepository> _mockRewardRepository = null!;
     private Mock<IRewardExchangeRepository> _mockRewardExchangeRepository = null!;
     private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ISessionRepository> _mockSessionRepository = null!;
     private IRewardsBusinessLogic _rewardsBusinessLogic = null!;
 
@@ -24,11 +25,14 @@ public class RewardsBusinessLogicTests
         _mockRewardRepository = new Mock<IRewardRepository>(MockBehavior.Strict);
         _mockRewardExchangeRepository = new Mock<IRewardExchangeRepository>(MockBehavior.Strict);
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
+        _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
 
         _rewardsBusinessLogic = new RewardsBusinessLogic(
             _mockRewardRepository.Object,
             _mockRewardExchangeRepository.Object,
+            _mockVisitRepository.Object,
+            _mockUserRepository.Object,
             _mockSessionRepository.Object);
     }
 
@@ -169,6 +173,28 @@ public class RewardsBusinessLogicTests
         _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
 
         Assert.ThrowsException<InvalidRequestDataException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
+        _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
+    }
+
+    [TestMethod]
+    public void ExchangeReward_ShouldThrowException_WhenUserHasInsufficientPoints()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
+        var userId = Guid.NewGuid();
+        var userVisits = new List<Visit>
+        {
+            new Visit(userId, "Atracción 1", DateTime.Now, 100),
+            new Visit(userId, "Atracción 2", DateTime.Now, 200)
+        };
+        var previousExchanges = new List<RewardExchange>();
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(userVisits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(previousExchanges);
+
+        Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
 }

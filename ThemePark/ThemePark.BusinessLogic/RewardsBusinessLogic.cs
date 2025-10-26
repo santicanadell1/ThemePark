@@ -10,10 +10,14 @@ namespace ThemePark.BusinessLogic;
 public class RewardsBusinessLogic(
     IRewardRepository rewardRepository,
     IRewardExchangeRepository rewardExchangeRepository,
+    IVisitRepository visitRepository,
+    IUserRepository userRepository,
     ISessionRepository sessionRepository) : IRewardsBusinessLogic
 {
     private readonly IRewardRepository _rewardRepository = rewardRepository;
     private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
+    private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly IUserRepository _userRepository = userRepository;
     private readonly ISessionRepository _sessionRepository = sessionRepository;
 
     public Reward CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
@@ -98,6 +102,17 @@ public class RewardsBusinessLogic(
         {
             throw BusinessLogicException.RewardInactive();
         }
+
+        var userId = _sessionRepository.GetCurrentUserId();
+        var userVisits = _visitRepository.GetByUserId(userId);
+        var puntosAcumulados = userVisits.Sum(v => v.Points);
+
+        var previousExchanges = _rewardExchangeRepository.GetByUserId(userId);
+        var puntosGastados = previousExchanges.Sum(e => e.PuntosDescontados);
+
+        var puntosDisponibles = puntosAcumulados - puntosGastados;
+
+        var user = _userRepository.GetById(userId);
 
         reward.DecrementarStock();
 
