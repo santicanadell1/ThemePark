@@ -64,6 +64,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException InsufficientPoints(int puntosDisponibles, int puntosRequeridos)
         => new($"Puntos insuficientes. Tienes {puntosDisponibles} puntos, pero necesitas {puntosRequeridos}");
 
+    public static BusinessLogicException InsufficientMembershipLevel()
+        => new("El nivel de membresía del usuario no cumple con el requerido para esta recompensa");
+
     public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
         => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
 }

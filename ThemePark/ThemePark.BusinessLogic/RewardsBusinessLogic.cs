@@ -117,7 +117,16 @@ public class RewardsBusinessLogic(
             throw BusinessLogicException.InsufficientPoints(puntosDisponibles, reward.CostoPuntos);
         }
 
-        var user = _userRepository.GetById(userId);
+        if (reward.NivelMembresiaRequerido.HasValue)
+        {
+            var user = _userRepository.GetById(userId);
+            var userMembership = user.GetMembresia();
+
+            if (userMembership < reward.NivelMembresiaRequerido.Value)
+            {
+                throw BusinessLogicException.InsufficientMembershipLevel();
+            }
+        }
 
         reward.DecrementarStock();
 
