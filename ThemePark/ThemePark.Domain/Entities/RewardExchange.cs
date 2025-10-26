@@ -14,22 +14,22 @@ public class RewardExchange
 
     public RewardExchange(int rewardId, Guid userId, int puntosDescontados, int puntosRestantesUsuario)
     {
-        if (rewardId <= 0)
+        if(rewardId <= 0)
         {
             throw new InvalidRequestDataException("El ID de la recompensa debe ser mayor a 0");
         }
 
-        if (userId == Guid.Empty)
+        if(userId == Guid.Empty)
         {
             throw new InvalidRequestDataException("El ID del usuario no puede estar vacío");
         }
 
-        if (puntosDescontados <= 0)
+        if(puntosDescontados <= 0)
         {
             throw new InvalidRequestDataException("Los puntos descontados deben ser mayores a 0");
         }
 
-        if (puntosRestantesUsuario < 0)
+        if(puntosRestantesUsuario < 0)
         {
             throw new InvalidRequestDataException("Los puntos restantes no pueden ser negativos");
         }

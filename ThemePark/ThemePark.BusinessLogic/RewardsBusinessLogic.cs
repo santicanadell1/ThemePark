@@ -1,6 +1,5 @@
 using ThemePark.Entities;
 using ThemePark.Enums;
-using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -22,7 +21,7 @@ public class RewardsBusinessLogic(
 
     public Reward CreateReward(string nombre, string descripcion, int costoPuntos, int cantidadDisponible, int? nivelMembresiaRequerido)
     {
-        if (_rewardRepository.ExistsByName(nombre))
+        if(_rewardRepository.ExistsByName(nombre))
         {
             throw BusinessLogicException.RewardAlreadyExists(nombre);
         }
@@ -40,7 +39,7 @@ public class RewardsBusinessLogic(
     public void DeleteReward(int id)
     {
         var reward = _rewardRepository.GetById(id);
-        if (reward == null)
+        if(reward == null)
         {
             throw BusinessLogicException.RewardNotFound(id);
         }
@@ -56,7 +55,7 @@ public class RewardsBusinessLogic(
     public Reward GetRewardById(int id)
     {
         var reward = _rewardRepository.GetById(id);
-        if (reward == null)
+        if(reward == null)
         {
             throw BusinessLogicException.RewardNotFound(id);
         }
@@ -67,7 +66,7 @@ public class RewardsBusinessLogic(
     public Reward UpdateReward(int id, string? descripcion, int? costoPuntos, int? cantidadDisponible, int? nivelMembresiaRequerido)
     {
         var reward = _rewardRepository.GetById(id);
-        if (reward == null)
+        if(reward == null)
         {
             throw BusinessLogicException.RewardNotFound(id);
         }
@@ -93,12 +92,12 @@ public class RewardsBusinessLogic(
     public RewardExchange ExchangeReward(int id)
     {
         var reward = _rewardRepository.GetById(id);
-        if (reward == null)
+        if(reward == null)
         {
             throw BusinessLogicException.RewardNotFound(id);
         }
 
-        if (!reward.Activa)
+        if(!reward.Activa)
         {
             throw BusinessLogicException.RewardInactive();
         }
@@ -112,17 +111,17 @@ public class RewardsBusinessLogic(
 
         var puntosDisponibles = puntosAcumulados - puntosGastados;
 
-        if (puntosDisponibles < reward.CostoPuntos)
+        if(puntosDisponibles < reward.CostoPuntos)
         {
             throw BusinessLogicException.InsufficientPoints(puntosDisponibles, reward.CostoPuntos);
         }
 
-        if (reward.NivelMembresiaRequerido.HasValue)
+        if(reward.NivelMembresiaRequerido.HasValue)
         {
             var user = _userRepository.GetById(userId);
             var userMembership = user.GetMembresia();
 
-            if (userMembership < reward.NivelMembresiaRequerido.Value)
+            if(userMembership < reward.NivelMembresiaRequerido.Value)
             {
                 throw BusinessLogicException.InsufficientMembershipLevel();
             }

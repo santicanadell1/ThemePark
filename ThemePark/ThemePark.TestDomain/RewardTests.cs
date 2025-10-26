@@ -94,7 +94,7 @@ public class RewardTests
     {
         var reward = new Reward("Entrada VIP", "Descripción", 500, 0, null);
 
-        Assert.ThrowsException<InvalidRequestDataException>(() => reward.DecrementarStock());
+        Assert.ThrowsException<InvalidRequestDataException>(reward.DecrementarStock);
     }
 
     [TestMethod]
