@@ -3,6 +3,7 @@ using ThemePark.BusinessLogic;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
 
 namespace ThemePark.TestBusinessLogic;
@@ -133,5 +134,15 @@ public class RewardsBusinessLogicTests
 
         Assert.IsInstanceOfType(result, typeof(List<RewardExchange>));
         _mockRewardExchangeRepository.Verify(x => x.GetByUserId(userId), Times.Once);
+    }
+
+    [TestMethod]
+    public void ExchangeReward_ShouldThrowException_WhenRewardDoesNotExist()
+    {
+        var rewardId = 999;
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns((Reward?)null);
+
+        Assert.ThrowsException<BusinessLogicException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
+        _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
     }
 }
