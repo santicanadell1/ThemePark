@@ -99,6 +99,8 @@ public class RewardsBusinessLogic(
             throw BusinessLogicException.RewardInactive();
         }
 
+        reward.DecrementarStock();
+
         throw new NotImplementedException();
     }
 
