@@ -169,8 +169,17 @@ public class RewardsBusinessLogicTests
     {
         var rewardId = 1;
         var reward = new Reward("Entrada VIP", "Descripción", 500, 0, null);
+        var userId = Guid.NewGuid();
+        var userVisits = new List<Visit>
+        {
+            new Visit(userId, "Atracción 1", DateTime.Now, 600)
+        };
+        var previousExchanges = new List<RewardExchange>();
 
         _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(userVisits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(previousExchanges);
 
         Assert.ThrowsException<InvalidRequestDataException>(() => _rewardsBusinessLogic.ExchangeReward(rewardId));
         _mockRewardRepository.Verify(x => x.GetById(rewardId), Times.Once);
