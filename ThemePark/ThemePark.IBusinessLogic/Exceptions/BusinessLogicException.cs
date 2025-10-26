@@ -58,6 +58,9 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException RewardNotFound(int id)
         => new($"No existe una recompensa con el ID '{id}'");
 
+    public static BusinessLogicException RewardInactive()
+        => new("La recompensa no está activa");
+
     public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
         => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
 }

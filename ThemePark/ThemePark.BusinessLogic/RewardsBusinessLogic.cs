@@ -94,6 +94,11 @@ public class RewardsBusinessLogic(
             throw BusinessLogicException.RewardNotFound(id);
         }
 
+        if (!reward.Activa)
+        {
+            throw BusinessLogicException.RewardInactive();
+        }
+
         throw new NotImplementedException();
     }
 
