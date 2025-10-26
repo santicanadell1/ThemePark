@@ -124,7 +124,7 @@ public class RewardsBusinessLogicTests
         _mockRewardRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockRewardRepository.Setup(x => x.Save(It.IsAny<Reward>()));
 
-        var result = _rewardsBusinessLogic.CreateReward(nombre, descripcion, costoPuntos, cantidadDisponible, (int)NivelMembresia.Premium);
+        var result = _rewardsBusinessLogic.CreateReward(nombre, descripcion, costoPuntos, cantidadDisponible, null);
 
         Assert.IsNull(result.NivelMembresiaRequerido);
     }
