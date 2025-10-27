@@ -15,6 +15,18 @@ public class ScoringStrategyDto
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
+        // Si es un plugin, no intentar convertir la configuración a DTO
+        ConfiguracionDto configuracion = new ConfiguracionPorAtraccionDto();
+        if (!string.IsNullOrEmpty(entity.PluginTypeIdentifier))
+        {
+            // Para plugins, usar configuración por defecto ya que no tienen DTO específico
+            configuracion = new ConfiguracionPorAtraccionDto();
+        }
+        else if (entity.ConfiguracionTyped != null)
+        {
+            configuracion = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped);
+        }
+
         return new ScoringStrategyDto
         {
             Id = entity.Id,
@@ -22,7 +34,7 @@ public class ScoringStrategyDto
             Descripcion = entity.Description,
             Activa = entity.Active,
             Algoritmo = MapToDto(entity.Type),
-            Configuracion = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped)
+            Configuracion = configuracion
         };
     }
 

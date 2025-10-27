@@ -39,14 +39,13 @@ public class ScoringStrategy
         }
     }
 
-    private Configuracion _configuracionTyped = null!;
+    private Configuracion? _configuracionTyped = null;
 
-    public Configuracion ConfiguracionTyped
+    public Configuracion? ConfiguracionTyped
     {
         get => _configuracionTyped;
         set
         {
-            ArgumentNullException.ThrowIfNull(value);
             _configuracionTyped = value;
         }
     }

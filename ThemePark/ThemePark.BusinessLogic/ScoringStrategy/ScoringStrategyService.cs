@@ -10,7 +10,13 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     private readonly IPluginLoader _pluginLoader = pluginLoader;
     public List<Entities.ScoringStrategy> GetAllStrategies()
     {
-        return repository.GetAll();
+        var strategies = repository.GetAll();
+        foreach (var strategy in strategies)
+        {
+            EnsurePluginConfigurationLoaded(strategy);
+        }
+
+        return strategies;
     }
 
     public Entities.ScoringStrategy GetByName(string name)
@@ -21,12 +27,19 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw new ScoringStrategyNotFoundException(name);
         }
 
+        EnsurePluginConfigurationLoaded(strategy);
         return strategy;
     }
 
     public Entities.ScoringStrategy? GetActiveStrategy()
     {
-        return repository.GetActiveStrategy();
+        var strategy = repository.GetActiveStrategy();
+        if(strategy != null)
+        {
+            EnsurePluginConfigurationLoaded(strategy);
+        }
+
+        return strategy;
     }
 
     public Entities.ScoringStrategy Create(Entities.ScoringStrategy entity)
@@ -41,6 +54,9 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         {
             throw ScoringStrategyException.NoActiveStrategy();
         }
+
+        // Si es un plugin, reconstruir la configuración desde el JSON
+        EnsurePluginConfigurationLoaded(activeStrategy);
 
         if(activeStrategy.ConfiguracionTyped == null)
         {
@@ -72,7 +88,9 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         }
 
         strategy.Active = true;
-        return repository.Update(strategy);
+        var updatedStrategy = repository.Update(strategy);
+        EnsurePluginConfigurationLoaded(updatedStrategy);
+        return updatedStrategy;
     }
 
     public void Deactivate()
@@ -247,5 +265,24 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             Models.Enums.TipoAlgoritmoDto.PuntuacionPorEvento => Enums.TipoEstrategia.PuntuacionPorEvento,
             _ => Enums.TipoEstrategia.PuntuacionPorAtraccion
         };
+    }
+
+    private void EnsurePluginConfigurationLoaded(Entities.ScoringStrategy strategy)
+    {
+        // Si no es un plugin o ya tiene configuración cargada, no hacer nada
+        if (string.IsNullOrEmpty(strategy.PluginTypeIdentifier) || strategy.ConfiguracionTyped != null)
+        {
+            return;
+        }
+
+        // Obtener el plugin
+        var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
+        if (plugin == null)
+        {
+            throw new ScoringStrategyException($"Plugin '{strategy.PluginTypeIdentifier}' no encontrado");
+        }
+
+        // Reconstruir configuración desde JSON
+        strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
     }
 }

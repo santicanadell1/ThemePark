@@ -225,7 +225,7 @@ public class ScoringStrategyServiceTests
 
         _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(activeStrategy);
         mockFactory.Setup(f => f.CreateAlgorithm(It.IsAny<ScoringStrategyEntity>())).Returns(mockAlgorithm.Object);
-        mockAlgorithm.Setup(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits)).Returns(150);
+        mockAlgorithm.Setup(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped!, userVisits)).Returns(150);
 
         var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
         mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
@@ -234,7 +234,7 @@ public class ScoringStrategyServiceTests
         var result = service.CalculateVisitPoints(visit, userVisits);
         Assert.AreEqual(150, result);
         mockFactory.Verify(f => f.CreateAlgorithm(It.IsAny<ScoringStrategyEntity>()), Times.Once);
-        mockAlgorithm.Verify(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped, userVisits), Times.Once);
+        mockAlgorithm.Verify(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped!, userVisits), Times.Once);
     }
 
     [TestMethod]

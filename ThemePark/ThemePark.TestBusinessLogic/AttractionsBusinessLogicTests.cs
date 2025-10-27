@@ -21,7 +21,7 @@ public class AttractionsBusinessLogicTests
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
     private Mock<IIncidentRepository> _mockIncidentRepository = null!;
-    private Mock<IScoringStrategyRepository> _mockScoringStrategyRepository = null!;
+    private Mock<IScoringStrategyService> _mockScoringStrategyService = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
 
@@ -34,13 +34,13 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
-        _mockScoringStrategyRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
+        _mockScoringStrategyService = new Mock<IScoringStrategyService>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
 
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .Returns([]);
 
-        _mockScoringStrategyRepository.Setup(x => x.GetActiveStrategy())
+        _mockScoringStrategyService.Setup(x => x.GetActiveStrategy())
             .Returns((Entities.ScoringStrategy?)null);
 
         _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
@@ -57,7 +57,7 @@ public class AttractionsBusinessLogicTests
             _mockUserRepository.Object,
             _mockVisitRepository.Object,
             _mockTicketsRepository.Object,
-            _mockScoringStrategyRepository.Object,
+            _mockScoringStrategyService.Object,
             _mockAlgorithmFactory.Object);
 
         var incidentService = new IncidentManagementService(

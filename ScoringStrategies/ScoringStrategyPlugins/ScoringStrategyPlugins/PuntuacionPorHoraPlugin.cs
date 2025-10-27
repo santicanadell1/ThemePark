@@ -14,7 +14,24 @@ public class PuntuacionPorHoraPlugin : IScoringStrategyPlugin
 
     public object GetConfigurationSchema()
     {
-        throw new NotImplementedException();
+        return new
+        {
+            type = "object",
+            properties = new
+            {
+                HourMultipliers = new
+                {
+                    type = "object",
+                    description = "Multiplicadores de puntuación por hora del día (0-23)",
+                    additionalProperties = new
+                    {
+                        type = "number",
+                        minimum = 0.0
+                    }
+                }
+            },
+            required = new[] { "HourMultipliers" }
+        };
     }
 
     public Configuracion CreateDefaultConfiguration()

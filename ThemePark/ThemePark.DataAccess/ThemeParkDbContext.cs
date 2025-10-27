@@ -113,12 +113,14 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
             entity.HasIndex(e => e.Name).IsUnique();
-            entity.Property(e => e.Type).IsRequired()
+            entity.Property(e => e.Type).IsRequired(false)
                 .HasConversion<string>();
             entity.Property(e => e.Description).IsRequired().HasMaxLength(500);
             entity.Property(e => e.Active).IsRequired();
             entity.Property(e => e.CreatedDate).IsRequired();
-            entity.HasOne(e => e.ConfiguracionTyped).WithOne().HasForeignKey<ScoringStrategy>("ConfiguracionId").IsRequired();
+            entity.Property(e => e.PluginTypeIdentifier).IsRequired(false).HasMaxLength(200);
+            entity.Property(e => e.ConfigurationJson).IsRequired(false);
+            entity.HasOne(e => e.ConfiguracionTyped).WithOne().HasForeignKey<ScoringStrategy>("ConfiguracionId").IsRequired(false);
         });
     }
 
@@ -200,7 +202,6 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
 
     private static void ConfigureRoles(ModelBuilder modelBuilder)
     {
-        // Configuración TPH para Roles
         modelBuilder.Entity<Entities.Roles.Rol>()
             .HasKey(e => e.Id);
 
