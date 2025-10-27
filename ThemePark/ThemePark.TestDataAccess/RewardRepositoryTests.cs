@@ -38,4 +38,15 @@ public class RewardRepositoryTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void Save_ShouldStoreReward_WhenValidRewardProvided()
+    {
+        var reward = new Reward("Entrada VIP", "Acceso prioritario", 500, 10, NivelMembresia.Premium);
+
+        _repository.Save(reward);
+
+        var exists = _repository.ExistsByName("Entrada VIP");
+        Assert.IsTrue(exists);
+    }
 }
