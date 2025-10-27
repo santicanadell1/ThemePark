@@ -158,6 +158,23 @@ public class RewardsBusinessLogicTests
     }
 
     [TestMethod]
+    public void UpdateReward_ShouldKeepOriginalValues_WhenAllParametersAreNull()
+    {
+        var rewardId = 1;
+        var reward = new Reward("Entrada VIP", "Descripción original", 500, 10, NivelMembresia.Premium);
+
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(reward);
+        _mockRewardRepository.Setup(x => x.Save(reward));
+
+        _rewardsBusinessLogic.UpdateReward(rewardId, null, null, null, null);
+
+        Assert.AreEqual("Descripción original", reward.Descripcion);
+        Assert.AreEqual(500, reward.CostoPuntos);
+        Assert.AreEqual(10, reward.CantidadDisponible);
+        Assert.AreEqual(NivelMembresia.Premium, reward.NivelMembresiaRequerido);
+    }
+
+    [TestMethod]
     public void UpdateReward_ShouldUpdateAndSaveReward_WhenValidDataProvided()
     {
         var rewardId = 1;
