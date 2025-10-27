@@ -38,6 +38,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<ITicketsBusinessLogic, TicketsBusinessLogic>();
         services.AddScoped<IScoringStrategyRepository, ScoringStrategyRepository>();
         services.AddScoped<IRankingService, RankingService>();
+        services.AddScoped<IRewardsBusinessLogic, RewardsBusinessLogic>();
         services.AddScoped<IAttractionRepository, AttractionRepository>();
         services.AddScoped<IDateTimeRepository, DateTimeRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
@@ -47,6 +48,8 @@ public static class DependencyInjectionExtensions
         services.AddScoped<ITicketsRepository, TicketsRepository>();
         services.AddScoped<IEventRepository, EventRepository>();
         services.AddScoped<IMaintenanceRepository, MaintenanceRepository>();
+        services.AddScoped<IRewardRepository, RewardRepository>();
+        services.AddScoped<IRewardExchangeRepository, RewardExchangeRepository>();
 
         return services;
     }
