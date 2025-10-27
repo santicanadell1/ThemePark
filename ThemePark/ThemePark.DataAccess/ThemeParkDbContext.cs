@@ -19,6 +19,8 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
     public DbSet<Incident> Incidents { get; set; }
     public DbSet<Configuracion> Configuraciones { get; set; }
     public DbSet<Maintenance> Maintenances { get; set; }
+    public DbSet<Reward> Rewards { get; set; }
+    public DbSet<RewardExchange> RewardExchanges { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +35,8 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
         ConfigureTicket(modelBuilder);
         ConfigureRoles(modelBuilder);
         ConfigureMaintenance(modelBuilder);
+        ConfigureReward(modelBuilder);
+        ConfigureRewardExchange(modelBuilder);
 
         base.OnModelCreating(modelBuilder);
     }
@@ -240,6 +244,38 @@ public class ThemeParkDbContext(DbContextOptions<ThemeParkDbContext> options) : 
             entity.Property(e => e.DuracionMinutos).IsRequired();
             entity.Property(e => e.Descripcion).IsRequired().HasMaxLength(500);
             entity.Property(e => e.IncidentId).IsRequired();
+        });
+    }
+
+    private static void ConfigureReward(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Reward>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.Nombre).IsRequired().HasMaxLength(200);
+            entity.HasIndex(e => e.Nombre).IsUnique();
+            entity.Property(e => e.Descripcion).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.CostoPuntos).IsRequired();
+            entity.Property(e => e.CantidadDisponible).IsRequired();
+            entity.Property(e => e.NivelMembresiaRequerido).IsRequired(false).HasConversion<string>();
+            entity.Property(e => e.Activa).IsRequired();
+            entity.Property(e => e.FechaCreacion).IsRequired();
+        });
+    }
+
+    private static void ConfigureRewardExchange(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<RewardExchange>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).ValueGeneratedOnAdd();
+            entity.Property(e => e.RewardId).IsRequired();
+            entity.Property(e => e.UserId).IsRequired();
+            entity.Property(e => e.PuntosDescontados).IsRequired();
+            entity.Property(e => e.PuntosRestantesUsuario).IsRequired();
+            entity.Property(e => e.FechaCanje).IsRequired();
+            entity.Property(e => e.Estado).IsRequired().HasMaxLength(50);
         });
     }
 }
