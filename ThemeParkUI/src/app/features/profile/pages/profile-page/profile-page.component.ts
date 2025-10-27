@@ -41,7 +41,7 @@ export class ProfilePageComponent implements OnInit {
   onSave(userData: UserProfileUpdate): void {
     const currentUser = this.authService.currentUser();
     if (currentUser) {
-      this.userService.updateProfile(currentUser.codigoIdentificacion, userData);
+      this.userService.updateProfile(currentUser.codigoIdentificacion, userData, currentUser);
     }
   }
 

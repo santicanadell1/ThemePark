@@ -20,15 +20,28 @@ export class UserService {
     private storageService: StorageService
   ) {}
 
-  updateProfile(codigoIdentificacion: string, userData: UserProfileUpdate): void {
+  updateProfile(codigoIdentificacion: string, userData: UserProfileUpdate, currentUser: User): void {
     this.isLoading.set(true);
     this.error.set(null);
 
-    this.http.put<User>(`${this.apiUrl}/users/${codigoIdentificacion}`, userData)
+    this.http.put<Partial<User>>(`${this.apiUrl}/users/${codigoIdentificacion}`, userData)
       .subscribe({
-        next: (updatedUser) => {
-          this.storageService.saveUser(updatedUser);
-          this.updatedUser.set(updatedUser);
+        next: (partialUser) => {
+          const completeUser: User = {
+            ...partialUser,
+            id: partialUser.id || currentUser.id,
+            codigoIdentificacion: currentUser.codigoIdentificacion,
+            roles: currentUser.roles,
+            nombre: partialUser.nombre || currentUser.nombre,
+            apellido: partialUser.apellido || currentUser.apellido,
+            email: partialUser.email || currentUser.email,
+            fechaNacimiento: partialUser.fechaNacimiento || currentUser.fechaNacimiento,
+            nivelMembresia: partialUser.nivelMembresia || currentUser.nivelMembresia,
+            fechaRegistro: partialUser.fechaRegistro || currentUser.fechaRegistro
+          };
+
+          this.storageService.saveUser(completeUser);
+          this.updatedUser.set(completeUser);
           this.isLoading.set(false);
         },
         error: (err) => {
