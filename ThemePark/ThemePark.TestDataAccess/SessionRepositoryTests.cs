@@ -50,4 +50,24 @@ public class SessionRepositoryTests
         Assert.IsNotNull(savedSession);
         Assert.AreEqual(_testSession.Token, savedSession.Token);
     }
+
+    [TestMethod]
+    public void GetByToken_ShouldReturnSession_WhenTokenExists()
+    {
+        _repository.Add(_testSession);
+
+        var result = _repository.GetByToken(_testSession.Token);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testSession.Token, result.Token);
+        Assert.AreEqual(_testSession.UserId, result.UserId);
+    }
+
+    [TestMethod]
+    public void GetByToken_ShouldReturnNull_WhenTokenDoesNotExist()
+    {
+        var result = _repository.GetByToken("non-existent-token");
+
+        Assert.IsNull(result);
+    }
 }

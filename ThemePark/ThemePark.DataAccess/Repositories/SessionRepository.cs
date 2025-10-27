@@ -18,7 +18,7 @@ public class SessionRepository(ThemeParkDbContext context, IHttpContextAccessor 
 
     public Session? GetByToken(string token)
     {
-        return _context.Sessions.FirstOrDefault(s => s.Token == token);
+        throw new NotImplementedException();
     }
 
     public Guid GetCurrentUserId()
