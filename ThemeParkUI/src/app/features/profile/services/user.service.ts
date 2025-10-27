@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { User } from '../../../core/models/user.model';
 import { UserProfileUpdate } from '../models/user-profile-update.model';
 import { environment } from '../../../../environments/environment';
+import { StorageService } from '../../../core/services/storage.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,10 +11,14 @@ import { environment } from '../../../../environments/environment';
 export class UserService {
   isLoading = signal(false);
   error = signal<string | null>(null);
+  updatedUser = signal<User | null>(null);
 
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private storageService: StorageService
+  ) {}
 
   updateProfile(codigoIdentificacion: string, userData: UserProfileUpdate): void {
     this.isLoading.set(true);
@@ -22,6 +27,8 @@ export class UserService {
     this.http.put<User>(`${this.apiUrl}/users/${codigoIdentificacion}`, userData)
       .subscribe({
         next: (updatedUser) => {
+          this.storageService.saveUser(updatedUser);
+          this.updatedUser.set(updatedUser);
           this.isLoading.set(false);
         },
         error: (err) => {

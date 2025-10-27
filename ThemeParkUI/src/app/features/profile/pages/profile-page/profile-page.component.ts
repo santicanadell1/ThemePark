@@ -1,4 +1,4 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, signal, OnInit, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ProfileViewComponent } from '../../components/profile-view/profile-view.component';
@@ -6,7 +6,6 @@ import { ProfileEditFormComponent } from '../../components/profile-edit-form/pro
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserService } from '../../services/user.service';
 import { UserProfileUpdate } from '../../models/user-profile-update.model';
-import { StorageService } from '../../../../core/services/storage.service';
 
 @Component({
   selector: 'app-profile-page',
@@ -20,9 +19,16 @@ export class ProfilePageComponent implements OnInit {
   constructor(
     public authService: AuthService,
     public userService: UserService,
-    private storageService: StorageService,
     private router: Router
-  ) {}
+  ) {
+    effect(() => {
+      const updatedUser = this.userService.updatedUser();
+      if (updatedUser) {
+        this.authService.currentUser.set(updatedUser);
+        this.isEditing.set(false);
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.authService.loadCurrentUser();
@@ -36,12 +42,6 @@ export class ProfilePageComponent implements OnInit {
     const currentUser = this.authService.currentUser();
     if (currentUser) {
       this.userService.updateProfile(currentUser.codigoIdentificacion, userData);
-      setTimeout(() => {
-        if (!this.userService.error()) {
-          this.authService.loadCurrentUser();
-          this.isEditing.set(false);
-        }
-      }, 1000);
     }
   }
 
