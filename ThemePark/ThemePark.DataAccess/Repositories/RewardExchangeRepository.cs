@@ -9,13 +9,12 @@ public class RewardExchangeRepository(ThemeParkDbContext context) : IRewardExcha
 
     public void Save(RewardExchange exchange)
     {
-        _ = _context;
-        throw new NotImplementedException();
+        _context.RewardExchanges.Add(exchange);
+        _context.SaveChanges();
     }
 
     public List<RewardExchange> GetByUserId(Guid userId)
     {
-        _ = _context;
-        throw new NotImplementedException();
+        return _context.RewardExchanges.Where(e => e.UserId == userId).ToList();
     }
 }
