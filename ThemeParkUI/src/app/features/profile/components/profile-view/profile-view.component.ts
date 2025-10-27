@@ -12,6 +12,12 @@ export class ProfileViewComponent {
   @Input() user: User | null = null;
   @Output() onEdit = new EventEmitter<void>();
 
+  get uniqueRoles(): string {
+    if (!this.user || !this.user.roles) return '';
+    const uniqueRolesArray = [...new Set(this.user.roles)];
+    return uniqueRolesArray.join(', ');
+  }
+
   editProfile(): void {
     this.onEdit.emit();
   }

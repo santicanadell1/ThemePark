@@ -31,8 +31,6 @@ export class AuthService {
     this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, credentials)
       .subscribe({
         next: (response) => {
-          console.log('Login response:', response);
-          console.log('Usuario:', response.usuario);
           this.storageService.saveToken(response.token);
           this.storageService.saveUser(response.usuario);
           this.currentUser.set(response.usuario);
