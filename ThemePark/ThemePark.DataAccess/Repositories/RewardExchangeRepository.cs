@@ -15,6 +15,6 @@ public class RewardExchangeRepository(ThemeParkDbContext context) : IRewardExcha
 
     public List<RewardExchange> GetByUserId(Guid userId)
     {
-        return _context.RewardExchanges.Where(e => e.UserId == userId).ToList();
+        throw new NotImplementedException();
     }
 }

@@ -39,4 +39,22 @@ public class RewardExchangeRepositoryTests
         var exchanges = _repository.GetByUserId(userId);
         Assert.AreEqual(1, exchanges.Count);
     }
+
+    [TestMethod]
+    public void GetByUserId_ShouldReturnUserExchanges()
+    {
+        var userId1 = Guid.NewGuid();
+        var userId2 = Guid.NewGuid();
+        var exchange1 = new RewardExchange(1, userId1, 500, 1000);
+        var exchange2 = new RewardExchange(2, userId1, 300, 700);
+        var exchange3 = new RewardExchange(3, userId2, 200, 800);
+        _repository.Save(exchange1);
+        _repository.Save(exchange2);
+        _repository.Save(exchange3);
+
+        var result = _repository.GetByUserId(userId1);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.All(e => e.UserId == userId1));
+    }
 }
