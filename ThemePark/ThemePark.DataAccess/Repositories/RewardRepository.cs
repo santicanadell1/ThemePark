@@ -29,7 +29,7 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
 
     public Reward? GetById(int id)
     {
-        throw new NotImplementedException();
+        return _context.Rewards.Find(id);
     }
 
     public List<Reward> GetAll()
