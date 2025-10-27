@@ -94,4 +94,20 @@ public class RewardRepositoryTests
 
         Assert.IsTrue(true);
     }
+
+    [TestMethod]
+    public void Save_ShouldUpdateReward_WhenRewardAlreadyExists()
+    {
+        var reward = new Reward("Entrada VIP", "Acceso prioritario", 500, 10, NivelMembresia.Premium);
+        _repository.Save(reward);
+
+        reward.UpdateInfo("Descripción actualizada", 600, 15, NivelMembresia.Premium);
+        _repository.Save(reward);
+
+        var result = _repository.GetById(reward.Id);
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Descripción actualizada", result.Descripcion);
+        Assert.AreEqual(600, result.CostoPuntos);
+        Assert.AreEqual(15, result.CantidadDisponible);
+    }
 }
