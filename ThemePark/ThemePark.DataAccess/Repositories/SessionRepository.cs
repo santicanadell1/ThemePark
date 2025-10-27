@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Http;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
+using ThemePark.Models.Users;
 
 namespace ThemePark.DataAccess.Repositories;
 
-public class SessionRepository(ThemeParkDbContext context) : ISessionRepository
+public class SessionRepository(ThemeParkDbContext context, IHttpContextAccessor httpContextAccessor) : ISessionRepository
 {
     private readonly ThemeParkDbContext _context = context;
+    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
     public void Add(Session session)
     {
@@ -20,6 +23,12 @@ public class SessionRepository(ThemeParkDbContext context) : ISessionRepository
 
     public Guid GetCurrentUserId()
     {
-        throw new NotImplementedException("GetCurrentUserId will be implemented in DataAccess branch");
+        var user = _httpContextAccessor.HttpContext?.Items["User"] as UserWithAllResponse;
+        if (user == null)
+        {
+            throw new UnauthorizedAccessException("Usuario no autenticado");
+        }
+
+        return user.Id;
     }
 }

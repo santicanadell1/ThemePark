@@ -86,7 +86,18 @@ public class RewardsBusinessLogic(
 
     public List<Reward> GetAvailableRewardsForUser()
     {
-        return _rewardRepository.GetAll().Where(r => r.Activa && r.CantidadDisponible > 0).ToList();
+        var userId = _sessionRepository.GetCurrentUserId();
+        var userVisits = _visitRepository.GetByUserId(userId);
+        var puntosAcumulados = userVisits.Sum(v => v.Points);
+
+        var previousExchanges = _rewardExchangeRepository.GetByUserId(userId);
+        var puntosGastados = previousExchanges.Sum(e => e.PuntosDescontados);
+
+        var puntosDisponibles = puntosAcumulados - puntosGastados;
+
+        return _rewardRepository.GetAll()
+            .Where(r => r.Activa && r.CantidadDisponible > 0 && r.CostoPuntos <= puntosDisponibles)
+            .ToList();
     }
 
     public RewardExchange ExchangeReward(int id)

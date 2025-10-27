@@ -16,6 +16,8 @@ public static class DependencyInjectionExtensions
 {
     public static IServiceCollection AddThemeParkServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddHttpContextAccessor();
+
         services.AddDbContext<ThemeParkDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
