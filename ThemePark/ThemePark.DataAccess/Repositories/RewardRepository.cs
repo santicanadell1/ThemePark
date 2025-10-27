@@ -14,7 +14,17 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
 
     public void Save(Reward reward)
     {
-        throw new NotImplementedException();
+        var existing = _context.Rewards.Find(reward.Id);
+        if (existing == null)
+        {
+            _context.Rewards.Add(reward);
+        }
+        else
+        {
+            _context.Entry(existing).CurrentValues.SetValues(reward);
+        }
+
+        _context.SaveChanges();
     }
 
     public Reward? GetById(int id)
