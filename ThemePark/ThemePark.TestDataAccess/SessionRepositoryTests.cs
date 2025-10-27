@@ -94,4 +94,17 @@ public class SessionRepositoryTests
 
         Assert.AreEqual(userId, result);
     }
+
+    [TestMethod]
+    public void GetCurrentUserId_ShouldThrowUnauthorizedException_WhenUserIsNotAuthenticated()
+    {
+        var mockHttpContext = new Mock<HttpContext>();
+        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(null);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
+
+        var repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
+
+        Assert.ThrowsException<UnauthorizedAccessException>(() => repository.GetCurrentUserId());
+    }
 }
