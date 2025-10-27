@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
@@ -20,7 +22,8 @@ public class SessionRepositoryTests
             .Options;
 
         _context = new ThemeParkDbContext(options);
-        _repository = new SessionRepository(_context);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        _repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
 
         _testSession = new Session
         {
