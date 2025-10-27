@@ -70,4 +70,28 @@ public class SessionRepositoryTests
 
         Assert.IsNull(result);
     }
+
+    [TestMethod]
+    public void GetCurrentUserId_ShouldReturnUserId_WhenUserIsAuthenticated()
+    {
+        var userId = Guid.NewGuid();
+        var mockHttpContext = new Mock<HttpContext>();
+        var mockUser = new ThemePark.Models.Users.UserWithAllResponse
+        {
+            Id = userId,
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com"
+        };
+
+        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(mockUser);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
+
+        var repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
+
+        var result = repository.GetCurrentUserId();
+
+        Assert.AreEqual(userId, result);
+    }
 }

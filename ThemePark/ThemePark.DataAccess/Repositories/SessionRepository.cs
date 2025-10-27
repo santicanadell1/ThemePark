@@ -23,12 +23,7 @@ public class SessionRepository(ThemeParkDbContext context, IHttpContextAccessor 
 
     public Guid GetCurrentUserId()
     {
-        var user = _httpContextAccessor.HttpContext?.Items["User"] as UserWithAllResponse;
-        if(user == null)
-        {
-            throw new UnauthorizedAccessException("Usuario no autenticado");
-        }
-
-        return user.Id;
+        _ = _httpContextAccessor;
+        return Guid.Empty;
     }
 }
