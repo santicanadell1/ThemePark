@@ -67,12 +67,12 @@
         class="form-control"
         placeholder="Mínimo 6 caracteres"
       />
-      @if (contraseña?.invalid && (contraseña?.dirty || contraseña?.touched)) {
+      @if (password?.invalid && (password?.dirty || password?.touched)) {
         <div class="error-message">
-          @if (contraseña?.errors?.['required']) {
+          @if (password?.errors?.['required']) {
             <span>La contraseña es requerida</span>
           }
-          @if (contraseña?.errors?.['minlength']) {
+          @if (password?.errors?.['minlength']) {
             <span>La contraseña debe tener al menos 6 caracteres</span>
           }
         </div>

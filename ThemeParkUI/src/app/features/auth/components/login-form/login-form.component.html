@@ -31,9 +31,9 @@
         class="form-control"
         placeholder="Tu contraseña"
       />
-      @if (contraseña?.invalid && (contraseña?.dirty || contraseña?.touched)) {
+      @if (password?.invalid && (password?.dirty || password?.touched)) {
         <div class="error-message">
-          @if (contraseña?.errors?.['required']) {
+          @if (password?.errors?.['required']) {
             <span>La contraseña es requerida</span>
           }
         </div>

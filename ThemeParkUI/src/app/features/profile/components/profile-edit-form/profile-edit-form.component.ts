@@ -61,7 +61,7 @@ export class ProfileEditFormComponent implements OnInit {
     return this.editForm.get('email');
   }
 
-  get contraseña() {
+  get password() {
     return this.editForm.get('contraseña');
   }
 

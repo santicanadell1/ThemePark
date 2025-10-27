@@ -43,7 +43,7 @@ export class RegisterFormComponent {
     return this.registerForm.get('email');
   }
 
-  get contraseña() {
+  get password() {
     return this.registerForm.get('contraseña');
   }
 

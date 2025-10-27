@@ -32,7 +32,7 @@ export class LoginFormComponent {
     return this.loginForm.get('email');
   }
 
-  get contraseña() {
+  get password() {
     return this.loginForm.get('contraseña');
   }
 }

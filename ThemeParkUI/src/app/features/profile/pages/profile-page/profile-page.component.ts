@@ -6,6 +6,7 @@ import { ProfileEditFormComponent } from '../../components/profile-edit-form/pro
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserService } from '../../services/user.service';
 import { UserProfileUpdate } from '../../models/user-profile-update.model';
+import { StorageService } from '../../../../core/services/storage.service';
 
 @Component({
   selector: 'app-profile-page',
@@ -18,7 +19,8 @@ export class ProfilePageComponent implements OnInit {
 
   constructor(
     public authService: AuthService,
-    private userService: UserService,
+    public userService: UserService,
+    private storageService: StorageService,
     private router: Router
   ) {}
 
@@ -34,14 +36,12 @@ export class ProfilePageComponent implements OnInit {
     const currentUser = this.authService.currentUser();
     if (currentUser) {
       this.userService.updateProfile(currentUser.codigoIdentificacion, userData);
-      
-      const subscription = this.userService.isLoading.subscribe((loading) => {
-        if (!loading && !this.userService.error()) {
+      setTimeout(() => {
+        if (!this.userService.error()) {
           this.authService.loadCurrentUser();
           this.isEditing.set(false);
-          subscription();
         }
-      });
+      }, 1000);
     }
   }
 
