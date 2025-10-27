@@ -1,0 +1,41 @@
+using ThemePark.DataAccess;
+using ThemePark.DataAccess.Repositories;
+using ThemePark.DataAccess.Utils;
+using ThemePark.Entities;
+using ThemePark.Enums;
+
+namespace ThemePark.TestDataAccess;
+
+[TestClass]
+public class RewardRepositoryTests
+{
+    private readonly ThemeParkDbContext _context = DbContextBuilder.BuildTestDbContext();
+    private readonly RewardRepository _repository;
+
+    public RewardRepositoryTests()
+    {
+        _repository = new RewardRepository(_context);
+    }
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+    public void ExistsByName_ShouldReturnFalse_WhenRewardDoesNotExist()
+    {
+        var nombre = "Recompensa Inexistente";
+
+        var result = _repository.ExistsByName(nombre);
+
+        Assert.IsFalse(result);
+    }
+}
