@@ -40,12 +40,10 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
     public void Delete(int id)
     {
         var reward = _context.Rewards.Find(id);
-        if(reward == null)
+        if(reward != null)
         {
-            throw new InvalidOperationException("Reward not found");
+            _context.Rewards.Remove(reward);
+            _context.SaveChanges();
         }
-
-        _context.Rewards.Remove(reward);
-        _context.SaveChanges();
     }
 }
