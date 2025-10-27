@@ -148,6 +148,17 @@ public class RewardsBusinessLogicTests
     }
 
     [TestMethod]
+    public void UpdateReward_ShouldThrowException_WhenRewardNotFound()
+    {
+        var rewardId = 999;
+        var existingReward = new Reward("Test", "Test", 100, 10, null);
+        _mockRewardRepository.Setup(x => x.GetById(rewardId)).Returns(existingReward);
+
+        Assert.ThrowsException<BusinessLogicException>(() =>
+            _rewardsBusinessLogic.UpdateReward(rewardId, "Nueva desc", 200, 5, null));
+    }
+
+    [TestMethod]
     public void UpdateReward_ShouldUpdateAndSaveReward_WhenValidDataProvided()
     {
         var rewardId = 1;
