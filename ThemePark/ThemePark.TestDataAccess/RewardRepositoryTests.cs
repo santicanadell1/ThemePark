@@ -74,4 +74,16 @@ public class RewardRepositoryTests
 
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public void Delete_ShouldRemoveReward_WhenRewardExists()
+    {
+        var reward = new Reward("Entrada VIP", "Acceso prioritario", 500, 10, NivelMembresia.Premium);
+        _repository.Save(reward);
+
+        _repository.Delete(reward.Id);
+
+        var exists = _repository.ExistsByName("Entrada VIP");
+        Assert.IsFalse(exists);
+    }
 }
