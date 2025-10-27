@@ -61,4 +61,17 @@ public class RewardRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual("Descuento Combo", result.Nombre);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllRewards()
+    {
+        var reward1 = new Reward("Entrada VIP", "Acceso prioritario", 500, 10, NivelMembresia.Premium);
+        var reward2 = new Reward("Descuento Combo", "Descuento en comida", 300, 20, null);
+        _repository.Save(reward1);
+        _repository.Save(reward2);
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(2, result.Count);
+    }
 }
