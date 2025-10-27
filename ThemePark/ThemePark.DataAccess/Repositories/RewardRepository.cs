@@ -15,7 +15,7 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
     public void Save(Reward reward)
     {
         var existing = _context.Rewards.Find(reward.Id);
-        if (existing == null)
+        if(existing == null)
         {
             _context.Rewards.Add(reward);
         }
@@ -40,7 +40,7 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
     public void Delete(int id)
     {
         var reward = _context.Rewards.Find(id);
-        if (reward != null)
+        if(reward != null)
         {
             _context.Rewards.Remove(reward);
             _context.SaveChanges();
