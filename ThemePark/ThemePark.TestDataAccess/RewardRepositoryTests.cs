@@ -86,4 +86,12 @@ public class RewardRepositoryTests
         var exists = _repository.ExistsByName("Entrada VIP");
         Assert.IsFalse(exists);
     }
+
+    [TestMethod]
+    public void Delete_ShouldNotThrowException_WhenRewardDoesNotExist()
+    {
+        _repository.Delete(999);
+
+        Assert.IsTrue(true);
+    }
 }
