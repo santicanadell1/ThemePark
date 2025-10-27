@@ -49,4 +49,16 @@ public class RewardRepositoryTests
         var exists = _repository.ExistsByName("Entrada VIP");
         Assert.IsTrue(exists);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnReward_WhenRewardExists()
+    {
+        var reward = new Reward("Descuento Combo", "Descuento en comida", 300, 20, null);
+        _repository.Save(reward);
+
+        var result = _repository.GetById(reward.Id);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Descuento Combo", result.Nombre);
+    }
 }
