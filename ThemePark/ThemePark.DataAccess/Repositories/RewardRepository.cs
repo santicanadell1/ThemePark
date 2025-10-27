@@ -34,7 +34,7 @@ public class RewardRepository(ThemeParkDbContext context) : IRewardRepository
 
     public List<Reward> GetAll()
     {
-        throw new NotImplementedException();
+        return _context.Rewards.ToList();
     }
 
     public void Delete(int id)
