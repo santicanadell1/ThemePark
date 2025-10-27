@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Moq;
+using ThemePark.Entities;
+using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.Rewards;
 using ThemeParkApi.Controllers;
@@ -46,15 +48,7 @@ public class RewardsControllerTests
             NivelMembresiaRequerido = 2
         };
 
-        var mockReward = new
-        {
-            Id = 1,
-            Nombre = "Entrada VIP",
-            Descripcion = "Acceso prioritario a todas las atracciones",
-            CostoPuntos = 500,
-            CantidadDisponible = 10,
-            NivelMembresiaRequerido = 2
-        };
+        var mockReward = new Reward("Entrada VIP", "Acceso prioritario a todas las atracciones", 500, 10, NivelMembresia.VIP);
 
         _mockRewardsBusinessLogic.Setup(x => x.CreateReward(
             request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido))
@@ -81,15 +75,7 @@ public class RewardsControllerTests
             NivelMembresiaRequerido = 2
         };
 
-        var mockReward = new
-        {
-            Id = 1,
-            Nombre = "Entrada VIP",
-            Descripcion = "Acceso prioritario a todas las atracciones",
-            CostoPuntos = 500,
-            CantidadDisponible = 10,
-            NivelMembresiaRequerido = 2
-        };
+        var mockReward = new Reward("Entrada VIP", "Acceso prioritario a todas las atracciones", 500, 10, NivelMembresia.VIP);
 
         _mockRewardsBusinessLogic.Setup(x => x.CreateReward(
             request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido))
@@ -119,10 +105,10 @@ public class RewardsControllerTests
     [TestMethod]
     public void GetAllRewards_ShouldReturnOk_WhenCalled()
     {
-        var expectedRewards = new List<object>
+        var expectedRewards = new List<Reward>
         {
-            new { Id = 1, Nombre = "Entrada VIP" },
-            new { Id = 2, Nombre = "Descuento Combo" }
+            new Reward("Entrada VIP", "Descripción 1", 500, 10, null),
+            new Reward("Descuento Combo", "Descripción 2", 300, 20, NivelMembresia.Premium)
         };
 
         _mockRewardsBusinessLogic.Setup(x => x.GetAllRewards()).Returns(expectedRewards);
@@ -137,7 +123,7 @@ public class RewardsControllerTests
     public void GetRewardById_ShouldReturnOk_WhenValidIdProvided()
     {
         var rewardId = 1;
-        var expectedReward = new { Id = 1, Nombre = "Entrada VIP" };
+        var expectedReward = new Reward("Entrada VIP", "Descripción", 500, 10, null);
 
         _mockRewardsBusinessLogic.Setup(x => x.GetRewardById(rewardId)).Returns(expectedReward);
 
@@ -157,7 +143,7 @@ public class RewardsControllerTests
             CostoPuntos = 600
         };
 
-        var expectedReward = new { Id = 1, Nombre = "Entrada VIP", Descripcion = "Nueva descripción" };
+        var expectedReward = new Reward("Entrada VIP", "Nueva descripción", 600, 10, null);
 
         _mockRewardsBusinessLogic.Setup(x => x.UpdateReward(
             rewardId, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido))
@@ -173,9 +159,9 @@ public class RewardsControllerTests
     [TestMethod]
     public void GetAvailableRewardsForUser_ShouldReturnOk_WhenCalled()
     {
-        var expectedRewards = new List<object>
+        var expectedRewards = new List<Reward>
         {
-            new { Id = 1, Nombre = "Entrada VIP" }
+            new Reward("Entrada VIP", "Descripción", 500, 10, null)
         };
 
         _mockRewardsBusinessLogic.Setup(x => x.GetAvailableRewardsForUser()).Returns(expectedRewards);
@@ -190,7 +176,7 @@ public class RewardsControllerTests
     public void ExchangeReward_ShouldReturnCreated_WhenValidIdProvided()
     {
         var rewardId = 1;
-        var expectedExchange = new { Id = 1, RewardId = 1, FechaCanje = "2025-10-16" };
+        var expectedExchange = new RewardExchange(rewardId, Guid.NewGuid(), 500, 500);
 
         _mockRewardsBusinessLogic.Setup(x => x.ExchangeReward(rewardId)).Returns(expectedExchange);
 
@@ -203,9 +189,9 @@ public class RewardsControllerTests
     [TestMethod]
     public void GetUserExchanges_ShouldReturnOk_WhenCalled()
     {
-        var expectedExchanges = new List<object>
+        var expectedExchanges = new List<RewardExchange>
         {
-            new { Id = 1, RewardId = 1, FechaCanje = "2025-10-16" }
+            new RewardExchange(1, Guid.NewGuid(), 500, 500)
         };
 
         _mockRewardsBusinessLogic.Setup(x => x.GetUserExchanges()).Returns(expectedExchanges);

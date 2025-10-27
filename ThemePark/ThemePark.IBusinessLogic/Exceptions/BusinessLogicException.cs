@@ -52,6 +52,21 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
     public static BusinessLogicException EventNotExists()
         => new("Evento no existe");
 
+    public static BusinessLogicException RewardAlreadyExists(string nombre)
+        => new($"Ya existe una recompensa con el nombre '{nombre}'");
+
+    public static BusinessLogicException RewardNotFound(int id)
+        => new($"No existe una recompensa con el ID '{id}'");
+
+    public static BusinessLogicException RewardInactive()
+        => new("La recompensa no está activa");
+
+    public static BusinessLogicException InsufficientPoints(int puntosDisponibles, int puntosRequeridos)
+        => new($"Puntos insuficientes. Tienes {puntosDisponibles} puntos, pero necesitas {puntosRequeridos}");
+
+    public static BusinessLogicException InsufficientMembershipLevel()
+        => new("El nivel de membresía del usuario no cumple con el requerido para esta recompensa");
+
     public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
         => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
 }
