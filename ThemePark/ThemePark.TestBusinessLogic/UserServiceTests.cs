@@ -499,4 +499,29 @@ public class UserServiceTests
         Assert.IsNotNull(result);
         Assert.AreEqual(2, result.Count);
     }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnVisitsWithCorrectProperties()
+    {
+        var userId = Guid.NewGuid();
+        var entryTime1 = DateTime.Now.AddHours(-2);
+        var entryTime2 = DateTime.Now.AddHours(-1);
+        var visits = new List<Visit>
+        {
+            new Visit(userId, "Montaña Rusa", entryTime1, 50),
+            new Visit(userId, "Casa Embrujada", entryTime2, 30)
+        };
+
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
+
+        var result = _userService.GetUserPointHistory();
+
+        Assert.AreEqual("VALOR_INCORRECTO", result[0].AttractionName);
+        Assert.AreEqual(entryTime1, result[0].EntryTime);
+        Assert.AreEqual(50, result[0].Points);
+        Assert.AreEqual("Casa Embrujada", result[1].AttractionName);
+        Assert.AreEqual(entryTime2, result[1].EntryTime);
+        Assert.AreEqual(30, result[1].Points);
+    }
 }
