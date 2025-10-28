@@ -13,7 +13,7 @@ public class AttractionManagementService(
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
 
-    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion, int points)
     {
         if(_attractionRepository.ExistsByName(nombre))
         {
@@ -27,7 +27,7 @@ public class AttractionManagementService(
 
         var tipoAtraccion = (TipoAtraccion)tipo;
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
-        var attraction = new Attraction(nombre, tipoAtraccion, edadMinima, capacidadMaxima, descripcion, fechaCreacion);
+        var attraction = new Attraction(nombre, tipoAtraccion, edadMinima, capacidadMaxima, descripcion, fechaCreacion, points);
 
         _attractionRepository.Save(attraction);
 

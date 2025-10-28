@@ -13,7 +13,7 @@ public class AccessControlService(
     IUserRepository userRepository,
     IVisitRepository visitRepository,
     ITicketsRepository ticketsRepository,
-    IScoringStrategyRepository scoringStrategyRepository,
+    IScoringStrategyService scoringStrategyService,
     IScoringAlgorithmFactory algorithmFactory) : IAccessControlService
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
@@ -21,7 +21,7 @@ public class AccessControlService(
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
-    private readonly IScoringStrategyRepository _scoringStrategyRepository = scoringStrategyRepository;
+    private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;
     private readonly IScoringAlgorithmFactory _algorithmFactory = algorithmFactory;
 
     public Visit ValidateTicketAndRegisterAccess(string nombre, string tipoEntrada, string codigo)
@@ -91,17 +91,17 @@ public class AccessControlService(
 
         // Calcular puntos con estrategia activa
         var points = 0;
-        var activeStrategy = _scoringStrategyRepository.GetActiveStrategy();
+        var activeStrategy = _scoringStrategyService.GetActiveStrategy();
 
-        if(activeStrategy != null)
+        if(activeStrategy != null && activeStrategy.ConfiguracionTyped != null)
         {
-            var algorithm = _algorithmFactory.CreateAlgorithm(activeStrategy.Type);
+            var algorithm = _algorithmFactory.CreateAlgorithm(activeStrategy);
             var userVisitsToday = _visitRepository.GetVisitsByUserAndDate(user.Id, entryTime.Date);
             var tempVisit = new Visit(user.Id, attraction, entryTime);
             points = algorithm.CalculatePoints(tempVisit, activeStrategy.ConfiguracionTyped, userVisitsToday);
         }
 
-        var visit = new Visit(user.Id, nombre, entryTime, points);
+        var visit = new Visit(user.Id, attraction, entryTime, points);
 
         _visitRepository.Save(visit);
         attraction.IncrementarAforo();

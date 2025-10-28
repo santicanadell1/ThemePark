@@ -62,7 +62,7 @@ public class AttractionsControllerCrudTests
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(
-            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion))
+            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion, It.IsAny<int>()))
             .Returns(domainAttraction);
 
         var result = _controller.CreateAttraction(request);
@@ -71,7 +71,7 @@ public class AttractionsControllerCrudTests
         var createdResult = result as CreatedResult;
         Assert.AreEqual(201, createdResult!.StatusCode);
         _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(
-            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion), Times.Once);
+            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion, It.IsAny<int>()), Times.Once);
     }
 
     [TestMethod]
@@ -87,12 +87,12 @@ public class AttractionsControllerCrudTests
         };
 
         _mockAttractionsBusinessLogic.Setup(x => x.CreateAttraction(
-            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion))
+            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion, It.IsAny<int>()))
             .Throws(new ArgumentException("Attraction name already exists"));
 
         Assert.ThrowsException<ArgumentException>(() => _controller.CreateAttraction(request));
         _mockAttractionsBusinessLogic.Verify(x => x.CreateAttraction(
-            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion), Times.Once);
+            request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion, It.IsAny<int>()), Times.Once);
     }
 
     [TestMethod]

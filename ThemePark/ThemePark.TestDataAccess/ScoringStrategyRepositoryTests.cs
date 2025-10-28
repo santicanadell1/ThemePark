@@ -271,4 +271,26 @@ public class ScoringStrategyRepositoryTests
 
         Assert.IsFalse(result);
     }
+
+    [TestMethod]
+    public void Add_ShouldHandlePluginStrategy_WithoutSavingTypedConfiguration()
+    {
+        var config = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var pluginStrategy = new ScoringStrategy(
+            "Plugin Test",
+            "PuntuacionPorHora",
+            "Test plugin",
+            config,
+            "{\"HourMultipliers\":{\"18\":2.0}}");
+
+        var result = _repository.Add(pluginStrategy);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("PuntuacionPorHora", result.PluginTypeIdentifier);
+        Assert.IsNotNull(result.ConfiguracionTyped);
+
+        var savedStrategy = _context.ScoringStrategies.First(s => s.Id == result.Id);
+        Assert.AreEqual("PuntuacionPorHora", savedStrategy.PluginTypeIdentifier);
+        Assert.AreEqual("{\"HourMultipliers\":{\"18\":2.0}}", savedStrategy.ConfigurationJson);
+    }
 }

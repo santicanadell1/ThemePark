@@ -13,13 +13,17 @@ public class ScoringAlgorithmFactoryTests
     private IScoringAlgorithmFactory _factory = null!;
     private Mock<IEventRepository> _mockEventRepository = null!;
     private Mock<IAttractionRepository> _mockAttractionRepository = null!;
+    private Mock<IPluginLoader> _mockPluginLoader = null!;
+    private Mock<IServiceProvider> _mockServiceProvider = null!;
 
     [TestInitialize]
     public void TestInitialize()
     {
         _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
         _mockAttractionRepository = new Mock<IAttractionRepository>(MockBehavior.Strict);
-        _factory = new ScoringAlgorithmFactory(_mockEventRepository.Object, _mockAttractionRepository.Object);
+        _mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        _mockServiceProvider = new Mock<IServiceProvider>(MockBehavior.Strict);
+        _factory = new ScoringAlgorithmFactory(_mockEventRepository.Object, _mockAttractionRepository.Object, _mockPluginLoader.Object, _mockServiceProvider.Object);
     }
 
     [TestMethod]

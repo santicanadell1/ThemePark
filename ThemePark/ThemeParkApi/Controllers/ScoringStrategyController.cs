@@ -7,9 +7,10 @@ namespace ThemeParkApi.Controllers;
 
 [ApiController]
 [Route("scoring/strategies")]
-public class ScoringStrategyController(IScoringStrategyService scoringStrategyService) : ControllerBase
+public class ScoringStrategyController(IScoringStrategyService scoringStrategyService, IPluginLoader pluginLoader) : ControllerBase
 {
     private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;
+    private readonly IPluginLoader _pluginLoader = pluginLoader;
 
     [HttpGet]
     [AuthenticationFilter]
@@ -34,7 +35,15 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
-        var createdDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.Create(createDto.ToEntity()));
+        var createdEntity = _scoringStrategyService.CreateStrategy(
+            createDto.Nombre,
+            createDto.Descripcion,
+            createDto.Algoritmo,
+            createDto.Configuracion,
+            createDto.PluginTypeIdentifier,
+            createDto.ConfigurationJson);
+
+        var createdDto = ScoringStrategyDto.FromEntity(createdEntity);
         return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Nombre }, createdDto);
     }
 
@@ -73,5 +82,42 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     {
         _scoringStrategyService.Delete(nombre);
         return NoContent();
+    }
+
+    [HttpGet("available-types")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult GetAvailableTypes()
+    {
+        var types = _scoringStrategyService.GetAvailableStrategyTypes();
+        return Ok(types);
+    }
+
+    [HttpGet("config-schema/{typeIdentifier}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult GetConfigSchema(string typeIdentifier)
+    {
+        var plugin = _pluginLoader.GetPlugin(typeIdentifier);
+        if(plugin != null)
+        {
+            var schema = plugin.GetConfigurationSchema();
+            return Ok(new
+            {
+                IsPlugin = true,
+                TypeIdentifier = plugin.StrategyTypeIdentifier,
+                Name = plugin.StrategyName,
+                Description = plugin.Description,
+                Schema = schema
+            });
+        }
+
+        // TODO: Implementar schema para estrategias nativas
+        return Ok(new
+        {
+            IsPlugin = false,
+            TypeIdentifier = typeIdentifier,
+            Schema = new { }
+        });
     }
 }

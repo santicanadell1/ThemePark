@@ -10,19 +10,25 @@ public class ScoringStrategyDto
     public string Nombre { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
     public bool Activa { get; set; }
-    public TipoAlgoritmoDto Algoritmo { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
-    public ConfiguracionDto Configuracion { get; set; } = new ConfiguracionPorAtraccionDto();
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
+    public ConfiguracionDto? Configuracion { get; set; }
+    public bool EsPlugin { get; set; }
+    public string? PluginTypeIdentifier { get; set; }
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
+        var esPlugin = !string.IsNullOrEmpty(entity.PluginTypeIdentifier);
+
         return new ScoringStrategyDto
         {
             Id = entity.Id,
             Nombre = entity.Name,
             Descripcion = entity.Description,
             Activa = entity.Active,
-            Algoritmo = MapToDto(entity.Type),
-            Configuracion = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped)
+            EsPlugin = esPlugin,
+            PluginTypeIdentifier = entity.PluginTypeIdentifier,
+            Algoritmo = esPlugin ? null : MapToDto(entity.Type),
+            Configuracion = esPlugin ? null : (entity.ConfiguracionTyped != null ? ConfiguracionDto.FromEntity(entity.ConfiguracionTyped) : null)
         };
     }
 
@@ -33,7 +39,12 @@ public class ScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        var type = MapToEntity(Algoritmo);
+        if(Algoritmo == null || Configuracion == null)
+        {
+            throw new ArgumentException("Algoritmo y Configuracion son requeridos para estrategias no-plugin");
+        }
+
+        var type = MapToEntity(Algoritmo.Value);
         var configuration = Configuracion.ToEntity();
         var entity = new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration)
         {
@@ -43,7 +54,7 @@ public class ScoringStrategyDto
         return entity;
     }
 
-    private static TipoAlgoritmoDto MapToDto(TipoEstrategia entityType)
+    private static TipoAlgoritmoDto MapToDto(TipoEstrategia? entityType)
     {
         return entityType switch
         {

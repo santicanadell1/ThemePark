@@ -21,7 +21,7 @@ public class AttractionsBusinessLogicTests
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
     private Mock<IIncidentRepository> _mockIncidentRepository = null!;
-    private Mock<IScoringStrategyRepository> _mockScoringStrategyRepository = null!;
+    private Mock<IScoringStrategyService> _mockScoringStrategyService = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private Mock<IMaintenanceRepository> _mockMaintenanceRepository = null!;
     private IAttractionsBusinessLogic _attractionsBusinessLogic = null!;
@@ -35,14 +35,14 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
-        _mockScoringStrategyRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
+        _mockScoringStrategyService = new Mock<IScoringStrategyService>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
         _mockMaintenanceRepository = new Mock<IMaintenanceRepository>(MockBehavior.Strict);
 
         _mockVisitRepository.Setup(x => x.GetVisitsByDateRange(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .Returns([]);
 
-        _mockScoringStrategyRepository.Setup(x => x.GetActiveStrategy())
+        _mockScoringStrategyService.Setup(x => x.GetActiveStrategy())
             .Returns((Entities.ScoringStrategy?)null);
 
         _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
@@ -59,7 +59,7 @@ public class AttractionsBusinessLogicTests
             _mockUserRepository.Object,
             _mockVisitRepository.Object,
             _mockTicketsRepository.Object,
-            _mockScoringStrategyRepository.Object,
+            _mockScoringStrategyService.Object,
             _mockAlgorithmFactory.Object);
 
         var incidentService = new IncidentManagementService(
@@ -99,7 +99,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
 
         _mockAttractionRepository.Verify(x => x.Save(It.Is<Attraction>(a =>
             a.Nombre == nombre &&
@@ -126,7 +126,7 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
 
-        _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
     }
 
     [TestMethod]
@@ -772,7 +772,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
@@ -792,7 +792,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
 
         Assert.AreEqual(TipoAtraccion.MontañaRusa, result.Tipo);
         Assert.AreEqual(edadMinima, result.EdadMinima);
@@ -901,7 +901,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(nombre, result.Nombre);
@@ -920,7 +920,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
 
-        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        var result = _attractionsBusinessLogic.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, 0);
 
         Assert.IsTrue(result.FechaCreacion <= DateTime.Now);
         Assert.IsTrue(result.FechaCreacion > DateTime.Now.AddMinutes(-1));
@@ -1390,7 +1390,7 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(false);
 
-        _attractionsBusinessLogic.CreateAttraction(nombre, tipoInvalido, edadMinima, capacidadMaxima, descripcion);
+        _attractionsBusinessLogic.CreateAttraction(nombre, tipoInvalido, edadMinima, capacidadMaxima, descripcion, 0);
     }
 
     [TestMethod]
