@@ -80,4 +80,11 @@ public class UserController(IUserService userService) : ControllerBase
         var response = result.Select(PointHistoryResponseModel.FromDynamic).ToList();
         return Ok(response);
     }
+
+    [HttpGet("points")]
+    public IActionResult GetUserPoints()
+    {
+        var result = _userService.GetUserPoints();
+        return Ok(result);
+    }
 }
