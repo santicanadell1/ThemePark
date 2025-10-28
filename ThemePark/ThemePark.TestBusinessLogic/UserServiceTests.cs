@@ -524,4 +524,28 @@ public class UserServiceTests
         Assert.AreEqual(entryTime2, result[1].EntryTime);
         Assert.AreEqual(30, result[1].Points);
     }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldReturnUser()
+    {
+        var userId = Guid.NewGuid();
+        var user = new User
+        {
+            Id = userId,
+            Nombre = "Juan",
+            Apellido = "Pérez",
+            Email = "juan@test.com",
+            Contraseña = "pass123",
+            FechaNacimiento = DateTime.Now.AddYears(-25),
+            FechaRegistro = DateTime.Now
+        };
+
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockUserRepository.Setup(x => x.GetById(userId)).Returns(user);
+
+        var result = _userService.GetUserPoints();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(userId, result.Id);
+    }
 }
