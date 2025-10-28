@@ -76,6 +76,7 @@ public class UserController(IUserService userService) : ControllerBase
     public IActionResult GetUserPointHistory()
     {
         var result = _userService.GetUserPointHistory();
-        return Ok(result);
+        var response = result.Select(PointHistoryResponseModel.FromDynamic).ToList();
+        return Ok(response);
     }
 }
