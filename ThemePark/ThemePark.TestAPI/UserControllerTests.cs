@@ -697,4 +697,14 @@ public class UserControllerTests
 
         _mockUserService.Verify(x => x.GetUserPoints(), Times.Once);
     }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldHaveAuthenticationFilter()
+    {
+        var method = typeof(UserController).GetMethod("GetUserPoints");
+        var attributes = method?.GetCustomAttributes(typeof(AuthenticationFilter), false);
+
+        Assert.IsNotNull(attributes);
+        Assert.IsTrue(attributes.Length > 0);
+    }
 }
