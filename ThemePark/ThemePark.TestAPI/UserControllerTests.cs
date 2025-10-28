@@ -627,4 +627,17 @@ public class UserControllerTests
         Assert.AreEqual(50, historyList[0].Puntos);
         Assert.AreEqual("Por Tiempo", historyList[0].EstrategiaPuntaje);
     }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldCallUserService()
+    {
+        var mockHistoryList = new List<object>();
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        _controller.GetUserPointHistory();
+
+        _mockUserService.Verify(x => x.GetUserPointHistory(), Times.Once);
+    }
 }
