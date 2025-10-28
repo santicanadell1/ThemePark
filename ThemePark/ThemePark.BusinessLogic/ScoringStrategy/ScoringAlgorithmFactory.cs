@@ -26,10 +26,10 @@ public class ScoringAlgorithmFactory(IEventRepository eventRepository, IAttracti
 
     public IScoringAlgorithm CreateAlgorithm(Entities.ScoringStrategy strategy)
     {
-        if (!string.IsNullOrEmpty(strategy.PluginTypeIdentifier))
+        if(!string.IsNullOrEmpty(strategy.PluginTypeIdentifier))
         {
             var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
-            if (plugin == null)
+            if(plugin == null)
             {
                 throw new ScoringStrategyException($"Plugin '{strategy.PluginTypeIdentifier}' no encontrado");
             }

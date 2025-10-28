@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using ThemePark.IBusinessLogic;
 using ThemePark.Models.ScoringStrategy;
 using ThemeParkApi.Filters;
-using Entities = ThemePark.Entities;
 
 namespace ThemeParkApi.Controllers;
 
@@ -42,8 +41,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
             createDto.Algoritmo,
             createDto.Configuracion,
             createDto.PluginTypeIdentifier,
-            createDto.ConfigurationJson
-        );
+            createDto.ConfigurationJson);
 
         var createdDto = ScoringStrategyDto.FromEntity(createdEntity);
         return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Nombre }, createdDto);
@@ -101,7 +99,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     public IActionResult GetConfigSchema(string typeIdentifier)
     {
         var plugin = _pluginLoader.GetPlugin(typeIdentifier);
-        if (plugin != null)
+        if(plugin != null)
         {
             var schema = plugin.GetConfigurationSchema();
             return Ok(new

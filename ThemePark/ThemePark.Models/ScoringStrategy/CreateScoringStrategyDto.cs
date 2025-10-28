@@ -26,28 +26,25 @@ public class CreateScoringStrategyDto
     public Entities.ScoringStrategy ToEntity()
     {
         // Validar que sea una opción o la otra
-        if (Algoritmo.HasValue && !string.IsNullOrEmpty(PluginTypeIdentifier))
+        if(Algoritmo.HasValue && !string.IsNullOrEmpty(PluginTypeIdentifier))
         {
             throw new ThemePark.Exceptions.InvalidRequestDataException(
-                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos"
-            );
+                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos");
         }
 
-        if (!Algoritmo.HasValue && string.IsNullOrEmpty(PluginTypeIdentifier))
+        if(!Algoritmo.HasValue && string.IsNullOrEmpty(PluginTypeIdentifier))
         {
             throw new ThemePark.Exceptions.InvalidRequestDataException(
-                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'"
-            );
+                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'");
         }
 
         // CASO 1: Estrategia nativa
-        if (Algoritmo.HasValue)
+        if(Algoritmo.HasValue)
         {
-            if (Configuracion == null)
+            if(Configuracion == null)
             {
                 throw new ThemePark.Exceptions.InvalidRequestDataException(
-                    "'configuracion' es requerido para estrategias nativas"
-                );
+                    "'configuracion' es requerido para estrategias nativas");
             }
 
             if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo.Value))
@@ -71,8 +68,7 @@ public class CreateScoringStrategyDto
 
         // CASO 2: Plugin - Requiere validación con el PluginLoader, se hará en el Service
         throw new ThemePark.Exceptions.InvalidRequestDataException(
-            "Para crear estrategias de plugin, use el método ToEntityWithPlugin del Service"
-        );
+            "Para crear estrategias de plugin, use el método ToEntityWithPlugin del Service");
     }
 
     private static TipoEstrategia MapToEntity(TipoAlgoritmoDto dtoType)

@@ -11,7 +11,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     public List<Entities.ScoringStrategy> GetAllStrategies()
     {
         var strategies = repository.GetAll();
-        foreach (var strategy in strategies)
+        foreach(var strategy in strategies)
         {
             EnsurePluginConfigurationLoaded(strategy);
         }
@@ -170,7 +170,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         };
 
         var plugins = _pluginLoader.GetAllPlugins();
-        foreach (var plugin in plugins)
+        foreach(var plugin in plugins)
         {
             types.Add(new
             {
@@ -186,36 +186,32 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public Entities.ScoringStrategy CreateStrategy(string nombre, string descripcion, Models.Enums.TipoAlgoritmoDto? algoritmo, Models.Configuracion.ConfiguracionDto? configuracion, string? pluginTypeIdentifier, string? configurationJson)
     {
-        if (algoritmo.HasValue && !string.IsNullOrEmpty(pluginTypeIdentifier))
+        if(algoritmo.HasValue && !string.IsNullOrEmpty(pluginTypeIdentifier))
         {
             throw new ScoringStrategyException(
-                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos"
-            );
+                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos");
         }
 
-        if (!algoritmo.HasValue && string.IsNullOrEmpty(pluginTypeIdentifier))
+        if(!algoritmo.HasValue && string.IsNullOrEmpty(pluginTypeIdentifier))
         {
             throw new ScoringStrategyException(
-                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'"
-            );
+                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'");
         }
 
         Entities.ScoringStrategy entity;
-        if (!string.IsNullOrEmpty(pluginTypeIdentifier))
+        if(!string.IsNullOrEmpty(pluginTypeIdentifier))
         {
-            if (string.IsNullOrEmpty(configurationJson))
+            if(string.IsNullOrEmpty(configurationJson))
             {
                 throw new ScoringStrategyException(
-                    "'configurationJson' es requerido para plugins"
-                );
+                    "'configurationJson' es requerido para plugins");
             }
 
             var plugin = _pluginLoader.GetPlugin(pluginTypeIdentifier);
-            if (plugin == null)
+            if(plugin == null)
             {
                 throw new ScoringStrategyException(
-                    $"Plugin '{pluginTypeIdentifier}' no encontrado"
-                );
+                    $"Plugin '{pluginTypeIdentifier}' no encontrado");
             }
 
             Entities.Configuracion config;
@@ -223,29 +219,26 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             {
                 config = plugin.CreateConfigurationFromJson(configurationJson);
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 throw new ScoringStrategyException(
-                    $"Error al deserializar la configuración del plugin: {ex.Message}"
-                );
+                    $"Error al deserializar la configuración del plugin: {ex.Message}");
             }
 
-            if (!plugin.ValidateConfiguration(config))
+            if(!plugin.ValidateConfiguration(config))
             {
                 throw new ScoringStrategyException(
-                    "La configuración no es válida para este plugin"
-                );
+                    "La configuración no es válida para este plugin");
             }
 
             entity = new Entities.ScoringStrategy(nombre, pluginTypeIdentifier, descripcion, config, configurationJson);
         }
         else
         {
-            if (configuracion == null)
+            if(configuracion == null)
             {
                 throw new ScoringStrategyException(
-                    "'configuracion' es requerido para estrategias nativas"
-                );
+                    "'configuracion' es requerido para estrategias nativas");
             }
 
             var tipoEstrategia = MapToEntity(algoritmo!.Value);
@@ -270,14 +263,14 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
     private void EnsurePluginConfigurationLoaded(Entities.ScoringStrategy strategy)
     {
         // Si no es un plugin o ya tiene configuración cargada, no hacer nada
-        if (string.IsNullOrEmpty(strategy.PluginTypeIdentifier) || strategy.ConfiguracionTyped != null)
+        if(string.IsNullOrEmpty(strategy.PluginTypeIdentifier) || strategy.ConfiguracionTyped != null)
         {
             return;
         }
 
         // Obtener el plugin
         var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
-        if (plugin == null)
+        if(plugin == null)
         {
             throw new ScoringStrategyException($"Plugin '{strategy.PluginTypeIdentifier}' no encontrado");
         }

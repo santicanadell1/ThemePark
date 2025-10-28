@@ -460,7 +460,7 @@ public class ScoringStrategyControllerTest
     public void GetAvailableTypes_Should_Return_OkResult()
     {
         _mockService.Setup(x => x.GetAvailableStrategyTypes())
-            .Returns(new List<object>());
+            .Returns([]);
 
         var result = _controller.GetAvailableTypes();
 

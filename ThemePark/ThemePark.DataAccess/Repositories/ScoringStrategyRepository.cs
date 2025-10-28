@@ -11,7 +11,7 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
     public ScoringStrategy Add(ScoringStrategy scoringStrategy)
     {
         // Si es un plugin, guardar solo el JSON, no la configuración tipada
-        if (!string.IsNullOrEmpty(scoringStrategy.PluginTypeIdentifier))
+        if(!string.IsNullOrEmpty(scoringStrategy.PluginTypeIdentifier))
         {
             // Guardar referencia a la configuración temporalmente
             var config = scoringStrategy.ConfiguracionTyped;

@@ -1,6 +1,4 @@
-using Moq;
 using ThemePark.BusinessLogic.ScoringStrategy;
-using ThemePark.IBusinessLogic;
 
 namespace ThemePark.TestBusinessLogic;
 

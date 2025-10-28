@@ -39,7 +39,7 @@ public class ScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        if (Algoritmo == null || Configuracion == null)
+        if(Algoritmo == null || Configuracion == null)
         {
             throw new ArgumentException("Algoritmo y Configuracion son requeridos para estrategias no-plugin");
         }

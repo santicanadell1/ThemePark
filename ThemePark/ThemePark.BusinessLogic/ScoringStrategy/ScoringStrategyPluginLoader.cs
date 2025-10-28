@@ -5,8 +5,8 @@ namespace ThemePark.BusinessLogic.ScoringStrategy;
 
 public class ScoringStrategyPluginLoader : IPluginLoader
 {
-    private readonly List<IScoringStrategyPlugin> _plugins = new();
-    private readonly Dictionary<string, IScoringStrategyPlugin> _pluginsByIdentifier = new();
+    private readonly List<IScoringStrategyPlugin> _plugins = [];
+    private readonly Dictionary<string, IScoringStrategyPlugin> _pluginsByIdentifier = [];
 
     public List<IScoringStrategyPlugin> GetAllPlugins()
     {
@@ -21,14 +21,14 @@ public class ScoringStrategyPluginLoader : IPluginLoader
 
     public void LoadPlugins(string pluginsPath)
     {
-        if (!Directory.Exists(pluginsPath))
+        if(!Directory.Exists(pluginsPath))
         {
             return;
         }
 
         var dllFiles = Directory.GetFiles(pluginsPath, "*.dll");
 
-        foreach (var dllFile in dllFiles)
+        foreach(var dllFile in dllFiles)
         {
             try
             {
@@ -36,17 +36,17 @@ public class ScoringStrategyPluginLoader : IPluginLoader
                 var pluginTypes = assembly.GetTypes()
                     .Where(t => typeof(IScoringStrategyPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-                foreach (var type in pluginTypes)
+                foreach(var type in pluginTypes)
                 {
                     var plugin = Activator.CreateInstance(type) as IScoringStrategyPlugin;
-                    if (plugin != null)
+                    if(plugin != null)
                     {
                         _plugins.Add(plugin);
                         _pluginsByIdentifier[plugin.StrategyTypeIdentifier] = plugin;
                     }
                 }
             }
-            catch (Exception)
+            catch(Exception)
             {
                 // Ignorar archivos DLL que no se pueden cargar o no contienen plugins válidos
             }

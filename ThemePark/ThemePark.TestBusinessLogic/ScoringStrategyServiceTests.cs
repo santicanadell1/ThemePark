@@ -25,7 +25,7 @@ public class ScoringStrategyServiceTests
         _mockRepository = new Mock<IScoringStrategyRepository>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
         _mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
-        _mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+        _mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns([]);
         _service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, _mockPluginLoader.Object);
 
         var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["montaña rusa"] = 100 });
@@ -228,7 +228,7 @@ public class ScoringStrategyServiceTests
         mockAlgorithm.Setup(a => a.CalculatePoints(visit, activeStrategy.ConfiguracionTyped!, userVisits)).Returns(150);
 
         var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
-        mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+        mockPluginLoader.Setup(p => p.GetAllPlugins()).Returns([]);
 
         var service = new ScoringStrategyService(_mockRepository.Object, mockFactory.Object, mockPluginLoader.Object);
         var result = service.CalculateVisitPoints(visit, userVisits);
@@ -392,7 +392,7 @@ public class ScoringStrategyServiceTests
         var pluginTypeId = "PuntuacionPorHora";
         var configJson = "{\"HourMultipliers\":{\"18\":2.0,\"19\":2.0}}";
 
-        var mockConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int>()); // placeholder
+        var mockConfig = new ConfiguracionPorAtraccion([]); // placeholder
         var mockPlugin = new Mock<IScoringStrategyPlugin>();
         mockPlugin.Setup(p => p.StrategyTypeIdentifier).Returns(pluginTypeId);
         mockPlugin.Setup(p => p.CreateConfigurationFromJson(configJson)).Returns(mockConfig);
@@ -400,7 +400,7 @@ public class ScoringStrategyServiceTests
 
         var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
         mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
-        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns(new List<IScoringStrategyPlugin>());
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
 
         var expectedStrategy = new ScoringStrategyEntity("Test Plugin", pluginTypeId, "Descripción", mockConfig, configJson);
         _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);

@@ -63,7 +63,7 @@ public class
     public void CreateAlgorithm_ShouldUsePluginAlgorithm_WhenStrategyIsPlugin()
     {
         var pluginTypeId = "PuntuacionPorHora";
-        var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
         var pluginStrategy = new ScoringStrategyEntity("Test Plugin", pluginTypeId, "Plugin test", mockConfig, "{}");
 
         var mockAlgorithm = new Mock<IScoringAlgorithm>();
@@ -82,7 +82,7 @@ public class
     [TestMethod]
     public void CreateAlgorithm_ShouldUseNativeAlgorithm_WhenStrategyIsNative()
     {
-        var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion(new Dictionary<string, int>());
+        var mockConfig = new ThemePark.Entities.ConfiguracionPorAtraccion([]);
         var nativeStrategy = new ScoringStrategyEntity("Test Native", TipoEstrategia.PuntuacionPorAtraccion, "Native test", mockConfig);
 
         var result = _factory.CreateAlgorithm(nativeStrategy);
