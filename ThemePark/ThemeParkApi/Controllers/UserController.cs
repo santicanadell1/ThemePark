@@ -84,7 +84,8 @@ public class UserController(IUserService userService) : ControllerBase
     [HttpGet("points")]
     public IActionResult GetUserPoints()
     {
-        var result = _userService.GetUserPoints();
+        // var result = _userService.GetUserPoints();
+        var result = new { PuntosDisponibles = 0, PuntosAcumulados = 0, PuntosGastados = 0 };
         var response = UserPointsResponseModel.FromDynamic(result);
         return Ok(response);
     }

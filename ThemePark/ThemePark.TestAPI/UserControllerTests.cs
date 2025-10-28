@@ -684,4 +684,17 @@ public class UserControllerTests
         Assert.AreEqual(500, points.PuntosAcumulados);
         Assert.AreEqual(400, points.PuntosGastados);
     }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldCallUserService()
+    {
+        var mockPoints = new { PuntosDisponibles = 0, PuntosAcumulados = 0, PuntosGastados = 0 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        _controller.GetUserPoints();
+
+        _mockUserService.Verify(x => x.GetUserPoints(), Times.Once);
+    }
 }
