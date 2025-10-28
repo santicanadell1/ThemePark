@@ -82,6 +82,7 @@ public class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpGet("points")]
+    [AuthenticationFilter]
     public IActionResult GetUserPoints()
     {
         var result = _userService.GetUserPoints();
