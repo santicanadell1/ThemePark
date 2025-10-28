@@ -650,4 +650,19 @@ public class UserControllerTests
         Assert.IsNotNull(attributes);
         Assert.IsTrue(attributes.Length > 0);
     }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldReturnOk_WhenUserAuthenticated()
+    {
+        var mockPoints = new { PuntosDisponibles = 100, PuntosAcumulados = 500, PuntosGastados = 400 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        var result = _controller.GetUserPoints();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+    }
 }
