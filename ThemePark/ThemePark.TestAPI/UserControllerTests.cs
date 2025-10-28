@@ -595,4 +595,36 @@ public class UserControllerTests
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
     }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnCorrectProperties()
+    {
+        var mockHistoryList = new List<object>
+        {
+            new
+            {
+                Fecha = "2025-01-15T10:30:00Z",
+                Origen = "Atracción Test",
+                Tipo = "Ganancia",
+                Puntos = 50,
+                EstrategiaPuntaje = "Por Tiempo"
+            }
+        };
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        var result = _controller.GetUserPointHistory();
+
+        var okResult = (OkObjectResult)result;
+        var historyList = okResult.Value as List<PointHistoryResponseModel>;
+
+        Assert.IsNotNull(historyList);
+        Assert.AreEqual(1, historyList.Count);
+        Assert.AreEqual("2025-01-15T10:30:00Z", historyList[0].Fecha);
+        Assert.AreEqual("Atracción Test", historyList[0].Origen);
+        Assert.AreEqual("Ganancia", historyList[0].Tipo);
+        Assert.AreEqual(50, historyList[0].Puntos);
+        Assert.AreEqual("Por Tiempo", historyList[0].EstrategiaPuntaje);
+    }
 }
