@@ -16,9 +16,10 @@ public class PointHistoryResponseModel
         {
             Fecha = visit.EntryTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
             Origen = visit.AttractionName,
-            Tipo = "Ganancia",
+            Tipo = "Ganancia", // Las visitas siempre son ganancias de puntos
             Puntos = visit.Points,
-            EstrategiaPuntaje = "Por Tiempo"
+            // TODO: Visit no guarda la estrategia usada. Considerar agregar ScoringStrategyId a Visit entity
+            EstrategiaPuntaje = "Por Tiempo" // Valor por defecto, la estrategia real se usó al calcular Points
         };
     }
 }
