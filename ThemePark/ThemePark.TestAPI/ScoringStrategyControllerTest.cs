@@ -482,4 +482,17 @@ public class ScoringStrategyControllerTest
 
         Assert.IsInstanceOfType(result, typeof(OkObjectResult));
     }
+
+    [TestMethod]
+    public void GetConfigSchema_ShouldReturnOkResult_WhenPluginDoesNotExist()
+    {
+        _mockPluginLoader.Setup(l => l.GetPlugin("PuntuacionPorAtraccion")).Returns((IScoringStrategyPlugin?)null);
+
+        var result = _controller.GetConfigSchema("PuntuacionPorAtraccion");
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.IsNotNull(okResult.Value);
+    }
 }

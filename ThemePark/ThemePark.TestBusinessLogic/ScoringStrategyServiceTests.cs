@@ -414,4 +414,192 @@ public class ScoringStrategyServiceTests
         mockPlugin.Verify(p => p.CreateConfigurationFromJson(configJson), Times.Once);
         mockPlugin.Verify(p => p.ValidateConfiguration(mockConfig), Times.Once);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CalculateVisitPoints_WhenNoActiveStrategy_ShouldThrowException()
+    {
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns((ScoringStrategyEntity?)null);
+
+        var visit = new Visit(Guid.NewGuid(), "Montaña Rusa", DateTime.Now);
+        _service.CalculateVisitPoints(visit, []);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CalculateVisitPoints_WhenNoTypedConfiguration_ShouldThrowException()
+    {
+        var strategyWithoutConfig = new ScoringStrategyEntity(
+            "Test",
+            TipoEstrategia.PuntuacionPorAtraccion,
+            "Test",
+            null!);
+
+        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(strategyWithoutConfig);
+
+        var visit = new Visit(Guid.NewGuid(), "Montaña Rusa", DateTime.Now);
+        _service.CalculateVisitPoints(visit, []);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Delete_WhenStrategyIsActive_ShouldThrowException()
+    {
+        _testStrategy.Active = true;
+        _mockRepository.Setup(r => r.GetAll()).Returns([_testStrategy]);
+
+        _service.Delete(_testStrategy.Name);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenBothAlgoritmoAndPluginSpecified_ShouldThrowException()
+    {
+        var configuracionDto = new Models.Configuracion.ConfiguracionPorAtraccionDto
+        {
+            Valores = new Dictionary<string, int>
+            {
+                ["MontañaRusa"] = 100,
+                ["Simulador"] = 80,
+                ["Espectaculo"] = 60,
+                ["ZonaInteractiva"] = 40
+            }
+        };
+
+        _service.CreateStrategy(
+            "Test",
+            "Descripción",
+            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion,
+            configuracionDto,
+            "PluginId",
+            "{}");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenNeitherAlgoritmoNorPluginSpecified_ShouldThrowException()
+    {
+        _service.CreateStrategy(
+            "Test",
+            "Descripción",
+            null,
+            null,
+            null,
+            null);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenPluginSpecifiedWithoutConfigJson_ShouldThrowException()
+    {
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        service.CreateStrategy(
+            "Test",
+            "Descripción",
+            null,
+            null,
+            "PluginId",
+            null);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenPluginNotFound_ShouldThrowException()
+    {
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin("NonExistentPlugin")).Returns((IScoringStrategyPlugin?)null);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        service.CreateStrategy(
+            "Test",
+            "Descripción",
+            null,
+            null,
+            "NonExistentPlugin",
+            "{}");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenPluginConfigJsonInvalid_ShouldThrowException()
+    {
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(It.IsAny<string>()))
+            .Throws(new Exception("Invalid JSON"));
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin("PluginId")).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        service.CreateStrategy(
+            "Test",
+            "Descripción",
+            null,
+            null,
+            "PluginId",
+            "invalid json");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenPluginConfigInvalid_ShouldThrowException()
+    {
+        var mockConfig = new ConfiguracionPorAtraccion([]);
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(It.IsAny<string>()))
+            .Returns(mockConfig);
+        mockPlugin.Setup(p => p.ValidateConfiguration(mockConfig)).Returns(false);
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin("PluginId")).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        service.CreateStrategy(
+            "Test",
+            "Descripción",
+            null,
+            null,
+            "PluginId",
+            "{}");
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void CreateStrategy_WhenNativeStrategyWithoutConfiguration_ShouldThrowException()
+    {
+        _service.CreateStrategy(
+            "Test",
+            "Descripción",
+            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion,
+            null,
+            null,
+            null);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void EnsurePluginConfigurationLoaded_WhenPluginNotFound_ShouldThrowException()
+    {
+        var pluginStrategy = new ScoringStrategyEntity(
+            "Plugin Strategy",
+            "NonExistentPlugin",
+            "Test",
+            null!,
+            "{}");
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin("NonExistentPlugin")).Returns((IScoringStrategyPlugin?)null);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+        _mockRepository.Setup(r => r.GetAll()).Returns([pluginStrategy]);
+
+        service.GetAllStrategies();
+    }
 }
