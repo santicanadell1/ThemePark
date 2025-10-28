@@ -113,6 +113,12 @@ public class UserService(IUserRepository userRepository, IVisitRepository visitR
         return _visitRepository.GetByUserId(userId);
     }
 
+    public User GetUserPoints()
+    {
+        var userId = _sessionRepository.GetCurrentUserId();
+        return _userRepository.GetById(userId);
+    }
+
     private string GenerateUniqueCodigoIdentificacion()
     {
         string codigo;
