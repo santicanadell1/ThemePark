@@ -73,6 +73,7 @@ public class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpGet("points/history")]
+    [AuthenticationFilter]
     public IActionResult GetUserPointHistory()
     {
         var result = _userService.GetUserPointHistory();
