@@ -71,4 +71,22 @@ public class UserController(IUserService userService) : ControllerBase
         _userService.Delete(id);
         return NoContent();
     }
+
+    [HttpGet("points/history")]
+    [AuthenticationFilter]
+    public IActionResult GetUserPointHistory()
+    {
+        var result = _userService.GetUserPointHistory();
+        var response = result.Select(PointHistoryResponseModel.FromDynamic).ToList();
+        return Ok(response);
+    }
+
+    [HttpGet("points")]
+    [AuthenticationFilter]
+    public IActionResult GetUserPoints()
+    {
+        var result = _userService.GetUserPoints();
+        var response = UserPointsResponseModel.FromDynamic(result);
+        return Ok(response);
+    }
 }

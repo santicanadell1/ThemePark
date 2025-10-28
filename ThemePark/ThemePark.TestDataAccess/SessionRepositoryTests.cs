@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using ThemePark.DataAccess;
 using ThemePark.DataAccess.Repositories;
 using ThemePark.Entities;
@@ -20,7 +22,8 @@ public class SessionRepositoryTests
             .Options;
 
         _context = new ThemeParkDbContext(options);
-        _repository = new SessionRepository(_context);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        _repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
 
         _testSession = new Session
         {
@@ -46,5 +49,62 @@ public class SessionRepositoryTests
         var savedSession = _context.Sessions.FirstOrDefault(s => s.Id == _testSession.Id);
         Assert.IsNotNull(savedSession);
         Assert.AreEqual(_testSession.Token, savedSession.Token);
+    }
+
+    [TestMethod]
+    public void GetByToken_ShouldReturnSession_WhenTokenExists()
+    {
+        _repository.Add(_testSession);
+
+        var result = _repository.GetByToken(_testSession.Token);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(_testSession.Token, result.Token);
+        Assert.AreEqual(_testSession.UserId, result.UserId);
+    }
+
+    [TestMethod]
+    public void GetByToken_ShouldReturnNull_WhenTokenDoesNotExist()
+    {
+        var result = _repository.GetByToken("non-existent-token");
+
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void GetCurrentUserId_ShouldReturnUserId_WhenUserIsAuthenticated()
+    {
+        var userId = Guid.NewGuid();
+        var mockHttpContext = new Mock<HttpContext>();
+        var mockUser = new ThemePark.Models.Users.UserWithAllResponse
+        {
+            Id = userId,
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com"
+        };
+
+        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(mockUser);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
+
+        var repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
+
+        var result = repository.GetCurrentUserId();
+
+        Assert.AreEqual(userId, result);
+    }
+
+    [TestMethod]
+    public void GetCurrentUserId_ShouldThrowUnauthorizedException_WhenUserIsNotAuthenticated()
+    {
+        var mockHttpContext = new Mock<HttpContext>();
+        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(null);
+        var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
+        mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
+
+        var repository = new SessionRepository(_context, mockHttpContextAccessor.Object);
+
+        Assert.ThrowsException<UnauthorizedAccessException>(() => repository.GetCurrentUserId());
     }
 }

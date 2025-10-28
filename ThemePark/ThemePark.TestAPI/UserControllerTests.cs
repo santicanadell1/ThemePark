@@ -580,4 +580,131 @@ public class UserControllerTests
         return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnOk_WhenUserAuthenticated()
+    {
+        var mockHistoryList = new List<dynamic>();
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        var result = _controller.GetUserPointHistory();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+    }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnCorrectProperties()
+    {
+        var mockHistoryList = new List<object>
+        {
+            new
+            {
+                Fecha = "2025-01-15T10:30:00Z",
+                Origen = "Atracción Test",
+                Tipo = "Ganancia",
+                Puntos = 50,
+                EstrategiaPuntaje = "Por Tiempo"
+            }
+        };
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        var result = _controller.GetUserPointHistory();
+
+        var okResult = (OkObjectResult)result;
+        var historyList = okResult.Value as List<PointHistoryResponseModel>;
+
+        Assert.IsNotNull(historyList);
+        Assert.AreEqual(1, historyList.Count);
+        Assert.AreEqual("2025-01-15T10:30:00Z", historyList[0].Fecha);
+        Assert.AreEqual("Atracción Test", historyList[0].Origen);
+        Assert.AreEqual("Ganancia", historyList[0].Tipo);
+        Assert.AreEqual(50, historyList[0].Puntos);
+        Assert.AreEqual("Por Tiempo", historyList[0].EstrategiaPuntaje);
+    }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldCallUserService()
+    {
+        var mockHistoryList = new List<object>();
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        _controller.GetUserPointHistory();
+
+        _mockUserService.Verify(x => x.GetUserPointHistory(), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldHaveAuthenticationFilter()
+    {
+        var method = typeof(UserController).GetMethod("GetUserPointHistory");
+        var attributes = method?.GetCustomAttributes(typeof(AuthenticationFilter), false);
+
+        Assert.IsNotNull(attributes);
+        Assert.IsTrue(attributes.Length > 0);
+    }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldReturnOk_WhenUserAuthenticated()
+    {
+        var mockPoints = new { PuntosDisponibles = 100, PuntosAcumulados = 500, PuntosGastados = 400 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        var result = _controller.GetUserPoints();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+    }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldReturnCorrectProperties()
+    {
+        var mockPoints = new { PuntosDisponibles = 100, PuntosAcumulados = 500, PuntosGastados = 400 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        var result = _controller.GetUserPoints();
+
+        var okResult = (OkObjectResult)result;
+        var points = okResult.Value as UserPointsResponseModel;
+
+        Assert.IsNotNull(points);
+        Assert.AreEqual(100, points.PuntosDisponibles);
+        Assert.AreEqual(500, points.PuntosAcumulados);
+        Assert.AreEqual(400, points.PuntosGastados);
+    }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldCallUserService()
+    {
+        var mockPoints = new { PuntosDisponibles = 0, PuntosAcumulados = 0, PuntosGastados = 0 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        _controller.GetUserPoints();
+
+        _mockUserService.Verify(x => x.GetUserPoints(), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldHaveAuthenticationFilter()
+    {
+        var method = typeof(UserController).GetMethod("GetUserPoints");
+        var attributes = method?.GetCustomAttributes(typeof(AuthenticationFilter), false);
+
+        Assert.IsNotNull(attributes);
+        Assert.IsTrue(attributes.Length > 0);
+    }
 }

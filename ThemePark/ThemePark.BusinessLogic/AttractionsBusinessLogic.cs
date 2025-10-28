@@ -8,12 +8,14 @@ public class AttractionsBusinessLogic(
     IAttractionManagementService managementService,
     IAccessControlService accessControlService,
     IIncidentManagementService incidentService,
-    IAttractionReportingService reportingService) : IAttractionsBusinessLogic
+    IAttractionReportingService reportingService,
+    IMaintenanceManagementService maintenanceService) : IAttractionsBusinessLogic
 {
     private readonly IAttractionManagementService _managementService = managementService;
     private readonly IAccessControlService _accessControlService = accessControlService;
     private readonly IIncidentManagementService _incidentService = incidentService;
     private readonly IAttractionReportingService _reportingService = reportingService;
+    private readonly IMaintenanceManagementService _maintenanceService = maintenanceService;
 
     public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion, int points)
     {
@@ -58,5 +60,20 @@ public class AttractionsBusinessLogic(
     public Dictionary<string, int> GetUsageReport(DateTime fechaInicio, DateTime fechaFin)
     {
         return _reportingService.GetUsageReport(fechaInicio, fechaFin);
+    }
+
+    public (string MaintenanceId, string IncidentId) CreatePreventiveMaintenance(Maintenance maintenance)
+    {
+        return _maintenanceService.CreatePreventiveMaintenance(maintenance);
+    }
+
+    public List<Maintenance> GetMaintenancesByAttraction(string attractionName)
+    {
+        return _maintenanceService.GetMaintenancesByAttraction(attractionName);
+    }
+
+    public void CancelPreventiveMaintenance(string attractionName, string maintenanceId)
+    {
+        _maintenanceService.CancelPreventiveMaintenance(attractionName, maintenanceId);
     }
 }
