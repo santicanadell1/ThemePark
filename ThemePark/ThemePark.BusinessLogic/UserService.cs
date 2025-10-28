@@ -108,10 +108,30 @@ public class UserService(IUserRepository userRepository, IVisitRepository visitR
         _userRepository.Delete(id);
     }
 
-    public List<Visit> GetUserPointHistory()
+    public List<object> GetUserPointHistory()
     {
         var userId = _sessionRepository.GetCurrentUserId();
-        return _visitRepository.GetByUserId(userId);
+        var visits = _visitRepository.GetByUserId(userId);
+        var exchanges = _rewardExchangeRepository.GetByUserId(userId);
+
+        var history = new List<object>();
+        history.AddRange(visits);
+        history.AddRange(exchanges);
+
+        // Ordenar por fecha (EntryTime para Visit, FechaCanje para RewardExchange)
+        return history.OrderByDescending(item =>
+        {
+            if(item is Visit visit)
+            {
+                return visit.EntryTime;
+            }
+            else if(item is RewardExchange exchange)
+            {
+                return exchange.FechaCanje;
+            }
+
+            return DateTime.MinValue;
+        }).ToList();
     }
 
     public object GetUserPoints()

@@ -484,7 +484,7 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void GetUserPointHistory_ShouldReturnListOfVisits()
+    public void GetUserPointHistory_ShouldReturnListOfVisitsAndExchanges()
     {
         var userId = Guid.NewGuid();
         var visits = new List<Visit>
@@ -492,39 +492,47 @@ public class UserServiceTests
             new Visit(userId, "Montaña Rusa", DateTime.Now.AddHours(-2), 50),
             new Visit(userId, "Casa Embrujada", DateTime.Now.AddHours(-1), 30)
         };
+        var exchanges = new List<RewardExchange>
+        {
+            new RewardExchange(1, userId, 20, 80)
+        };
 
         _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
         _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(exchanges);
 
         var result = _userService.GetUserPointHistory();
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual(3, result.Count); // 2 visitas + 1 exchange
     }
 
     [TestMethod]
-    public void GetUserPointHistory_ShouldReturnVisitsWithCorrectProperties()
+    public void GetUserPointHistory_ShouldReturnItemsOrderedByDate()
     {
         var userId = Guid.NewGuid();
-        var entryTime1 = DateTime.Now.AddHours(-2);
+        var entryTime1 = DateTime.Now.AddHours(-3);
         var entryTime2 = DateTime.Now.AddHours(-1);
         var visits = new List<Visit>
         {
             new Visit(userId, "Montaña Rusa", entryTime1, 50),
             new Visit(userId, "Casa Embrujada", entryTime2, 30)
         };
+        var exchanges = new List<RewardExchange>();
 
         _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
         _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(exchanges);
 
         var result = _userService.GetUserPointHistory();
 
-        Assert.AreEqual("Montaña Rusa", result[0].AttractionName);
-        Assert.AreEqual(entryTime1, result[0].EntryTime);
-        Assert.AreEqual(50, result[0].Points);
-        Assert.AreEqual("Casa Embrujada", result[1].AttractionName);
-        Assert.AreEqual(entryTime2, result[1].EntryTime);
-        Assert.AreEqual(30, result[1].Points);
+        // Debe estar ordenado descendente por fecha (más reciente primero)
+        Assert.AreEqual(2, result.Count);
+        var firstItem = result[0] as Visit;
+        var secondItem = result[1] as Visit;
+        Assert.IsNotNull(firstItem);
+        Assert.IsNotNull(secondItem);
+        Assert.IsTrue(firstItem.EntryTime > secondItem.EntryTime);
     }
 
     [TestMethod]

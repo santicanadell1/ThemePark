@@ -584,7 +584,7 @@ public class UserControllerTests
     [TestMethod]
     public void GetUserPointHistory_ShouldReturnOk_WhenUserAuthenticated()
     {
-        var mockHistoryList = new List<Visit>();
+        var mockHistoryList = new List<object>();
 
         _mockUserService.Setup(x => x.GetUserPointHistory())
                        .Returns(mockHistoryList);
@@ -600,7 +600,7 @@ public class UserControllerTests
     public void GetUserPointHistory_ShouldReturnCorrectProperties()
     {
         var userId = Guid.NewGuid();
-        var mockHistoryList = new List<Visit>
+        var mockHistoryList = new List<object>
         {
             new Visit(userId, "Atracción Test", DateTime.Parse("2025-01-15T10:30:00Z"), 50)
         };
@@ -625,7 +625,7 @@ public class UserControllerTests
     [TestMethod]
     public void GetUserPointHistory_ShouldCallUserService()
     {
-        var mockHistoryList = new List<Visit>();
+        var mockHistoryList = new List<object>();
 
         _mockUserService.Setup(x => x.GetUserPointHistory())
                        .Returns(mockHistoryList);

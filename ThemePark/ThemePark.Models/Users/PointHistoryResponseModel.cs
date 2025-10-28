@@ -10,16 +10,31 @@ public class PointHistoryResponseModel
     public int Puntos { get; set; }
     public string EstrategiaPuntaje { get; set; } = string.Empty;
 
-    public static PointHistoryResponseModel FromDynamic(Visit visit)
+    public static PointHistoryResponseModel FromDynamic(object item)
     {
-        return new PointHistoryResponseModel
+        if(item is Visit visit)
         {
-            Fecha = visit.EntryTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
-            Origen = visit.AttractionName,
-            Tipo = "Ganancia", // Las visitas siempre son ganancias de puntos
-            Puntos = visit.Points,
-            // TODO: Visit no guarda la estrategia usada. Considerar agregar ScoringStrategyId a Visit entity
-            EstrategiaPuntaje = "Por Tiempo" // Valor por defecto, la estrategia real se usó al calcular Points
-        };
+            return new PointHistoryResponseModel
+            {
+                Fecha = visit.EntryTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                Origen = visit.AttractionName,
+                Tipo = "Ganancia", // Las visitas siempre son ganancias de puntos
+                Puntos = visit.Points,
+                EstrategiaPuntaje = "Por Tiempo" // Valor por defecto, la estrategia real se usó al calcular Points
+            };
+        }
+        else if(item is RewardExchange exchange)
+        {
+            return new PointHistoryResponseModel
+            {
+                Fecha = exchange.FechaCanje.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
+                Origen = $"Recompensa #{exchange.RewardId}",
+                Tipo = "Gasto",
+                Puntos = -exchange.PuntosDescontados, // Negativo porque es un gasto
+                EstrategiaPuntaje = "Canje de Recompensa"
+            };
+        }
+
+        return new PointHistoryResponseModel();
     }
 }
