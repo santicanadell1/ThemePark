@@ -15,9 +15,9 @@ public class AttractionsBusinessLogic(
     private readonly IIncidentManagementService _incidentService = incidentService;
     private readonly IAttractionReportingService _reportingService = reportingService;
 
-    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion)
+    public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion, int points)
     {
-        return _managementService.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion);
+        return _managementService.CreateAttraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, points);
     }
 
     public void DeleteAttraction(string nombre)

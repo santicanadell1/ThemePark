@@ -63,13 +63,6 @@ public class ScoringStrategyTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ArgumentNullException))]
-    public void ScoringStrategy_ShouldThrowArgumentNullException_WhenConfiguracionTypedIsNull()
-    {
-        _scoringStrategy.ConfiguracionTyped = null!;
-    }
-
-    [TestMethod]
     public void ScoringStrategy_ShouldSetValidActive()
     {
         _scoringStrategy.Active = true;

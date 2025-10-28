@@ -10,22 +10,14 @@ public class ScoringStrategyDto
     public string Nombre { get; set; } = string.Empty;
     public string Descripcion { get; set; } = string.Empty;
     public bool Activa { get; set; }
-    public TipoAlgoritmoDto Algoritmo { get; set; } = TipoAlgoritmoDto.PuntuacionPorAtraccion;
-    public ConfiguracionDto Configuracion { get; set; } = new ConfiguracionPorAtraccionDto();
+    public TipoAlgoritmoDto? Algoritmo { get; set; }
+    public ConfiguracionDto? Configuracion { get; set; }
+    public bool EsPlugin { get; set; }
+    public string? PluginTypeIdentifier { get; set; }
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
-        // Si es un plugin, no intentar convertir la configuración a DTO
-        ConfiguracionDto configuracion = new ConfiguracionPorAtraccionDto();
-        if (!string.IsNullOrEmpty(entity.PluginTypeIdentifier))
-        {
-            // Para plugins, usar configuración por defecto ya que no tienen DTO específico
-            configuracion = new ConfiguracionPorAtraccionDto();
-        }
-        else if (entity.ConfiguracionTyped != null)
-        {
-            configuracion = ConfiguracionDto.FromEntity(entity.ConfiguracionTyped);
-        }
+        var esPlugin = !string.IsNullOrEmpty(entity.PluginTypeIdentifier);
 
         return new ScoringStrategyDto
         {
@@ -33,8 +25,10 @@ public class ScoringStrategyDto
             Nombre = entity.Name,
             Descripcion = entity.Description,
             Activa = entity.Active,
-            Algoritmo = MapToDto(entity.Type),
-            Configuracion = configuracion
+            EsPlugin = esPlugin,
+            PluginTypeIdentifier = entity.PluginTypeIdentifier,
+            Algoritmo = esPlugin ? null : MapToDto(entity.Type),
+            Configuracion = esPlugin ? null : (entity.ConfiguracionTyped != null ? ConfiguracionDto.FromEntity(entity.ConfiguracionTyped) : null)
         };
     }
 
@@ -45,7 +39,12 @@ public class ScoringStrategyDto
 
     public Entities.ScoringStrategy ToEntity()
     {
-        var type = MapToEntity(Algoritmo);
+        if (Algoritmo == null || Configuracion == null)
+        {
+            throw new ArgumentException("Algoritmo y Configuracion son requeridos para estrategias no-plugin");
+        }
+
+        var type = MapToEntity(Algoritmo.Value);
         var configuration = Configuracion.ToEntity();
         var entity = new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration)
         {
