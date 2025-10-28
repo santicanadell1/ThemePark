@@ -105,6 +105,11 @@ public class UserService(IUserRepository userRepository) : IUserService
         _userRepository.Delete(id);
     }
 
+    public List<object> GetUserPointHistory()
+    {
+        return [];
+    }
+
     private string GenerateUniqueCodigoIdentificacion()
     {
         string codigo;
