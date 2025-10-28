@@ -665,4 +665,23 @@ public class UserControllerTests
         var okResult = (OkObjectResult)result;
         Assert.AreEqual(200, okResult.StatusCode);
     }
+
+    [TestMethod]
+    public void GetUserPoints_ShouldReturnCorrectProperties()
+    {
+        var mockPoints = new { PuntosDisponibles = 100, PuntosAcumulados = 500, PuntosGastados = 400 };
+
+        _mockUserService.Setup(x => x.GetUserPoints())
+                       .Returns(mockPoints);
+
+        var result = _controller.GetUserPoints();
+
+        var okResult = (OkObjectResult)result;
+        var points = okResult.Value as UserPointsResponseModel;
+
+        Assert.IsNotNull(points);
+        Assert.AreEqual(100, points.PuntosDisponibles);
+        Assert.AreEqual(500, points.PuntosAcumulados);
+        Assert.AreEqual(400, points.PuntosGastados);
+    }
 }
