@@ -5,9 +5,11 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class UserService(IUserRepository userRepository) : IUserService
+public class UserService(IUserRepository userRepository, IVisitRepository visitRepository, ISessionRepository sessionRepository) : IUserService
 {
     private readonly IUserRepository _userRepository = userRepository;
+    private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly ISessionRepository _sessionRepository = sessionRepository;
 
     public User Register(User user)
     {
@@ -103,6 +105,12 @@ public class UserService(IUserRepository userRepository) : IUserService
         }
 
         _userRepository.Delete(id);
+    }
+
+    public List<Visit> GetUserPointHistory()
+    {
+        var userId = _sessionRepository.GetCurrentUserId();
+        return _visitRepository.GetByUserId(userId);
     }
 
     private string GenerateUniqueCodigoIdentificacion()
