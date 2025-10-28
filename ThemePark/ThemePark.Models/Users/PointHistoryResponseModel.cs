@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+
 namespace ThemePark.Models.Users;
 
 public class PointHistoryResponseModel
@@ -8,16 +10,15 @@ public class PointHistoryResponseModel
     public int Puntos { get; set; }
     public string EstrategiaPuntaje { get; set; } = string.Empty;
 
-    public static PointHistoryResponseModel FromDynamic(object item)
+    public static PointHistoryResponseModel FromDynamic(Visit visit)
     {
-        var type = item.GetType();
         return new PointHistoryResponseModel
         {
-            Fecha = type.GetProperty("Fecha")?.GetValue(item)?.ToString() ?? string.Empty,
-            Origen = type.GetProperty("Origen")?.GetValue(item)?.ToString() ?? string.Empty,
-            Tipo = type.GetProperty("Tipo")?.GetValue(item)?.ToString() ?? string.Empty,
-            Puntos = (int)(type.GetProperty("Puntos")?.GetValue(item) ?? 0),
-            EstrategiaPuntaje = type.GetProperty("EstrategiaPuntaje")?.GetValue(item)?.ToString() ?? string.Empty
+            Fecha = visit.EntryTime.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            Origen = visit.AttractionName,
+            Tipo = "Ganancia",
+            Puntos = visit.Points,
+            EstrategiaPuntaje = "Por Tiempo"
         };
     }
 }

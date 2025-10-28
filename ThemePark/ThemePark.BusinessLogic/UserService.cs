@@ -5,11 +5,12 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class UserService(IUserRepository userRepository, IVisitRepository visitRepository, ISessionRepository sessionRepository) : IUserService
+public class UserService(IUserRepository userRepository, IVisitRepository visitRepository, ISessionRepository sessionRepository, IRewardExchangeRepository rewardExchangeRepository) : IUserService
 {
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
     private readonly ISessionRepository _sessionRepository = sessionRepository;
+    private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
 
     public User Register(User user)
     {
@@ -113,10 +114,23 @@ public class UserService(IUserRepository userRepository, IVisitRepository visitR
         return _visitRepository.GetByUserId(userId);
     }
 
-    public User GetUserPoints()
+    public object GetUserPoints()
     {
         var userId = _sessionRepository.GetCurrentUserId();
-        return _userRepository.GetById(userId);
+        var userVisits = _visitRepository.GetByUserId(userId);
+        var puntosAcumulados = userVisits.Sum(v => v.Points);
+
+        var previousExchanges = _rewardExchangeRepository.GetByUserId(userId);
+        var puntosGastados = previousExchanges.Sum(e => e.PuntosDescontados);
+
+        var puntosDisponibles = puntosAcumulados - puntosGastados;
+
+        return new
+        {
+            PuntosDisponibles = puntosDisponibles,
+            PuntosAcumulados = puntosAcumulados,
+            PuntosGastados = puntosGastados
+        };
     }
 
     private string GenerateUniqueCodigoIdentificacion()

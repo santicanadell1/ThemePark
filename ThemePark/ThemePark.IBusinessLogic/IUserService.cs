@@ -12,5 +12,5 @@ public interface IUserService
     User GetUserByCodigoIdentificacion(string codigoIdentificacion);
     void Delete(Guid id);
     List<Visit> GetUserPointHistory();
-    User GetUserPoints();
+    object GetUserPoints();
 }

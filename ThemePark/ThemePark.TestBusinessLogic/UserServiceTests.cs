@@ -16,6 +16,7 @@ public class UserServiceTests
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ISessionRepository> _mockSessionRepository = null!;
+    private Mock<IRewardExchangeRepository> _mockRewardExchangeRepository = null!;
     private IUserService _userService = null!;
     private User _testUser = null!;
     private User _testUser2 = null!;
@@ -26,7 +27,8 @@ public class UserServiceTests
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
-        _userService = new UserService(_mockUserRepository.Object, _mockVisitRepository.Object, _mockSessionRepository.Object);
+        _mockRewardExchangeRepository = new Mock<IRewardExchangeRepository>(MockBehavior.Strict);
+        _userService = new UserService(_mockUserRepository.Object, _mockVisitRepository.Object, _mockSessionRepository.Object, _mockRewardExchangeRepository.Object);
 
         _testUser = new User
         {
@@ -526,26 +528,30 @@ public class UserServiceTests
     }
 
     [TestMethod]
-    public void GetUserPoints_ShouldReturnUser()
+    public void GetUserPoints_ShouldReturnObjectWithPointsCalculation()
     {
         var userId = Guid.NewGuid();
-        var user = new User
+        var visits = new List<Visit>
         {
-            Id = userId,
-            Nombre = "Juan",
-            Apellido = "Pérez",
-            Email = "juan@test.com",
-            Contraseña = "pass123",
-            FechaNacimiento = DateTime.Now.AddYears(-25),
-            FechaRegistro = DateTime.Now
+            new Visit(userId, "Montaña Rusa", DateTime.Now.AddHours(-3), 50),
+            new Visit(userId, "Casa Embrujada", DateTime.Now.AddHours(-2), 30),
+            new Visit(userId, "Rueda Gigante", DateTime.Now.AddHours(-1), 20)
         };
 
         _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
-        _mockUserRepository.Setup(x => x.GetById(userId)).Returns(user);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(new List<RewardExchange>());
 
         var result = _userService.GetUserPoints();
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(userId, result.Id);
+        var resultType = result.GetType();
+        var puntosAcumulados = (int)(resultType.GetProperty("PuntosAcumulados")?.GetValue(result) ?? 0);
+        var puntosDisponibles = (int)(resultType.GetProperty("PuntosDisponibles")?.GetValue(result) ?? 0);
+        var puntosGastados = (int)(resultType.GetProperty("PuntosGastados")?.GetValue(result) ?? 0);
+
+        Assert.AreEqual(100, puntosAcumulados); // 50 + 30 + 20
+        Assert.AreEqual(100, puntosDisponibles); // Sin gastos
+        Assert.AreEqual(0, puntosGastados);
     }
 }
