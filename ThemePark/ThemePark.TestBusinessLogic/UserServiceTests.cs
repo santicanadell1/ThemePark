@@ -14,6 +14,8 @@ namespace ThemePark.TestBusinessLogic;
 public class UserServiceTests
 {
     private Mock<IUserRepository> _mockUserRepository = null!;
+    private Mock<IVisitRepository> _mockVisitRepository = null!;
+    private Mock<ISessionRepository> _mockSessionRepository = null!;
     private IUserService _userService = null!;
     private User _testUser = null!;
     private User _testUser2 = null!;
@@ -22,7 +24,9 @@ public class UserServiceTests
     public void TestInitialize()
     {
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
-        _userService = new UserService(_mockUserRepository.Object);
+        _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
+        _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _userService = new UserService(_mockUserRepository.Object, _mockVisitRepository.Object, _mockSessionRepository.Object);
 
         _testUser = new User
         {
@@ -475,5 +479,24 @@ public class UserServiceTests
 
         Assert.AreEqual("Evento no existe", exception.Message);
         Assert.IsInstanceOfType(exception, typeof(BusinessLogicException));
+    }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnListOfVisits()
+    {
+        var userId = Guid.NewGuid();
+        var visits = new List<Visit>
+        {
+            new Visit(userId, "Montaña Rusa", DateTime.Now.AddHours(-2), 50),
+            new Visit(userId, "Casa Embrujada", DateTime.Now.AddHours(-1), 30)
+        };
+
+        _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
+        _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
+
+        var result = _userService.GetUserPointHistory();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(2, result.Count);
     }
 }
