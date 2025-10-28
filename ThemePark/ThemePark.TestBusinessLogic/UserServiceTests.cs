@@ -517,7 +517,7 @@ public class UserServiceTests
 
         var result = _userService.GetUserPointHistory();
 
-        Assert.AreEqual("VALOR_INCORRECTO", result[0].AttractionName);
+        Assert.AreEqual("Montaña Rusa", result[0].AttractionName);
         Assert.AreEqual(entryTime1, result[0].EntryTime);
         Assert.AreEqual(50, result[0].Points);
         Assert.AreEqual("Casa Embrujada", result[1].AttractionName);
