@@ -49,11 +49,6 @@ export class ProfilePageComponent implements OnInit {
     this.isEditing.set(false);
   }
 
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
   get user() {
     return this.authService.currentUser();
   }

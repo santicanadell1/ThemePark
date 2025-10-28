@@ -1,14 +1,11 @@
 <div class="profile-page">
-  <div class="header">
-    <h1>Perfil de Usuario</h1>
-    <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
-  </div>
+  <h1>Perfil de Usuario</h1>
 
   @if (!isEditing()) {
     <app-profile-view [user]="user" (onEdit)="onEdit()"></app-profile-view>
   } @else {
-    <app-profile-edit-form 
-      [user]="user" 
+    <app-profile-edit-form
+      [user]="user"
       (onSave)="onSave($event)"
       (onCancel)="onCancel()">
     </app-profile-edit-form>
