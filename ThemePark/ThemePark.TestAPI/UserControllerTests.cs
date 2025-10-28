@@ -580,4 +580,19 @@ public class UserControllerTests
         return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
+
+    [TestMethod]
+    public void GetUserPointHistory_ShouldReturnOk_WhenUserAuthenticated()
+    {
+        var mockHistoryList = new List<dynamic>();
+
+        _mockUserService.Setup(x => x.GetUserPointHistory())
+                       .Returns(mockHistoryList);
+
+        var result = _controller.GetUserPointHistory();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        Assert.AreEqual(200, okResult.StatusCode);
+    }
 }
