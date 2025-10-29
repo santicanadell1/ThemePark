@@ -4,7 +4,7 @@ namespace ThemePark.IBusinessLogic;
 
 public interface IAttractionsBusinessLogic
 {
-    Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion);
+    Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion, int points);
     void DeleteAttraction(string nombre);
     Visit ValidateTicketAndRegisterAccess(string nombre, string tipoEntrada, string codigo);
     Visit RegisterExit(string nombre, string tipoEntrada, string codigo);

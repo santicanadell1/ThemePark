@@ -4,7 +4,7 @@ namespace ThemePark.Entities;
 
 public class ConfiguracionPorAtraccion(Dictionary<string, int> valores) : Configuracion
 {
-    public override TipoEstrategia Tipo => TipoEstrategia.PuntuacionPorAtraccion;
+    public override TipoEstrategia? Tipo => TipoEstrategia.PuntuacionPorAtraccion;
 
     public Dictionary<string, int> Valores { get; private set; } = valores ?? [];
 }
