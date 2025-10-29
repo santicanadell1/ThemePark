@@ -1,0 +1,126 @@
+.navbar {
+  background: linear-gradient(135deg, #00A8C6 0%, #40C0CB 100%);
+  box-shadow: 0 4px 20px rgba(0, 168, 198, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 5px solid #AEE239;
+}
+
+.navbar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-brand .brand-link {
+  text-decoration: none;
+  color: white;
+}
+
+.navbar-brand h1 {
+  margin: 0;
+font-size: 2.2rem;
+  font-weight: 900;
+  color: white;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+  letter-spacing: 1px;
+}
+
+.navbar-menu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 30px;
+  transition: all 0.3s ease;
+  font-weight: 700;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.btn-login {
+  background-color: white;
+  color: #00A8C6;
+  border: 3px solid white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn-login:hover {
+  background-color: #F9F2E7;
+  color: #00A8C6;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 15px rgba(249, 242, 231, 0.6);
+}
+
+.btn-register {
+  background-color: #AEE239;
+  color: white;
+  font-weight: 700;
+  border: 3px solid #AEE239;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn-register:hover {
+  background-color: #8FBE00;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 15px rgba(143, 190, 0, 0.4);
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.user-greeting {
+  color: white;
+  font-weight: 900;
+  font-size: 1.2rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn-admin {
+  background-color: #AEE239;
+  border: 3px solid #AEE239;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn-admin:hover {
+  background-color: #8FBE00;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 15px rgba(143, 190, 0, 0.4);
+}
+
+.btn-logout {
+  background-color: #ff5252;
+  border: 3px solid white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn-logout:hover {
+  background-color: #ff6b6b;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 15px rgba(255, 82, 82, 0.4);
+}
+
+.main-content {
+  min-height: calc(100vh - 95px);
+  background: transparent;
+}

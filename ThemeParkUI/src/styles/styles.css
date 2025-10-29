@@ -1,1 +1,27 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Reset de estilos */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+  background: linear-gradient(135deg, #F9F2E7 0%, #ffffff 50%, #F9F2E7 100%);
+  min-height: 100vh;
+}
+
+/* Paleta de colores del parque temático */
+:root {
+  --color-primary: #00A8C6;
+  --color-secondary: #40C0CB;
+  --color-accent: #AEE239;
+  --color-success: #8FBE00;
+  --color-background: #F9F2E7;
+  --color-warning: #ffa726;
+  --color-danger: #ff5252;
+}

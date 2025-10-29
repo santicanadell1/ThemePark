@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "Read(//e/Facultad/DA2/Documentacion/**)"
+      "Read(//e/Facultad/DA2/Documentacion/**)",
+      "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI/src/app/features/auth/pages/login-page/**)",
+      "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI/src/app/features/auth/pages/register-page/**)",
+      "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI/src/app/features/profile/pages/profile-page/**)",
+      "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI/src/**)",
+      "WebFetch(domain:angular.dev)",
+      "WebFetch(domain:v19.angular.dev)"
     ],
     "deny": [],
     "ask": []
