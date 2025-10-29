@@ -1,0 +1,224 @@
+using ThemePark.BusinessLogic.ScoringStrategy;
+
+namespace ThemePark.TestBusinessLogic.ScoringStrategy;
+
+[TestClass]
+public class ScoringStrategyPluginLoaderTests
+{
+    private ScoringStrategyPluginLoader _loader = null!;
+    private string _testPluginsPath = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _loader = new ScoringStrategyPluginLoader();
+        _testPluginsPath = Path.Combine(Path.GetTempPath(), $"TestPlugins_{Guid.NewGuid()}");
+        Directory.CreateDirectory(_testPluginsPath);
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        if(Directory.Exists(_testPluginsPath))
+        {
+            Directory.Delete(_testPluginsPath, true);
+        }
+    }
+
+    [TestMethod]
+    public void GetAllPlugins_WhenNoPluginsLoaded_ShouldReturnEmptyList()
+    {
+        var plugins = _loader.GetAllPlugins();
+
+        Assert.IsNotNull(plugins);
+        Assert.AreEqual(0, plugins.Count);
+    }
+
+    [TestMethod]
+    public void GetPlugin_WhenPluginDoesNotExist_ShouldReturnNull()
+    {
+        var plugin = _loader.GetPlugin("NonExistentPlugin");
+
+        Assert.IsNull(plugin);
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenDirectoryDoesNotExist_ShouldNotThrowException()
+    {
+        var nonExistentPath = Path.Combine(Path.GetTempPath(), $"NonExistent_{Guid.NewGuid()}");
+
+        _loader.LoadPlugins(nonExistentPath);
+        Assert.AreEqual(0, _loader.GetAllPlugins().Count);
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenDirectoryIsEmpty_ShouldNotLoadAnyPlugins()
+    {
+        _loader.LoadPlugins(_testPluginsPath);
+
+        Assert.AreEqual(0, _loader.GetAllPlugins().Count);
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenDirectoryContainsNonDllFiles_ShouldNotThrowException()
+    {
+        File.WriteAllText(Path.Combine(_testPluginsPath, "test.txt"), "not a dll");
+
+        _loader.LoadPlugins(_testPluginsPath);
+
+        Assert.AreEqual(0, _loader.GetAllPlugins().Count);
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenDirectoryContainsInvalidDll_ShouldNotThrowException()
+    {
+        File.WriteAllText(Path.Combine(_testPluginsPath, "invalid.dll"), "not a valid dll");
+
+        _loader.LoadPlugins(_testPluginsPath);
+
+        Assert.AreEqual(0, _loader.GetAllPlugins().Count);
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenValidPluginDllExists_ShouldLoadPlugin()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+
+            var plugins = _loader.GetAllPlugins();
+            Assert.IsTrue(plugins.Count > 0, "Should have loaded at least one plugin");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void GetPlugin_AfterLoadingValidPlugin_ShouldReturnPlugin()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+            _loader.LoadPlugins(_testPluginsPath);
+
+            var plugin = _loader.GetPlugin("PuntuacionPorHora");
+
+            Assert.IsNotNull(plugin);
+            Assert.AreEqual("PuntuacionPorHora", plugin.StrategyTypeIdentifier);
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void GetAllPlugins_AfterLoadingMultiplePlugins_ShouldReturnAllPlugins()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+            _loader.LoadPlugins(_testPluginsPath);
+
+            var plugins = _loader.GetAllPlugins();
+
+            Assert.IsTrue(plugins.Count > 0);
+            foreach(var plugin in plugins)
+            {
+                Assert.IsNotNull(plugin.StrategyTypeIdentifier);
+                Assert.IsNotNull(plugin.StrategyName);
+                Assert.IsNotNull(plugin.Description);
+            }
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenCalledMultipleTimes_ShouldAccumulatePlugins()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+            var countAfterFirstLoad = _loader.GetAllPlugins().Count;
+
+            _loader.LoadPlugins(_testPluginsPath);
+            var countAfterSecondLoad = _loader.GetAllPlugins().Count;
+
+            Assert.AreEqual(countAfterFirstLoad * 2, countAfterSecondLoad, "Plugins should accumulate on multiple loads");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void GetPlugin_WithValidIdentifier_ShouldReturnCorrectPlugin()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+            _loader.LoadPlugins(_testPluginsPath);
+
+            var plugins = _loader.GetAllPlugins();
+            if(plugins.Count > 0)
+            {
+                var expectedPlugin = plugins[0];
+
+                var retrievedPlugin = _loader.GetPlugin(expectedPlugin.StrategyTypeIdentifier);
+
+                Assert.IsNotNull(retrievedPlugin);
+                Assert.AreEqual(expectedPlugin.StrategyTypeIdentifier, retrievedPlugin.StrategyTypeIdentifier);
+                Assert.AreEqual(expectedPlugin.StrategyName, retrievedPlugin.StrategyName);
+            }
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    private static string? FindPluginDll()
+    {
+        var searchPaths = new[]
+        {
+            Path.Combine(Directory.GetCurrentDirectory(), "Plugins"),
+            Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "ThemeParkApi", "Plugins"),
+            Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "..", "ScoringStrategies", "ScoringStrategyPlugins", "ScoringStrategyPlugins", "bin", "Debug", "net8.0"),
+            Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "..", "..", "ScoringStrategies", "ScoringStrategyPlugins", "ScoringStrategyPlugins", "bin", "Release", "net8.0")
+        };
+
+        foreach(var path in searchPaths)
+        {
+            if(Directory.Exists(path))
+            {
+                var dllFiles = Directory.GetFiles(path, "ScoringStrategyPlugins.dll", SearchOption.TopDirectoryOnly);
+                if(dllFiles.Length > 0)
+                {
+                    return dllFiles[0];
+                }
+            }
+        }
+
+        return null;
+    }
+}

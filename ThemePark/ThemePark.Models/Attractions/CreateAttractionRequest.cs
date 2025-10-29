@@ -20,4 +20,6 @@ public class CreateAttractionRequest
 
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
+
+    public int? Points { get; set; }
 }

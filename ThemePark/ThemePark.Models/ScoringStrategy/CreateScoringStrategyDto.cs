@@ -15,31 +15,60 @@ public class CreateScoringStrategyDto
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    // Para estrategias nativas
     public TipoAlgoritmoDto? Algoritmo { get; set; }
+    public ConfiguracionDto? Configuracion { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
-    public ConfiguracionDto Configuracion { get; set; } = null!;
+    // Para plugins
+    public string? PluginTypeIdentifier { get; set; }
+    public string? ConfigurationJson { get; set; }
 
     public Entities.ScoringStrategy ToEntity()
     {
-        if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
+        // Validar que sea una opción o la otra
+        if(Algoritmo.HasValue && !string.IsNullOrEmpty(PluginTypeIdentifier))
         {
-            throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+            throw new ThemePark.Exceptions.InvalidRequestDataException(
+                "Debe especificar 'algoritmo' O 'pluginTypeIdentifier', no ambos");
         }
 
-        var validationResults = new List<ValidationResult>();
-        var validationContext = new ValidationContext(Configuracion);
-
-        if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
+        if(!Algoritmo.HasValue && string.IsNullOrEmpty(PluginTypeIdentifier))
         {
-            var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
-            throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
+            throw new ThemePark.Exceptions.InvalidRequestDataException(
+                "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'");
         }
 
-        var type = MapToEntity(Algoritmo.Value);
-        var configuration = Configuracion.ToEntity();
-        return new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration);
+        // CASO 1: Estrategia nativa
+        if(Algoritmo.HasValue)
+        {
+            if(Configuracion == null)
+            {
+                throw new ThemePark.Exceptions.InvalidRequestDataException(
+                    "'configuracion' es requerido para estrategias nativas");
+            }
+
+            if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo.Value))
+            {
+                throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+            }
+
+            var validationResults = new List<ValidationResult>();
+            var validationContext = new ValidationContext(Configuracion);
+
+            if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
+            {
+                var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
+                throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
+            }
+
+            var type = MapToEntity(Algoritmo.Value);
+            var configuration = Configuracion.ToEntity();
+            return new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration);
+        }
+
+        // CASO 2: Plugin - Requiere validación con el PluginLoader, se hará en el Service
+        throw new ThemePark.Exceptions.InvalidRequestDataException(
+            "Para crear estrategias de plugin, use el método ToEntityWithPlugin del Service");
     }
 
     private static TipoEstrategia MapToEntity(TipoAlgoritmoDto dtoType)

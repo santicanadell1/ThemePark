@@ -17,7 +17,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     public IActionResult CreateAttraction(CreateAttractionRequest request)
     {
         var response = AttractionResponseModel.FromAttraction(
-            _attractionsBusinessLogic.CreateAttraction(request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion));
+            _attractionsBusinessLogic.CreateAttraction(request.Nombre, request.Tipo!.Value, request.EdadMinima!.Value, request.CapacidadMaxima!.Value, request.Descripcion, request.Points ?? 0));
         return Created(string.Empty, response);
     }
 
