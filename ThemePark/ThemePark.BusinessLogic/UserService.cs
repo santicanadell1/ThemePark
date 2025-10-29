@@ -5,9 +5,12 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class UserService(IUserRepository userRepository) : IUserService
+public class UserService(IUserRepository userRepository, IVisitRepository visitRepository, ISessionRepository sessionRepository, IRewardExchangeRepository rewardExchangeRepository) : IUserService
 {
     private readonly IUserRepository _userRepository = userRepository;
+    private readonly IVisitRepository _visitRepository = visitRepository;
+    private readonly ISessionRepository _sessionRepository = sessionRepository;
+    private readonly IRewardExchangeRepository _rewardExchangeRepository = rewardExchangeRepository;
 
     public User Register(User user)
     {
@@ -107,12 +110,47 @@ public class UserService(IUserRepository userRepository) : IUserService
 
     public List<object> GetUserPointHistory()
     {
-        return [];
+        var userId = _sessionRepository.GetCurrentUserId();
+        var visits = _visitRepository.GetByUserId(userId);
+        var exchanges = _rewardExchangeRepository.GetByUserId(userId);
+
+        var history = new List<object>();
+        history.AddRange(visits);
+        history.AddRange(exchanges);
+
+        // Ordenar por fecha (EntryTime para Visit, FechaCanje para RewardExchange)
+        return history.OrderByDescending(item =>
+        {
+            if(item is Visit visit)
+            {
+                return visit.EntryTime;
+            }
+            else if(item is RewardExchange exchange)
+            {
+                return exchange.FechaCanje;
+            }
+
+            return DateTime.MinValue;
+        }).ToList();
     }
 
     public object GetUserPoints()
     {
-        return new { PuntosDisponibles = 0, PuntosAcumulados = 0, PuntosGastados = 0 };
+        var userId = _sessionRepository.GetCurrentUserId();
+        var userVisits = _visitRepository.GetByUserId(userId);
+        var puntosAcumulados = userVisits.Sum(v => v.Points);
+
+        var previousExchanges = _rewardExchangeRepository.GetByUserId(userId);
+        var puntosGastados = previousExchanges.Sum(e => e.PuntosDescontados);
+
+        var puntosDisponibles = puntosAcumulados - puntosGastados;
+
+        return new
+        {
+            PuntosDisponibles = puntosDisponibles,
+            PuntosAcumulados = puntosAcumulados,
+            PuntosGastados = puntosGastados
+        };
     }
 
     private string GenerateUniqueCodigoIdentificacion()

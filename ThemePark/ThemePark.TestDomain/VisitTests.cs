@@ -117,4 +117,17 @@ public class VisitTests
         Assert.AreEqual(exitTime, visit.ExitTime);
         Assert.IsFalse(visit.IsActive);
     }
+
+    [TestMethod]
+    public void Constructor_ShouldSetScoringStrategyName_WhenProvided()
+    {
+        var userId = Guid.NewGuid();
+        var attractionName = "Montaña Rusa";
+        var entryTime = DateTime.Now;
+        var strategyName = "Por Tiempo de Permanencia";
+
+        var visit = new Visit(userId, attractionName, entryTime, 0, strategyName);
+
+        Assert.AreEqual(strategyName, visit.ScoringStrategyName);
+    }
 }
