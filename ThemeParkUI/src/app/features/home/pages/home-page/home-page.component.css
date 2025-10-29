@@ -16,14 +16,6 @@
   overflow: hidden;
 }
 
-.hero-section::before {
-  content: '🎪🎠🎡🎢';
-  position: absolute;
-  font-size: 4rem;
-  opacity: 0.15;
-  animation: float 6s ease-in-out infinite;
-}
-
 .hero-content {
   max-width: 800px;
   margin: 0 auto;
@@ -140,14 +132,6 @@
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-
-.cta-section::before {
-  content: '⭐✨🎉🎊';
-  position: absolute;
-  font-size: 3rem;
-  opacity: 0.2;
-  animation: float 5s ease-in-out infinite reverse;
 }
 
 .cta-content {

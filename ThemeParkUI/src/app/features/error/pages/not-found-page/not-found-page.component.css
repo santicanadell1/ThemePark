@@ -9,15 +9,6 @@
   overflow: hidden;
 }
 
-.emoji-background {
-  position: absolute;
-  font-size: 8rem;
-  opacity: 0.1;
-  animation: float 6s ease-in-out infinite;
-  pointer-events: none;
-  user-select: none;
-}
-
 .not-found-content {
   text-align: center;
   background: white;
@@ -203,7 +194,4 @@
     width: 100%;
   }
 
-  .emoji-background {
-    font-size: 5rem;
-  }
 }
