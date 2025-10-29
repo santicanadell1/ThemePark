@@ -548,7 +548,7 @@ public class UserServiceTests
 
         _mockSessionRepository.Setup(x => x.GetCurrentUserId()).Returns(userId);
         _mockVisitRepository.Setup(x => x.GetByUserId(userId)).Returns(visits);
-        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns(new List<RewardExchange>());
+        _mockRewardExchangeRepository.Setup(x => x.GetByUserId(userId)).Returns([]);
 
         var result = _userService.GetUserPoints();
 
