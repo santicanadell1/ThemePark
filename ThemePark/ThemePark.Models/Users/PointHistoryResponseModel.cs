@@ -20,7 +20,7 @@ public class PointHistoryResponseModel
                 Origen = visit.AttractionName,
                 Tipo = "Ganancia", // Las visitas siempre son ganancias de puntos
                 Puntos = visit.Points,
-                EstrategiaPuntaje = "Por Tiempo" // Valor por defecto, la estrategia real se usó al calcular Points
+                EstrategiaPuntaje = visit.ScoringStrategyName ?? "Sin estrategia"
             };
         }
         else if(item is RewardExchange exchange)

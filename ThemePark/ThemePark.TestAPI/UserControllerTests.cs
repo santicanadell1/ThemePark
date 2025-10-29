@@ -602,7 +602,7 @@ public class UserControllerTests
         var userId = Guid.NewGuid();
         var mockHistoryList = new List<object>
         {
-            new Visit(userId, "Atracción Test", DateTime.Parse("2025-01-15T10:30:00Z"), 50)
+            new Visit(userId, "Atracción Test", DateTime.Parse("2025-01-15T10:30:00Z"), 50, "Por Tiempo")
         };
 
         _mockUserService.Setup(x => x.GetUserPointHistory())
