@@ -11,8 +11,9 @@ public class Visit
     public DateTime? ExitTime { get; private set; }
     public bool IsActive { get; private set; }
     public int Points { get; private set; }
+    public string? ScoringStrategyName { get; private set; }
 
-    public Visit(Guid userId, string attractionName, DateTime entryTime, int points = 0)
+    public Visit(Guid userId, string attractionName, DateTime entryTime, int points = 0, string? scoringStrategyName = null)
     {
         if(userId == Guid.Empty)
         {
@@ -32,9 +33,10 @@ public class Visit
         ExitTime = null;
         IsActive = true;
         Points = points;
+        ScoringStrategyName = scoringStrategyName;
     }
 
-    public Visit(Guid userId, Attraction attraction, DateTime entryTime, int points = 0)
+    public Visit(Guid userId, Attraction attraction, DateTime entryTime, int points = 0, string? scoringStrategyName = null)
     {
         if(userId == Guid.Empty)
         {
@@ -54,6 +56,7 @@ public class Visit
         ExitTime = null;
         IsActive = true;
         Points = points;
+        ScoringStrategyName = scoringStrategyName;
     }
 
     public void MarkExit(DateTime exitTime)
