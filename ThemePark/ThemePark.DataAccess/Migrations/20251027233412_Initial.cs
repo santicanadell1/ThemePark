@@ -202,8 +202,7 @@ namespace ThemePark.DataAccess.Migrations
                     EntryTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ExitTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    Points = table.Column<int>(type: "int", nullable: false),
-                    ScoringStrategyName = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Points = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -279,11 +278,9 @@ namespace ThemePark.DataAccess.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    ConfiguracionId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    ConfiguracionId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PluginTypeIdentifier = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    ConfigurationJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -293,7 +290,8 @@ namespace ThemePark.DataAccess.Migrations
                         name: "FK_ScoringStrategies_Configuraciones_ConfiguracionId",
                         column: x => x.ConfiguracionId,
                         principalTable: "Configuraciones",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -366,8 +364,7 @@ namespace ThemePark.DataAccess.Migrations
                 name: "IX_ScoringStrategies_ConfiguracionId",
                 table: "ScoringStrategies",
                 column: "ConfiguracionId",
-                unique: true,
-                filter: "[ConfiguracionId] IS NOT NULL");
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_ScoringStrategies_Name",
