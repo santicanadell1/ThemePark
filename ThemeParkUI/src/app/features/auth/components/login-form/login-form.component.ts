@@ -1,5 +1,5 @@
-import { Component, Output, EventEmitter } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, output } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UserLogin } from '../../models/user-login.model';
 
@@ -10,29 +10,19 @@ import { UserLogin } from '../../models/user-login.model';
   styleUrl: './login-form.component.css'
 })
 export class LoginFormComponent {
-  @Output() submitLogin = new EventEmitter<UserLogin>();
+  submitLogin = output<UserLogin>();
 
   loginForm: FormGroup;
 
   constructor(private fb: FormBuilder) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      contraseña: ['', [Validators.required]]
+      email: [''],
+      contraseña: ['']
     });
   }
 
   onSubmit(): void {
-    if (this.loginForm.valid) {
-      const credentials: UserLogin = this.loginForm.value;
-      this.submitLogin.emit(credentials);
-    }
-  }
-
-  get email() {
-    return this.loginForm.get('email');
-  }
-
-  get password() {
-    return this.loginForm.get('contraseña');
+    const credentials: UserLogin = this.loginForm.value;
+    this.submitLogin.emit(credentials);
   }
 }

@@ -10,13 +10,6 @@
         class="form-control"
         placeholder="Tu nombre"
       />
-      @if (nombre?.invalid && (nombre?.dirty || nombre?.touched)) {
-        <div class="error-message">
-          @if (nombre?.errors?.['required']) {
-            <span>El nombre es requerido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -28,13 +21,6 @@
         class="form-control"
         placeholder="Tu apellido"
       />
-      @if (apellido?.invalid && (apellido?.dirty || apellido?.touched)) {
-        <div class="error-message">
-          @if (apellido?.errors?.['required']) {
-            <span>El apellido es requerido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -46,16 +32,6 @@
         class="form-control"
         placeholder="tu@email.com"
       />
-      @if (email?.invalid && (email?.dirty || email?.touched)) {
-        <div class="error-message">
-          @if (email?.errors?.['required']) {
-            <span>El email es requerido</span>
-          }
-          @if (email?.errors?.['email']) {
-            <span>Email inválido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -65,18 +41,8 @@
         id="password"
         formControlName="contraseña"
         class="form-control"
-        placeholder="Mínimo 6 caracteres"
+        placeholder="Tu contraseña"
       />
-      @if (password?.invalid && (password?.dirty || password?.touched)) {
-        <div class="error-message">
-          @if (password?.errors?.['required']) {
-            <span>La contraseña es requerida</span>
-          }
-          @if (password?.errors?.['minlength']) {
-            <span>La contraseña debe tener al menos 6 caracteres</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -87,16 +53,9 @@
         formControlName="fechaNacimiento"
         class="form-control"
       />
-      @if (fechaNacimiento?.invalid && (fechaNacimiento?.dirty || fechaNacimiento?.touched)) {
-        <div class="error-message">
-          @if (fechaNacimiento?.errors?.['required']) {
-            <span>La fecha de nacimiento es requerida</span>
-          }
-        </div>
-      }
     </div>
 
-    <button type="submit" [disabled]="registerForm.invalid" class="btn-submit">
+    <button type="submit" class="btn-submit">
       Registrarse
     </button>
   </form>

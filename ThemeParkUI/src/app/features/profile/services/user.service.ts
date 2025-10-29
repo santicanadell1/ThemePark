@@ -45,7 +45,6 @@ export class UserService {
           this.isLoading.set(false);
         },
         error: (err) => {
-          console.error('Error al actualizar perfil:', err);
           this.error.set(err.error?.message || 'Error al actualizar perfil');
           this.isLoading.set(false);
         }

@@ -10,16 +10,6 @@
         class="form-control"
         placeholder="tu@email.com"
       />
-      @if (email?.invalid && (email?.dirty || email?.touched)) {
-        <div class="error-message">
-          @if (email?.errors?.['required']) {
-            <span>El email es requerido</span>
-          }
-          @if (email?.errors?.['email']) {
-            <span>Email inválido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -31,16 +21,9 @@
         class="form-control"
         placeholder="Tu contraseña"
       />
-      @if (password?.invalid && (password?.dirty || password?.touched)) {
-        <div class="error-message">
-          @if (password?.errors?.['required']) {
-            <span>La contraseña es requerida</span>
-          }
-        </div>
-      }
     </div>
 
-    <button type="submit" [disabled]="loginForm.invalid" class="btn-submit">
+    <button type="submit" class="btn-submit">
       Iniciar Sesión
     </button>
   </form>

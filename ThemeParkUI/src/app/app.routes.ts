@@ -6,6 +6,7 @@ import { MainLayoutComponent } from './layouts/main-layout/main-layout.component
 import { HomePageComponent } from './features/home/pages/home-page/home-page.component';
 import { UsersListComponent } from './features/admin/pages/users-list/users-list.component';
 import { UserDetailComponent } from './features/admin/pages/user-detail/user-detail.component';
+import { NotFoundPageComponent } from './features/error/pages/not-found-page/not-found-page.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
@@ -22,5 +23,5 @@ export const routes: Routes = [
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] }
     ]
   },
-  { path: '**', redirectTo: '' }
+  { path: '**', component: NotFoundPageComponent }
 ];

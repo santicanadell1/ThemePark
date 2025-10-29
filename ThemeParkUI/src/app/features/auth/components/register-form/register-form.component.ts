@@ -1,5 +1,5 @@
-import { Component, Output, EventEmitter } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, output } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UserRegister } from '../../models/user-register.model';
 
@@ -10,44 +10,22 @@ import { UserRegister } from '../../models/user-register.model';
   styleUrl: './register-form.component.css'
 })
 export class RegisterFormComponent {
-  @Output() submitRegister = new EventEmitter<UserRegister>();
+  submitRegister = output<UserRegister>();
 
   registerForm: FormGroup;
 
   constructor(private fb: FormBuilder) {
     this.registerForm = this.fb.group({
-      nombre: ['', [Validators.required]],
-      apellido: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      contraseña: ['', [Validators.required, Validators.minLength(6)]],
-      fechaNacimiento: ['', [Validators.required]]
+      nombre: [''],
+      apellido: [''],
+      email: [''],
+      contraseña: [''],
+      fechaNacimiento: ['']
     });
   }
 
   onSubmit(): void {
-    if (this.registerForm.valid) {
-      const userData: UserRegister = this.registerForm.value;
-      this.submitRegister.emit(userData);
-    }
-  }
-
-  get nombre() {
-    return this.registerForm.get('nombre');
-  }
-
-  get apellido() {
-    return this.registerForm.get('apellido');
-  }
-
-  get email() {
-    return this.registerForm.get('email');
-  }
-
-  get password() {
-    return this.registerForm.get('contraseña');
-  }
-
-  get fechaNacimiento() {
-    return this.registerForm.get('fechaNacimiento');
+    const userData: UserRegister = this.registerForm.value;
+    this.submitRegister.emit(userData);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { User } from '../../../../core/models/user.model';
 
@@ -9,14 +9,16 @@ import { User } from '../../../../core/models/user.model';
   styleUrl: './profile-view.component.css'
 })
 export class ProfileViewComponent {
-  @Input() user: User | null = null;
-  @Output() onEdit = new EventEmitter<void>();
+  user = input<User | null>(null);
+  onEdit = output<void>();
 
-  get uniqueRoles(): string {
-    if (!this.user || !this.user.roles) return '';
-    const uniqueRolesArray = [...new Set(this.user.roles)];
+  // Usar computed para valores derivados
+  uniqueRoles = computed(() => {
+    const currentUser = this.user();
+    if (!currentUser || !currentUser.roles) return '';
+    const uniqueRolesArray = [...new Set(currentUser.roles)];
     return uniqueRolesArray.join(', ');
-  }
+  });
 
   editProfile(): void {
     this.onEdit.emit();

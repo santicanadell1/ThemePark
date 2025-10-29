@@ -9,13 +9,6 @@
         formControlName="nombre"
         class="form-control"
       />
-      @if (nombre?.invalid && (nombre?.dirty || nombre?.touched)) {
-        <div class="error-message">
-          @if (nombre?.errors?.['required']) {
-            <span>El nombre es requerido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -26,13 +19,6 @@
         formControlName="apellido"
         class="form-control"
       />
-      @if (apellido?.invalid && (apellido?.dirty || apellido?.touched)) {
-        <div class="error-message">
-          @if (apellido?.errors?.['required']) {
-            <span>El apellido es requerido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -43,16 +29,6 @@
         formControlName="email"
         class="form-control"
       />
-      @if (email?.invalid && (email?.dirty || email?.touched)) {
-        <div class="error-message">
-          @if (email?.errors?.['required']) {
-            <span>El email es requerido</span>
-          }
-          @if (email?.errors?.['email']) {
-            <span>Email inválido</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -63,16 +39,6 @@
         formControlName="contraseña"
         class="form-control"
       />
-      @if (password?.invalid && (password?.dirty || password?.touched)) {
-        <div class="error-message">
-          @if (password?.errors?.['required']) {
-            <span>La contraseña es requerida</span>
-          }
-          @if (password?.errors?.['minlength']) {
-            <span>La contraseña debe tener al menos 6 caracteres</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="form-group">
@@ -83,18 +49,11 @@
         formControlName="fechaNacimiento"
         class="form-control"
       />
-      @if (fechaNacimiento?.invalid && (fechaNacimiento?.dirty || fechaNacimiento?.touched)) {
-        <div class="error-message">
-          @if (fechaNacimiento?.errors?.['required']) {
-            <span>La fecha de nacimiento es requerida</span>
-          }
-        </div>
-      }
     </div>
 
     <div class="button-group">
       <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
-      <button type="submit" [disabled]="editForm.invalid" class="btn-save">Guardar Cambios</button>
+      <button type="submit" class="btn-save">Guardar Cambios</button>
     </div>
   </form>
 </div>

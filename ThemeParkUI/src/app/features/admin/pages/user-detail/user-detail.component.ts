@@ -52,21 +52,15 @@ export class UserDetailComponent implements OnInit, OnDestroy {
 
     const sub = this.adminService.getUserById(this.userId).subscribe({
       next: (user) => {
-        console.log('Usuario cargado desde backend:', user);
-        console.log('Buscando en caché con userId:', this.userId);
-        
         // Verificar si hay datos más recientes en caché
         const cachedUser = this.userCacheService.getUpdatedUser(this.userId);
-        console.log('Usuario encontrado en caché:', cachedUser);
-        
+
         if (cachedUser) {
-          console.log('Aplicando datos cacheados para el usuario:', cachedUser);
           this.user.set(cachedUser);
         } else {
-          console.log('No hay caché, usando datos del backend');
           this.user.set(user);
         }
-        
+
         this.isLoading.set(false);
       },
       error: (err) => {
@@ -87,19 +81,16 @@ export class UserDetailComponent implements OnInit, OnDestroy {
   }
 
   onRolesUpdated(updatedUser: UserList): void {
-    console.log('Usuario actualizado recibido:', updatedUser);
-    
     // Actualizar inmediatamente con los datos recibidos
     this.user.set(updatedUser);
     this.isEditingRoles.set(false);
-    
+
     // Guardar en caché para que la lista de usuarios muestre datos actualizados
     this.userCacheService.updateUser(updatedUser);
-    
+
     // Si el usuario actualizado es el usuario logueado, actualizar también AuthService
     const currentAuthUser = this.authService.currentUser();
     if (currentAuthUser && currentAuthUser.id === updatedUser.id) {
-      console.log('Actualizando usuario logueado con nivel de membresía:', updatedUser.nivelMembresia);
       const updatedAuthUser = {
         ...currentAuthUser,
         roles: updatedUser.roles,
@@ -107,9 +98,8 @@ export class UserDetailComponent implements OnInit, OnDestroy {
       };
       this.authService.currentUser.set(updatedAuthUser);
       this.storageService.saveUser(updatedAuthUser);
-      console.log('Usuario guardado en localStorage:', updatedAuthUser);
     }
-    
+
     // Recargar el usuario desde el backend para tener la versión más reciente
     // (aunque el backend tenga datos viejos, ya tenemos los nuevos en this.user)
     setTimeout(() => {

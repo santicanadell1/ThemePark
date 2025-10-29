@@ -1,6 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit, signal, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, signal, OnDestroy, input, output, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../services/admin.service';
 import { UserList } from '../../models/user-list.model';
 import { UpdateUserRoles, RoleStringToEnum, MembershipStringToEnum, RolEnum } from '../../models/update-user-roles.model';
@@ -8,14 +7,15 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-edit-user-roles',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './edit-user-roles.component.html',
   styleUrl: './edit-user-roles.component.css'
 })
-export class EditUserRolesComponent implements OnInit, OnDestroy, OnChanges {
-  @Input() user!: UserList;
-  @Output() onCancel = new EventEmitter<void>();
-  @Output() onRolesUpdated = new EventEmitter<UserList>();
+export class EditUserRolesComponent implements OnInit, OnDestroy {
+  // Nuevas APIs de Angular 19
+  user = input.required<UserList>();
+  onCancel = output<void>();
+  onRolesUpdated = output<UserList>();
 
   availableRoles = ['OperadorAtraccion', 'Visitante', 'AdministradorParque'];
   availableMemberships = ['Estándar', 'Premium', 'VIP'];
@@ -26,30 +26,32 @@ export class EditUserRolesComponent implements OnInit, OnDestroy, OnChanges {
 
   private subscriptions = new Subscription();
 
-  constructor(private adminService: AdminService) {}
+  constructor(private adminService: AdminService) {
+    // Usar effect para reaccionar a cambios en el input
+    effect(() => {
+      const currentUser = this.user();
+      if (currentUser) {
+        this.initializeFromUser();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.initializeFromUser();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['user'] && !changes['user'].firstChange) {
-      this.initializeFromUser();
-    }
-  }
-
   private initializeFromUser(): void {
+    const currentUser = this.user();
+
     // Inicializar con los roles actuales del usuario
-    if (this.user && this.user.roles) {
-      const uniqueRoles = new Set(this.user.roles);
+    if (currentUser && currentUser.roles) {
+      const uniqueRoles = new Set(currentUser.roles);
       this.selectedRoles.set(uniqueRoles);
-      console.log('Roles inicializados:', this.user.roles);
     }
-    
+
     // Inicializar con el nivel de membresía actual
-    if (this.user && this.user.nivelMembresia) {
-      this.selectedMembership.set(this.user.nivelMembresia);
-      console.log('Nivel de membresía inicializado:', this.user.nivelMembresia);
+    if (currentUser && currentUser.nivelMembresia) {
+      this.selectedMembership.set(currentUser.nivelMembresia);
     }
   }
 
@@ -89,12 +91,11 @@ export class EditUserRolesComponent implements OnInit, OnDestroy, OnChanges {
     this.error.set(null);
 
     const rolesArray = Array.from(this.selectedRoles());
-    
+
     // Convertir strings a números usando el mapeo
     const rolesNumeros = rolesArray.map(roleStr => {
       const roleNum = RoleStringToEnum[roleStr];
       if (roleNum === undefined) {
-        console.error(`Rol desconocido: ${roleStr}`);
         return RolEnum.Visitante; // valor por defecto
       }
       return roleNum;
@@ -103,20 +104,18 @@ export class EditUserRolesComponent implements OnInit, OnDestroy, OnChanges {
     // Convertir nivel de membresía a número
     const nivelMembresiaNumero = MembershipStringToEnum[this.selectedMembership()];
 
-    const updateData: UpdateUserRoles = { 
+    const updateData: UpdateUserRoles = {
       roles: rolesNumeros,
       nivelMembresia: nivelMembresiaNumero !== undefined ? nivelMembresiaNumero : 0
     };
 
-    console.log('Enviando datos:', updateData);
-
-    const sub = this.adminService.updateUserRoles(this.user.id, updateData).subscribe({
+    const currentUser = this.user();
+    const sub = this.adminService.updateUserRoles(currentUser.id, updateData).subscribe({
       next: (updatedUser) => {
         this.isLoading.set(false);
         this.onRolesUpdated.emit(updatedUser);
       },
       error: (err) => {
-        console.error('Error al actualizar:', err);
         this.error.set(err.error?.message || 'Error al actualizar roles');
         this.isLoading.set(false);
       }

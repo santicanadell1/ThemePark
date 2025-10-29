@@ -37,7 +37,6 @@ export class AuthService {
           this.isLoading.set(false);
         },
         error: (err) => {
-          console.error('Error en login:', err);
           this.error.set(err.error?.message || 'Error al iniciar sesión');
           this.isLoading.set(false);
         }
@@ -54,7 +53,6 @@ export class AuthService {
           this.login(userData.email, userData.contraseña);
         },
         error: (err) => {
-          console.error('Error en registro:', err);
           this.error.set(err.error?.message || 'Error al registrarse');
           this.isLoading.set(false);
         }

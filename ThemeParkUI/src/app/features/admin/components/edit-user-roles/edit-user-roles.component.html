@@ -3,8 +3,8 @@
     <h2>Editar Roles de Usuario</h2>
 
     <div class="user-info">
-      <p><strong>Usuario:</strong> {{ user.nombre }} {{ user.apellido }}</p>
-      <p><strong>Email:</strong> {{ user.email }}</p>
+      <p><strong>Usuario:</strong> {{ user().nombre }} {{ user().apellido }}</p>
+      <p><strong>Email:</strong> {{ user().email }}</p>
     </div>
 
     @if (error()) {

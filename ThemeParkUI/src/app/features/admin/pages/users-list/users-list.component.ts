@@ -41,18 +41,15 @@ export class UsersListComponent implements OnInit, OnDestroy {
 
     const sub = this.adminService.getAllUsers().subscribe({
       next: (users) => {
-        console.log('Usuarios cargados desde backend:', users);
-        
         // Aplicar actualizaciones del caché (datos más recientes del frontend)
         const updatedUsers = users.map(user => {
           const cachedUser = this.userCacheService.getUpdatedUser(user.id);
           if (cachedUser) {
-            console.log(`Aplicando datos cacheados para usuario ${user.id}:`, cachedUser);
             return cachedUser;
           }
           return user;
         });
-        
+
         this.users.set(updatedUsers);
         this.isLoading.set(false);
       },
