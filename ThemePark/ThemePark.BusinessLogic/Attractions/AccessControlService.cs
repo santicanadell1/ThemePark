@@ -91,6 +91,7 @@ public class AccessControlService(
 
         // Calcular puntos con estrategia activa
         var points = 0;
+        string? strategyName = null;
         var activeStrategy = _scoringStrategyService.GetActiveStrategy();
 
         if(activeStrategy != null && activeStrategy.ConfiguracionTyped != null)
@@ -99,9 +100,10 @@ public class AccessControlService(
             var userVisitsToday = _visitRepository.GetVisitsByUserAndDate(user.Id, entryTime.Date);
             var tempVisit = new Visit(user.Id, attraction, entryTime);
             points = algorithm.CalculatePoints(tempVisit, activeStrategy.ConfiguracionTyped, userVisitsToday);
+            strategyName = activeStrategy.Name;
         }
 
-        var visit = new Visit(user.Id, attraction, entryTime, points);
+        var visit = new Visit(user.Id, attraction, entryTime, points, strategyName);
 
         _visitRepository.Save(visit);
         attraction.IncrementarAforo();
