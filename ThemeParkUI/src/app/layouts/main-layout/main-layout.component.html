@@ -13,9 +13,18 @@
       } @else {
         <div class="user-menu">
           <span class="user-greeting">Hola, {{ currentUser?.nombre }}</span>
+
           @if (isAdmin) {
             <a routerLink="/admin/users" class="nav-link btn-admin">Gestionar Usuarios</a>
+            <a routerLink="/attractions/manage" class="nav-link btn-admin">Gestionar Atracciones</a>
+            <a routerLink="/attractions/report" class="nav-link btn-admin">Reportes</a>
           }
+
+          @if (isOperator) {
+            <a routerLink="/attractions/operator" class="nav-link btn-operator">Panel Operador</a>
+          }
+
+          <a routerLink="/attractions" class="nav-link">Ver Atracciones</a>
           <a routerLink="/profile" class="nav-link">Mi Perfil</a>
           <a routerLink="/rewards" class="nav-link btn-rewards">Recompensas</a>
           <button (click)="logout()" class="nav-link btn-logout">Cerrar Sesión</button>

@@ -9,6 +9,13 @@ import { UserDetailComponent } from './features/admin/pages/user-detail/user-det
 import { NotFoundPageComponent } from './features/error/pages/not-found-page/not-found-page.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { operatorGuard } from './core/guards/operator.guard';
+import { AttractionsListComponent } from './features/attractions/pages/attractions-list/attractions-list.component';
+import { AttractionDetailComponent } from './features/attractions/pages/attraction-detail/attraction-detail.component';
+import { UsageReportComponent } from './features/attractions/pages/usage-report/usage-report.component';
+import { OperatorDashboardComponent } from './features/attractions/pages/operator-dashboard/operator-dashboard.component';
+import { OperatorControlComponent } from './features/attractions/pages/operator-control/operator-control.component';
+import { PublicAttractionsComponent } from './features/attractions/pages/public-attractions/public-attractions.component';
 import { RewardsListComponent } from './features/rewards/pages/rewards-list/rewards-list.component';
 import { RewardsAdminComponent } from './features/rewards/pages/rewards-admin/rewards-admin.component';
 import { RewardDetailComponent } from './features/rewards/pages/reward-detail/reward-detail.component';
@@ -29,6 +36,20 @@ export const routes: Routes = [
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },
       { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] }
+      { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
+
+      // Rutas de atracciones - Admin
+      { path: 'attractions/manage', component: AttractionsListComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'attractions/manage/new', component: AttractionDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'attractions/manage/:nombre', component: AttractionDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'attractions/report', component: UsageReportComponent, canActivate: [authGuard, adminGuard] },
+
+      // Rutas de atracciones - Operador
+      { path: 'attractions/operator', component: OperatorDashboardComponent, canActivate: [authGuard, operatorGuard] },
+      { path: 'attractions/operator/:nombre', component: OperatorControlComponent, canActivate: [authGuard, operatorGuard] },
+
+      // Ruta de atracciones - Pública
+      { path: 'attractions', component: PublicAttractionsComponent, canActivate: [authGuard] }
     ]
   },
   { path: '**', component: NotFoundPageComponent }
