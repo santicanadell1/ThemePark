@@ -116,4 +116,23 @@ public class AttractionRepositoryTests
         Assert.AreEqual(50, result.CapacidadMaxima);
         Assert.AreEqual("Descripción actualizada", result.Descripcion);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllAttractions_WhenAttractionsExist()
+    {
+        var attraction1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now);
+        var attraction2 = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Tranquila", DateTime.Now);
+        var attraction3 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 30, "Tecnología avanzada", DateTime.Now);
+
+        _repository.Save(attraction1);
+        _repository.Save(attraction2);
+        _repository.Save(attraction3);
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(3, result.Count);
+        Assert.IsTrue(result.Any(a => a.Nombre == "Montaña Rusa"));
+        Assert.IsTrue(result.Any(a => a.Nombre == "Carrusel"));
+        Assert.IsTrue(result.Any(a => a.Nombre == "Simulador"));
+    }
 }

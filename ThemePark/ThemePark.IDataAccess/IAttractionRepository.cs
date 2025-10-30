@@ -8,4 +8,6 @@ public interface IAttractionRepository
     void Save(Attraction attraction);
     Attraction GetByName(string nombre);
     void Delete(string nombre);
+    List<Attraction> GetAll();
+    Attraction GetById(string nombre);
 }
