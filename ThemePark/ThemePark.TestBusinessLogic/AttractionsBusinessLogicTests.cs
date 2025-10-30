@@ -2057,4 +2057,13 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual("Casa Embrujada", result.Nombre);
         Assert.AreEqual(TipoAtraccion.Espectaculo, result.Tipo);
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetById_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        _mockAttractionRepository.Setup(x => x.GetById("AtraccionInexistente")).Returns((Attraction?)null);
+
+        _attractionsBusinessLogic.GetById("AtraccionInexistente");
+    }
 }
