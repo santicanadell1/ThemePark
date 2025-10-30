@@ -7,6 +7,7 @@ using Moq;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
