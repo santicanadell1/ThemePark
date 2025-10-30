@@ -1,0 +1,34 @@
+<div class="capacity-container">
+  <div class="capacity-header">
+    <h3>Capacidad Actual</h3>
+    <span class="status-badge" [ngClass]="statusClass()">
+      {{ statusText() }}
+    </span>
+  </div>
+
+  <div class="capacity-stats">
+    <div class="stat-item">
+      <span class="stat-label">Aforo Actual:</span>
+      <span class="stat-value">{{ capacity().aforoActual }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Capacidad Máxima:</span>
+      <span class="stat-value">{{ capacity().capacidadMaxima }}</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Espacios Disponibles:</span>
+      <span class="stat-value">{{ capacity().espaciosDisponibles }}</span>
+    </div>
+  </div>
+
+  <div class="capacity-bar-container">
+    <div class="capacity-bar">
+      <div
+        class="capacity-fill"
+        [ngClass]="statusClass()"
+        [style.width.%]="capacity().porcentajeOcupacion">
+      </div>
+    </div>
+    <span class="percentage-text">{{ capacity().porcentajeOcupacion.toFixed(1) }}%</span>
+  </div>
+</div>

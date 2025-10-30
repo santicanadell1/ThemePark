@@ -34,11 +34,23 @@ export class MainLayoutComponent {
       return false;
     }
 
-    // Verificar con case-insensitive por si el backend devuelve en minúsculas
     const hasAdminRole = user.roles.some(role =>
       role.toLowerCase() === 'administradorparque'
     );
 
     return hasAdminRole;
+  }
+
+  get isOperator(): boolean {
+    const user = this.authService.currentUser();
+    if (!user || !user.roles) {
+      return false;
+    }
+
+    const hasOperatorRole = user.roles.some(role =>
+      role.toLowerCase() === 'operadoratraccion'
+    );
+
+    return hasOperatorRole;
   }
 }

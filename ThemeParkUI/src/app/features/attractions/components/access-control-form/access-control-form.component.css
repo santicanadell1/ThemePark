@@ -1,0 +1,112 @@
+.access-control-container {
+  background: white;
+  border: 5px solid #AEE239;
+  border-radius: 30px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 30px rgba(174, 226, 57, 0.3);
+}
+
+h3 {
+  margin: 0 0 2rem 0;
+  color: #AEE239;
+  font-size: 2rem;
+  font-weight: 900;
+  text-shadow: 2px 2px 4px rgba(174, 226, 57, 0.2);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  color: #8FBE00;
+  font-size: 1.1rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 1rem;
+  border: 3px solid #AEE239;
+  border-radius: 20px;
+  font-size: 1.1rem;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #8FBE00;
+  box-shadow: 0 4px 15px rgba(143, 190, 0, 0.3);
+  transform: translateY(-2px);
+}
+
+.error-text {
+  color: #ff5252;
+  font-size: 1rem;
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+
+.error-message {
+  padding: 1rem;
+  background: linear-gradient(135deg, #ff5252 0%, #ff6b6b 100%);
+  color: white;
+  border-radius: 15px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 15px rgba(255, 82, 82, 0.3);
+  border: 3px solid white;
+  margin-bottom: 1.5rem;
+}
+
+.button-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.btn-entry,
+.btn-exit {
+  padding: 1.25rem;
+  border: 3px solid transparent;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1.3rem;
+  font-weight: 800;
+  transition: all 0.3s ease;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.btn-entry {
+  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
+  color: white;
+  border-color: #8FBE00;
+  box-shadow: 0 6px 20px rgba(143, 190, 0, 0.4);
+}
+
+.btn-entry:hover {
+  background: linear-gradient(135deg, #8FBE00 0%, #AEE239 100%);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(143, 190, 0, 0.5);
+}
+
+.btn-exit {
+  background: linear-gradient(135deg, #ff5252 0%, #ff6b6b 100%);
+  color: white;
+  border-color: #ff5252;
+  box-shadow: 0 6px 20px rgba(255, 82, 82, 0.4);
+}
+
+.btn-exit:hover {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ff5252 100%);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(255, 82, 82, 0.5);
+}
