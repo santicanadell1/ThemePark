@@ -109,4 +109,12 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = attractions.Select(AttractionResponseModel.FromAttraction).ToList();
         return Ok(response);
     }
+
+    [HttpGet("{nombre}")]
+    public IActionResult GetById(string nombre)
+    {
+        var attraction = _attractionsBusinessLogic.GetById(nombre);
+        var response = AttractionResponseModel.FromAttraction(attraction);
+        return Ok(response);
+    }
 }
