@@ -2043,4 +2043,18 @@ public class AttractionsBusinessLogicTests
         Assert.AreEqual("Montaña Rusa", result[0].Nombre);
         Assert.AreEqual("Carrusel", result[1].Nombre);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.GetById("Casa Embrujada")).Returns(attraction);
+
+        var result = _attractionsBusinessLogic.GetById("Casa Embrujada");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Casa Embrujada", result.Nombre);
+        Assert.AreEqual(TipoAtraccion.Espectaculo, result.Tipo);
+    }
 }
