@@ -9,4 +9,5 @@ public interface IAttractionManagementService
     Attraction UpdateAttraction(string nombre, string descripcion, int? capacidadMaxima, int? edadMinima);
     Attraction GetCapacity(string nombre);
     List<Attraction> GetAll();
+    Attraction GetById(string nombre);
 }

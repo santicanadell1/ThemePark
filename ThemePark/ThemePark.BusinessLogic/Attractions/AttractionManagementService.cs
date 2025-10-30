@@ -76,4 +76,9 @@ public class AttractionManagementService(
     {
         return _attractionRepository.GetAll();
     }
+
+    public Attraction GetById(string nombre)
+    {
+        return _attractionRepository.GetById(nombre)!;
+    }
 }
