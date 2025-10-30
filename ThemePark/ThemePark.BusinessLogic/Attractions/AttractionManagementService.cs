@@ -71,4 +71,9 @@ public class AttractionManagementService(
 
         return attraction;
     }
+
+    public List<Attraction> GetAll()
+    {
+        return _attractionRepository.GetAll();
+    }
 }

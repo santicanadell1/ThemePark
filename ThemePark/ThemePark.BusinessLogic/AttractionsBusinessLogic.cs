@@ -76,4 +76,9 @@ public class AttractionsBusinessLogic(
     {
         _maintenanceService.CancelPreventiveMaintenance(attractionName, maintenanceId);
     }
+
+    public List<Attraction> GetAll()
+    {
+        return _managementService.GetAll();
+    }
 }
