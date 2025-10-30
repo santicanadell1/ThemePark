@@ -44,8 +44,8 @@ public class AttractionRepository(ThemeParkDbContext context) : IAttractionRepos
         return _context.Attractions.ToList();
     }
 
-    public Attraction GetById(string nombre)
+    public Attraction? GetById(string nombre)
     {
-        return _context.Attractions.First(a => a.Nombre == nombre);
+        return _context.Attractions.FirstOrDefault(a => a.Nombre == nombre);
     }
 }

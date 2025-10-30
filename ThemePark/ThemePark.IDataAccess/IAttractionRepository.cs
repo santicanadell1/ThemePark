@@ -9,5 +9,6 @@ public interface IAttractionRepository
     Attraction GetByName(string nombre);
     void Delete(string nombre);
     List<Attraction> GetAll();
-    Attraction GetById(string nombre);
+    Attraction? GetById(string nombre);
+    
 }
