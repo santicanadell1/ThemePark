@@ -262,4 +262,13 @@ public class AttractionsControllerCrudTests
         Assert.AreEqual("Espectaculo", response.Tipo);
         Assert.AreEqual(16, response.EdadMinima);
     }
+
+    [TestMethod]
+    public void GetById_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        _mockAttractionsBusinessLogic.Setup(x => x.GetById("AtraccionInexistente"))
+            .Throws(new AttractionNotFoundException("AtraccionInexistente"));
+
+        Assert.ThrowsException<AttractionNotFoundException>(() => _controller.GetById("AtraccionInexistente"));
+    }
 }
