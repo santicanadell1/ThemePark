@@ -226,4 +226,23 @@ public class AttractionsControllerCrudTests
         Assert.AreEqual(25, response.CapacidadMaxima);
         Assert.AreEqual(string.Empty, response.Descripcion);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnOkWithAllAttractions_WhenAttractionsExist()
+    {
+        var attraction1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now);
+        var attraction2 = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Tranquila", DateTime.Now);
+        var attractions = new List<Attraction> { attraction1, attraction2 };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetAll()).Returns(attractions);
+
+        var result = _controller.GetAll();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as List<AttractionResponseModel>;
+        Assert.AreEqual(2, response!.Count);
+        Assert.AreEqual("Montaña Rusa", response[0].Nombre);
+        Assert.AreEqual("Carrusel", response[1].Nombre);
+    }
 }
