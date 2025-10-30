@@ -1,0 +1,31 @@
+<div class="exchange-item">
+  <div class="exchange-header">
+    <h3 class="exchange-title">
+      @if (rewardName()) {
+        {{ rewardName() }}
+      } @else {
+        Recompensa #{{ exchange().rewardId }}
+      }
+    </h3>
+    <span class="exchange-status" [class]="'status-' + exchange().estado.toLowerCase()">
+      {{ exchange().estado }}
+    </span>
+  </div>
+
+  <div class="exchange-details">
+    <div class="detail-row">
+      <span class="detail-label">Fecha de Canje:</span>
+      <span class="detail-value">{{ formatDate(exchange().fechaCanje) }}</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Puntos Descontados:</span>
+      <span class="detail-value points-deducted">-{{ exchange().puntosDescontados }} pts</span>
+    </div>
+
+    <div class="detail-row">
+      <span class="detail-label">Puntos Restantes:</span>
+      <span class="detail-value points-remaining">{{ exchange().puntosRestantesUsuario }} pts</span>
+    </div>
+  </div>
+</div>
