@@ -101,4 +101,12 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         return Ok(UsageReportModel.FromDictionary(
             _attractionsBusinessLogic.GetUsageReport(parsedFechaInicio, parsedFechaFin)));
     }
+
+    [HttpGet]
+    public IActionResult GetAll()
+    {
+        var attractions = _attractionsBusinessLogic.GetAll();
+        var response = attractions.Select(AttractionResponseModel.FromAttraction).ToList();
+        return Ok(response);
+    }
 }
