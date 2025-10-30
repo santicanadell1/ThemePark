@@ -1,0 +1,40 @@
+<div class="access-control-container">
+  <h3>Control de Acceso</h3>
+
+  <form [formGroup]="accessForm">
+    <div class="form-group">
+      <label for="tipoEntrada">Tipo de Entrada:</label>
+      <select id="tipoEntrada" formControlName="tipoEntrada" class="form-control">
+        @for (tipo of tiposEntrada; track tipo.value) {
+          <option [value]="tipo.value">{{ tipo.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="codigo">Código:</label>
+      <input
+        type="text"
+        id="codigo"
+        formControlName="codigo"
+        class="form-control"
+        placeholder="Escanee o ingrese el código">
+      @if (accessForm.get('codigo')?.invalid && accessForm.get('codigo')?.touched) {
+        <span class="error-text">El código es requerido</span>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="error-message">{{ error() }}</div>
+    }
+
+    <div class="button-group">
+      <button type="button" class="btn-entry" (click)="registerEntry()">
+        Registrar Entrada
+      </button>
+      <button type="button" class="btn-exit" (click)="registerExit()">
+        Registrar Salida
+      </button>
+    </div>
+  </form>
+</div>

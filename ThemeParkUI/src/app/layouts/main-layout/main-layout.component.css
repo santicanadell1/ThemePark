@@ -124,3 +124,15 @@ font-size: 2.2rem;
   min-height: calc(100vh - 95px);
   background: transparent;
 }
+
+.btn-operator {
+  background-color: #2196F3;
+  border: 3px solid #2196F3;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.btn-operator:hover {
+  background-color: #1976D2;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 15px rgba(33, 150, 243, 0.4);
+}
