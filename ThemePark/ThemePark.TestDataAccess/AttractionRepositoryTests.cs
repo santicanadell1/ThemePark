@@ -135,4 +135,19 @@ public class AttractionRepositoryTests
         Assert.IsTrue(result.Any(a => a.Nombre == "Carrusel"));
         Assert.IsTrue(result.Any(a => a.Nombre == "Simulador"));
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
+        _repository.Save(attraction);
+
+        var result = _repository.GetById("Casa Embrujada");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Casa Embrujada", result.Nombre);
+        Assert.AreEqual(TipoAtraccion.Espectaculo, result.Tipo);
+        Assert.AreEqual(16, result.EdadMinima);
+        Assert.AreEqual(20, result.CapacidadMaxima);
+    }
 }
