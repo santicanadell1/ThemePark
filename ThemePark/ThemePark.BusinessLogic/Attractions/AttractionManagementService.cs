@@ -80,7 +80,7 @@ public class AttractionManagementService(
     public Attraction GetById(string nombre)
     {
         var attraction = _attractionRepository.GetById(nombre);
-        if (attraction == null)
+        if(attraction == null)
         {
             throw new AttractionNotFoundException(nombre);
         }
