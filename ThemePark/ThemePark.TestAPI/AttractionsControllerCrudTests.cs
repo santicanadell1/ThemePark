@@ -7,6 +7,7 @@ using Moq;
 using ThemePark.Entities;
 using ThemePark.Enums;
 using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess.Exceptions;
 using ThemePark.Models.Attractions;
 using ThemeParkApi.Controllers;
 using ThemeParkApi.Filters;
@@ -225,5 +226,50 @@ public class AttractionsControllerCrudTests
         Assert.AreEqual(5, response!.EdadMinima);
         Assert.AreEqual(25, response.CapacidadMaxima);
         Assert.AreEqual(string.Empty, response.Descripcion);
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnOkWithAllAttractions_WhenAttractionsExist()
+    {
+        var attraction1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now);
+        var attraction2 = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Tranquila", DateTime.Now);
+        var attractions = new List<Attraction> { attraction1, attraction2 };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetAll()).Returns(attractions);
+
+        var result = _controller.GetAll();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as List<AttractionResponseModel>;
+        Assert.AreEqual(2, response!.Count);
+        Assert.AreEqual("Montaña Rusa", response[0].Nombre);
+        Assert.AreEqual("Carrusel", response[1].Nombre);
+    }
+
+    [TestMethod]
+    public void GetById_ShouldReturnOkWithAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetById("Casa Embrujada")).Returns(attraction);
+
+        var result = _controller.GetById("Casa Embrujada");
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as AttractionResponseModel;
+        Assert.AreEqual("Casa Embrujada", response!.Nombre);
+        Assert.AreEqual("Espectaculo", response.Tipo);
+        Assert.AreEqual(16, response.EdadMinima);
+    }
+
+    [TestMethod]
+    public void GetById_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        _mockAttractionsBusinessLogic.Setup(x => x.GetById("AtraccionInexistente"))
+            .Throws(new AttractionNotFoundException("AtraccionInexistente"));
+
+        Assert.ThrowsException<AttractionNotFoundException>(() => _controller.GetById("AtraccionInexistente"));
     }
 }

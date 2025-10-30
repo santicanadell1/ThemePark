@@ -2027,4 +2027,43 @@ public class AttractionsBusinessLogicTests
 
         _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId.ToString());
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllAttractions_WhenAttractionsExist()
+    {
+        var attraction1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 50, "Emocionante", DateTime.Now);
+        var attraction2 = new Attraction("Carrusel", TipoAtraccion.ZonaInteractiva, 5, 40, "Tranquila", DateTime.Now);
+        var attractions = new List<Attraction> { attraction1, attraction2 };
+
+        _mockAttractionRepository.Setup(x => x.GetAll()).Returns(attractions);
+
+        var result = _attractionsBusinessLogic.GetAll();
+
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual("Montaña Rusa", result[0].Nombre);
+        Assert.AreEqual("Carrusel", result[1].Nombre);
+    }
+
+    [TestMethod]
+    public void GetById_ShouldReturnAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
+
+        _mockAttractionRepository.Setup(x => x.GetById("Casa Embrujada")).Returns(attraction);
+
+        var result = _attractionsBusinessLogic.GetById("Casa Embrujada");
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Casa Embrujada", result.Nombre);
+        Assert.AreEqual(TipoAtraccion.Espectaculo, result.Tipo);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetById_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        _mockAttractionRepository.Setup(x => x.GetById("AtraccionInexistente")).Returns((Attraction?)null);
+
+        _attractionsBusinessLogic.GetById("AtraccionInexistente");
+    }
 }

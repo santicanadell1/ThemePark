@@ -38,4 +38,14 @@ public class AttractionRepository(ThemeParkDbContext context) : IAttractionRepos
         _context.Attractions.Remove(attraction);
         _context.SaveChanges();
     }
+
+    public List<Attraction> GetAll()
+    {
+        return _context.Attractions.ToList();
+    }
+
+    public Attraction? GetById(string nombre)
+    {
+        return _context.Attractions.FirstOrDefault(a => a.Nombre == nombre);
+    }
 }

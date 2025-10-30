@@ -71,4 +71,20 @@ public class AttractionManagementService(
 
         return attraction;
     }
+
+    public List<Attraction> GetAll()
+    {
+        return _attractionRepository.GetAll();
+    }
+
+    public Attraction GetById(string nombre)
+    {
+        var attraction = _attractionRepository.GetById(nombre);
+        if(attraction == null)
+        {
+            throw new AttractionNotFoundException(nombre);
+        }
+
+        return attraction;
+    }
 }
