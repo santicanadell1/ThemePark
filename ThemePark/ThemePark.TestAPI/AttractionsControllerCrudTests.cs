@@ -245,4 +245,21 @@ public class AttractionsControllerCrudTests
         Assert.AreEqual("Montaña Rusa", response[0].Nombre);
         Assert.AreEqual("Carrusel", response[1].Nombre);
     }
+
+    [TestMethod]
+    public void GetById_ShouldReturnOkWithAttraction_WhenAttractionExists()
+    {
+        var attraction = new Attraction("Casa Embrujada", TipoAtraccion.Espectaculo, 16, 20, "Experiencia aterradora", DateTime.Now);
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetById("Casa Embrujada")).Returns(attraction);
+
+        var result = _controller.GetById("Casa Embrujada");
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as AttractionResponseModel;
+        Assert.AreEqual("Casa Embrujada", response!.Nombre);
+        Assert.AreEqual("Espectaculo", response.Tipo);
+        Assert.AreEqual(16, response.EdadMinima);
+    }
 }
