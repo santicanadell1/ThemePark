@@ -284,7 +284,7 @@ public class RewardsBusinessLogicTests
         var rewardId = 1;
         var reward = new Reward("Entrada VIP", "Descripción", 500, 10, NivelMembresia.VIP);
         var userId = Guid.NewGuid();
-        var user = new User
+        var user = new User([new ThemePark.Entities.Roles.RolVisitante { NivelMembresia = NivelMembresia.Estándar }])
         {
             Id = userId,
             Nombre = "Juan",

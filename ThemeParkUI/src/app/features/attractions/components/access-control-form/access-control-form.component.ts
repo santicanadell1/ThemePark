@@ -16,14 +16,14 @@ export class AccessControlFormComponent {
   accessForm: FormGroup;
   error = signal<string | null>(null);
 
-  tiposEntrada = [
-    { value: 'Individual', label: 'Individual' },
-    { value: 'Grupal', label: 'Grupal' }
+  tiposLectura = [
+    { value: 'QR', label: 'QR' },
+    { value: 'NFC', label: 'NFC' }
   ];
 
   constructor(private fb: FormBuilder) {
     this.accessForm = this.fb.group({
-      tipoEntrada: ['Individual', [Validators.required]],
+      tipoLectura: ['QR', [Validators.required]],
       codigo: ['', [Validators.required]]
     });
   }
@@ -54,7 +54,7 @@ export class AccessControlFormComponent {
 
   private resetForm(): void {
     this.accessForm.reset({
-      tipoEntrada: 'Individual',
+      tipoLectura: 'QR',
       codigo: ''
     });
   }

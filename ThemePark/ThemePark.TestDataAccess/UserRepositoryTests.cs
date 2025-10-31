@@ -555,7 +555,9 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.IsNotNull(result.Roles);
-        Assert.AreEqual(0, result.Roles.Count);
+        Assert.AreEqual(1, result.Roles.Count);
+        Assert.IsInstanceOfType(result.Roles[0], typeof(RolVisitante));
+        Assert.IsFalse(result.Roles.Any(r => r is RolAdministradorParque));
     }
 
     [TestMethod]

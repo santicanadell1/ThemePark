@@ -11,8 +11,10 @@
 
 .header h1 {
   margin: 0 0 10px 0;
-  color: #333;
+  color: #00A8C6;
   font-size: 32px;
+  font-weight: 900;
+  text-shadow: 2px 2px 4px rgba(0, 168, 198, 0.2);
 }
 
 .subtitle {
@@ -62,21 +64,23 @@
 
 .attraction-card {
   background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 30px;
+  box-shadow: 0 8px 30px rgba(0, 168, 198, 0.3);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: all 0.3s ease;
+  border: 5px solid #40C0CB;
 }
 
 .attraction-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(0, 168, 198, 0.4);
+  border-color: #AEE239;
 }
 
 .card-header {
   padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #00A8C6 0%, #40C0CB 100%);
   color: white;
   display: flex;
   justify-content: space-between;
@@ -86,24 +90,27 @@
 .card-header h3 {
   margin: 0;
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 800;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 .status-badge {
-  padding: 4px 10px;
-  border-radius: 12px;
+  padding: 6px 12px;
+  border-radius: 20px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 800;
   text-transform: uppercase;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .status-open {
-  background-color: #4CAF50;
+  background-color: #AEE239;
   color: white;
 }
 
 .status-closed {
-  background-color: #f44336;
+  background-color: #ff5252;
   color: white;
 }
 
@@ -153,19 +160,19 @@
 }
 
 .fill-low {
-  background-color: #4CAF50;
+  background: linear-gradient(90deg, #AEE239 0%, #8FBE00 100%);
 }
 
 .fill-medium {
-  background-color: #2196F3;
+  background: linear-gradient(90deg, #00A8C6 0%, #40C0CB 100%);
 }
 
 .fill-high {
-  background-color: #FF9800;
+  background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%);
 }
 
 .fill-full {
-  background-color: #f44336;
+  background: linear-gradient(90deg, #ff5252 0%, #ff6b6b 100%);
 }
 
 .capacity-text-mini {
@@ -210,27 +217,30 @@
 
 .modal-content {
   background-color: white;
-  border-radius: 12px;
+  border-radius: 30px;
   max-width: 700px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  border: 5px solid #40C0CB;
 }
 
 .modal-header {
   padding: 25px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #00A8C6 0%, #40C0CB 100%);
   color: white;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-radius: 12px 12px 0 0;
+  border-radius: 25px 25px 0 0;
 }
 
 .modal-header h2 {
   margin: 0;
   font-size: 24px;
+  font-weight: 900;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .btn-close {
@@ -266,9 +276,10 @@
 
 .detail-section h3 {
   margin: 0 0 15px 0;
-  color: #333;
+  color: #00A8C6;
   font-size: 18px;
-  border-bottom: 2px solid #667eea;
+  font-weight: 800;
+  border-bottom: 3px solid #40C0CB;
   padding-bottom: 8px;
 }
 

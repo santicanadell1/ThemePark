@@ -14,17 +14,32 @@ export class IncidentFormComponent {
 
   incidentForm: FormGroup;
   error = signal<string | null>(null);
+  showOtraPrioridad = signal(false);
 
   prioridades = [
     { value: 'Baja', label: 'Baja' },
     { value: 'Media', label: 'Media' },
-    { value: 'Alta', label: 'Alta' }
+    { value: 'Alta', label: 'Alta' },
+    { value: 'Otro', label: 'Otro' }
   ];
 
   constructor(private fb: FormBuilder) {
     this.incidentForm = this.fb.group({
       descripcion: ['', [Validators.required]],
-      prioridad: ['Media', [Validators.required]]
+      prioridad: ['Media', [Validators.required]],
+      otraPrioridad: ['']
+    });
+
+    // Escuchar cambios en prioridad para mostrar/ocultar campo "Otro"
+    this.incidentForm.get('prioridad')?.valueChanges.subscribe(value => {
+      this.showOtraPrioridad.set(value === 'Otro');
+      if (value === 'Otro') {
+        this.incidentForm.get('otraPrioridad')?.setValidators([Validators.required]);
+      } else {
+        this.incidentForm.get('otraPrioridad')?.clearValidators();
+        this.incidentForm.get('otraPrioridad')?.setValue('');
+      }
+      this.incidentForm.get('otraPrioridad')?.updateValueAndValidity();
     });
   }
 
@@ -35,13 +50,22 @@ export class IncidentFormComponent {
     }
 
     this.error.set(null);
-    const incidentData: CreateIncident = this.incidentForm.value;
+
+    // Si se seleccionó "Otro", usar el valor personalizado
+    const formValue = this.incidentForm.value;
+    const incidentData: CreateIncident = {
+      descripcion: formValue.descripcion,
+      prioridad: formValue.prioridad === 'Otro' ? formValue.otraPrioridad : formValue.prioridad
+    };
+
     this.onSubmit.emit(incidentData);
 
     // Resetear el formulario después de enviar
     this.incidentForm.reset({
       descripcion: '',
-      prioridad: 'Media'
+      prioridad: 'Media',
+      otraPrioridad: ''
     });
+    this.showOtraPrioridad.set(false);
   }
 }

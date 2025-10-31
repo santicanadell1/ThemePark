@@ -117,15 +117,15 @@ public class UserTests
     [TestMethod]
     public void User_ShouldInitializeWithDefaultNivelMembresia()
     {
-        Assert.AreEqual(NivelMembresia.Estándar, _user.GetMembresia());
+        var userWithVisitante = new User([new RolVisitante()]);
+        Assert.AreEqual(NivelMembresia.Estándar, userWithVisitante.GetMembresia());
     }
 
     [TestMethod]
     public void User_ShouldInitializeWithDefaultRoles()
     {
         Assert.IsNotNull(_user.Roles);
-        Assert.AreEqual(1, _user.Roles.Count);
-        Assert.IsInstanceOfType(_user.Roles[0], typeof(RolVisitante));
+        Assert.AreEqual(0, _user.Roles.Count);
     }
 
     [TestMethod]
