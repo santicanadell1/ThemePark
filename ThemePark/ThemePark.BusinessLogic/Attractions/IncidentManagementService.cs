@@ -56,4 +56,9 @@ public class IncidentManagementService(
         _attractionRepository.Save(attraction);
         _incidentRepository.Update(incident);
     }
+
+    public List<Incident> GetAllIncidents()
+    {
+        return _incidentRepository.GetAll();
+    }
 }
