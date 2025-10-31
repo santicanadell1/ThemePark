@@ -83,10 +83,10 @@ font-size: 2.2rem;
 }
 
 .btn-login:hover {
-  background-color: #F9F2E7;
+  background-color: #AEE239;
   color: #00A8C6;
   transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 6px 15px rgba(249, 242, 231, 0.6);
+  box-shadow: 0 6px 15px rgba(174, 226, 57, 0.6);
 }
 
 .btn-register {
@@ -129,7 +129,7 @@ font-size: 2.2rem;
 }
 
 .btn-rewards {
-  background: linear-gradient(135deg, #8FBE00 0%, #AEE239 100%);
+  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
   border: 3px solid white;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
   font-weight: 800;
@@ -148,7 +148,7 @@ font-size: 2.2rem;
 }
 
 .btn-logout:hover {
-  background-color: #ff6b6b;
+  background-color: #ff5252;
   transform: translateY(-3px) scale(1.05);
   box-shadow: 0 6px 15px rgba(255, 82, 82, 0.4);
 }
@@ -159,15 +159,15 @@ font-size: 2.2rem;
 }
 
 .btn-operator {
-  background-color: #2196F3;
-  border: 3px solid #2196F3;
+  background-color: #40C0CB;
+  border: 3px solid #40C0CB;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .btn-operator:hover {
-  background-color: #1976D2;
+  background-color: #00A8C6;
   transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 6px 15px rgba(33, 150, 243, 0.4);
+  box-shadow: 0 6px 15px rgba(64, 192, 203, 0.4);
 }
 
 /* Menú desplegable */
@@ -221,7 +221,7 @@ font-size: 2.2rem;
 }
 
 .menu-section {
-  border-bottom: 3px solid #F9F2E7;
+  border-bottom: 3px solid #AEE239;
 }
 
 .menu-section:last-child {
@@ -240,7 +240,7 @@ font-size: 2.2rem;
 }
 
 .operator-header {
-  background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+  background: linear-gradient(135deg, #40C0CB 0%, #00A8C6 100%);
 }
 
 .visitor-header {
@@ -301,10 +301,10 @@ font-size: 2.2rem;
 }
 
 .btn-profile:hover {
-  background: #F9F2E7;
+  background: #AEE239;
   color: #00A8C6;
   transform: translateY(-3px) scale(1.1);
-  box-shadow: 0 6px 15px rgba(249, 242, 231, 0.6);
+  box-shadow: 0 6px 15px rgba(174, 226, 57, 0.6);
 }
 
 .logout-item {

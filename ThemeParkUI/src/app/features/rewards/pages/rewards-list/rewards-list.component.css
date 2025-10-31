@@ -31,7 +31,7 @@
 }
 
 .success-banner {
-  background: linear-gradient(135deg, #8FBE00 0%, #AEE239 100%);
+  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
   color: white;
   padding: 1rem 1.5rem;
   border-radius: 20px;

@@ -50,6 +50,7 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
 
     this.attractionName.set(nombre);
     this.loadCapacity();
+    this.loadIncidents();
 
     // Auto-refresh capacity every 30 seconds
     const refreshSub = interval(30000).pipe(
@@ -83,6 +84,27 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.error.set(err.error?.message || 'Error al cargar capacidad');
         this.isLoadingCapacity.set(false);
+      }
+    });
+
+    this.subscriptions.add(sub);
+  }
+
+  loadIncidents(): void {
+    const nombre = this.attractionName();
+    this.isLoadingIncidents.set(true);
+    this.error.set(null);
+
+    const sub = this.attractionService.getIncidentsByAttraction(nombre).subscribe({
+      next: (incidents) => {
+        // Filtrar solo incidencias activas
+        const activeIncidents = incidents.filter(i => i.estado === 'Activa');
+        this.incidents.set(activeIncidents);
+        this.isLoadingIncidents.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Error al cargar incidencias');
+        this.isLoadingIncidents.set(false);
       }
     });
 

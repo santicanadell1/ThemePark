@@ -111,7 +111,7 @@ label {
   padding: 3rem;
   background: white;
   border-radius: 25px;
-  border: 5px solid #F9F2E7;
+  border: 5px solid #AEE239;
   text-align: center;
   box-shadow: 0 8px 30px rgba(0, 168, 198, 0.2);
 }
@@ -188,7 +188,7 @@ label {
 }
 
 .report-table tbody tr {
-  border-bottom: 3px solid #F9F2E7;
+  border-bottom: 3px solid #AEE239;
   transition: background-color 0.3s ease;
 }
 

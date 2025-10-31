@@ -71,7 +71,7 @@ label {
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #8FBE00 0%, #AEE239 100%);
+  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
   transform: translateY(-3px) scale(1.03);
   box-shadow: 0 8px 25px rgba(143, 190, 0, 0.5);
 }
