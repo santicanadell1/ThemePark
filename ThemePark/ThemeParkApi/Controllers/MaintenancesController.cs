@@ -14,7 +14,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
 
     [HttpPost]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult CreateMaintenance(string attractionName, CreateMaintenanceRequest request)
     {
         var maintenance = request.ToEntity(attractionName);
@@ -37,7 +37,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
 
     [HttpGet]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult GetMaintenances(string attractionName)
     {
         var maintenances = _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
@@ -47,7 +47,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
 
     [HttpDelete("{maintenanceId}")]
     [AuthenticationFilter]
-    [AuthorizationFilter("AdministradorParque")]
+    [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult DeleteMaintenance(string attractionName, string maintenanceId)
     {
         _attractionsBusinessLogic.CancelPreventiveMaintenance(attractionName, maintenanceId);

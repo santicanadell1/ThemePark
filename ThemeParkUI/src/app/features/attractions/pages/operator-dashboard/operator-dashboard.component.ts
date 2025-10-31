@@ -54,6 +54,10 @@ export class OperatorDashboardComponent implements OnInit, OnDestroy {
     this.router.navigate(['/attractions/operator', nombre]);
   }
 
+  manageMaintenance(nombre: string): void {
+    this.router.navigate(['/attractions/operator', nombre, 'maintenance']);
+  }
+
   getTipoLabel(tipo: string): string {
     const tipoNum = parseInt(tipo);
     if (!isNaN(tipoNum) && TipoAtraccionLabels[tipoNum]) {

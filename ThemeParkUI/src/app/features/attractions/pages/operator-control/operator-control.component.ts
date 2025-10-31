@@ -155,10 +155,9 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     this.successMessage.set(null);
 
     const sub = this.operatorService.createIncident(nombre, data).subscribe({
-      next: (incident) => {
+      next: () => {
         this.successMessage.set('Incidencia reportada exitosamente');
-        const currentIncidents = this.incidents();
-        this.incidents.set([...currentIncidents, incident]);
+        this.loadIncidents(); // Recargar incidencias desde el backend
         this.loadCapacity(); // Refresh capacity to update incident status
         setTimeout(() => this.successMessage.set(null), 3000);
       },
@@ -178,8 +177,7 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     const sub = this.operatorService.resolveIncident(nombre, incidentId).subscribe({
       next: () => {
         this.successMessage.set('Incidencia resuelta exitosamente');
-        const currentIncidents = this.incidents();
-        this.incidents.set(currentIncidents.filter(i => i.id !== incidentId));
+        this.loadIncidents(); // Recargar incidencias desde el backend
         this.loadCapacity(); // Refresh capacity to update incident status
         setTimeout(() => this.successMessage.set(null), 3000);
       },

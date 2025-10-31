@@ -1,0 +1,95 @@
+<div class="maintenance-container">
+  <div class="header">
+    <div>
+      <h1>Gestión de Mantenimientos</h1>
+      <p class="subtitle">{{ attractionName() }}</p>
+    </div>
+    <button class="btn-back" (click)="goBack()">
+      Volver al Dashboard
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="error-message">{{ error() }}</div>
+  }
+
+  @if (successMessage()) {
+    <div class="success-message">{{ successMessage() }}</div>
+  }
+
+  <!-- Modal de confirmación -->
+  @if (showCancelModal()) {
+    <div class="modal-overlay" (click)="closeCancelModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-icon">⚠️</div>
+          <h2 class="modal-title">Cancelar Mantenimiento</h2>
+        </div>
+        <p class="modal-message">
+          ¿Está seguro de que desea cancelar este mantenimiento programado?
+          Esta acción no se puede deshacer.
+        </p>
+        <div class="modal-actions">
+          <button class="btn-modal btn-cancel-modal" (click)="closeCancelModal()">
+            No, Volver
+          </button>
+          <button class="btn-modal btn-confirm" (click)="confirmCancelMaintenance()">
+            Sí, Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="content-grid">
+    <!-- Formulario para programar mantenimiento -->
+    <div class="section">
+      <app-maintenance-form
+        (onSubmit)="handleMaintenanceSubmit($event)">
+      </app-maintenance-form>
+    </div>
+
+    <!-- Lista de Mantenimientos Programados -->
+    <div class="section">
+      <div class="maintenances-container">
+        <h3>Mantenimientos Programados</h3>
+
+        @if (isLoading()) {
+          <div class="loading-message">Cargando mantenimientos...</div>
+        }
+
+        @if (!isLoading() && maintenances().length === 0) {
+          <div class="empty-maintenances">
+            <p>No hay mantenimientos programados</p>
+          </div>
+        }
+
+        @if (!isLoading() && maintenances().length > 0) {
+          <div class="maintenances-list">
+            @for (maintenance of maintenances(); track maintenance.id) {
+              <div class="maintenance-card">
+                <div class="maintenance-header">
+                  <div class="maintenance-date-time">
+                    <span class="date-badge">📅 {{ formatDate(maintenance.fecha) }}</span>
+                    <span class="time-badge">🕐 {{ maintenance.horaInicio }}</span>
+                    <span class="duration-badge">⏱️ {{ formatDuration(maintenance.duracionMinutos) }}</span>
+                  </div>
+                  <span class="maintenance-status status-{{ maintenance.estado.toLowerCase() }}">
+                    {{ maintenance.estado }}
+                  </span>
+                </div>
+                <p class="maintenance-description">{{ maintenance.descripcion }}</p>
+                <div class="maintenance-footer">
+                  <span class="maintenance-id">ID: {{ maintenance.id }}</span>
+                  <button class="btn-cancel" (click)="cancelMaintenance(maintenance.id)">
+                    Cancelar Mantenimiento
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
