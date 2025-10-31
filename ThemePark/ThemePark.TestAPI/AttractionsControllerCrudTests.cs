@@ -272,4 +272,40 @@ public class AttractionsControllerCrudTests
 
         Assert.ThrowsException<AttractionNotFoundException>(() => _controller.GetById("AtraccionInexistente"));
     }
+
+    [TestMethod]
+    public void GetAllIncidents_ShouldReturnOkWithAllIncidents_WhenIncidentsExist()
+    {
+        var incident1 = new Incident("Montaña Rusa", "Falla en el motor", new DateTime(2025, 10, 1));
+        var incident2 = new Incident("Torre de Caída", "Problema eléctrico", new DateTime(2025, 10, 2));
+        var incident3 = new Incident("Carrusel", "Mantenimiento preventivo", new DateTime(2025, 10, 3));
+        incident3.Resolve(new DateTime(2025, 10, 3, 15, 0, 0));
+
+        var incidents = new List<Incident> { incident1, incident2, incident3 };
+
+        _mockAttractionsBusinessLogic.Setup(x => x.GetAllIncidents()).Returns(incidents);
+
+        var result = _controller.GetAllIncidents();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as List<IncidentResponseModel>;
+        Assert.AreEqual(3, response!.Count);
+        Assert.AreEqual("Montaña Rusa", response[0].Atraccion);
+        Assert.AreEqual("Torre de Caída", response[1].Atraccion);
+        Assert.AreEqual("Carrusel", response[2].Atraccion);
+    }
+
+    [TestMethod]
+    public void GetAllIncidents_ShouldReturnEmptyList_WhenNoIncidentsExist()
+    {
+        _mockAttractionsBusinessLogic.Setup(x => x.GetAllIncidents()).Returns(new List<Incident>());
+
+        var result = _controller.GetAllIncidents();
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        var response = okResult.Value as List<IncidentResponseModel>;
+        Assert.AreEqual(0, response!.Count);
+    }
 }

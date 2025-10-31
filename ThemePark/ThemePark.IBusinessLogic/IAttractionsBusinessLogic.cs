@@ -18,4 +18,5 @@ public interface IAttractionsBusinessLogic
     void CancelPreventiveMaintenance(string attractionName, string maintenanceId);
     List<Attraction> GetAll();
     Attraction GetById(string nombre);
+    List<Incident> GetAllIncidents();
 }
