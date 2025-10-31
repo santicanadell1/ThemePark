@@ -44,4 +44,18 @@ public class IncidentTests
         Assert.IsFalse(incident.IsActive);
         Assert.AreEqual(fechaResolucion, incident.FechaResolucion);
     }
+
+    [TestMethod]
+    public void Constructor_ShouldSetMaintenanceFieldsToNull_WhenCreatedWithoutMaintenance()
+    {
+        var attractionName = "Montaña Rusa";
+        var descripcion = "Falla en motor principal";
+        var fechaCreacion = new DateTime(2025, 9, 29, 10, 30, 0);
+
+        var incident = new Incident(attractionName, descripcion, fechaCreacion);
+
+        Assert.IsNull(incident.MaintenanceId);
+        Assert.IsNull(incident.FechaProgramada);
+        Assert.IsNull(incident.HoraProgramada);
+    }
 }
