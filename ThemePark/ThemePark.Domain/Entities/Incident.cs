@@ -10,6 +10,9 @@ public class Incident
     public DateTime FechaCreacion { get; private set; }
     public DateTime? FechaResolucion { get; private set; }
     public bool IsActive { get; private set; }
+    public Guid? MaintenanceId { get; private set; }
+    public DateTime? FechaProgramada { get; private set; }
+    public TimeSpan? HoraProgramada { get; private set; }
 
     public Incident(string attractionName, string descripcion, DateTime fechaCreacion)
     {
@@ -29,6 +32,9 @@ public class Incident
         FechaCreacion = fechaCreacion;
         FechaResolucion = null;
         IsActive = true;
+        MaintenanceId = null;
+        FechaProgramada = null;
+        HoraProgramada = null;
     }
 
     public void Resolve(DateTime fechaResolucion)
