@@ -2106,6 +2106,7 @@ public class AttractionsBusinessLogicTests
 
         var incidents = new List<Incident> { incident1, incident2 };
 
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
         _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(incidents);
 
         var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
@@ -2119,11 +2120,23 @@ public class AttractionsBusinessLogicTests
     {
         var attractionName = "Carrusel";
 
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
         _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(new List<Incident>());
 
         var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetIncidentsByAttraction_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        var attractionName = "AtraccionInexistente";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(false);
+
+        _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
     }
 }
