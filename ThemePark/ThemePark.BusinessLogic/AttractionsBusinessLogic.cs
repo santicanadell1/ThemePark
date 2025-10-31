@@ -91,4 +91,9 @@ public class AttractionsBusinessLogic(
     {
         return _incidentService.GetAllIncidents();
     }
+
+    public List<Incident> GetIncidentsByAttraction(string attractionName)
+    {
+        return _incidentService.GetIncidentsByAttraction(attractionName);
+    }
 }

@@ -61,4 +61,9 @@ public class IncidentManagementService(
     {
         return _incidentRepository.GetAll();
     }
+
+    public List<Incident> GetIncidentsByAttraction(string attractionName)
+    {
+        return _incidentRepository.GetActiveByAttractionName(attractionName);
+    }
 }
