@@ -35,7 +35,7 @@ export const routes: Routes = [
       { path: 'rewards', component: RewardsListComponent, canActivate: [authGuard] },
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },
-      { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] }
+      { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
 
       // Rutas de atracciones - Admin
