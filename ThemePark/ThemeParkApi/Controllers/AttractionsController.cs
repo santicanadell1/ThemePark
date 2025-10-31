@@ -127,6 +127,7 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
     }
 
     [HttpGet("{nombre}/incidents")]
+    [ExceptionFilter]
     public IActionResult GetIncidentsByAttraction(string nombre)
     {
         var incidents = _attractionsBusinessLogic.GetIncidentsByAttraction(nombre);

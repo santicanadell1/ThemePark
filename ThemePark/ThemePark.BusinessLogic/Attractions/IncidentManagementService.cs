@@ -64,6 +64,11 @@ public class IncidentManagementService(
 
     public List<Incident> GetIncidentsByAttraction(string attractionName)
     {
+        if(!_attractionRepository.ExistsByName(attractionName))
+        {
+            throw new AttractionNotFoundException(attractionName);
+        }
+
         return _incidentRepository.GetActiveByAttractionName(attractionName);
     }
 }
