@@ -39,4 +39,9 @@ public class IncidentRepository(ThemeParkDbContext context) : IIncidentRepositor
         _context.SaveChanges();
         return incident;
     }
+
+    public List<Incident> GetAll()
+    {
+        return _context.Incidents.ToList();
+    }
 }

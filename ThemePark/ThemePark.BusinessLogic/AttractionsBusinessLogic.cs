@@ -86,4 +86,14 @@ public class AttractionsBusinessLogic(
     {
         return _managementService.GetById(nombre);
     }
+
+    public List<Incident> GetAllIncidents()
+    {
+        return _incidentService.GetAllIncidents();
+    }
+
+    public List<Incident> GetIncidentsByAttraction(string attractionName)
+    {
+        return _incidentService.GetIncidentsByAttraction(attractionName);
+    }
 }

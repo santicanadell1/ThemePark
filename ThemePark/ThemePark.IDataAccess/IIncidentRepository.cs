@@ -8,4 +8,5 @@ public interface IIncidentRepository
     Incident GetById(Guid id);
     List<Incident> GetActiveByAttractionName(string attractionName);
     Incident Update(Incident incident);
+    List<Incident> GetAll();
 }

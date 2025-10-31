@@ -2066,4 +2066,77 @@ public class AttractionsBusinessLogicTests
 
         _attractionsBusinessLogic.GetById("AtraccionInexistente");
     }
+
+    [TestMethod]
+    public void GetAllIncidents_ShouldReturnAllIncidents_WhenIncidentsExist()
+    {
+        var incident1 = new Incident("Montaña Rusa", "Falla en el motor", new DateTime(2025, 10, 1));
+        var incident2 = new Incident("Torre de Caída", "Problema eléctrico", new DateTime(2025, 10, 2));
+        var incident3 = new Incident("Carrusel", "Mantenimiento preventivo", new DateTime(2025, 10, 3));
+        incident3.Resolve(new DateTime(2025, 10, 3, 15, 0, 0));
+
+        var incidents = new List<Incident> { incident1, incident2, incident3 };
+
+        _mockIncidentRepository.Setup(x => x.GetAll()).Returns(incidents);
+
+        var result = _attractionsBusinessLogic.GetAllIncidents();
+
+        Assert.AreEqual(3, result.Count);
+        Assert.AreEqual("Montaña Rusa", result[0].AttractionName);
+        Assert.AreEqual("Torre de Caída", result[1].AttractionName);
+        Assert.AreEqual("Carrusel", result[2].AttractionName);
+    }
+
+    [TestMethod]
+    public void GetAllIncidents_ShouldReturnEmptyList_WhenNoIncidentsExist()
+    {
+        _mockIncidentRepository.Setup(x => x.GetAll()).Returns([]);
+
+        var result = _attractionsBusinessLogic.GetAllIncidents();
+
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    public void GetIncidentsByAttraction_ShouldReturnIncidentsForAttraction_WhenIncidentsExist()
+    {
+        var attractionName = "Montaña Rusa";
+        var incident1 = new Incident(attractionName, "Falla en motor", new DateTime(2025, 10, 1));
+        var incident2 = new Incident(attractionName, "Problema eléctrico", new DateTime(2025, 10, 2));
+
+        var incidents = new List<Incident> { incident1, incident2 };
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(incidents);
+
+        var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.All(i => i.AttractionName == attractionName));
+    }
+
+    [TestMethod]
+    public void GetIncidentsByAttraction_ShouldReturnEmptyList_WhenNoIncidentsExistForAttraction()
+    {
+        var attractionName = "Carrusel";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns([]);
+
+        var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void GetIncidentsByAttraction_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        var attractionName = "AtraccionInexistente";
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(false);
+
+        _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
+    }
 }
