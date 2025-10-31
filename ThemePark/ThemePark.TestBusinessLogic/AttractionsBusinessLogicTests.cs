@@ -2090,7 +2090,7 @@ public class AttractionsBusinessLogicTests
     [TestMethod]
     public void GetAllIncidents_ShouldReturnEmptyList_WhenNoIncidentsExist()
     {
-        _mockIncidentRepository.Setup(x => x.GetAll()).Returns(new List<Incident>());
+        _mockIncidentRepository.Setup(x => x.GetAll()).Returns([]);
 
         var result = _attractionsBusinessLogic.GetAllIncidents();
 
@@ -2121,7 +2121,7 @@ public class AttractionsBusinessLogicTests
         var attractionName = "Carrusel";
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
-        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(new List<Incident>());
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns([]);
 
         var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
 
