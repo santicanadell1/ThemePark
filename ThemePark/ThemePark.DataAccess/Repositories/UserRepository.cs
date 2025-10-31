@@ -95,6 +95,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
     public User UpdateAdmin(User user)
     {
         var existingUser = GetById(user.Id);
+        _context.Roles.RemoveRange(existingUser.Roles);
         foreach(var rol in user.Roles)
         {
             if(rol.Id == Guid.Empty)
