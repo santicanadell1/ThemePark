@@ -2096,4 +2096,34 @@ public class AttractionsBusinessLogicTests
 
         Assert.AreEqual(0, result.Count);
     }
+
+    [TestMethod]
+    public void GetIncidentsByAttraction_ShouldReturnIncidentsForAttraction_WhenIncidentsExist()
+    {
+        var attractionName = "Montaña Rusa";
+        var incident1 = new Incident(attractionName, "Falla en motor", new DateTime(2025, 10, 1));
+        var incident2 = new Incident(attractionName, "Problema eléctrico", new DateTime(2025, 10, 2));
+
+        var incidents = new List<Incident> { incident1, incident2 };
+
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(incidents);
+
+        var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
+
+        Assert.AreEqual(2, result.Count);
+        Assert.IsTrue(result.All(i => i.AttractionName == attractionName));
+    }
+
+    [TestMethod]
+    public void GetIncidentsByAttraction_ShouldReturnEmptyList_WhenNoIncidentsExistForAttraction()
+    {
+        var attractionName = "Carrusel";
+
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(attractionName)).Returns(new List<Incident>());
+
+        var result = _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
 }
