@@ -13,7 +13,11 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
 
     public User Add(User user)
     {
-        if(user.Roles != null)
+        if(user.Roles == null || !user.Roles.Any())
+        {
+            user.Roles = [new RolVisitante { Id = Guid.NewGuid(), UserId = user.Id }];
+        }
+        else
         {
             foreach(var rol in user.Roles)
             {
@@ -26,7 +30,7 @@ public class UserRepository(ThemeParkDbContext context) : IUserRepository
             }
         }
 
-        if(!_context.Users.Any() && (user.Roles == null || !user.Roles.Any() || (user.Roles.Count == 1 && user.Roles.Any(r => r is RolVisitante))))
+        if(!_context.Users.Any() && user.Roles.Count == 1 && user.Roles.Any(r => r is RolVisitante))
         {
             var adminRol = new RolAdministradorParque { Id = Guid.NewGuid(), UserId = user.Id };
             var visitanteRol = new RolVisitante { Id = Guid.NewGuid(), UserId = user.Id, NivelMembresia = NivelMembresia.Premium };

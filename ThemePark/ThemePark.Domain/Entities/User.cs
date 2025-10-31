@@ -1,6 +1,8 @@
 using ThemePark.Entities.Roles;
 using ThemePark.Enums;
 using ThemePark.Exceptions;
+using Rol = ThemePark.Entities.Roles.Rol;
+
 namespace ThemePark.Entities;
 
 public class User
@@ -92,6 +94,17 @@ public class User
     }
 
     private DateTime _fechaNacimiento;
+
+    public User()
+    {
+        Roles = [];
+    }
+
+    public User(List<Rol> roles)
+    {
+        Roles = roles;
+    }
+
     public DateTime FechaNacimiento
     {
         get => _fechaNacimiento;
@@ -106,7 +119,7 @@ public class User
         }
     }
 
-    public List<Entities.Roles.Rol> Roles { get; set; } = [new RolVisitante()];
+    public List<Entities.Roles.Rol> Roles { get; set; } = [];
     public DateTime FechaRegistro { get; set; }
     public string CodigoIdentificacion { get; set; } = string.Empty;
 
