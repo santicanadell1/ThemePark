@@ -109,4 +109,34 @@ public class IncidentRepositoryTests
         Assert.IsFalse(result.IsActive);
         Assert.AreEqual(new DateTime(2025, 9, 29, 15, 0, 0), result.FechaResolucion);
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllIncidents_WhenIncidentsExist()
+    {
+        var incident1 = new Incident("Montaña Rusa", "Falla en motor", new DateTime(2025, 10, 1));
+        var incident2 = new Incident("Torre de Caída", "Problema eléctrico", new DateTime(2025, 10, 2));
+        var incident3 = new Incident("Carrusel", "Mantenimiento preventivo", new DateTime(2025, 10, 3));
+        _repository.Save(incident1);
+        _repository.Save(incident2);
+        _repository.Save(incident3);
+
+        incident3.Resolve(new DateTime(2025, 10, 3, 15, 0, 0));
+        _context.SaveChanges();
+
+        var result = _repository.GetAll();
+
+        Assert.AreEqual(3, result.Count);
+        Assert.IsTrue(result.Any(i => i.AttractionName == "Montaña Rusa"));
+        Assert.IsTrue(result.Any(i => i.AttractionName == "Torre de Caída"));
+        Assert.IsTrue(result.Any(i => i.AttractionName == "Carrusel"));
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnEmptyList_WhenNoIncidentsExist()
+    {
+        var result = _repository.GetAll();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
 }

@@ -56,4 +56,19 @@ public class IncidentManagementService(
         _attractionRepository.Save(attraction);
         _incidentRepository.Update(incident);
     }
+
+    public List<Incident> GetAllIncidents()
+    {
+        return _incidentRepository.GetAll();
+    }
+
+    public List<Incident> GetIncidentsByAttraction(string attractionName)
+    {
+        if(!_attractionRepository.ExistsByName(attractionName))
+        {
+            throw new AttractionNotFoundException(attractionName);
+        }
+
+        return _incidentRepository.GetActiveByAttractionName(attractionName);
+    }
 }

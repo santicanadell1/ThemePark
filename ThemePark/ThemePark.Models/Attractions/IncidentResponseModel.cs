@@ -1,3 +1,5 @@
+using ThemePark.Entities;
+
 namespace ThemePark.Models.Attractions;
 
 public class IncidentResponseModel
@@ -17,6 +19,18 @@ public class IncidentResponseModel
             Descripcion = descripcion,
             FechaCreacion = fechaCreacion.ToString("yyyy-MM-ddTHH:mm:ss"),
             Estado = "Activa"
+        };
+    }
+
+    public static IncidentResponseModel FromIncident(Incident incident)
+    {
+        return new IncidentResponseModel
+        {
+            Id = incident.Id.ToString(),
+            Atraccion = incident.AttractionName,
+            Descripcion = incident.Descripcion,
+            FechaCreacion = incident.FechaCreacion.ToString("yyyy-MM-ddTHH:mm:ss"),
+            Estado = incident.IsActive ? "Activa" : "Resuelta"
         };
     }
 }
