@@ -65,4 +65,9 @@ public class Incident
         IsActive = false;
         FechaResolucion = fechaResolucion;
     }
+
+    public bool IsMaintenanceIncident()
+    {
+        return MaintenanceId.HasValue;
+    }
 }
