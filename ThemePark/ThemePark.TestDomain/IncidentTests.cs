@@ -75,4 +75,15 @@ public class IncidentTests
         Assert.AreEqual(fechaProgramada, incident.FechaProgramada);
         Assert.AreEqual(horaProgramada, incident.HoraProgramada);
     }
+
+    [TestMethod]
+    public void IsMaintenanceIncident_ShouldReturnTrue_WhenIncidentHasMaintenanceId()
+    {
+        var maintenanceId = Guid.NewGuid();
+        var incident = new Incident("Montaña Rusa", "Mantenimiento", DateTime.Now, maintenanceId, DateTime.Now.AddDays(1), new TimeSpan(10, 0, 0));
+
+        var result = incident.IsMaintenanceIncident();
+
+        Assert.IsTrue(result);
+    }
 }
