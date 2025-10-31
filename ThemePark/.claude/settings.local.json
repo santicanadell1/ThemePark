@@ -10,7 +10,8 @@
       "WebFetch(domain:v19.angular.dev)",
       "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI//**)",
       "Read(//e/Facultad/DA2/305108-282542-281987/ThemeParkUI/**)",
-      "Bash(awk:*)"
+      "Bash(awk:*)",
+      "Bash(dotnet test:*)"
     ],
     "deny": [],
     "ask": []

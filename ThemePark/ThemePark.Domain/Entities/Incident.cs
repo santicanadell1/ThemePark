@@ -37,6 +37,29 @@ public class Incident
         HoraProgramada = null;
     }
 
+    public Incident(string attractionName, string descripcion, DateTime fechaCreacion, Guid maintenanceId, DateTime fechaProgramada, TimeSpan horaProgramada)
+    {
+        if(string.IsNullOrWhiteSpace(attractionName))
+        {
+            throw new InvalidIncidentDataException(nameof(attractionName));
+        }
+
+        if(string.IsNullOrWhiteSpace(descripcion))
+        {
+            throw new InvalidIncidentDataException(nameof(descripcion));
+        }
+
+        Id = Guid.NewGuid();
+        AttractionName = attractionName;
+        Descripcion = descripcion;
+        FechaCreacion = fechaCreacion;
+        FechaResolucion = null;
+        IsActive = true;
+        MaintenanceId = maintenanceId;
+        FechaProgramada = fechaProgramada;
+        HoraProgramada = horaProgramada;
+    }
+
     public void Resolve(DateTime fechaResolucion)
     {
         IsActive = false;
