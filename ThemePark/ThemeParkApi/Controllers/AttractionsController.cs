@@ -125,4 +125,12 @@ public class AttractionsController(IAttractionsBusinessLogic attractionsBusiness
         var response = _attractionsBusinessLogic.GetAllIncidents().Select(IncidentResponseModel.FromIncident).ToList();
         return Ok(response);
     }
+
+    [HttpGet("{nombre}/incidents")]
+    public IActionResult GetIncidentsByAttraction(string nombre)
+    {
+        var incidents = _attractionsBusinessLogic.GetIncidentsByAttraction(nombre);
+        var response = incidents.Select(IncidentResponseModel.FromIncident).ToList();
+        return Ok(response);
+    }
 }
