@@ -16,10 +16,12 @@ import { UsageReportComponent } from './features/attractions/pages/usage-report/
 import { OperatorDashboardComponent } from './features/attractions/pages/operator-dashboard/operator-dashboard.component';
 import { OperatorControlComponent } from './features/attractions/pages/operator-control/operator-control.component';
 import { PublicAttractionsComponent } from './features/attractions/pages/public-attractions/public-attractions.component';
+import { MaintenanceManagementComponent } from './features/attractions/pages/maintenance-management/maintenance-management.component';
 import { RewardsListComponent } from './features/rewards/pages/rewards-list/rewards-list.component';
 import { RewardsAdminComponent } from './features/rewards/pages/rewards-admin/rewards-admin.component';
 import { RewardDetailComponent } from './features/rewards/pages/reward-detail/reward-detail.component';
 import { ExchangeHistoryComponent } from './features/rewards/pages/exchange-history/exchange-history.component';
+import { SystemDatetimeConfigComponent } from './features/admin/pages/system-datetime-config/system-datetime-config.component';
 
 export const routes: Routes = [
   {
@@ -32,10 +34,11 @@ export const routes: Routes = [
       { path: 'profile', component: ProfilePageComponent, canActivate: [authGuard] },
       { path: 'admin/users', component: UsersListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'admin/system-datetime', component: SystemDatetimeConfigComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards', component: RewardsListComponent, canActivate: [authGuard] },
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },
-      { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] }
+      { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
 
       // Rutas de atracciones - Admin
@@ -47,6 +50,7 @@ export const routes: Routes = [
       // Rutas de atracciones - Operador
       { path: 'attractions/operator', component: OperatorDashboardComponent, canActivate: [authGuard, operatorGuard] },
       { path: 'attractions/operator/:nombre', component: OperatorControlComponent, canActivate: [authGuard, operatorGuard] },
+      { path: 'attractions/operator/:nombre/maintenance', component: MaintenanceManagementComponent, canActivate: [authGuard, operatorGuard] },
 
       // Ruta de atracciones - Pública
       { path: 'attractions', component: PublicAttractionsComponent, canActivate: [authGuard] }
@@ -54,3 +58,5 @@ export const routes: Routes = [
   },
   { path: '**', component: NotFoundPageComponent }
 ];
+
+

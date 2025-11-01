@@ -4,6 +4,9 @@ export interface Incident {
   descripcion: string;
   fechaCreacion: string;
   estado: string;
+  maintenanceId?: string;
+  fechaProgramada?: string;
+  horaProgramada?: string;
 }
 
 export interface CreateIncident {

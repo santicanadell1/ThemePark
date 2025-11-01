@@ -11,6 +11,7 @@ import { AccessControlFormComponent } from '../../components/access-control-form
 import { IncidentFormComponent } from '../../components/incident-form/incident-form.component';
 import { Subscription, interval } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { SystemDateTimeService } from '../../../../core/services/system-datetime.service';
 
 @Component({
   selector: 'app-operator-control',
@@ -38,7 +39,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     private attractionService: AttractionService,
     private operatorService: OperatorService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private systemDateTimeService: SystemDateTimeService
   ) {}
 
   ngOnInit(): void {
@@ -50,6 +52,7 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
 
     this.attractionName.set(nombre);
     this.loadCapacity();
+    this.loadIncidents();
 
     // Auto-refresh capacity every 30 seconds
     const refreshSub = interval(30000).pipe(
@@ -64,6 +67,13 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptions.add(refreshSub);
+
+    const dateTimeSub = this.systemDateTimeService.dateTimeUpdated.subscribe(() => {
+      this.loadCapacity();
+      this.loadIncidents();
+    });
+
+    this.subscriptions.add(dateTimeSub);
   }
 
   ngOnDestroy(): void {
@@ -83,6 +93,27 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.error.set(err.error?.message || 'Error al cargar capacidad');
         this.isLoadingCapacity.set(false);
+      }
+    });
+
+    this.subscriptions.add(sub);
+  }
+
+  loadIncidents(): void {
+    const nombre = this.attractionName();
+    this.isLoadingIncidents.set(true);
+    this.error.set(null);
+
+    const sub = this.attractionService.getIncidentsByAttraction(nombre).subscribe({
+      next: (incidents) => {
+        // Filtrar solo incidencias activas
+        const activeIncidents = incidents.filter(i => i.estado === 'Activa');
+        this.incidents.set(activeIncidents);
+        this.isLoadingIncidents.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Error al cargar incidencias');
+        this.isLoadingIncidents.set(false);
       }
     });
 
@@ -133,10 +164,9 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     this.successMessage.set(null);
 
     const sub = this.operatorService.createIncident(nombre, data).subscribe({
-      next: (incident) => {
+      next: () => {
         this.successMessage.set('Incidencia reportada exitosamente');
-        const currentIncidents = this.incidents();
-        this.incidents.set([...currentIncidents, incident]);
+        this.loadIncidents(); // Recargar incidencias desde el backend
         this.loadCapacity(); // Refresh capacity to update incident status
         setTimeout(() => this.successMessage.set(null), 3000);
       },
@@ -156,8 +186,7 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     const sub = this.operatorService.resolveIncident(nombre, incidentId).subscribe({
       next: () => {
         this.successMessage.set('Incidencia resuelta exitosamente');
-        const currentIncidents = this.incidents();
-        this.incidents.set(currentIncidents.filter(i => i.id !== incidentId));
+        this.loadIncidents(); // Recargar incidencias desde el backend
         this.loadCapacity(); // Refresh capacity to update incident status
         setTimeout(() => this.successMessage.set(null), 3000);
       },
@@ -171,5 +200,15 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
 
   goBack(): void {
     this.router.navigate(['/attractions/operator']);
+  }
+
+  getScheduledDateTime(incident: Incident): string | null {
+    if (!incident.fechaProgramada || !incident.horaProgramada) {
+      return null;
+    }
+
+    // Combinar fecha (yyyy-MM-dd) con hora (HH:mm)
+    const datePart = incident.fechaProgramada.split('T')[0]; // Obtener solo la parte de fecha
+    return `${datePart}T${incident.horaProgramada}:00`;
   }
 }

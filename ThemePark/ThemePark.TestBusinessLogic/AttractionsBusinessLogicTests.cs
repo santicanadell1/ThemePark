@@ -51,7 +51,9 @@ public class AttractionsBusinessLogicTests
         // Crear los 4 servicios internos con sus dependencias reales
         var managementService = new AttractionManagementService(
             _mockAttractionRepository.Object,
-            _mockDateTimeRepository.Object);
+            _mockDateTimeRepository.Object,
+            _mockMaintenanceRepository.Object,
+            _mockIncidentRepository.Object);
 
         var accessControlService = new AccessControlService(
             _mockAttractionRepository.Object,
@@ -162,6 +164,8 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(nombre)).Returns([]);
 
         var result = _attractionsBusinessLogic.GetCapacity(nombre);
 
@@ -2037,12 +2041,42 @@ public class AttractionsBusinessLogicTests
         var attractions = new List<Attraction> { attraction1, attraction2 };
 
         _mockAttractionRepository.Setup(x => x.GetAll()).Returns(attractions);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Montaña Rusa")).Returns([]);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Carrusel")).Returns([]);
+        _mockAttractionRepository.Setup(x => x.GetByName("Montaña Rusa")).Returns(attraction1);
+        _mockAttractionRepository.Setup(x => x.GetByName("Carrusel")).Returns(attraction2);
 
         var result = _attractionsBusinessLogic.GetAll();
 
         Assert.AreEqual(2, result.Count);
         Assert.AreEqual("Montaña Rusa", result[0].Nombre);
         Assert.AreEqual("Carrusel", result[1].Nombre);
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldActivateScheduledMaintenance_WhenSystemDateMatches()
+    {
+        var attractionName = "Montaña Rusa";
+        var currentDateTime = new DateTime(2025, 11, 15, 14, 35, 0);
+        var scheduledDate = new DateTime(2025, 11, 15);
+        var scheduledTime = new TimeSpan(14, 30, 0);
+
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
+        var maintenance = new Maintenance(attractionName, scheduledDate, scheduledTime, 120, "Mantenimiento preventivo");
+        var incident = new Incident(attractionName, "Mantenimiento", DateTime.Now, maintenance.Id, scheduledDate, scheduledTime);
+
+        _mockAttractionRepository.Setup(x => x.GetAll()).Returns([attraction]);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns([maintenance]);
+        _mockIncidentRepository.Setup(x => x.GetById(maintenance.IncidentId)).Returns(incident);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.GetAll();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.IsTrue(result[0].TieneIncidenciaActiva);
     }
 
     [TestMethod]
@@ -2194,5 +2228,29 @@ public class AttractionsBusinessLogicTests
         _attractionsBusinessLogic.ResolveIncident(attractionName, incident.Id.ToString());
 
         _mockMaintenanceRepository.Verify(x => x.Delete(maintenanceId), Times.Once);
+    }
+
+    [TestMethod]
+    public void GetCapacity_ShouldActivateMaintenance_WhenScheduledDateTimeHasArrived()
+    {
+        var attractionName = "Montaña Rusa";
+        var currentDateTime = new DateTime(2025, 11, 15, 14, 35, 0);
+        var scheduledDate = new DateTime(2025, 11, 15);
+        var scheduledTime = new TimeSpan(14, 30, 0);
+
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
+        var maintenance = new Maintenance(attractionName, scheduledDate, scheduledTime, 120, "Mantenimiento preventivo");
+        var incident = new Incident(attractionName, "Mantenimiento", DateTime.Now, maintenance.Id, scheduledDate, scheduledTime);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns([maintenance]);
+        _mockIncidentRepository.Setup(x => x.GetById(maintenance.IncidentId)).Returns(incident);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
+
+        var result = _attractionsBusinessLogic.GetCapacity(attractionName);
+
+        Assert.IsTrue(result.TieneIncidenciaActiva);
     }
 }

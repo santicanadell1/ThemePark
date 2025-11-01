@@ -1,5 +1,84 @@
 <nav class="navbar">
   <div class="navbar-container">
+    @if (isAuthenticated) {
+      <!-- Menú de navegación a la izquierda del logo -->
+      <div class="left-menu">
+        <div class="system-datetime-display">
+          <span class="datetime-icon">🕐</span>
+          <span class="datetime-text">{{ formatSystemDateTime(systemDateTimeService.currentDateTime()) }}</span>
+        </div>
+
+        <div class="dropdown-container">
+          <button class="nav-link btn-menu" (click)="toggleMenu()">
+            ☰ Menú
+          </button>
+
+          @if (menuOpen()) {
+            <div class="dropdown-menu dropdown-left">
+              <!-- Sección de Administrador -->
+              @if (isAdmin()) {
+                <div class="menu-section">
+                  <div class="menu-section-header admin-header">
+                    <span class="role-badge">👑 Administrador</span>
+                  </div>
+                  <a routerLink="/admin/users" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">👥</span>
+                    Gestionar Usuarios
+                  </a>
+                  <a routerLink="/attractions/manage" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎢</span>
+                    Gestionar Atracciones
+                  </a>
+                  <a routerLink="/attractions/report" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">📊</span>
+                    Reportes de Uso
+                  </a>
+                  <a routerLink="/rewards/admin" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎁</span>
+                    Gestionar Recompensas
+                  </a>
+                  <a routerLink="/admin/system-datetime" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🕐</span>
+                    Configurar Fecha
+                  </a>
+                </div>
+              }
+
+              <!-- Sección de Operador -->
+              @if (isOperator()) {
+                <div class="menu-section">
+                  <div class="menu-section-header operator-header">
+                    <span class="role-badge">🔧 Operador</span>
+                  </div>
+                  <a routerLink="/attractions/operator" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎛️</span>
+                    Panel de Control
+                  </a>
+                </div>
+              }
+
+              <!-- Sección de Visitante -->
+              @if (isVisitor()) {
+                <div class="menu-section">
+                  <div class="menu-section-header visitor-header">
+                    <span class="role-badge">🎫 Visitante</span>
+                  </div>
+                  <a routerLink="/attractions" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎡</span>
+                    Ver Atracciones
+                  </a>
+                  <a routerLink="/rewards" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎁</span>
+                    Canjear Recompensas
+                  </a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
     <div class="navbar-brand">
       <a routerLink="/" class="brand-link">
         <h1>🎢 ThemePark</h1>
@@ -11,23 +90,33 @@
         <a routerLink="/login" class="nav-link btn-login">Iniciar Sesión</a>
         <a routerLink="/register" class="nav-link btn-register">Registrarse</a>
       } @else {
-        <div class="user-menu">
+        <!-- Menú de perfil a la derecha -->
+        <div class="right-menu">
           <span class="user-greeting">Hola, {{ currentUser?.nombre }}</span>
 
-          @if (isAdmin) {
-            <a routerLink="/admin/users" class="nav-link btn-admin">Gestionar Usuarios</a>
-            <a routerLink="/attractions/manage" class="nav-link btn-admin">Gestionar Atracciones</a>
-            <a routerLink="/attractions/report" class="nav-link btn-admin">Reportes</a>
-          }
+          <div class="dropdown-container">
+            <button class="nav-link btn-profile" (click)="toggleProfileMenu()">
+              👤
+            </button>
 
-          @if (isOperator) {
-            <a routerLink="/attractions/operator" class="nav-link btn-operator">Panel Operador</a>
-          }
-
-          <a routerLink="/attractions" class="nav-link">Ver Atracciones</a>
-          <a routerLink="/profile" class="nav-link">Mi Perfil</a>
-          <a routerLink="/rewards" class="nav-link btn-rewards">Recompensas</a>
-          <button (click)="logout()" class="nav-link btn-logout">Cerrar Sesión</button>
+            @if (profileMenuOpen()) {
+              <div class="dropdown-menu dropdown-right">
+                <div class="menu-section">
+                  <div class="menu-section-header profile-header">
+                    <span class="role-badge">👤 Mi Cuenta</span>
+                  </div>
+                  <a routerLink="/profile" class="menu-item" (click)="closeProfileMenu()">
+                    <span class="menu-icon">⚙️</span>
+                    Mi Perfil
+                  </a>
+                  <button (click)="logout()" class="menu-item logout-item">
+                    <span class="menu-icon">🚪</span>
+                    Cerrar Sesión
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         </div>
       }
     </div>

@@ -6,6 +6,7 @@ import { CapacityInfo } from '../../models/capacity-info.model';
 import { TipoAtraccionLabels } from '../../models/create-attraction.model';
 import { CapacityIndicatorComponent } from '../../components/capacity-indicator/capacity-indicator.component';
 import { Subscription, forkJoin } from 'rxjs';
+import { SystemDateTimeService } from '../../../../core/services/system-datetime.service';
 
 interface AttractionWithCapacity {
   attraction: Attraction;
@@ -26,10 +27,19 @@ export class PublicAttractionsComponent implements OnInit, OnDestroy {
 
   private subscriptions = new Subscription();
 
-  constructor(private attractionService: AttractionService) {}
+  constructor(
+    private attractionService: AttractionService,
+    private systemDateTimeService: SystemDateTimeService
+  ) {}
 
   ngOnInit(): void {
     this.loadAttractions();
+
+    const dateTimeSub = this.systemDateTimeService.dateTimeUpdated.subscribe(() => {
+      this.loadAttractions();
+    });
+
+    this.subscriptions.add(dateTimeSub);
   }
 
   ngOnDestroy(): void {
@@ -42,6 +52,13 @@ export class PublicAttractionsComponent implements OnInit, OnDestroy {
 
     const sub = this.attractionService.getAllAttractions().subscribe({
       next: (attractions) => {
+        // Si no hay atracciones, terminar inmediatamente
+        if (attractions.length === 0) {
+          this.attractionsWithCapacity.set([]);
+          this.isLoading.set(false);
+          return;
+        }
+
         // Load capacity for each attraction
         const capacityRequests = attractions.map(attraction =>
           this.attractionService.getCapacity(attraction.nombre)

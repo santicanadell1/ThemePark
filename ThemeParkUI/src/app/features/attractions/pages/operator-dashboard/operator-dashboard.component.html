@@ -21,7 +21,7 @@
   @if (!isLoading() && attractions().length > 0) {
     <div class="attractions-grid">
       @for (attraction of attractions(); track attraction.nombre) {
-        <div class="attraction-card" (click)="operateAttraction(attraction.nombre)">
+        <div class="attraction-card">
           <div class="card-header">
             <h3>{{ attraction.nombre }}</h3>
             @if (attraction.tieneIncidencia) {
@@ -47,8 +47,11 @@
           </div>
 
           <div class="card-footer">
-            <button class="btn-operate">
-              Operar Atracción
+            <button class="btn-operate" (click)="operateAttraction(attraction.nombre)">
+              🎛️ Operar Atracción
+            </button>
+            <button class="btn-maintenance" (click)="manageMaintenance(attraction.nombre)">
+              🔧 Mantenimientos
             </button>
           </div>
         </div>

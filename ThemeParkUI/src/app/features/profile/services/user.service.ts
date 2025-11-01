@@ -1,9 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { User } from '../../../core/models/user.model';
 import { UserProfileUpdate } from '../models/user-profile-update.model';
 import { environment } from '../../../../environments/environment';
 import { StorageService } from '../../../core/services/storage.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,28 @@ export class UserService {
   constructor(
     private http: HttpClient,
     private storageService: StorageService
-  ) {}
+  ) {
+    const authService = inject(AuthService);
+    authService.registerCleanup(() => this.cleanup());
+  }
+
+  getCurrentProfile(userId: string): void {
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    this.http.get<User>(`${this.apiUrl}/users/${userId}`)
+      .subscribe({
+        next: (user) => {
+          this.storageService.saveUser(user);
+          this.updatedUser.set(user);
+          this.isLoading.set(false);
+        },
+        error: (err) => {
+          this.error.set(err.error?.message || 'Error al cargar perfil');
+          this.isLoading.set(false);
+        }
+      });
+  }
 
   updateProfile(codigoIdentificacion: string, userData: UserProfileUpdate, currentUser: User): void {
     this.isLoading.set(true);
@@ -49,5 +71,11 @@ export class UserService {
           this.isLoading.set(false);
         }
       });
+  }
+
+  private cleanup(): void {
+    this.updatedUser.set(null);
+    this.isLoading.set(false);
+    this.error.set(null);
   }
 }

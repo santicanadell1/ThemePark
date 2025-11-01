@@ -65,7 +65,11 @@
               <div class="incident-card">
                 <div class="incident-header">
                   <strong>{{ incident.atraccion }}</strong>
-                  <span class="incident-date">{{ incident.fechaCreacion | date:'short' }}</span>
+                  @if (getScheduledDateTime(incident)) {
+                    <span class="incident-date">Programado: {{ getScheduledDateTime(incident) | date:'short' }}</span>
+                  } @else {
+                    <span class="incident-date">{{ incident.fechaCreacion | date:'short' }}</span>
+                  }
                 </div>
                 <p class="incident-description">{{ incident.descripcion }}</p>
                 <div class="incident-footer">

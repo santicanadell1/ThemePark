@@ -4,6 +4,7 @@ import { AdminService } from '../../services/admin.service';
 import { UserList } from '../../models/user-list.model';
 import { UpdateUserRoles, RoleStringToEnum, MembershipStringToEnum, RolEnum } from '../../models/update-user-roles.model';
 import { Subscription } from 'rxjs';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-edit-user-roles',
@@ -26,7 +27,10 @@ export class EditUserRolesComponent implements OnInit, OnDestroy {
 
   private subscriptions = new Subscription();
 
-  constructor(private adminService: AdminService) {
+  constructor(
+    private adminService: AdminService,
+    private authService: AuthService
+  ) {
     // Usar effect para reaccionar a cambios en el input
     effect(() => {
       const currentUser = this.user();
@@ -114,6 +118,11 @@ export class EditUserRolesComponent implements OnInit, OnDestroy {
       next: (updatedUser) => {
         this.isLoading.set(false);
         this.onRolesUpdated.emit(updatedUser);
+
+        const loggedInUser = this.authService.currentUser();
+        if (loggedInUser && loggedInUser.id === updatedUser.id) {
+          this.authService.refreshCurrentUser();
+        }
       },
       error: (err) => {
         this.error.set(err.error?.message || 'Error al actualizar roles');

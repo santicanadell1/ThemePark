@@ -3,9 +3,9 @@
 
   <form [formGroup]="accessForm">
     <div class="form-group">
-      <label for="tipoEntrada">Tipo de Entrada:</label>
-      <select id="tipoEntrada" formControlName="tipoEntrada" class="form-control">
-        @for (tipo of tiposEntrada; track tipo.value) {
+      <label for="tipoLectura">Tipo de Lectura:</label>
+      <select id="tipoLectura" formControlName="tipoLectura" class="form-control">
+        @for (tipo of tiposLectura; track tipo.value) {
           <option [value]="tipo.value">{{ tipo.label }}</option>
         }
       </select>

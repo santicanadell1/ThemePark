@@ -29,14 +29,14 @@ h2 {
   display: flex;
   justify-content: space-between;
   padding: 1.25rem;
-  border-bottom: 3px solid #F9F2E7;
+  border-bottom: 3px solid #AEE239;
   border-radius: 15px;
   margin-bottom: 0.5rem;
   background: linear-gradient(135deg, #F9F2E7 0%, #ffffff 100%);
 }
 
 .info-row:last-child {
-  border-bottom: 3px solid #F9F2E7;
+  border-bottom: 3px solid #AEE239;
 }
 
 .label {
@@ -67,7 +67,7 @@ h2 {
 }
 
 .btn-edit:hover {
-  background: linear-gradient(135deg, #8FBE00 0%, #AEE239 100%);
+  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
   transform: translateY(-3px) scale(1.03);
   box-shadow: 0 8px 25px rgba(143, 190, 0, 0.5);
 }

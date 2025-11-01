@@ -1,11 +1,17 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { UserList } from '../models/user-list.model';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserCacheService {
   private updatedUsers = signal<Map<string, UserList>>(new Map());
+
+  constructor() {
+    const authService = inject(AuthService);
+    authService.registerCleanup(() => this.clearCache());
+  }
 
   updateUser(user: UserList): void {
     const current = new Map(this.updatedUsers());

@@ -7,6 +7,7 @@ import { CreateAttraction } from '../models/create-attraction.model';
 import { UpdateAttraction } from '../models/update-attraction.model';
 import { CapacityInfo } from '../models/capacity-info.model';
 import { UsageReport } from '../models/usage-report.model';
+import { Incident } from '../models/incident.model';
 
 @Injectable({
   providedIn: 'root'
@@ -44,5 +45,13 @@ export class AttractionService {
     return this.http.get<UsageReport[]>(`${this.apiUrl}/report`, {
       params: { fechaInicio, fechaFin }
     });
+  }
+
+  getAllIncidents(): Observable<Incident[]> {
+    return this.http.get<Incident[]>(`${this.apiUrl}/incidents`);
+  }
+
+  getIncidentsByAttraction(nombre: string): Observable<Incident[]> {
+    return this.http.get<Incident[]>(`${this.apiUrl}/${nombre}/incidents`);
   }
 }
