@@ -21,7 +21,57 @@ public class ScoringStrategyPluginLoaderTests
     {
         if(Directory.Exists(_testPluginsPath))
         {
-            Directory.Delete(_testPluginsPath, true);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+
+            try
+            {
+                Directory.Delete(_testPluginsPath, true);
+            }
+            catch(UnauthorizedAccessException)
+            {
+                // En Windows, los archivos DLL cargados pueden quedar bloqueados
+                // Intentar eliminar archivos individualmente
+                TryDeleteDirectory(_testPluginsPath);
+            }
+        }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            foreach(var file in Directory.GetFiles(path))
+            {
+                try
+                {
+                    File.SetAttributes(file, FileAttributes.Normal);
+                    File.Delete(file);
+                }
+                catch
+                {
+                    // Si no se puede eliminar, simplemente continuar
+                }
+            }
+
+            foreach(var dir in Directory.GetDirectories(path))
+            {
+                TryDeleteDirectory(dir);
+            }
+
+            try
+            {
+                Directory.Delete(path, false);
+            }
+            catch
+            {
+                // Si no se puede eliminar el directorio, no es crítico para el test
+            }
+        }
+        catch
+        {
+            // Si falla todo el proceso, no es crítico para el test
         }
     }
 

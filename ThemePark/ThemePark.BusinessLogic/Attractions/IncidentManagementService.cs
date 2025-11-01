@@ -8,11 +8,13 @@ namespace ThemePark.BusinessLogic.Attractions;
 public class IncidentManagementService(
     IAttractionRepository attractionRepository,
     IIncidentRepository incidentRepository,
-    IDateTimeRepository dateTimeRepository) : IIncidentManagementService
+    IDateTimeRepository dateTimeRepository,
+    IMaintenanceRepository maintenanceRepository) : IIncidentManagementService
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IIncidentRepository _incidentRepository = incidentRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
+    private readonly IMaintenanceRepository _maintenanceRepository = maintenanceRepository;
 
     public string CreateIncident(string nombre, string descripcion)
     {
@@ -55,6 +57,11 @@ public class IncidentManagementService(
 
         _attractionRepository.Save(attraction);
         _incidentRepository.Update(incident);
+
+        if(incident.IsMaintenanceIncident())
+        {
+            _maintenanceRepository.Delete(incident.MaintenanceId!.Value);
+        }
     }
 
     public List<Incident> GetAllIncidents()
