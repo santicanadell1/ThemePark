@@ -165,7 +165,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
-        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(nombre)).Returns(new List<Maintenance>());
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(nombre)).Returns([]);
 
         var result = _attractionsBusinessLogic.GetCapacity(nombre);
 
@@ -2042,8 +2042,8 @@ public class AttractionsBusinessLogicTests
 
         _mockAttractionRepository.Setup(x => x.GetAll()).Returns(attractions);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
-        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Montaña Rusa")).Returns(new List<Maintenance>());
-        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Carrusel")).Returns(new List<Maintenance>());
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Montaña Rusa")).Returns([]);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Carrusel")).Returns([]);
         _mockAttractionRepository.Setup(x => x.GetByName("Montaña Rusa")).Returns(attraction1);
         _mockAttractionRepository.Setup(x => x.GetByName("Carrusel")).Returns(attraction2);
 
@@ -2066,9 +2066,9 @@ public class AttractionsBusinessLogicTests
         var maintenance = new Maintenance(attractionName, scheduledDate, scheduledTime, 120, "Mantenimiento preventivo");
         var incident = new Incident(attractionName, "Mantenimiento", DateTime.Now, maintenance.Id, scheduledDate, scheduledTime);
 
-        _mockAttractionRepository.Setup(x => x.GetAll()).Returns(new List<Attraction> { attraction });
+        _mockAttractionRepository.Setup(x => x.GetAll()).Returns([attraction]);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
-        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns(new List<Maintenance> { maintenance });
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns([maintenance]);
         _mockIncidentRepository.Setup(x => x.GetById(maintenance.IncidentId)).Returns(incident);
         _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
@@ -2245,7 +2245,7 @@ public class AttractionsBusinessLogicTests
         _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
         _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
-        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns(new List<Maintenance> { maintenance });
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns([maintenance]);
         _mockIncidentRepository.Setup(x => x.GetById(maintenance.IncidentId)).Returns(incident);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
 

@@ -23,7 +23,7 @@ public class MaintenanceManagementService(
             throw new AttractionNotFoundException(maintenance.AttractionName);
         }
 
-        var attraction = _attractionRepository.GetByName(maintenance.AttractionName);
+        _ = _attractionRepository.GetByName(maintenance.AttractionName);
         var fechaCreacion = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var incident = new Incident(maintenance.AttractionName, maintenance.Descripcion, fechaCreacion, maintenance.Id, maintenance.Fecha, maintenance.HoraInicio);
 
