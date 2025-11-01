@@ -5,6 +5,7 @@ import { AttractionService } from '../../services/attraction.service';
 import { Attraction } from '../../models/attraction.model';
 import { TipoAtraccionLabels } from '../../models/create-attraction.model';
 import { Subscription } from 'rxjs';
+import { SystemDateTimeService } from '../../../../core/services/system-datetime.service';
 
 @Component({
   selector: 'app-attractions-list',
@@ -22,11 +23,18 @@ export class AttractionsListComponent implements OnInit, OnDestroy {
 
   constructor(
     private attractionService: AttractionService,
-    private router: Router
+    private router: Router,
+    private systemDateTimeService: SystemDateTimeService
   ) {}
 
   ngOnInit(): void {
     this.loadAttractions();
+
+    const dateTimeSub = this.systemDateTimeService.dateTimeUpdated.subscribe(() => {
+      this.loadAttractions();
+    });
+
+    this.subscriptions.add(dateTimeSub);
   }
 
   ngOnDestroy(): void {

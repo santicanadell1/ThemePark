@@ -3,6 +3,11 @@
     @if (isAuthenticated) {
       <!-- Menú de navegación a la izquierda del logo -->
       <div class="left-menu">
+        <div class="system-datetime-display">
+          <span class="datetime-icon">🕐</span>
+          <span class="datetime-text">{{ formatSystemDateTime(systemDateTimeService.currentDateTime()) }}</span>
+        </div>
+
         <div class="dropdown-container">
           <button class="nav-link btn-menu" (click)="toggleMenu()">
             ☰ Menú

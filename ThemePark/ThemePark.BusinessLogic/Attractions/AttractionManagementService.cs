@@ -107,7 +107,21 @@ public class AttractionManagementService(
 
     public List<Attraction> GetAll()
     {
-        return _attractionRepository.GetAll();
+        var attractions = _attractionRepository.GetAll();
+
+        foreach(var attraction in attractions)
+        {
+            CheckAndActivateScheduledMaintenances(attraction.Nombre);
+        }
+
+        var updatedAttractions = new List<Attraction>();
+        foreach(var attraction in attractions)
+        {
+            var updated = _attractionRepository.GetByName(attraction.Nombre);
+            updatedAttractions.Add(updated);
+        }
+
+        return updatedAttractions;
     }
 
     public Attraction GetById(string nombre)

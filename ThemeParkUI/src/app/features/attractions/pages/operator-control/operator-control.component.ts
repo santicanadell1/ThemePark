@@ -11,6 +11,7 @@ import { AccessControlFormComponent } from '../../components/access-control-form
 import { IncidentFormComponent } from '../../components/incident-form/incident-form.component';
 import { Subscription, interval } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
+import { SystemDateTimeService } from '../../../../core/services/system-datetime.service';
 
 @Component({
   selector: 'app-operator-control',
@@ -38,7 +39,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     private attractionService: AttractionService,
     private operatorService: OperatorService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private systemDateTimeService: SystemDateTimeService
   ) {}
 
   ngOnInit(): void {
@@ -65,6 +67,13 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptions.add(refreshSub);
+
+    const dateTimeSub = this.systemDateTimeService.dateTimeUpdated.subscribe(() => {
+      this.loadCapacity();
+      this.loadIncidents();
+    });
+
+    this.subscriptions.add(dateTimeSub);
   }
 
   ngOnDestroy(): void {

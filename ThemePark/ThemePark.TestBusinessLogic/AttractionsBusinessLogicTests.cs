@@ -2041,12 +2041,42 @@ public class AttractionsBusinessLogicTests
         var attractions = new List<Attraction> { attraction1, attraction2 };
 
         _mockAttractionRepository.Setup(x => x.GetAll()).Returns(attractions);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Montaña Rusa")).Returns(new List<Maintenance>());
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName("Carrusel")).Returns(new List<Maintenance>());
+        _mockAttractionRepository.Setup(x => x.GetByName("Montaña Rusa")).Returns(attraction1);
+        _mockAttractionRepository.Setup(x => x.GetByName("Carrusel")).Returns(attraction2);
 
         var result = _attractionsBusinessLogic.GetAll();
 
         Assert.AreEqual(2, result.Count);
         Assert.AreEqual("Montaña Rusa", result[0].Nombre);
         Assert.AreEqual("Carrusel", result[1].Nombre);
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldActivateScheduledMaintenance_WhenSystemDateMatches()
+    {
+        var attractionName = "Montaña Rusa";
+        var currentDateTime = new DateTime(2025, 11, 15, 14, 35, 0);
+        var scheduledDate = new DateTime(2025, 11, 15);
+        var scheduledTime = new TimeSpan(14, 30, 0);
+
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
+        var maintenance = new Maintenance(attractionName, scheduledDate, scheduledTime, 120, "Mantenimiento preventivo");
+        var incident = new Incident(attractionName, "Mantenimiento", DateTime.Now, maintenance.Id, scheduledDate, scheduledTime);
+
+        _mockAttractionRepository.Setup(x => x.GetAll()).Returns(new List<Attraction> { attraction });
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(currentDateTime);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(attractionName)).Returns(new List<Maintenance> { maintenance });
+        _mockIncidentRepository.Setup(x => x.GetById(maintenance.IncidentId)).Returns(incident);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+
+        var result = _attractionsBusinessLogic.GetAll();
+
+        Assert.AreEqual(1, result.Count);
+        Assert.IsTrue(result[0].TieneIncidenciaActiva);
     }
 
     [TestMethod]

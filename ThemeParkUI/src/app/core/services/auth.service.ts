@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { User } from '../models/user.model';
 import { UserLogin } from '../../features/auth/models/user-login.model';
@@ -16,6 +16,8 @@ export class AuthService {
   error = signal<string | null>(null);
 
   private apiUrl = environment.apiUrl;
+  private cleanupCallbacks: (() => void)[] = [];
+  private loginCallbacks: (() => void)[] = [];
 
   constructor(
     private http: HttpClient,
@@ -35,6 +37,8 @@ export class AuthService {
           this.storageService.saveUser(response.usuario);
           this.currentUser.set(response.usuario);
           this.isLoading.set(false);
+
+          this.loginCallbacks.forEach(callback => callback());
         },
         error: (err) => {
           this.error.set(err.error?.message || 'Error al iniciar sesión');
@@ -63,6 +67,8 @@ export class AuthService {
     this.storageService.clearStorage();
     this.currentUser.set(null);
     this.error.set(null);
+
+    this.cleanupCallbacks.forEach(callback => callback());
   }
 
   isAuthenticated(): boolean {
@@ -73,6 +79,15 @@ export class AuthService {
     const user = this.storageService.getUser();
     if (user) {
       this.currentUser.set(user);
+      this.loginCallbacks.forEach(callback => callback());
     }
+  }
+
+  registerCleanup(callback: () => void): void {
+    this.cleanupCallbacks.push(callback);
+  }
+
+  registerOnLogin(callback: () => void): void {
+    this.loginCallbacks.push(callback);
   }
 }

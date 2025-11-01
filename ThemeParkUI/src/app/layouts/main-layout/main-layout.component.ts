@@ -40,6 +40,8 @@ export class MainLayoutComponent {
 
   logout(): void {
     this.authService.logout();
+    this.menuOpen.set(false);
+    this.profileMenuOpen.set(false);
     this.router.navigate(['/']);
   }
 
