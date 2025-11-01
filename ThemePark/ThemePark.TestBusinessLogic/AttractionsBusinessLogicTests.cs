@@ -2139,4 +2139,33 @@ public class AttractionsBusinessLogicTests
 
         _attractionsBusinessLogic.GetIncidentsByAttraction(attractionName);
     }
+
+    [TestMethod]
+    public void CreatePreventiveMaintenance_ShouldCreateIncidentWithScheduledDate_WhenMaintenanceProvided()
+    {
+        var attractionName = "Montaña Rusa";
+        var fechaProgramada = new DateTime(2025, 11, 15);
+        var horaProgramada = new TimeSpan(14, 30, 0);
+        var maintenance = new Maintenance(attractionName, fechaProgramada, horaProgramada, 120, "Mantenimiento preventivo motor");
+
+        var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
+
+        Incident? capturedIncident = null;
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepository.Setup(x => x.GetByName(attractionName)).Returns(attraction);
+        _mockAttractionRepository.Setup(x => x.Save(It.IsAny<Attraction>()));
+        _mockMaintenanceRepository.Setup(x => x.Save(It.IsAny<Maintenance>()))
+            .Returns<Maintenance>(m => m);
+        _mockIncidentRepository.Setup(x => x.Save(It.IsAny<Incident>()))
+            .Callback<Incident>(i => capturedIncident = i)
+            .Returns<Incident>(i => i);
+        _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(DateTime.Now);
+
+        _attractionsBusinessLogic.CreatePreventiveMaintenance(maintenance);
+
+        Assert.AreEqual(maintenance.Id, capturedIncident?.MaintenanceId);
+        Assert.AreEqual(fechaProgramada, capturedIncident?.FechaProgramada);
+        Assert.AreEqual(horaProgramada, capturedIncident?.HoraProgramada);
+    }
 }
