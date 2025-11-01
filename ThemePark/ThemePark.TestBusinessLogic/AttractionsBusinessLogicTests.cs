@@ -65,7 +65,8 @@ public class AttractionsBusinessLogicTests
         var incidentService = new IncidentManagementService(
             _mockAttractionRepository.Object,
             _mockIncidentRepository.Object,
-            _mockDateTimeRepository.Object);
+            _mockDateTimeRepository.Object,
+            _mockMaintenanceRepository.Object);
 
         var reportingService = new AttractionReportingService(
             _mockVisitRepository.Object);
