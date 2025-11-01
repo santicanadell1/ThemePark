@@ -192,4 +192,14 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
   goBack(): void {
     this.router.navigate(['/attractions/operator']);
   }
+
+  getScheduledDateTime(incident: Incident): string | null {
+    if (!incident.fechaProgramada || !incident.horaProgramada) {
+      return null;
+    }
+
+    // Combinar fecha (yyyy-MM-dd) con hora (HH:mm)
+    const datePart = incident.fechaProgramada.split('T')[0]; // Obtener solo la parte de fecha
+    return `${datePart}T${incident.horaProgramada}:00`;
+  }
 }

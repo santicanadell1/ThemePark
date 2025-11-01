@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { SystemDateTimeService } from '../../core/services/system-datetime.service';
 
 @Component({
   selector: 'app-main-layout',
@@ -15,6 +16,7 @@ export class MainLayoutComponent {
 
   constructor(
     public authService: AuthService,
+    public systemDateTimeService: SystemDateTimeService,
     private router: Router
   ) {}
 
@@ -86,5 +88,18 @@ export class MainLayoutComponent {
     );
 
     return hasVisitorRole;
+  }
+
+  formatSystemDateTime(datetime: string | null): string {
+    if (!datetime) {
+      return 'No configurada';
+    }
+    return new Date(datetime).toLocaleString('es-ES', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 }

@@ -21,6 +21,7 @@ import { RewardsListComponent } from './features/rewards/pages/rewards-list/rewa
 import { RewardsAdminComponent } from './features/rewards/pages/rewards-admin/rewards-admin.component';
 import { RewardDetailComponent } from './features/rewards/pages/reward-detail/reward-detail.component';
 import { ExchangeHistoryComponent } from './features/rewards/pages/exchange-history/exchange-history.component';
+import { SystemDatetimeConfigComponent } from './features/admin/pages/system-datetime-config/system-datetime-config.component';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,7 @@ export const routes: Routes = [
       { path: 'profile', component: ProfilePageComponent, canActivate: [authGuard] },
       { path: 'admin/users', component: UsersListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'admin/system-datetime', component: SystemDatetimeConfigComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards', component: RewardsListComponent, canActivate: [authGuard] },
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },

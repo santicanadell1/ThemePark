@@ -67,7 +67,10 @@ namespace ThemePark.DataAccess.Migrations
                     Descripcion = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     FechaCreacion = table.Column<DateTime>(type: "datetime2", nullable: false),
                     FechaResolucion = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    MaintenanceId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
+                    FechaProgramada = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    HoraProgramada = table.Column<TimeSpan>(type: "time", nullable: true)
                 },
                 constraints: table =>
                 {

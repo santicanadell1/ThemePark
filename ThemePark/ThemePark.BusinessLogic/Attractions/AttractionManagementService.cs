@@ -8,10 +8,14 @@ namespace ThemePark.BusinessLogic.Attractions;
 
 public class AttractionManagementService(
     IAttractionRepository attractionRepository,
-    IDateTimeRepository dateTimeRepository) : IAttractionManagementService
+    IDateTimeRepository dateTimeRepository,
+    IMaintenanceRepository maintenanceRepository,
+    IIncidentRepository incidentRepository) : IAttractionManagementService
 {
     private readonly IAttractionRepository _attractionRepository = attractionRepository;
     private readonly IDateTimeRepository _dateTimeRepository = dateTimeRepository;
+    private readonly IMaintenanceRepository _maintenanceRepository = maintenanceRepository;
+    private readonly IIncidentRepository _incidentRepository = incidentRepository;
 
     public Attraction CreateAttraction(string nombre, int tipo, int edadMinima, int capacidadMaxima, string descripcion, int points)
     {
@@ -67,9 +71,38 @@ public class AttractionManagementService(
             throw new AttractionNotFoundException(nombre);
         }
 
+        CheckAndActivateScheduledMaintenances(nombre);
+
         var attraction = _attractionRepository.GetByName(nombre);
 
         return attraction;
+    }
+
+    private void CheckAndActivateScheduledMaintenances(string attractionName)
+    {
+        var currentDateTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var maintenances = _maintenanceRepository.GetByAttractionName(attractionName);
+
+        foreach(var maintenance in maintenances)
+        {
+            var scheduledDateTime = maintenance.Fecha.Add(maintenance.HoraInicio);
+
+            if(currentDateTime >= scheduledDateTime)
+            {
+                var incident = _incidentRepository.GetById(maintenance.IncidentId);
+
+                if(incident != null && incident.IsActive && incident.IsMaintenanceIncident())
+                {
+                    var attraction = _attractionRepository.GetByName(attractionName);
+
+                    if(!attraction.TieneIncidenciaActiva)
+                    {
+                        attraction.ActivarIncidencia();
+                        _attractionRepository.Save(attraction);
+                    }
+                }
+            }
+        }
     }
 
     public List<Attraction> GetAll()
