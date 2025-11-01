@@ -90,4 +90,19 @@ export class AuthService {
   registerOnLogin(callback: () => void): void {
     this.loginCallbacks.push(callback);
   }
+
+  refreshCurrentUser(): void {
+    const user = this.currentUser();
+    if (!user) return;
+
+    this.http.get<User>(`${this.apiUrl}/users/${user.id}`).subscribe({
+      next: (updatedUser) => {
+        this.storageService.saveUser(updatedUser);
+        this.currentUser.set(updatedUser);
+      },
+      error: () => {
+        // Si falla la recarga, mantener el usuario actual
+      }
+    });
+  }
 }

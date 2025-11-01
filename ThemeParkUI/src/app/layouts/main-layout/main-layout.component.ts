@@ -14,6 +14,30 @@ export class MainLayoutComponent {
   menuOpen = signal(false);
   profileMenuOpen = signal(false);
 
+  isAdmin = computed(() => {
+    const user = this.authService.currentUser();
+    if (!user || !user.roles) {
+      return false;
+    }
+    return user.roles.some(role => role.toLowerCase() === 'administradorparque');
+  });
+
+  isOperator = computed(() => {
+    const user = this.authService.currentUser();
+    if (!user || !user.roles) {
+      return false;
+    }
+    return user.roles.some(role => role.toLowerCase() === 'operadoratraccion');
+  });
+
+  isVisitor = computed(() => {
+    const user = this.authService.currentUser();
+    if (!user || !user.roles) {
+      return false;
+    }
+    return user.roles.some(role => role.toLowerCase() === 'visitante');
+  });
+
   constructor(
     public authService: AuthService,
     public systemDateTimeService: SystemDateTimeService,
@@ -51,45 +75,6 @@ export class MainLayoutComponent {
 
   get currentUser() {
     return this.authService.currentUser();
-  }
-
-  get isAdmin(): boolean {
-    const user = this.authService.currentUser();
-    if (!user || !user.roles) {
-      return false;
-    }
-
-    const hasAdminRole = user.roles.some(role =>
-      role.toLowerCase() === 'administradorparque'
-    );
-
-    return hasAdminRole;
-  }
-
-  get isOperator(): boolean {
-    const user = this.authService.currentUser();
-    if (!user || !user.roles) {
-      return false;
-    }
-
-    const hasOperatorRole = user.roles.some(role =>
-      role.toLowerCase() === 'operadoratraccion'
-    );
-
-    return hasOperatorRole;
-  }
-
-  get isVisitor(): boolean {
-    const user = this.authService.currentUser();
-    if (!user || !user.roles) {
-      return false;
-    }
-
-    const hasVisitorRole = user.roles.some(role =>
-      role.toLowerCase() === 'visitante'
-    );
-
-    return hasVisitorRole;
   }
 
   formatSystemDateTime(datetime: string | null): string {

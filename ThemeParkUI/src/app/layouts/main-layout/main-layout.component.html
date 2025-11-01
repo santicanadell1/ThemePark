@@ -16,7 +16,7 @@
           @if (menuOpen()) {
             <div class="dropdown-menu dropdown-left">
               <!-- Sección de Administrador -->
-              @if (isAdmin) {
+              @if (isAdmin()) {
                 <div class="menu-section">
                   <div class="menu-section-header admin-header">
                     <span class="role-badge">👑 Administrador</span>
@@ -45,7 +45,7 @@
               }
 
               <!-- Sección de Operador -->
-              @if (isOperator) {
+              @if (isOperator()) {
                 <div class="menu-section">
                   <div class="menu-section-header operator-header">
                     <span class="role-badge">🔧 Operador</span>
@@ -58,19 +58,21 @@
               }
 
               <!-- Sección de Visitante -->
-              <div class="menu-section">
-                <div class="menu-section-header visitor-header">
-                  <span class="role-badge">🎫 Visitante</span>
+              @if (isVisitor()) {
+                <div class="menu-section">
+                  <div class="menu-section-header visitor-header">
+                    <span class="role-badge">🎫 Visitante</span>
+                  </div>
+                  <a routerLink="/attractions" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎡</span>
+                    Ver Atracciones
+                  </a>
+                  <a routerLink="/rewards" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎁</span>
+                    Canjear Recompensas
+                  </a>
                 </div>
-                <a routerLink="/attractions" class="menu-item" (click)="closeMenu()">
-                  <span class="menu-icon">🎡</span>
-                  Ver Atracciones
-                </a>
-                <a routerLink="/rewards" class="menu-item" (click)="closeMenu()">
-                  <span class="menu-icon">🎁</span>
-                  Canjear Recompensas
-                </a>
-              </div>
+              }
             </div>
           }
         </div>
