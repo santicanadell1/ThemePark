@@ -22,6 +22,8 @@ import { RewardsAdminComponent } from './features/rewards/pages/rewards-admin/re
 import { RewardDetailComponent } from './features/rewards/pages/reward-detail/reward-detail.component';
 import { ExchangeHistoryComponent } from './features/rewards/pages/exchange-history/exchange-history.component';
 import { SystemDatetimeConfigComponent } from './features/admin/pages/system-datetime-config/system-datetime-config.component';
+import { PurchaseTicketPageComponent } from './features/tickets/pages/purchase-ticket-page/purchase-ticket-page.component';
+import { MyTicketsPageComponent } from './features/tickets/pages/my-tickets-page/my-tickets-page.component';
 
 export const routes: Routes = [
   {
@@ -53,7 +55,11 @@ export const routes: Routes = [
       { path: 'attractions/operator/:nombre/maintenance', component: MaintenanceManagementComponent, canActivate: [authGuard, operatorGuard] },
 
       // Ruta de atracciones - Pública
-      { path: 'attractions', component: PublicAttractionsComponent, canActivate: [authGuard] }
+      { path: 'attractions', component: PublicAttractionsComponent, canActivate: [authGuard] },
+
+      // Rutas de tickets
+      { path: 'tickets/purchase', component: PurchaseTicketPageComponent, canActivate: [authGuard] },
+      { path: 'tickets/my-tickets', component: MyTicketsPageComponent, canActivate: [authGuard] }
     ]
   },
   { path: '**', component: NotFoundPageComponent }

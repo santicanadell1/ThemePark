@@ -1,0 +1,58 @@
+<div class="container">
+  <div class="card">
+    <h2>Comprar Ticket</h2>
+
+    @if (successMessage) {
+      <div class="alert alert-success">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (error) {
+      <div class="alert alert-error">
+        {{ error }}
+      </div>
+    }
+
+    <form (ngSubmit)="onSubmit()" #ticketForm="ngForm">
+      <div class="form-group">
+        <label for="fechaVisita">Fecha de Visita</label>
+        <input
+          type="date"
+          id="fechaVisita"
+          name="fechaVisita"
+          [(ngModel)]="fechaVisita"
+          [min]="minDate"
+          required
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="tipoEntrada">Tipo de Entrada</label>
+        <select
+          id="tipoEntrada"
+          name="tipoEntrada"
+          [(ngModel)]="tipoEntrada"
+          required
+          class="form-control"
+        >
+          <option value="general">General</option>
+          <option value="evento">Evento Especial</option>
+        </select>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="!ticketForm.form.valid || isLoading"
+        class="btn btn-primary"
+      >
+        @if (isLoading) {
+          <span>Comprando...</span>
+        } @else {
+          <span>Comprar Ticket</span>
+        }
+      </button>
+    </form>
+  </div>
+</div>
