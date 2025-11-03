@@ -56,6 +56,8 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
 
     public List<Ticket> GetMyTickets()
     {
-        throw new NotImplementedException();
+        var userId = _sessionRepository.GetCurrentUserId();
+        var user = _userRepository.GetById(userId);
+        return _ticketsRepository.GetByCodigoIdentificacionUsuario(user.CodigoIdentificacion);
     }
 }
