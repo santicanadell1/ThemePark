@@ -26,7 +26,7 @@ public class MaintenancesControllerTests
         var attractionName = "Montaña Rusa T-Rex";
         var request = new CreateMaintenanceRequest
         {
-            Fecha = "2025-11-01",
+            Fecha = "2027-11-01",
             HoraInicio = "09:00",
             DuracionMinutos = 120,
             Descripcion = "Mantenimiento preventivo del sistema de frenos"
@@ -52,7 +52,7 @@ public class MaintenancesControllerTests
     public void GetMaintenances_ShouldReturnOk_WhenMaintenancesExist()
     {
         var attractionName = "Montaña Rusa T-Rex";
-        var maintenance = new Maintenance(attractionName, new System.DateTime(2025, 11, 1), new System.TimeSpan(9, 0, 0), 120, "Mantenimiento preventivo");
+        var maintenance = new Maintenance(attractionName, new System.DateTime(2027, 11, 1), new System.TimeSpan(9, 0, 0), 120, "Mantenimiento preventivo");
 
         var maintenances = new List<Maintenance> { maintenance };
 

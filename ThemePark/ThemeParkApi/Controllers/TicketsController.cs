@@ -19,4 +19,13 @@ public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : Con
         var response = TicketResponseModel.FromEntity(result);
         return Created(string.Empty, response);
     }
+
+    [HttpGet("")]
+    [AuthenticationFilter]
+    public IActionResult GetMyTickets()
+    {
+        var tickets = _ticketsBusinessLogic.GetMyTickets();
+        var response = tickets.Select(TicketResponseModel.FromEntity).ToList();
+        return Ok(response);
+    }
 }

@@ -13,6 +13,7 @@ public class TicketsBusinessLogicTests
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IEventRepository> _mockEventRepository = null!;
+    private Mock<ISessionRepository> _mockSessionRepository = null!;
     private TicketsBusinessLogic _ticketsBusinessLogic = null!;
     private string _fechaVisita = null!;
     private GeneralTicket _expectedTicket = null!;
@@ -24,7 +25,8 @@ public class TicketsBusinessLogicTests
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
-        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object, _mockUserRepository.Object, _mockEventRepository.Object);
+        _mockSessionRepository = new Mock<ISessionRepository>(MockBehavior.Strict);
+        _ticketsBusinessLogic = new TicketsBusinessLogic(_mockTicketsRepository.Object, _mockUserRepository.Object, _mockEventRepository.Object, _mockSessionRepository.Object);
 
         _fechaVisita = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
         _codigoIdentificacionUsuario = "USER123";
@@ -211,5 +213,33 @@ public class TicketsBusinessLogicTests
             .Returns(aforo);
 
         _ticketsBusinessLogic.CreateTicket(inputTicket);
+    }
+
+    [TestMethod]
+    public void GetMyTickets_ShouldReturnUserTickets()
+    {
+        var userId = Guid.NewGuid();
+        var user = new ThemePark.Entities.User
+        {
+            Id = userId,
+            CodigoIdentificacion = _codigoIdentificacionUsuario,
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass123"
+        };
+
+        var tickets = new List<Ticket> { _expectedTicket };
+
+        _mockSessionRepository.Setup(r => r.GetCurrentUserId()).Returns(userId);
+        _mockUserRepository.Setup(r => r.GetById(userId)).Returns(user);
+        _mockTicketsRepository.Setup(r => r.GetByCodigoIdentificacionUsuario(_codigoIdentificacionUsuario))
+            .Returns(tickets);
+
+        var result = _ticketsBusinessLogic.GetMyTickets();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(1, result.Count);
+        Assert.AreEqual(_expectedTicket.Id, result[0].Id);
     }
 }

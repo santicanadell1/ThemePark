@@ -6,11 +6,12 @@ using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic;
 
-public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRepository userRepository, IEventRepository eventRepository) : ITicketsBusinessLogic
+public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRepository userRepository, IEventRepository eventRepository, ISessionRepository sessionRepository) : ITicketsBusinessLogic
 {
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IEventRepository _eventRepository = eventRepository;
+    private readonly ISessionRepository _sessionRepository = sessionRepository;
 
     public Ticket CreateTicket(Ticket ticket)
     {
@@ -51,5 +52,12 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
     public List<Ticket> GetAllTickets()
     {
         return _ticketsRepository.GetAll();
+    }
+
+    public List<Ticket> GetMyTickets()
+    {
+        var userId = _sessionRepository.GetCurrentUserId();
+        var user = _userRepository.GetById(userId);
+        return _ticketsRepository.GetByCodigoIdentificacionUsuario(user.CodigoIdentificacion);
     }
 }
