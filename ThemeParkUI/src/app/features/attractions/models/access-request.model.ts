@@ -1,4 +1,4 @@
 export interface AccessRequest {
-  tipoLectura: string;
+  tipoEntrada: string;
   codigo: string;
 }
