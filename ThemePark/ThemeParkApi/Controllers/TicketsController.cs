@@ -20,7 +20,7 @@ public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : Con
         return Created(string.Empty, response);
     }
 
-    [HttpGet("my-tickets")]
+    [HttpGet("")]
     [AuthenticationFilter]
     public IActionResult GetMyTickets()
     {
