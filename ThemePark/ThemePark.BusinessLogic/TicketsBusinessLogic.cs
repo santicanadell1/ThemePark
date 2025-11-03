@@ -52,4 +52,9 @@ public class TicketsBusinessLogic(ITicketsRepository ticketsRepository, IUserRep
     {
         return _ticketsRepository.GetAll();
     }
+
+    public List<Ticket> GetMyTickets()
+    {
+        throw new NotImplementedException();
+    }
 }

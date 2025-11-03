@@ -146,15 +146,8 @@ public class TicketsControllerTests
     public void GetMyTickets_ShouldReturnOkWithTicketsList()
     {
         var tickets = new List<Ticket> { _expectedTicket };
-        _mockTicketsService.Setup(s => s.GetTicketsByUser(_codigoIdentificacionUsuario))
+        _mockTicketsService.Setup(s => s.GetMyTickets())
                           .Returns(tickets);
-
-        var httpContext = new DefaultHttpContext();
-        httpContext.Items["CodigoIdentificacionUsuario"] = _codigoIdentificacionUsuario;
-        _controller.ControllerContext = new ControllerContext
-        {
-            HttpContext = httpContext
-        };
 
         var result = _controller.GetMyTickets();
 
