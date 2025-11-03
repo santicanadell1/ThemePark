@@ -141,4 +141,27 @@ public class TicketsControllerTests
         return value.GetType().GetProperty("title")?.GetValue(value)?.ToString() ??
                value.GetType().GetProperty("Title")?.GetValue(value)?.ToString() ?? string.Empty;
     }
+
+    [TestMethod]
+    public void GetMyTickets_ShouldReturnOkWithTicketsList()
+    {
+        var tickets = new List<Ticket> { _expectedTicket };
+        _mockTicketsService.Setup(s => s.GetTicketsByUser(_codigoIdentificacionUsuario))
+                          .Returns(tickets);
+
+        var httpContext = new DefaultHttpContext();
+        httpContext.Items["CodigoIdentificacionUsuario"] = _codigoIdentificacionUsuario;
+        _controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = httpContext
+        };
+
+        var result = _controller.GetMyTickets();
+
+        Assert.IsInstanceOfType(result, typeof(OkObjectResult));
+        var okResult = (OkObjectResult)result;
+        var responseList = okResult.Value as List<TicketResponseModel>;
+        Assert.IsNotNull(responseList);
+        Assert.AreEqual(1, responseList.Count);
+    }
 }
