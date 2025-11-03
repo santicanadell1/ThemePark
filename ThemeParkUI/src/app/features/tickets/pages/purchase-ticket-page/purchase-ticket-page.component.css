@@ -81,3 +81,15 @@ label {
   color: #721c24;
   border: 1px solid #f5c6cb;
 }
+
+.loading-text {
+  color: #666;
+  font-style: italic;
+  margin: 0.5rem 0;
+}
+
+.no-events {
+  color: #999;
+  font-style: italic;
+  margin: 0.5rem 0;
+}

@@ -34,6 +34,7 @@
           id="tipoEntrada"
           name="tipoEntrada"
           [(ngModel)]="tipoEntrada"
+          (ngModelChange)="onTipoEntradaChange()"
           required
           class="form-control"
         >
@@ -42,9 +43,35 @@
         </select>
       </div>
 
+      @if (tipoEntrada === 'evento') {
+        <div class="form-group">
+          <label for="evento">Seleccionar Evento</label>
+          @if (isLoadingEvents) {
+            <p class="loading-text">Cargando eventos...</p>
+          } @else if (events.length === 0) {
+            <p class="no-events">No hay eventos disponibles</p>
+          } @else {
+            <select
+              id="evento"
+              name="evento"
+              [(ngModel)]="selectedEventId"
+              required
+              class="form-control"
+            >
+              <option value="">-- Seleccione un evento --</option>
+              @for (event of events; track event.id) {
+                <option [value]="event.id">
+                  {{ event.name }} - {{ event.fecha }} {{ event.hora }} (Aforo: {{ event.aforo }}, Costo adicional: ${{ event.costoAdicional }})
+                </option>
+              }
+            </select>
+          }
+        </div>
+      }
+
       <button
         type="submit"
-        [disabled]="!ticketForm.form.valid || isLoading"
+        [disabled]="!ticketForm.form.valid || isLoading || (tipoEntrada === 'evento' && !selectedEventId)"
         class="btn btn-primary"
       >
         @if (isLoading) {

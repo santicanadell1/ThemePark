@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TicketService } from '../../../../core/services/ticket.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { EventService } from '../../../../core/services/event.service';
 import { CreateTicketRequest } from '../../../../core/models/ticket.model';
 
 @Component({
@@ -12,9 +13,10 @@ import { CreateTicketRequest } from '../../../../core/models/ticket.model';
   templateUrl: './purchase-ticket-page.component.html',
   styleUrl: './purchase-ticket-page.component.css'
 })
-export class PurchaseTicketPageComponent {
+export class PurchaseTicketPageComponent implements OnInit {
   fechaVisita: string = '';
   tipoEntrada: 'general' | 'evento' = 'general';
+  selectedEventId: string = '';
   isLoading = false;
   error: string | null = null;
   successMessage: string | null = null;
@@ -22,6 +24,7 @@ export class PurchaseTicketPageComponent {
   constructor(
     private ticketService: TicketService,
     private authService: AuthService,
+    private eventService: EventService,
     private router: Router
   ) {
     const tomorrow = new Date();
@@ -29,10 +32,33 @@ export class PurchaseTicketPageComponent {
     this.fechaVisita = tomorrow.toISOString().split('T')[0];
   }
 
+  ngOnInit(): void {
+    this.eventService.getAllEvents();
+  }
+
+  onTipoEntradaChange(): void {
+    if (this.tipoEntrada === 'evento') {
+      this.selectedEventId = '';
+    }
+  }
+
+  get events() {
+    return this.eventService.events();
+  }
+
+  get isLoadingEvents() {
+    return this.eventService.isLoading();
+  }
+
   onSubmit(): void {
     const user = this.authService.currentUser();
     if (!user) {
       this.error = 'Debe iniciar sesión para comprar tickets';
+      return;
+    }
+
+    if (this.tipoEntrada === 'evento' && !this.selectedEventId) {
+      this.error = 'Debe seleccionar un evento';
       return;
     }
 
@@ -45,6 +71,10 @@ export class PurchaseTicketPageComponent {
       tipoEntrada: this.tipoEntrada,
       codigoIdentificacionUsuario: user.codigoIdentificacion
     };
+
+    if (this.tipoEntrada === 'evento') {
+      request.eventoId = this.selectedEventId;
+    }
 
     this.ticketService.createTicket(request).subscribe({
       next: (ticket) => {
