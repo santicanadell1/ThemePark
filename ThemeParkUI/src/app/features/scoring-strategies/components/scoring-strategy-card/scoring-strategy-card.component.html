@@ -1,0 +1,42 @@
+<div class="strategy-card" [class.active]="strategy().activa">
+  <div class="strategy-header">
+    <div class="header-content">
+      <h3 class="strategy-name">{{ strategy().nombre }}</h3>
+      <span class="strategy-type">{{ getTypeDisplayName() }}</span>
+    </div>
+    @if (strategy().activa) {
+      <span class="badge-active">Activa</span>
+    } @else {
+      <span class="badge-inactive">Inactiva</span>
+    }
+  </div>
+
+  <div class="strategy-body">
+    <p class="strategy-description">{{ strategy().descripcion }}</p>
+
+    <div class="strategy-config">
+      <div class="config-header">
+        <span class="config-label">Configuración:</span>
+      </div>
+      <div class="config-content">
+        {{ getConfigurationSummary() }}
+      </div>
+    </div>
+  </div>
+
+  @if (showActions()) {
+    <div class="strategy-actions">
+      @if (!strategy().activa) {
+        <button class="btn btn-success" (click)="activateStrategy()">
+          Activar
+        </button>
+      }
+      <button class="btn btn-primary" (click)="editStrategy()">
+        Editar
+      </button>
+      <button class="btn btn-danger" (click)="deleteStrategy()">
+        Eliminar
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,162 @@
+<div class="strategy-form-container">
+  <h2>{{ isEditMode() ? 'Editar Estrategia de Puntuación' : 'Nueva Estrategia de Puntuación' }}</h2>
+
+  <form [formGroup]="strategyForm" (ngSubmit)="submitForm()" class="strategy-form">
+    <div class="form-group">
+      <label for="nombre" class="form-label">Nombre de la Estrategia *</label>
+      <input
+        type="text"
+        id="nombre"
+        formControlName="nombre"
+        class="form-control"
+        placeholder="Ej: Estrategia Verano 2025"
+        [class.invalid]="strategyForm.get('nombre')?.invalid && strategyForm.get('nombre')?.touched"
+      />
+      @if (getErrorMessage('nombre')) {
+        <span class="error-message">{{ getErrorMessage('nombre') }}</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="descripcion" class="form-label">Descripción *</label>
+      <textarea
+        id="descripcion"
+        formControlName="descripcion"
+        class="form-control textarea"
+        placeholder="Describe el propósito de esta estrategia de puntuación..."
+        rows="4"
+        [class.invalid]="strategyForm.get('descripcion')?.invalid && strategyForm.get('descripcion')?.touched"
+      ></textarea>
+      @if (getErrorMessage('descripcion')) {
+        <span class="error-message">{{ getErrorMessage('descripcion') }}</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="tipoConfiguracion" class="form-label">Tipo de Configuración *</label>
+      <select
+        id="tipoConfiguracion"
+        formControlName="tipoConfiguracion"
+        class="form-control"
+        [class.invalid]="strategyForm.get('tipoConfiguracion')?.invalid && strategyForm.get('tipoConfiguracion')?.touched"
+      >
+        <option value="">Seleccione un tipo</option>
+        @for (type of availableTypes(); track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+      @if (getErrorMessage('tipoConfiguracion')) {
+        <span class="error-message">{{ getErrorMessage('tipoConfiguracion') }}</span>
+      }
+    </div>
+
+    @if (isLoadingSchema()) {
+      <div class="loading-schema">
+        <p>Cargando configuración...</p>
+      </div>
+    }
+
+    @if (selectedSchema() && !isLoadingSchema()) {
+      <div class="configuration-section">
+        <h3>Configuración de {{ selectedSchema()?.name }}</h3>
+
+        @if (isHourMultipliersType()) {
+          <!-- Interfaz especial para PuntuacionPorHora -->
+          <div class="hour-multipliers-section">
+            <p class="form-hint">Configura los multiplicadores de puntos por hora del día (0-23)</p>
+
+            @for (item of hourMultipliers(); track $index) {
+              <div class="hour-multiplier-row">
+                <div class="form-group-inline">
+                  <label class="form-label-small">Hora</label>
+                  <input
+                    type="number"
+                    class="form-control-small"
+                    [value]="item.hour"
+                    (input)="updateHourMultiplier($index, 'hour', +$any($event.target).value)"
+                    min="0"
+                    max="23"
+                  />
+                </div>
+                <div class="form-group-inline">
+                  <label class="form-label-small">Multiplicador</label>
+                  <input
+                    type="number"
+                    class="form-control-small"
+                    [value]="item.multiplier"
+                    (input)="updateHourMultiplier($index, 'multiplier', +$any($event.target).value)"
+                    min="0"
+                    step="0.1"
+                  />
+                </div>
+                <button type="button" class="btn-remove" (click)="removeHourMultiplier($index)">
+                  ✕
+                </button>
+              </div>
+            }
+
+            <button type="button" class="btn btn-add" (click)="addHourMultiplier()">
+              + Agregar Hora
+            </button>
+          </div>
+        } @else if (getSchemaPropertiesAsArray().length === 0) {
+          <p class="form-hint">Esta estrategia no requiere configuración adicional.</p>
+        } @else {
+          <form [formGroup]="configurationForm" class="configuration-form">
+            @for (property of getSchemaPropertiesAsArray(); track property.name) {
+              <div class="form-group">
+              <label [for]="property.name" class="form-label">
+                {{ property.displayName }}
+                @if (property.required) {
+                  <span>*</span>
+                }
+              </label>
+
+              @if (property.type === 'string') {
+                <input
+                  type="text"
+                  [id]="property.name"
+                  [formControlName]="property.name"
+                  class="form-control"
+                  [placeholder]="property.description"
+                  [class.invalid]="configurationForm.get(property.name)?.invalid && configurationForm.get(property.name)?.touched"
+                />
+              }
+
+              @if (property.type === 'number' || property.type === 'integer') {
+                <input
+                  type="number"
+                  [id]="property.name"
+                  [formControlName]="property.name"
+                  class="form-control"
+                  [placeholder]="property.description"
+                  min="0"
+                  [class.invalid]="configurationForm.get(property.name)?.invalid && configurationForm.get(property.name)?.touched"
+                />
+              }
+
+              @if (getConfigErrorMessage(property.name)) {
+                <span class="error-message">{{ getConfigErrorMessage(property.name) }}</span>
+              }
+              <span class="form-hint">{{ property.description }}</span>
+            </div>
+          }
+          </form>
+        }
+      </div>
+    }
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="isLoading()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading() || isLoadingSchema()">
+        @if (isLoading()) {
+          <span>Guardando...</span>
+        } @else {
+          <span>{{ isEditMode() ? 'Actualizar' : 'Crear' }} Estrategia</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>
