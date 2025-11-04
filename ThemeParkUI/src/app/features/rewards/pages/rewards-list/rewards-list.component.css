@@ -281,3 +281,59 @@
     width: 100%;
   }
 }
+
+/* Points Display */
+.points-display {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.points-card {
+  background: linear-gradient(135deg, #00A8C6 0%, #40C0CB 100%);
+  border-radius: 20px;
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 168, 198, 0.3);
+  transition: transform 0.3s ease;
+  min-width: 220px;
+}
+
+.points-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 20px rgba(0, 168, 198, 0.4);
+}
+
+.points-card.secondary {
+  background: linear-gradient(135deg, #40C0CB 0%, #00A8C6 100%);
+}
+
+.points-icon {
+  font-size: 2.5rem;
+  filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.points-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.points-label {
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.points-value {
+  color: white;
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}

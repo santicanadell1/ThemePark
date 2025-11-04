@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TicketService } from '../../../../core/services/ticket.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { EventService } from '../../../../core/services/event.service';
+import { Event } from '../../../../core/models/event.model';
 import { CreateTicketRequest } from '../../../../core/models/ticket.model';
 
 @Component({
@@ -20,6 +21,8 @@ export class PurchaseTicketPageComponent implements OnInit {
   isLoading = false;
   error: string | null = null;
   successMessage: string | null = null;
+  events = signal<Event[]>([]);
+  isLoadingEvents = signal(false);
 
   constructor(
     private ticketService: TicketService,
@@ -33,21 +36,26 @@ export class PurchaseTicketPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.eventService.getAllEvents();
+    this.loadEvents();
+  }
+
+  loadEvents(): void {
+    this.isLoadingEvents.set(true);
+    this.eventService.getAllEvents().subscribe({
+      next: (events) => {
+        this.events.set(events);
+        this.isLoadingEvents.set(false);
+      },
+      error: () => {
+        this.isLoadingEvents.set(false);
+      }
+    });
   }
 
   onTipoEntradaChange(): void {
     if (this.tipoEntrada === 'evento') {
       this.selectedEventId = '';
     }
-  }
-
-  get events() {
-    return this.eventService.events();
-  }
-
-  get isLoadingEvents() {
-    return this.eventService.isLoading();
   }
 
   onSubmit(): void {

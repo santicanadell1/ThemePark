@@ -46,9 +46,9 @@
       @if (tipoEntrada === 'evento') {
         <div class="form-group">
           <label for="evento">Seleccionar Evento</label>
-          @if (isLoadingEvents) {
+          @if (isLoadingEvents()) {
             <p class="loading-text">Cargando eventos...</p>
-          } @else if (events.length === 0) {
+          } @else if (events().length === 0) {
             <p class="no-events">No hay eventos disponibles</p>
           } @else {
             <select
@@ -59,7 +59,7 @@
               class="form-control"
             >
               <option value="">-- Seleccione un evento --</option>
-              @for (event of events; track event.id) {
+              @for (event of events(); track event.id) {
                 <option [value]="event.id">
                   {{ event.name }} - {{ event.fecha }} {{ event.hora }} (Aforo: {{ event.aforo }}, Costo adicional: ${{ event.costoAdicional }})
                 </option>
