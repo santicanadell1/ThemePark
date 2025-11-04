@@ -1,6 +1,8 @@
-import { Injectable, signal, inject } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { User } from '../models/user.model';
+import { UserPoints } from '../models/user-points.model';
 import { UserLogin } from '../../features/auth/models/user-login.model';
 import { UserRegister } from '../../features/auth/models/user-register.model';
 import { LoginResponse } from '../../features/auth/models/login-response.model';
@@ -104,5 +106,9 @@ export class AuthService {
         // Si falla la recarga, mantener el usuario actual
       }
     });
+  }
+
+  getUserPoints(): Observable<UserPoints> {
+    return this.http.get<UserPoints>(`${this.apiUrl}/users/points`);
   }
 }

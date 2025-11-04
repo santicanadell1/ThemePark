@@ -3,6 +3,30 @@
     <h1>Recompensas Disponibles</h1>
     <p class="page-subtitle">Canjea tus puntos por increíbles premios</p>
 
+    <div class="points-display">
+      <div class="points-card">
+        <span class="points-icon">💎</span>
+        <div class="points-info">
+          <p class="points-label">Puntos Disponibles</p>
+          <p class="points-value">{{ userPoints() }}</p>
+        </div>
+      </div>
+      <div class="points-card secondary">
+        <span class="points-icon">⭐</span>
+        <div class="points-info">
+          <p class="points-label">Puntos Acumulados</p>
+          <p class="points-value">{{ userTotalPoints() }}</p>
+        </div>
+      </div>
+      <div class="points-card secondary">
+        <span class="points-icon">🎁</span>
+        <div class="points-info">
+          <p class="points-label">Puntos Gastados</p>
+          <p class="points-value">{{ userSpentPoints() }}</p>
+        </div>
+      </div>
+    </div>
+
     <div class="header-actions">
       <button class="btn btn-secondary" (click)="viewHistory()">
         Ver Mi Historial

@@ -18,6 +18,8 @@ export class RewardsListComponent implements OnInit, OnDestroy {
   isLoading = signal(false);
   error = signal<string | null>(null);
   userPoints = signal<number>(0);
+  userTotalPoints = signal<number>(0);
+  userSpentPoints = signal<number>(0);
   rewardToExchange = signal<Reward | null>(null);
   exchangeSuccess = signal(false);
 
@@ -31,6 +33,7 @@ export class RewardsListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadAvailableRewards();
+    this.loadUserPoints();
   }
 
   ngOnDestroy(): void {
@@ -49,6 +52,21 @@ export class RewardsListComponent implements OnInit, OnDestroy {
       error: (err) => {
         this.error.set(err.error?.message || 'Error al cargar recompensas disponibles');
         this.isLoading.set(false);
+      }
+    });
+
+    this.subscriptions.add(sub);
+  }
+
+  loadUserPoints(): void {
+    const sub = this.authService.getUserPoints().subscribe({
+      next: (points) => {
+        this.userPoints.set(points.puntosDisponibles);
+        this.userTotalPoints.set(points.puntosAcumulados);
+        this.userSpentPoints.set(points.puntosGastados);
+      },
+      error: (err) => {
+        console.error('Error al cargar puntos del usuario:', err);
       }
     });
 
@@ -83,9 +101,11 @@ export class RewardsListComponent implements OnInit, OnDestroy {
       next: () => {
         this.exchangeSuccess.set(true);
         this.rewardToExchange.set(null);
+        this.isLoading.set(false);
         setTimeout(() => {
           this.exchangeSuccess.set(false);
           this.loadAvailableRewards();
+          this.loadUserPoints();
         }, 3000);
       },
       error: (err) => {

@@ -24,6 +24,8 @@ import { ExchangeHistoryComponent } from './features/rewards/pages/exchange-hist
 import { SystemDatetimeConfigComponent } from './features/admin/pages/system-datetime-config/system-datetime-config.component';
 import { PurchaseTicketPageComponent } from './features/tickets/pages/purchase-ticket-page/purchase-ticket-page.component';
 import { MyTicketsPageComponent } from './features/tickets/pages/my-tickets-page/my-tickets-page.component';
+import { EventsListComponent } from './features/events/pages/events-list/events-list.component';
+import { EventDetailComponent } from './features/events/pages/event-detail/event-detail.component';
 
 export const routes: Routes = [
   {
@@ -59,10 +61,13 @@ export const routes: Routes = [
 
       // Rutas de tickets
       { path: 'tickets/purchase', component: PurchaseTicketPageComponent, canActivate: [authGuard] },
-      { path: 'tickets/my-tickets', component: MyTicketsPageComponent, canActivate: [authGuard] }
+      { path: 'tickets/my-tickets', component: MyTicketsPageComponent, canActivate: [authGuard] },
+
+      // Rutas de eventos - Admin
+      { path: 'events/manage', component: EventsListComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'events/manage/new', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'events/manage/:id', component: EventDetailComponent, canActivate: [authGuard, adminGuard] }
     ]
   },
   { path: '**', component: NotFoundPageComponent }
 ];
-
-

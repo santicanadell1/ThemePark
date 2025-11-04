@@ -219,7 +219,9 @@
   border-radius: 20px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
   border: 5px solid var(--color-light);
-  overflow: hidden;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overflow-x: hidden;
   z-index: 1000;
   animation: slideDown 0.3s ease;
 }
