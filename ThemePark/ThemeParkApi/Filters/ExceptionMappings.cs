@@ -32,6 +32,7 @@ public static class ExceptionMappings
             "CapacityExceededException" => (409, "Capacidad Excedida"),
             "EventCapacityExceededException" => (409, "Aforo Completo"),
             "VisitAlreadyActiveException" => (409, "Visita Ya Activa"),
+            "UserAlreadyInAttractionException" => (409, "Usuario en Otra Atracción"),
             "UserRegistrationException" => (409, "Email Duplicado"),
 
             "ExpiredTicketException" => (410, "Ticket Expirado"),

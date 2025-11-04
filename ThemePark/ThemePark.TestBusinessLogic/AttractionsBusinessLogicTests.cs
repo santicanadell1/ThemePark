@@ -50,6 +50,9 @@ public class AttractionsBusinessLogicTests
         _mockVisitRepository.Setup(x => x.GetVisitsByUserAndDate(It.IsAny<Guid>(), It.IsAny<DateTime>()))
             .Returns([]);
 
+        _mockVisitRepository.Setup(x => x.GetActiveVisitByUser(It.IsAny<Guid>()))
+            .Returns((Visit?)null);
+
         // Crear los 4 servicios internos con sus dependencias reales
         var managementService = new AttractionManagementService(
             _mockAttractionRepository.Object,

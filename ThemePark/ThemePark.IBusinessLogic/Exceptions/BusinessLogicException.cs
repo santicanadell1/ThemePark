@@ -69,7 +69,4 @@ public sealed class BusinessLogicException(string message) : BaseCustomException
 
     public static BusinessLogicException MaintenanceNotFound(string maintenanceId)
         => new($"No existe un mantenimiento con el ID '{maintenanceId}'");
-
-    public static BusinessLogicException UserAlreadyInAttraction(string attractionName)
-        => new($"El usuario ya se encuentra en la atracción '{attractionName}'");
 }

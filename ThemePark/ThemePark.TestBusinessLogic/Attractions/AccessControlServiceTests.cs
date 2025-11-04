@@ -88,7 +88,7 @@ public class AccessControlServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(BusinessLogicException))]
+    [ExpectedException(typeof(UserAlreadyInAttractionException))]
     public void ValidateTicketAndRegisterAccess_ShouldThrowException_WhenUserHasActiveVisitInAnotherAttraction()
     {
         var attractionName = "Montaña Rusa";

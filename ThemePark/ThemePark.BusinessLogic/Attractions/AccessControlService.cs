@@ -100,7 +100,7 @@ public class AccessControlService(
         var activeVisitInAnyAttraction = _visitRepository.GetActiveVisitByUser(user.Id);
         if(activeVisitInAnyAttraction != null)
         {
-            throw BusinessLogicException.UserAlreadyInAttraction(activeVisitInAnyAttraction.Attraction.Nombre);
+            throw new UserAlreadyInAttractionException(activeVisitInAnyAttraction.Attraction.Nombre);
         }
 
         // Calcular puntos con estrategia activa
