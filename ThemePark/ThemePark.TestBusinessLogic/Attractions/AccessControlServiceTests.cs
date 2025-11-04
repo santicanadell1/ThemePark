@@ -86,4 +86,46 @@ public class AccessControlServiceTests
 
         _service.RegisterExit("Test", "INVALID", "123");
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowException_WhenUserHasActiveVisitInAnotherAttraction()
+    {
+        var attractionName = "Montaña Rusa";
+        var otherAttractionName = "Carrusel";
+        var userId = Guid.NewGuid();
+        var qrCode = Guid.NewGuid();
+
+        var attraction = new AttractionEntity(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Test", DateTime.Now, 100);
+        var otherAttraction = new AttractionEntity(otherAttractionName, TipoAtraccion.Simulador, 5, 50, "Test", DateTime.Now, 50);
+        var user = new ThemePark.Entities.User
+        {
+            Id = userId,
+            CodigoIdentificacion = "USER123",
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass",
+            FechaNacimiento = DateTime.Now.AddYears(-20)
+        };
+        var ticket = new ThemePark.Entities.Tickets.GeneralTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = qrCode,
+            CodigoIdentificacionUsuario = "USER123",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1)
+        };
+        var activeVisitInOtherAttraction = new ThemePark.Entities.Visit(userId, otherAttraction, DateTime.Now.AddHours(-1));
+
+        _mockAttractionRepo.Setup(r => r.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepo.Setup(r => r.GetByName(attractionName)).Returns(attraction);
+        _mockTicketsRepo.Setup(r => r.GetByQRCode(qrCode)).Returns(ticket);
+        _mockUserRepo.Setup(r => r.GetByCodigoIdentificacion("USER123")).Returns(user);
+        _mockDateTimeRepo.Setup(r => r.GetCurrentDateTime()).Returns(DateTime.Now);
+        _mockVisitRepo.Setup(r => r.GetActiveVisitByUserAndAttraction(userId, attractionName)).Returns((ThemePark.Entities.Visit?)null);
+        _mockVisitRepo.Setup(r => r.GetActiveVisitByUser(userId)).Returns(activeVisitInOtherAttraction);
+
+        _service.ValidateTicketAndRegisterAccess(attractionName, "QR", qrCode.ToString());
+    }
 }
