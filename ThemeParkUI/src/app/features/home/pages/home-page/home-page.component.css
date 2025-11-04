@@ -4,7 +4,7 @@
 
 /* Hero Section */
 .hero-section {
-  background: linear-gradient(135deg, #00A8C6 0%, #40C0CB 100%);
+  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%);
   color: white;
   padding: 6rem 2rem;
   text-align: center;
@@ -17,26 +17,53 @@
 }
 
 .hero-content {
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hero-title {
-  font-size: 4rem;
-  font-weight: 900;
+  font-size: 4.5rem;
+  font-family: var(--font-hero);
+  font-weight: 400;
   margin-bottom: 1.5rem;
-  animation: fadeInUp 1s ease, bounce 2s ease-in-out 1s infinite;
-  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
-  letter-spacing: 2px;
+  text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  border-right: 4px solid white;
+  animation: typewriter 3s steps(30) 0.5s forwards, blinkCursor 0.75s step-end infinite;
+}
+
+@keyframes typewriter {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes blinkCursor {
+  from, to {
+    border-color: transparent;
+  }
+  50% {
+    border-color: white;
+  }
 }
 
 .hero-subtitle {
   font-size: 1.75rem;
+  font-family: var(--font-body);
   margin-bottom: 2.5rem;
   opacity: 1;
   animation: fadeInUp 1s ease 0.2s backwards;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .hero-buttons {
@@ -59,12 +86,14 @@
 
 .section-title {
   text-align: center;
-  font-size: 3rem;
+  font-size: 3.5rem;
   margin-bottom: 3.5rem;
-  color: #00A8C6;
-  font-weight: 900;
-  text-shadow: 2px 2px 4px rgba(0, 168, 198, 0.2);
-  letter-spacing: 1px;
+  color: var(--color-primary);
+  font-family: var(--font-section);
+  font-weight: 400;
+  text-shadow: 3px 3px 6px rgba(0, 53, 102, 0.3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
 }
 
 .features-grid {
@@ -77,31 +106,31 @@
   background: white;
   padding: 2.5rem;
   border-radius: 25px;
-  box-shadow: 0 6px 20px rgba(0, 168, 198, 0.2);
+  box-shadow: 0 6px 20px rgba(0, 53, 102, 0.2);
   text-align: center;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   border: 4px solid transparent;
 }
 
 .feature-card:nth-child(1) {
-  border-color: #00A8C6;
+  border-color: var(--color-primary);
 }
 
 .feature-card:nth-child(2) {
-  border-color: #40C0CB;
+  border-color: var(--color-light);
 }
 
 .feature-card:nth-child(3) {
-  border-color: #AEE239;
+  border-color: var(--color-accent);
 }
 
 .feature-card:nth-child(4) {
-  border-color: #8FBE00;
+  border-color: var(--color-success);
 }
 
 .feature-card:hover {
   transform: translateY(-8px) scale(1.03);
-  box-shadow: 0 12px 30px rgba(0, 168, 198, 0.3);
+  box-shadow: 0 12px 30px rgba(255, 195, 0, 0.4);
 }
 
 .feature-icon {
@@ -111,23 +140,27 @@
 }
 
 .feature-card h3 {
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   margin-bottom: 1rem;
-  color: #00A8C6;
-  font-weight: 800;
+  color: var(--color-primary);
+  font-family: var(--font-section);
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
 
 .feature-card p {
   color: #555;
   line-height: 1.8;
-  font-size: 1.1rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-family: var(--font-body);
+  font-weight: 400;
 }
 
 /* CTA Section */
 .cta-section {
-  background: linear-gradient(135deg, #AEE239 0%, #8FBE00 100%);
-  color: white;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-success) 100%);
+  color: var(--color-dark);
   padding: 5rem 2rem;
   text-align: center;
   position: relative;
@@ -140,19 +173,22 @@
 }
 
 .cta-content h2 {
-  font-size: 3rem;
+  font-size: 3.5rem;
   margin-bottom: 1.5rem;
-  font-weight: 900;
-  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
-  letter-spacing: 1px;
+  font-family: var(--font-hero);
+  font-weight: 400;
+  text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.25);
+  letter-spacing: 6px;
+  text-transform: uppercase;
 }
 
 .cta-content p {
   font-size: 1.5rem;
   margin-bottom: 2.5rem;
   opacity: 1;
-  font-weight: 600;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* Buttons */
@@ -161,16 +197,17 @@
   padding: 1.25rem 3rem;
   border-radius: 35px;
   text-decoration: none;
-  font-weight: 800;
+  font-family: var(--font-body);
+  font-weight: 700;
   transition: all 0.3s ease;
-  font-size: 1.3rem;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+  font-size: 1.2rem;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
   border: 4px solid transparent;
 }
 
 .btn-primary {
   background-color: white;
-  color: #00A8C6;
+  color: var(--color-primary);
   border-color: white;
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
 }
@@ -178,35 +215,36 @@
 .btn-primary:hover {
   transform: translateY(-4px) scale(1.08);
   box-shadow: 0 8px 25px rgba(255, 255, 255, 0.6);
-  background-color: #AEE239;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-dark);
 }
 
 .btn-secondary {
-  background-color: #AEE239;
-  color: white;
+  background-color: var(--color-accent);
+  color: var(--color-dark);
   border: 4px solid white;
-  box-shadow: 0 6px 20px rgba(174, 226, 57, 0.4);
+  box-shadow: 0 6px 20px rgba(255, 195, 0, 0.4);
 }
 
 .btn-secondary:hover {
-  background-color: #8FBE00;
-  color: white;
+  background-color: var(--color-success);
+  color: var(--color-dark);
   transform: translateY(-4px) scale(1.08);
-  box-shadow: 0 8px 25px rgba(143, 190, 0, 0.6);
+  box-shadow: 0 8px 25px rgba(255, 214, 10, 0.6);
 }
 
 .btn-cta {
-  background-color: #00A8C6;
+  background-color: var(--color-primary);
   color: white;
   border: 4px solid white;
-  box-shadow: 0 6px 20px rgba(0, 168, 198, 0.5);
+  box-shadow: 0 6px 20px rgba(0, 53, 102, 0.5);
 }
 
 .btn-cta:hover {
   transform: translateY(-4px) scale(1.08);
-  box-shadow: 0 8px 25px rgba(0, 168, 198, 0.7);
-  background-color: #40C0CB;
+  box-shadow: 0 8px 25px rgba(141, 169, 196, 0.6);
+  background-color: var(--color-light);
+  color: var(--color-dark);
 }
 
 /* Animations */
@@ -249,6 +287,7 @@
 @media (max-width: 768px) {
   .hero-title {
     font-size: 2.5rem;
+    letter-spacing: 4px;
   }
 
   .hero-subtitle {
@@ -261,5 +300,12 @@
 
   .features-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 1.8rem;
+    letter-spacing: 2px;
   }
 }
