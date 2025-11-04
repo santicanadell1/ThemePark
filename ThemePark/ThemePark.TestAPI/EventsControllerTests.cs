@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Moq;
+using ThemePark.Entities;
 using ThemePark.Exceptions;
 using ThemePark.IBusinessLogic;
 using ThemePark.IDataAccess.Exceptions;
@@ -41,14 +42,22 @@ public class EventsControllerTests
         var request = new CreateEventRequest
         {
             Nombre = "Noche de Dinosaurios",
-            Fecha = System.DateTime.Parse("2025-10-31"),
+            Fecha = System.DateTime.Parse("2027-10-31"),
             Hora = System.TimeSpan.Parse("20:00"),
             Aforo = 100,
             CostoAdicional = 50.0m,
             AtraccionesIncluidas = ["Jurassic Adventure", "T-Rex Simulator"]
         };
 
-        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios" };
+        var expectedEvent = new Event
+        {
+            Id = Guid.NewGuid(),
+            Name = "Noche de Dinosaurios",
+            Fecha = request.Fecha,
+            Hora = request.Hora,
+            Aforo = request.Aforo,
+            CostoAdicional = request.CostoAdicional
+        };
 
         _mockEventsBusinessLogic.Setup(bl => bl.CreateEvent(
             request.Nombre,
@@ -110,10 +119,26 @@ public class EventsControllerTests
     [TestMethod]
     public void GetAllEvents_ShouldReturnOk_WhenEventsExist()
     {
-        var expectedEvents = new List<object>
+        var expectedEvents = new List<Event>
         {
-            new { Id = "event-1", Nombre = "Noche de Dinosaurios" },
-            new { Id = "event-2", Nombre = "Festival de Halloween" }
+            new Event
+            {
+                Id = Guid.NewGuid(),
+                Name = "Noche de Dinosaurios",
+                Fecha = DateTime.Parse("2027-10-31"),
+                Hora = TimeSpan.Parse("20:00"),
+                Aforo = 100,
+                CostoAdicional = 50.0m
+            },
+            new Event
+            {
+                Id = Guid.NewGuid(),
+                Name = "Festival de Halloween",
+                Fecha = DateTime.Parse("2027-10-31"),
+                Hora = TimeSpan.Parse("18:00"),
+                Aforo = 200,
+                CostoAdicional = 30.0m
+            }
         };
 
         _mockEventsBusinessLogic.Setup(bl => bl.GetAllEvents())
@@ -130,8 +155,16 @@ public class EventsControllerTests
     [TestMethod]
     public void GetEventById_ShouldReturnOk_WhenValidIdProvided()
     {
-        var eventId = "event-123";
-        var expectedEvent = new { Id = "event-123", Nombre = "Noche de Dinosaurios", Fecha = "2025-10-31" };
+        var eventId = Guid.NewGuid().ToString();
+        var expectedEvent = new Event
+        {
+            Id = Guid.Parse(eventId),
+            Name = "Noche de Dinosaurios",
+            Fecha = DateTime.Parse("2027-10-31"),
+            Hora = TimeSpan.Parse("20:00"),
+            Aforo = 100,
+            CostoAdicional = 50.0m
+        };
 
         _mockEventsBusinessLogic.Setup(bl => bl.GetEventById(eventId))
             .Returns(expectedEvent);
