@@ -13,6 +13,7 @@ public class AccessControlService(
     IUserRepository userRepository,
     IVisitRepository visitRepository,
     ITicketsRepository ticketsRepository,
+    IEventRepository eventRepository,
     IScoringStrategyService scoringStrategyService,
     IScoringAlgorithmFactory algorithmFactory) : IAccessControlService
 {
@@ -21,6 +22,7 @@ public class AccessControlService(
     private readonly IUserRepository _userRepository = userRepository;
     private readonly IVisitRepository _visitRepository = visitRepository;
     private readonly ITicketsRepository _ticketsRepository = ticketsRepository;
+    private readonly IEventRepository _eventRepository = eventRepository;
     private readonly IScoringStrategyService _scoringStrategyService = scoringStrategyService;
     private readonly IScoringAlgorithmFactory _algorithmFactory = algorithmFactory;
 
@@ -55,11 +57,17 @@ public class AccessControlService(
 
             ticket = _ticketsRepository.GetByQRCode(qrCode);
             user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
+
+            // Validar si el ticket es de evento y si la atracción está incluida
+            if(ticket is EventTicket eventTicket)
+            {
+                ValidateEventTicketForAttraction(eventTicket, nombre);
+            }
         }
         else if(tipoEntrada.Equals("NFC", StringComparison.OrdinalIgnoreCase))
         {
             user = _userRepository.GetByCodigoIdentificacion(codigo);
-            ticket = GetValidTicketForAttraction(codigo);
+            ticket = GetValidTicketForAttraction(codigo, nombre);
         }
         else
         {
@@ -169,7 +177,7 @@ public class AccessControlService(
         return age;
     }
 
-    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario)
+    private Ticket GetValidTicketForAttraction(string codigoIdentificacionUsuario, string attractionName)
     {
         var userTickets = _ticketsRepository.GetByCodigoIdentificacionUsuario(codigoIdentificacionUsuario);
         var today = (_dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now).Date;
@@ -187,8 +195,31 @@ public class AccessControlService(
             {
                 return ticket;
             }
+            else if(ticket is EventTicket eventTicket)
+            {
+                try
+                {
+                    ValidateEventTicketForAttraction(eventTicket, attractionName);
+                    return ticket;
+                }
+                catch(WrongAttractionException)
+                {
+                    // Este ticket de evento no es válido para esta atracción, continuar buscando
+                    continue;
+                }
+            }
         }
 
         throw new WrongAttractionException("la atracción solicitada");
+    }
+
+    private void ValidateEventTicketForAttraction(EventTicket eventTicket, string attractionName)
+    {
+        var evento = _eventRepository.GetById(eventTicket.EventoId);
+
+        if(!evento.Atracciones.Any(a => a.Nombre.Equals(attractionName, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new WrongAttractionException(attractionName);
+        }
     }
 }

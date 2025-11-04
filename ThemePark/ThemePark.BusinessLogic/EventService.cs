@@ -7,7 +7,7 @@ namespace ThemePark.BusinessLogic;
 
 public class EventService(IEventRepository repository, IAttractionRepository attractionRepository) : IEventsService
 {
-    public object CreateEvent(string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
+    public Event CreateEvent(string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
     {
         if(repository.ExistsByName(nombre))
         {
@@ -48,13 +48,13 @@ public class EventService(IEventRepository repository, IAttractionRepository att
         repository.Delete(eventId);
     }
 
-    public List<object> GetAllEvents()
+    public List<Event> GetAllEvents()
     {
         var events = repository.GetAll();
-        return events.Cast<object>().ToList();
+        return events;
     }
 
-    public object GetEventById(string id)
+    public Event GetEventById(string id)
     {
         var eventId = Guid.Parse(id);
         return repository.GetById(eventId);

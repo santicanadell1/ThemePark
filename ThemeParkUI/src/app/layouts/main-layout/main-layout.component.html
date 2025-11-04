@@ -3,11 +3,6 @@
     @if (isAuthenticated) {
       <!-- Menú de navegación a la izquierda del logo -->
       <div class="left-menu">
-        <div class="system-datetime-display">
-          <span class="datetime-icon">🕐</span>
-          <span class="datetime-text">{{ formatSystemDateTime(systemDateTimeService.currentDateTime()) }}</span>
-        </div>
-
         <div class="dropdown-container">
           <button class="nav-link btn-menu" (click)="toggleMenu()">
             ☰ Menú
@@ -67,6 +62,14 @@
                     <span class="menu-icon">🎡</span>
                     Ver Atracciones
                   </a>
+                  <a routerLink="/tickets/purchase" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎟️</span>
+                    Comprar Tickets
+                  </a>
+                  <a routerLink="/tickets/my-tickets" class="menu-item" (click)="closeMenu()">
+                    <span class="menu-icon">🎫</span>
+                    Mis Tickets
+                  </a>
                   <a routerLink="/rewards" class="menu-item" (click)="closeMenu()">
                     <span class="menu-icon">🎁</span>
                     Canjear Recompensas
@@ -90,8 +93,11 @@
         <a routerLink="/login" class="nav-link btn-login">Iniciar Sesión</a>
         <a routerLink="/register" class="nav-link btn-register">Registrarse</a>
       } @else {
-        <!-- Menú de perfil a la derecha -->
         <div class="right-menu">
+          <div class="system-datetime-display">
+            <span class="datetime-text">{{ formatSystemDateTime(systemDateTimeService.currentDateTime()) }}</span>
+          </div>
+
           <span class="user-greeting">Hola, {{ currentUser?.nombre }}</span>
 
           <div class="dropdown-container">

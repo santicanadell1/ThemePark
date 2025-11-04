@@ -17,6 +17,7 @@ public class AccessControlServiceTests
     private Mock<IUserRepository> _mockUserRepo = null!;
     private Mock<IVisitRepository> _mockVisitRepo = null!;
     private Mock<ITicketsRepository> _mockTicketsRepo = null!;
+    private Mock<IEventRepository> _mockEventRepo = null!;
     private Mock<IScoringStrategyService> _mockScoringStrategyService = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
     private AccessControlService _service = null!;
@@ -29,6 +30,7 @@ public class AccessControlServiceTests
         _mockUserRepo = new Mock<IUserRepository>();
         _mockVisitRepo = new Mock<IVisitRepository>();
         _mockTicketsRepo = new Mock<ITicketsRepository>();
+        _mockEventRepo = new Mock<IEventRepository>();
         _mockScoringStrategyService = new Mock<IScoringStrategyService>();
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>();
 
@@ -38,6 +40,7 @@ public class AccessControlServiceTests
             _mockUserRepo.Object,
             _mockVisitRepo.Object,
             _mockTicketsRepo.Object,
+            _mockEventRepo.Object,
             _mockScoringStrategyService.Object,
             _mockAlgorithmFactory.Object);
     }

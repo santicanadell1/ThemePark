@@ -20,6 +20,7 @@ public class AttractionsBusinessLogicTests
     private Mock<IUserRepository> _mockUserRepository = null!;
     private Mock<IVisitRepository> _mockVisitRepository = null!;
     private Mock<ITicketsRepository> _mockTicketsRepository = null!;
+    private Mock<IEventRepository> _mockEventRepository = null!;
     private Mock<IIncidentRepository> _mockIncidentRepository = null!;
     private Mock<IScoringStrategyService> _mockScoringStrategyService = null!;
     private Mock<IScoringAlgorithmFactory> _mockAlgorithmFactory = null!;
@@ -34,6 +35,7 @@ public class AttractionsBusinessLogicTests
         _mockUserRepository = new Mock<IUserRepository>(MockBehavior.Strict);
         _mockVisitRepository = new Mock<IVisitRepository>(MockBehavior.Strict);
         _mockTicketsRepository = new Mock<ITicketsRepository>(MockBehavior.Strict);
+        _mockEventRepository = new Mock<IEventRepository>(MockBehavior.Strict);
         _mockIncidentRepository = new Mock<IIncidentRepository>(MockBehavior.Strict);
         _mockScoringStrategyService = new Mock<IScoringStrategyService>(MockBehavior.Strict);
         _mockAlgorithmFactory = new Mock<IScoringAlgorithmFactory>(MockBehavior.Strict);
@@ -61,6 +63,7 @@ public class AttractionsBusinessLogicTests
             _mockUserRepository.Object,
             _mockVisitRepository.Object,
             _mockTicketsRepository.Object,
+            _mockEventRepository.Object,
             _mockScoringStrategyService.Object,
             _mockAlgorithmFactory.Object);
 
@@ -1679,6 +1682,7 @@ public class AttractionsBusinessLogicTests
         var attraction = new Attraction(nombre, TipoAtraccion.Simulador, 5, 30, "Carrusel familiar", DateTime.Now);
 
         var today = DateTime.Now.Date;
+        var eventId = Guid.NewGuid();
         var eventTicket = new EventTicket
         {
             Id = Guid.NewGuid(),
@@ -1686,13 +1690,25 @@ public class AttractionsBusinessLogicTests
             FechaVisita = today,
             FechaCompra = DateTime.Now.AddDays(-1),
             CodigoQR = Guid.NewGuid(),
-            EventoId = Guid.NewGuid()
+            EventoId = eventId
+        };
+
+        var evento = new Event
+        {
+            Id = eventId,
+            Name = "Evento Sin Carrusel",
+            Fecha = today,
+            Hora = new TimeSpan(20, 0, 0),
+            Aforo = 100,
+            CostoAdicional = 50m,
+            Atracciones = [] // Evento sin atracciones, no incluye el Carrusel
         };
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
         _mockAttractionRepository.Setup(x => x.GetByName(nombre)).Returns(attraction);
         _mockUserRepository.Setup(x => x.GetByCodigoIdentificacion(codigoIdentificacion)).Returns(user);
         _mockTicketsRepository.Setup(x => x.GetByCodigoIdentificacionUsuario(codigoIdentificacion)).Returns([eventTicket]);
+        _mockEventRepository.Setup(x => x.GetById(eventId)).Returns(evento);
         _mockDateTimeRepository.Setup(x => x.GetCurrentDateTime()).Returns(today);
 
         _attractionsBusinessLogic.ValidateTicketAndRegisterAccess(nombre, "NFC", codigoIdentificacion);
