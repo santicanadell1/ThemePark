@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
 using ThemePark.IDataAccess.Exceptions;
@@ -54,6 +55,7 @@ public class VisitRepository(ThemeParkDbContext context) : IVisitRepository
     public Visit? GetActiveVisitByUser(Guid userId)
     {
         return _context.Visits
+            .Include(v => v.Attraction)
             .FirstOrDefault(v => v.UserId == userId && v.IsActive);
     }
 
