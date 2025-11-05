@@ -43,7 +43,7 @@ public class AttractionRepository(ThemeParkDbContext context) : IAttractionRepos
         {
             _context.SaveChanges();
         }
-        catch (DbUpdateException)
+        catch(DbUpdateException)
         {
             throw new CannotDeleteAttractionException(nombre);
         }
