@@ -144,6 +144,8 @@ public class AttractionsBusinessLogicTests
         var nombre = "Montaña Rusa T-Rex";
 
         _mockAttractionRepository.Setup(x => x.ExistsByName(nombre)).Returns(true);
+        _mockIncidentRepository.Setup(x => x.GetActiveByAttractionName(nombre)).Returns([]);
+        _mockMaintenanceRepository.Setup(x => x.GetByAttractionName(nombre)).Returns([]);
         _mockAttractionRepository.Setup(x => x.Delete(nombre));
 
         _attractionsBusinessLogic.DeleteAttraction(nombre);

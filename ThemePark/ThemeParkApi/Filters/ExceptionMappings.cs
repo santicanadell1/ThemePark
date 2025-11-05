@@ -29,6 +29,9 @@ public static class ExceptionMappings
             "InvalidUserDataException" => (400, "Datos de Usuario Inválidos"),
 
             "ActiveIncidentException" => (409, "Incidencia Activa"),
+            "CannotDeleteAttractionException" => (409, "Atracción con Registros Asociados"),
+            "CannotDeleteAttractionWithActiveIncidentsException" => (409, "Atracción con Incidencias Activas"),
+            "CannotDeleteAttractionWithScheduledMaintenancesException" => (409, "Atracción con Mantenimientos Programados"),
             "CapacityExceededException" => (409, "Capacidad Excedida"),
             "EventCapacityExceededException" => (409, "Aforo Completo"),
             "VisitAlreadyActiveException" => (409, "Visita Ya Activa"),

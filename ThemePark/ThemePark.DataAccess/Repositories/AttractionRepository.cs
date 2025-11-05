@@ -1,5 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using ThemePark.Entities;
 using ThemePark.IDataAccess;
+using ThemePark.IDataAccess.Exceptions;
 
 namespace ThemePark.DataAccess.Repositories;
 
@@ -36,7 +38,15 @@ public class AttractionRepository(ThemeParkDbContext context) : IAttractionRepos
     {
         var attraction = _context.Attractions.First(a => a.Nombre == nombre);
         _context.Attractions.Remove(attraction);
-        _context.SaveChanges();
+
+        try
+        {
+            _context.SaveChanges();
+        }
+        catch (DbUpdateException)
+        {
+            throw new CannotDeleteAttractionException(nombre);
+        }
     }
 
     public List<Attraction> GetAll()
