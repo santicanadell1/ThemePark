@@ -15,6 +15,7 @@ export class CapacityIndicatorComponent {
   statusClass = computed(() => {
     const cap = this.capacity();
     if (cap.tieneIncidencia) return 'status-incident';
+    if (cap.aforoActual >= cap.capacidadMaxima) return 'status-full';
     if (cap.porcentajeOcupacion >= 90) return 'status-full';
     if (cap.porcentajeOcupacion >= 70) return 'status-high';
     if (cap.porcentajeOcupacion >= 40) return 'status-medium';
@@ -24,6 +25,7 @@ export class CapacityIndicatorComponent {
   statusText = computed(() => {
     const cap = this.capacity();
     if (cap.tieneIncidencia) return 'CERRADA POR INCIDENCIA';
+    if (cap.aforoActual >= cap.capacidadMaxima) return 'LLENA';
     if (cap.porcentajeOcupacion >= 90) return 'CASI LLENA';
     if (cap.porcentajeOcupacion >= 70) return 'ALTA OCUPACIÓN';
     if (cap.porcentajeOcupacion >= 40) return 'OCUPACIÓN MEDIA';

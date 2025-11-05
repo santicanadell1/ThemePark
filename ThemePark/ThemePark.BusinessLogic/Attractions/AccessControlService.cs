@@ -97,6 +97,12 @@ public class AccessControlService(
             throw new VisitAlreadyActiveException(attraction.Nombre);
         }
 
+        var activeVisitInAnyAttraction = _visitRepository.GetActiveVisitByUser(user.Id);
+        if(activeVisitInAnyAttraction != null)
+        {
+            throw new UserAlreadyInAttractionException(activeVisitInAnyAttraction.Attraction.Nombre);
+        }
+
         // Calcular puntos con estrategia activa
         var points = 0;
         string? strategyName = null;

@@ -132,7 +132,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Error al registrar entrada');
+        const errorMessage = err.error?.message || err.error?.details || err.message || 'Error al registrar entrada';
+        this.error.set(errorMessage);
       }
     });
 
@@ -151,7 +152,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Error al registrar salida');
+        const errorMessage = err.error?.message || err.error?.details || err.message || 'Error al registrar salida';
+        this.error.set(errorMessage);
       }
     });
 
