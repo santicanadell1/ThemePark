@@ -128,4 +128,166 @@ public class AccessControlServiceTests
 
         _service.ValidateTicketAndRegisterAccess(attractionName, "QR", qrCode.ToString());
     }
+
+    [TestMethod]
+    [ExpectedException(typeof(EventTicketNotValidForTimeException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowException_WhenEventTicketUsedBeforeEventStartTime()
+    {
+        var attractionName = "Montaña Rusa";
+        var userId = Guid.NewGuid();
+        var eventId = Guid.NewGuid();
+        var qrCode = Guid.NewGuid();
+        var eventStartTime = DateTime.Now.Date.AddHours(20); // Evento comienza a las 20:00
+        var currentTime = DateTime.Now.Date.AddHours(19); // Intenta acceder a las 19:00 (1 hora antes)
+
+        var attraction = new AttractionEntity(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Test", DateTime.Now, 100);
+        var user = new ThemePark.Entities.User
+        {
+            Id = userId,
+            CodigoIdentificacion = "USER123",
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass",
+            FechaNacimiento = DateTime.Now.AddYears(-20)
+        };
+        var eventTicket = new ThemePark.Entities.Tickets.EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = qrCode,
+            CodigoIdentificacionUsuario = "USER123",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            EventoId = eventId
+        };
+        var evento = new ThemePark.Entities.Event
+        {
+            Id = eventId,
+            Name = "Evento Nocturno",
+            Fecha = DateTime.Now.Date,
+            Hora = new TimeSpan(20, 0, 0), // Evento de 20:00 a 00:00
+            Aforo = 100,
+            CostoAdicional = 50m,
+            Atracciones = [attraction]
+        };
+
+        _mockAttractionRepo.Setup(r => r.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepo.Setup(r => r.GetByName(attractionName)).Returns(attraction);
+        _mockTicketsRepo.Setup(r => r.GetByQRCode(qrCode)).Returns(eventTicket);
+        _mockUserRepo.Setup(r => r.GetByCodigoIdentificacion("USER123")).Returns(user);
+        _mockEventRepo.Setup(r => r.GetById(eventId)).Returns(evento);
+        _mockDateTimeRepo.Setup(r => r.GetCurrentDateTime()).Returns(currentTime);
+
+        _service.ValidateTicketAndRegisterAccess(attractionName, "QR", qrCode.ToString());
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EventTicketNotValidForTimeException))]
+    public void ValidateTicketAndRegisterAccess_ShouldThrowException_WhenEventTicketUsedAfterEventEndTime()
+    {
+        var attractionName = "Montaña Rusa";
+        var userId = Guid.NewGuid();
+        var eventId = Guid.NewGuid();
+        var qrCode = Guid.NewGuid();
+        var eventStartTime = DateTime.Now.Date.AddHours(20); // Evento comienza a las 20:00
+        var currentTime = DateTime.Now.Date.AddHours(24).AddMinutes(1); // Intenta acceder a las 00:01 (después de las 4 horas)
+
+        var attraction = new AttractionEntity(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Test", DateTime.Now, 100);
+        var user = new ThemePark.Entities.User
+        {
+            Id = userId,
+            CodigoIdentificacion = "USER123",
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass",
+            FechaNacimiento = DateTime.Now.AddYears(-20)
+        };
+        var eventTicket = new ThemePark.Entities.Tickets.EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = qrCode,
+            CodigoIdentificacionUsuario = "USER123",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            EventoId = eventId
+        };
+        var evento = new ThemePark.Entities.Event
+        {
+            Id = eventId,
+            Name = "Evento Nocturno",
+            Fecha = DateTime.Now.Date,
+            Hora = new TimeSpan(20, 0, 0), // Evento de 20:00 a 00:00 (4 horas)
+            Aforo = 100,
+            CostoAdicional = 50m,
+            Atracciones = [attraction]
+        };
+
+        _mockAttractionRepo.Setup(r => r.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepo.Setup(r => r.GetByName(attractionName)).Returns(attraction);
+        _mockTicketsRepo.Setup(r => r.GetByQRCode(qrCode)).Returns(eventTicket);
+        _mockUserRepo.Setup(r => r.GetByCodigoIdentificacion("USER123")).Returns(user);
+        _mockEventRepo.Setup(r => r.GetById(eventId)).Returns(evento);
+        _mockDateTimeRepo.Setup(r => r.GetCurrentDateTime()).Returns(currentTime);
+
+        _service.ValidateTicketAndRegisterAccess(attractionName, "QR", qrCode.ToString());
+    }
+
+    [TestMethod]
+    public void ValidateTicketAndRegisterAccess_ShouldSucceed_WhenEventTicketUsedDuringEventTimeWindow()
+    {
+        var attractionName = "Montaña Rusa";
+        var userId = Guid.NewGuid();
+        var eventId = Guid.NewGuid();
+        var qrCode = Guid.NewGuid();
+        var currentTime = DateTime.Now.Date.AddHours(21); // Accede a las 21:00 (1 hora después del inicio)
+
+        var attraction = new AttractionEntity(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Test", DateTime.Now, 100);
+        var user = new ThemePark.Entities.User
+        {
+            Id = userId,
+            CodigoIdentificacion = "USER123",
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            Contraseña = "pass",
+            FechaNacimiento = DateTime.Now.AddYears(-20)
+        };
+        var eventTicket = new ThemePark.Entities.Tickets.EventTicket
+        {
+            Id = Guid.NewGuid(),
+            CodigoQR = qrCode,
+            CodigoIdentificacionUsuario = "USER123",
+            FechaVisita = DateTime.Now.Date,
+            FechaCompra = DateTime.Now.AddDays(-1),
+            EventoId = eventId
+        };
+        var evento = new ThemePark.Entities.Event
+        {
+            Id = eventId,
+            Name = "Evento Nocturno",
+            Fecha = DateTime.Now.Date,
+            Hora = new TimeSpan(20, 0, 0), // Evento de 20:00 a 00:00
+            Aforo = 100,
+            CostoAdicional = 50m,
+            Atracciones = [attraction]
+        };
+
+        _mockAttractionRepo.Setup(r => r.ExistsByName(attractionName)).Returns(true);
+        _mockAttractionRepo.Setup(r => r.GetByName(attractionName)).Returns(attraction);
+        _mockTicketsRepo.Setup(r => r.GetByQRCode(qrCode)).Returns(eventTicket);
+        _mockUserRepo.Setup(r => r.GetByCodigoIdentificacion("USER123")).Returns(user);
+        _mockEventRepo.Setup(r => r.GetById(eventId)).Returns(evento);
+        _mockDateTimeRepo.Setup(r => r.GetCurrentDateTime()).Returns(currentTime);
+        _mockVisitRepo.Setup(r => r.GetActiveVisitByUserAndAttraction(userId, attractionName)).Returns((ThemePark.Entities.Visit?)null);
+        _mockVisitRepo.Setup(r => r.GetActiveVisitByUser(userId)).Returns((ThemePark.Entities.Visit?)null);
+        _mockScoringStrategyService.Setup(s => s.GetActiveStrategy()).Returns((ThemePark.Entities.ScoringStrategy?)null);
+        _mockVisitRepo.Setup(r => r.Save(It.IsAny<ThemePark.Entities.Visit>())).Returns(It.IsAny<ThemePark.Entities.Visit>());
+        _mockAttractionRepo.Setup(r => r.Save(It.IsAny<AttractionEntity>()));
+
+        var result = _service.ValidateTicketAndRegisterAccess(attractionName, "QR", qrCode.ToString());
+
+        Assert.IsNotNull(result);
+        _mockVisitRepo.Verify(r => r.Save(It.IsAny<ThemePark.Entities.Visit>()), Times.Once);
+    }
 }

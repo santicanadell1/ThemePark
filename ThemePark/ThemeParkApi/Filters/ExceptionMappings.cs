@@ -43,6 +43,7 @@ public static class ExceptionMappings
 
             "WrongAttractionException" => (422, "Ticket para Otra Atracción"),
             "TicketNotValidForDateException" => (422, "Ticket No Válido para la Fecha"),
+            "EventTicketNotValidForTimeException" => (422, "Ticket de Evento Fuera de Horario"),
             "AgeLimitException" => (422, "Edad Mínima No Cumplida"),
             "NoActiveVisitException" => (422, "Sin Visita Activa"),
 
