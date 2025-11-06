@@ -102,27 +102,34 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
     this.subscriptions.add(sub);
   }
 
-  handleEditSubmit(formData: UpdateScoringStrategy): void {
+  handleEditSubmit(formData: any): void {
     const strategy = this.strategyToEdit();
     if (!strategy) {
       return;
     }
 
+    console.log('handleEditSubmit received:', formData);
+    console.log('Original strategy - ALL FIELDS:', JSON.stringify(strategy, null, 2));
+
     this.isLoading.set(true);
     this.error.set(null);
 
-    const updateData: UpdateScoringStrategy = {};
+    // Determinar si es plugin desde la estrategia original, no del formulario
+    const isPlugin = (strategy as any).esPlugin ?? false;
 
-    if (formData.descripcion !== undefined && formData.descripcion !== strategy.descripcion) {
-      updateData.descripcion = formData.descripcion;
-    }
+    // El backend requiere todos los campos para el update (actúa como PUT, no como PATCH parcial)
+    const updateData: any = {
+      tipoConfiguracion: formData.tipoConfiguracion || strategy.tipoConfiguracion,
+      isPlugin: isPlugin,
+      // Siempre enviar descripción (requerida por el backend)
+      descripcion: formData.descripcion || strategy.descripcion,
+      // Siempre enviar configuración del formulario (construida correctamente)
+      configuracion: formData.configuracion,
+      // Enviar el algoritmo original para estrategias nativas
+      algoritmo: (strategy as any).algoritmo
+    };
 
-    if (formData.configuracion !== undefined) {
-      const configChanged = JSON.stringify(formData.configuracion) !== JSON.stringify(strategy.configuracion);
-      if (configChanged) {
-        updateData.configuracion = formData.configuracion;
-      }
-    }
+    console.log('Update data being sent - ALL FIELDS:', JSON.stringify(updateData, null, 2));
 
     const sub = this.scoringStrategiesService.updateStrategy(strategy.nombre, updateData).subscribe({
       next: () => {

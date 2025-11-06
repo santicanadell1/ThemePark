@@ -120,8 +120,49 @@ export class ScoringStrategiesService {
     return config;
   }
 
-  updateStrategy(nombre: string, strategy: UpdateScoringStrategy): Observable<ScoringStrategy> {
-    return this.http.patch<ScoringStrategy>(`${this.apiUrl}/${nombre}`, strategy);
+  updateStrategy(nombre: string, strategy: UpdateScoringStrategy & { tipoConfiguracion?: string; isPlugin?: boolean; algoritmo?: number }): Observable<ScoringStrategy> {
+    console.log('updateStrategy service called with:', strategy);
+
+    // Transformar al formato del backend DTO
+    const backendDto: Record<string, unknown> = {};
+
+    const isPlugin = strategy.isPlugin ?? false;
+    const typeId = strategy.tipoConfiguracion || '';
+
+    // Enviar descripción (siempre requerida)
+    backendDto['Descripcion'] = strategy.descripcion;
+
+    // Para tipos nativos, enviar el algoritmo
+    if (!isPlugin && strategy.algoritmo !== undefined) {
+      backendDto['Algoritmo'] = strategy.algoritmo;
+    }
+
+    // Enviar configuración si está presente
+    if (strategy.configuracion !== undefined) {
+      console.log('Configuration received (camelCase):', strategy.configuracion);
+      console.log('isPlugin:', isPlugin);
+      console.log('typeId:', typeId);
+
+      if (!isPlugin) {
+        // Para tipos nativos: transformar a PascalCase con estructura correcta
+        const transformedConfig = this.transformConfigurationToPascalCase(
+          typeId,
+          strategy.configuracion
+        );
+        console.log('Configuration transformed (PascalCase):', transformedConfig);
+        backendDto['Configuracion'] = transformedConfig;
+      } else {
+        // Para plugins: intentar enviar como objeto con PascalCase
+        const configPascalCase = this.transformPluginConfigToPascalCase(strategy.configuracion);
+        console.log('Plugin configuration transformed (PascalCase):', configPascalCase);
+        backendDto['Configuracion'] = configPascalCase;
+      }
+    }
+
+    console.log('Transformed backend DTO for update:', backendDto);
+    console.log('JSON.stringify(backendDto):', JSON.stringify(backendDto));
+
+    return this.http.patch<ScoringStrategy>(`${this.apiUrl}/${nombre}`, backendDto);
   }
 
   deleteStrategy(nombre: string): Observable<void> {

@@ -46,8 +46,8 @@ export class ScoringStrategyFormComponent implements OnInit {
       if (currentStrategy && editMode) {
         setTimeout(() => {
           this.loadStrategyData(currentStrategy);
-          this.strategyForm.get('nombre')?.disable();
-          this.strategyForm.get('tipoConfiguracion')?.disable();
+          // El nombre se deshabilita en loadStrategyData
+          // NO deshabilitar tipoConfiguracion para que se muestre
         }, 0);
       } else {
         this.strategyForm.get('nombre')?.enable();
@@ -106,8 +106,18 @@ export class ScoringStrategyFormComponent implements OnInit {
     // Obtener las propiedades del schema (backend o hardcoded)
     const propertiesArray = this.getSchemaPropertiesAsArray();
 
-    // Si no hay propiedades, crear formulario vacío
-    if (propertiesArray.length === 0) {
+    console.log('Building form with properties:', propertiesArray);
+
+    // Si no hay propiedades y no es PuntuacionPorHora, crear formulario vacío
+    if (propertiesArray.length === 0 && !this.isHourMultipliersType()) {
+      console.log('No properties and not hour multipliers, creating empty form');
+      this.configurationForm = this.fb.group({});
+      return;
+    }
+
+    // Si es PuntuacionPorHora, no necesita crear campos, solo inicializar vacío
+    if (this.isHourMultipliersType()) {
+      console.log('Is hour multipliers type, creating empty form');
       this.configurationForm = this.fb.group({});
       return;
     }
@@ -132,32 +142,170 @@ export class ScoringStrategyFormComponent implements OnInit {
     });
 
     this.configurationForm = this.fb.group(group);
-
-    const currentStrategy = this.strategy();
-    if (currentStrategy && this.isEditMode()) {
-      this.loadConfigurationData(currentStrategy.configuracion);
-    }
+    console.log('Configuration form built with controls:', Object.keys(this.configurationForm.controls));
   }
 
   private loadStrategyData(strategy: ScoringStrategy): void {
+    console.log('Loading strategy data:', strategy);
+
+    // Mapeo de algoritmo (enum numérico) a tipo de configuración (string)
+    const algoritmoToType: Record<number, string> = {
+      0: 'PuntuacionPorAtraccion',
+      1: 'PuntuacionCombo',
+      2: 'PuntuacionPorEvento'
+    };
+
+    // Para plugins, el tipo viene en pluginTypeIdentifier
+    // Para nativos, viene en algoritmo (enum 0, 1, 2) que mapeamos a string
+    let typeId: string;
+    if ((strategy as any).esPlugin) {
+      typeId = (strategy as any).pluginTypeIdentifier;
+    } else {
+      const algoritmo = (strategy as any).algoritmo;
+      typeId = algoritmoToType[algoritmo] || strategy.tipoConfiguracion;
+    }
+
+    console.log('Type ID determined:', typeId);
+
+    // Crear un schema mock PRIMERO para inicializar inmediatamente
+    const mockSchema: ConfigurationSchema = {
+      isPlugin: (strategy as any).esPlugin || false,
+      typeIdentifier: typeId,
+      name: typeId,
+      description: '',
+      schema: {
+        type: 'object',
+        properties: {},
+        required: []
+      }
+    };
+
+    // Configurar el schema ANTES de cargar los valores del formulario
+    this.selectedSchema.set(mockSchema);
+    console.log('Mock schema set with typeIdentifier:', typeId);
+
+    // Ahora cargar los valores del formulario
     this.strategyForm.patchValue({
       nombre: strategy.nombre,
       descripcion: strategy.descripcion,
-      tipoConfiguracion: strategy.tipoConfiguracion
+      tipoConfiguracion: typeId
     });
 
-    this.loadConfigurationSchema(strategy.tipoConfiguracion);
+    // Deshabilitar el campo nombre en modo edición (no se puede cambiar)
+    this.strategyForm.get('nombre')?.disable();
+
+    // NO deshabilitar tipoConfiguracion, solo el nombre
+    // El tipo se muestra pero no debería cambiar en este caso
+
+    // Construir el form inmediatamente usando los schemas hardcoded
+    this.buildConfigurationForm(mockSchema);
+
+    // Guardar la configuración para cargarla después de que el form esté listo
+    const configToLoad = (strategy as any).esPlugin && (strategy as any).configurationJson
+      ? JSON.parse((strategy as any).configurationJson)
+      : strategy.configuracion;
+
+    console.log('Configuration to load:', configToLoad);
+
+    // Cargar los datos inmediatamente si el form tiene controles
+    // Si no, esperar un poco para que se construya
+    setTimeout(() => {
+      console.log('Attempting to load configuration data...');
+      console.log('Configuration form has controls:', Object.keys(this.configurationForm.controls).length);
+
+      if (configToLoad) {
+        this.loadConfigurationData(configToLoad);
+      }
+    }, 150);
 
     this.strategyForm.markAsPristine();
     this.strategyForm.markAsUntouched();
   }
 
   private loadConfigurationData(configuration: Record<string, unknown>): void {
-    setTimeout(() => {
-      this.configurationForm.patchValue(configuration);
-      this.configurationForm.markAsPristine();
-      this.configurationForm.markAsUntouched();
-    }, 100);
+    console.log('loadConfigurationData called with:', configuration);
+    console.log('isHourMultipliersType:', this.isHourMultipliersType());
+    console.log('configurationForm controls:', Object.keys(this.configurationForm.controls));
+
+    // Si es PuntuacionPorHora, cargar los hour multipliers
+    if (this.isHourMultipliersType() && configuration['HourMultipliers']) {
+      console.log('Loading HourMultipliers...');
+      const multipliers = configuration['HourMultipliers'] as Record<string, number>;
+      const hourMultiplierArray = Object.entries(multipliers).map(([hour, multiplier]) => ({
+        hour: Number(hour),
+        multiplier: Number(multiplier)
+      }));
+      this.hourMultipliers.set(hourMultiplierArray);
+      console.log('Loaded hourMultipliers:', hourMultiplierArray);
+    } else {
+      // Para otros tipos, cargar directamente en el form
+      // Convertir campos de PascalCase a camelCase si es necesario
+      console.log('Converting to camelCase...');
+      const camelCaseConfig = this.convertToCamelCase(configuration);
+      console.log('CamelCase config:', camelCaseConfig);
+
+      // Verificar que tengamos valores antes de hacer patch
+      if (Object.keys(camelCaseConfig).length > 0) {
+        this.configurationForm.patchValue(camelCaseConfig);
+        console.log('Form value after patch:', this.configurationForm.value);
+      } else {
+        console.warn('No configuration data to load after conversion');
+      }
+    }
+
+    this.configurationForm.markAsPristine();
+    this.configurationForm.markAsUntouched();
+  }
+
+  private convertToCamelCase(obj: Record<string, unknown>): Record<string, unknown> {
+    console.log('convertToCamelCase input:', obj);
+    const result: Record<string, unknown> = {};
+
+    Object.keys(obj).forEach(key => {
+      const lowerKey = key.toLowerCase();
+
+      // Manejar el objeto "Valores" de PuntuacionPorAtraccion
+      if (lowerKey === 'valores' && typeof obj[key] === 'object') {
+        const valores = obj[key] as Record<string, unknown>;
+        console.log('Processing valores:', valores);
+
+        Object.keys(valores).forEach(valorKey => {
+          const lowerValorKey = valorKey.toLowerCase();
+          if (lowerValorKey === 'montañarusa' || lowerValorKey === 'montanarusa') {
+            result['montanaRusa'] = Number(valores[valorKey] || 0);
+          } else if (lowerValorKey === 'simulador') {
+            result['simulador'] = Number(valores[valorKey] || 0);
+          } else if (lowerValorKey === 'espectaculo') {
+            result['espectaculo'] = Number(valores[valorKey] || 0);
+          } else if (lowerValorKey === 'zonainteractiva') {
+            result['zonaInteractiva'] = Number(valores[valorKey] || 0);
+          }
+        });
+      }
+      // Manejar campos específicos de PuntuacionCombo
+      else if (lowerKey === 'ventanatemporalminutos') {
+        result['ventanaTemporalMinutos'] = Number(obj[key] || 0);
+      } else if (lowerKey === 'bonusmultiplicador') {
+        result['bonusMultiplicador'] = Number(obj[key] || 0);
+      } else if (lowerKey === 'minimoatracciones') {
+        result['minimoAtracciones'] = Number(obj[key] || 0);
+      }
+      // Manejar campos específicos de PuntuacionPorEvento
+      else if (lowerKey === 'evento') {
+        result['evento'] = String(obj[key] || '');
+      } else if (lowerKey === 'puntos') {
+        result['puntos'] = Number(obj[key] || 0);
+      }
+      // Ignorar el campo "tipo" que es metadata del backend
+      else if (lowerKey !== 'tipo') {
+        // Para cualquier otro campo, convertir PascalCase a camelCase
+        const camelKey = key.charAt(0).toLowerCase() + key.slice(1);
+        result[camelKey] = obj[key];
+      }
+    });
+
+    console.log('convertToCamelCase output:', result);
+    return result;
   }
 
   submitForm(): void {
@@ -262,20 +410,25 @@ export class ScoringStrategyFormComponent implements OnInit {
 
   getSchemaPropertiesAsArray(): Array<ConfigurationProperty & { key: string }> {
     const schema = this.selectedSchema();
-    if (!schema) {
-      console.log('No schema available');
+
+    // Obtener el tipo desde el schema o desde el formulario
+    const typeId = schema?.typeIdentifier || this.strategyForm.get('tipoConfiguracion')?.value;
+
+    if (!typeId) {
+      console.log('No schema or type available');
       return [];
     }
 
     // Siempre usar schemas hardcodeados para simplificar
     // El backend devuelve schemas complejos (objetos anidados) que son difíciles de renderizar
-    console.log('Using hardcoded schema for:', schema.typeIdentifier);
-    return this.getHardcodedSchemaProperties(schema.typeIdentifier);
+    console.log('Using hardcoded schema for:', typeId);
+    return this.getHardcodedSchemaProperties(typeId);
   }
 
   isHourMultipliersType(): boolean {
     const schema = this.selectedSchema();
-    return schema?.typeIdentifier === 'PuntuacionPorHora';
+    const typeId = schema?.typeIdentifier || this.strategyForm.get('tipoConfiguracion')?.value;
+    return typeId === 'PuntuacionPorHora';
   }
 
   addHourMultiplier(): void {

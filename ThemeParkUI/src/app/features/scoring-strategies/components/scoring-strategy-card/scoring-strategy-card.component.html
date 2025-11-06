@@ -19,7 +19,9 @@
         <span class="config-label">Configuración:</span>
       </div>
       <div class="config-content">
-        {{ getConfigurationSummary() }}
+        @for (item of getConfigurationSummary(); track $index) {
+          <div class="config-item">{{ item }}</div>
+        }
       </div>
     </div>
   </div>

@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  min-height: 280px;
+  height: 450px;
 }
 
 .strategy-card:hover {
@@ -95,6 +95,10 @@
   background-color: var(--color-background);
   border-radius: 15px;
   border: 3px solid rgba(64, 192, 203, 0.2);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .config-header {
@@ -114,6 +118,38 @@
   font-size: 0.95rem;
   line-height: 1.5;
   word-break: break-word;
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 0.5rem;
+}
+
+.config-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.config-content::-webkit-scrollbar-track {
+  background: rgba(64, 192, 203, 0.1);
+  border-radius: 10px;
+}
+
+.config-content::-webkit-scrollbar-thumb {
+  background: var(--color-secondary);
+  border-radius: 10px;
+}
+
+.config-content::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+.config-item {
+  padding: 0.25rem 0;
+  border-left: 3px solid var(--color-secondary);
+  padding-left: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.config-item:last-child {
+  margin-bottom: 0;
 }
 
 .strategy-actions {
