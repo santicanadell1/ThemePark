@@ -1,0 +1,65 @@
+ABSOLUTE FILE PATHS FOR SCORING STRATEGY BACKEND
+================================================
+
+GENERATED DOCUMENTATION:
+/home/feli/RiderProjects/305108-282542-281987/SCORING_STRATEGY_API_DOCUMENTATION.md
+/home/feli/RiderProjects/305108-282542-281987/SCORING_STRATEGY_QUICK_REFERENCE.md
+/home/feli/RiderProjects/305108-282542-281987/SCORING_STRATEGY_SUMMARY.txt
+/home/feli/RiderProjects/305108-282542-281987/FILE_PATHS.txt
+
+CONTROLLER:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemeParkApi/Controllers/ScoringStrategyController.cs
+
+DOMAIN LAYER:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Entities/ScoringStrategy.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Entities/ConfiguracionPorAtraccion.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Entities/ConfiguracionPorCombo.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Entities/ConfiguracionPorEvento.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Entities/Configuracion.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Domain/Enums/TipoEstrategia.cs
+
+MODELS & DTOs:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/ScoringStrategy/ScoringStrategyDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/ScoringStrategy/CreateScoringStrategyDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/ScoringStrategy/UpdateScoringStrategyDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/Enums/TipoAlgoritmoDto.cs
+
+CONFIGURATION MODELS:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/Configuracion/ConfiguracionDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/Configuracion/ConfiguracionPorAtraccionDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/Configuracion/ConfiguracionPorComboDto.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.Models/Configuracion/ConfiguracionPorEventoDto.cs
+
+BUSINESS LOGIC:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/IScoringStrategyService.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.BusinessLogic/ScoringStrategy/ScoringStrategyService.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.BusinessLogic/ScoringStrategy/ScoringStrategyPluginLoader.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.BusinessLogic/ScoringStrategy/ScoringAlgorithmFactory.cs
+
+ALGORITHM INTERFACES:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/IScoringAlgorithm.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/IScoringAlgorithmFactory.cs
+
+PLUGIN INTERFACES:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/IScoringStrategyPlugin.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/IPluginLoader.cs
+
+DATA ACCESS:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IDataAccess/IScoringStrategyRepository.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.DataAccess/Repositories/ScoringStrategyRepository.cs
+
+EXCEPTIONS:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IDataAccess/Exceptions/ScoringStrategyNotFoundException.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.IBusinessLogic/Exceptions/ScoringStrategyException.cs
+
+UNIT TESTS:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.TestAPI/ScoringStrategyControllerTest.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.TestBusinessLogic/ScoringStrategyServiceTests.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.TestBusinessLogic/ScoringStrategy/ScoringStrategyPluginLoaderTests.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.TestDataAccess/ScoringStrategyRepositoryTests.cs
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemePark.TestDomain/ScoringStrategyTests.cs
+
+PLUGIN DIRECTORY:
+/home/feli/RiderProjects/305108-282542-281987/ThemePark/ThemeParkApi/Plugins/
+/home/feli/RiderProjects/305108-282542-281987/ScoringStrategies/ScoringStrategyPlugins/
+

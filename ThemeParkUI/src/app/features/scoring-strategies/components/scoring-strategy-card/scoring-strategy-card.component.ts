@@ -68,9 +68,13 @@ export class ScoringStrategyCardComponent {
     }
 
     return entries
+      .filter(([key]) => key.toLowerCase() !== 'tipo') // Filtrar el campo "tipo"
       .map(([key, value]) => {
         if (typeof value === 'object' && value !== null) {
-          return `${this.formatKey(key)}: ${JSON.stringify(value)}`;
+          // Para objetos, mostrar de forma más legible
+          const objEntries = Object.entries(value);
+          const objStr = objEntries.map(([k, v]) => `${k}: ${v}`).join(', ');
+          return `${this.formatKey(key)}: ${objStr}`;
         }
         return `${this.formatKey(key)}: ${value}`;
       })
