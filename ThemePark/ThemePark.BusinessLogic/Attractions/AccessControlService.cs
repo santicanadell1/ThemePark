@@ -213,6 +213,11 @@ public class AccessControlService(
                     // Este ticket de evento no es válido para esta atracción, continuar buscando
                     continue;
                 }
+                catch(EventTicketNotValidForTimeException)
+                {
+                    // Este ticket de evento no es válido en este horario, continuar buscando
+                    continue;
+                }
             }
         }
 
@@ -226,6 +231,16 @@ public class AccessControlService(
         if(!evento.Atracciones.Any(a => a.Nombre.Equals(attractionName, StringComparison.OrdinalIgnoreCase)))
         {
             throw new WrongAttractionException(attractionName);
+        }
+
+        // Validar que el acceso sea durante la ventana de tiempo del evento (4 horas de duración)
+        var currentDateTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
+        var eventStartDateTime = evento.Fecha.Date.Add(evento.Hora);
+        var eventEndDateTime = eventStartDateTime.AddHours(4);
+
+        if(currentDateTime < eventStartDateTime || currentDateTime > eventEndDateTime)
+        {
+            throw new EventTicketNotValidForTimeException(evento.Name, eventStartDateTime, eventEndDateTime, currentDateTime);
         }
     }
 }
