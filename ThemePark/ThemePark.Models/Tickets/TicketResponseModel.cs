@@ -1,3 +1,4 @@
+using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 
 namespace ThemePark.Models.Tickets;
@@ -9,8 +10,9 @@ public class TicketResponseModel
     public string TipoEntrada { get; set; } = string.Empty;
     public string CodigoIdentificacionUsuario { get; set; } = string.Empty;
     public string FechaCompra { get; set; } = string.Empty;
+    public string? NombreEvento { get; set; }
 
-    public static TicketResponseModel FromEntity(Ticket ticket)
+    public static TicketResponseModel FromEntity(Ticket ticket, Event? evento = null)
     {
         var tipoEntrada = ticket switch
         {
@@ -25,7 +27,8 @@ public class TicketResponseModel
             FechaVisita = ticket.FechaVisita.ToString("yyyy-MM-dd"),
             TipoEntrada = tipoEntrada,
             CodigoIdentificacionUsuario = ticket.CodigoIdentificacionUsuario,
-            FechaCompra = ticket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss")
+            FechaCompra = ticket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss"),
+            NombreEvento = evento?.Name
         };
     }
 }
