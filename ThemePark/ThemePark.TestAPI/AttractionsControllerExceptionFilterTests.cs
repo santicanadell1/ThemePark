@@ -774,4 +774,22 @@ public class AttractionsControllerExceptionFilterTests
         Assert.AreEqual(400, response.StatusCode);
         Assert.AreEqual("Error de Validación", GetTitle(response.Value!));
     }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenEventTicketNotValidForTimeExceptionOccurs()
+    {
+        var eventName = "Evento Nocturno";
+        var eventStart = DateTime.Now.Date.AddHours(20);
+        var eventEnd = eventStart.AddHours(4);
+        var currentTime = DateTime.Now.Date.AddHours(19);
+        var exception = new EventTicketNotValidForTimeException(eventName, eventStart, eventEnd, currentTime);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Ticket de Evento Fuera de Horario", GetTitle(response.Value!));
+    }
 }
