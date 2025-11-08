@@ -9,6 +9,7 @@ public class TicketResponseModel
     public string TipoEntrada { get; set; } = string.Empty;
     public string CodigoIdentificacionUsuario { get; set; } = string.Empty;
     public string FechaCompra { get; set; } = string.Empty;
+    public string? NombreEvento { get; set; }
 
     public static TicketResponseModel FromEntity(Ticket ticket)
     {
@@ -25,7 +26,8 @@ public class TicketResponseModel
             FechaVisita = ticket.FechaVisita.ToString("yyyy-MM-dd"),
             TipoEntrada = tipoEntrada,
             CodigoIdentificacionUsuario = ticket.CodigoIdentificacionUsuario,
-            FechaCompra = ticket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss")
+            FechaCompra = ticket.FechaCompra.ToString("yyyy-MM-ddTHH:mm:ss"),
+            NombreEvento = null
         };
     }
 }
