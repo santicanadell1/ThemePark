@@ -1,7 +1,8 @@
-import { Component, inject, computed, OnInit, signal } from '@angular/core';
+import { Component, inject, computed, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { TicketService } from '../../../../core/services/ticket.service';
 
 interface QuickAction {
   label: string;
@@ -18,6 +19,7 @@ interface QuickAction {
 })
 export class HomePageComponent implements OnInit {
   private authService = inject(AuthService);
+  private ticketService = inject(TicketService);
 
   isLoggedIn = computed(() => this.authService.currentUser() !== null);
   currentUser = this.authService.currentUser;
@@ -27,7 +29,26 @@ export class HomePageComponent implements OnInit {
   // Stats signals
   totalPoints = signal<number>(0);
   totalTickets = signal<number>(0);
-  recentVisitsCount = signal<number>(0);
+  membershipLevel = computed(() => this.currentUser()?.nivelMembresia || 'Básico');
+
+  constructor() {
+    // Reload stats when user logs in
+    this.authService.registerOnLogin(() => {
+      this.loadUserStats();
+    });
+
+    // Update ticket count when tickets change
+    effect(() => {
+      const tickets = this.ticketService.myTickets();
+      const activeTickets = tickets.filter(ticket => {
+        const visitDate = new Date(ticket.fechaVisita);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return visitDate >= today;
+      });
+      this.totalTickets.set(activeTickets.length);
+    });
+  }
 
   // Quick actions based on all user roles
   quickActions = computed<QuickAction[]>(() => {
@@ -56,11 +77,18 @@ export class HomePageComponent implements OnInit {
   }
 
   private loadUserStats(): void {
-    // TODO: Load user stats from services
-    // For now, using placeholder data
-    this.totalPoints.set(0);
-    this.totalTickets.set(0);
-    this.recentVisitsCount.set(0);
+    // Load user points
+    this.authService.getUserPoints().subscribe({
+      next: (points) => {
+        this.totalPoints.set(points.puntosDisponibles);
+      },
+      error: () => {
+        this.totalPoints.set(0);
+      }
+    });
+
+    // Load user tickets (the effect will automatically update the count)
+    this.ticketService.getMyTickets();
   }
 
   getGreeting(): string {
