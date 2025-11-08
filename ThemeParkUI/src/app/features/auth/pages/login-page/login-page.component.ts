@@ -19,7 +19,7 @@ export class LoginPageComponent {
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
-        this.router.navigate(['/home']);
+        this.router.navigate(['/']);
       }
     });
   }
