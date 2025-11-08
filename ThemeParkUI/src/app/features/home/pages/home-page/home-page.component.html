@@ -1,55 +1,157 @@
 <div class="home-container">
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-content">
-      <h1 class="hero-title">BIENVENIDO A THEMEPARK</h1>
-      <p class="hero-subtitle">Vive la aventura de tu vida en el mejor parque temático</p>
-      <div class="hero-buttons">
-        <a routerLink="/register" class="btn btn-primary">Registrarse</a>
-        <a routerLink="/login" class="btn btn-secondary">Iniciar Sesión</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features Section -->
-  <section class="features-section">
-    <div class="features-container">
-      <h2 class="section-title">¿Por qué elegir ThemePark?</h2>
-
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon">🎢</div>
-          <h3>Atracciones Emocionantes</h3>
-          <p>Disfruta de las mejores montañas rusas y atracciones del país</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">🎟️</div>
-          <h3>Gestión de Tickets</h3>
-          <p>Compra y gestiona tus entradas de forma fácil y segura</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">👤</div>
-          <h3>Perfil Personalizado</h3>
-          <p>Administra tu información y preferencias en un solo lugar</p>
-        </div>
-
-        <div class="feature-card">
-          <div class="feature-icon">⭐</div>
-          <h3>Membresías Exclusivas</h3>
-          <p>Accede a beneficios especiales según tu nivel de membresía</p>
+  @if (!isLoggedIn()) {
+    <!-- Public Home Page -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1 class="hero-title">BIENVENIDO A THEMEPARK</h1>
+        <p class="hero-subtitle">Vive la aventura de tu vida en el mejor parque temático</p>
+        <div class="hero-buttons">
+          <a routerLink="/register" class="btn btn-primary">Registrarse</a>
+          <a routerLink="/login" class="btn btn-secondary">Iniciar Sesión</a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA Section -->
-  <section class="cta-section">
-    <div class="cta-content">
-      <h2>¿Listo para la aventura?</h2>
-      <p>Únete a miles de visitantes que ya disfrutan de ThemePark</p>
-      <a routerLink="/register" class="btn btn-cta">Comienza Ahora</a>
+    <section class="features-section">
+      <div class="features-container">
+        <h2 class="section-title">¿Por qué elegir ThemePark?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🎢</div>
+            <h3>Atracciones Emocionantes</h3>
+            <p>Disfruta de las mejores montañas rusas y atracciones del país</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎟️</div>
+            <h3>Gestión de Tickets</h3>
+            <p>Compra y gestiona tus entradas de forma fácil y segura</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">👤</div>
+            <h3>Perfil Personalizado</h3>
+            <p>Administra tu información y preferencias en un solo lugar</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⭐</div>
+            <h3>Membresías Exclusivas</h3>
+            <p>Accede a beneficios especiales según tu nivel de membresía</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section">
+      <div class="cta-content">
+        <h2>¿Listo para la aventura?</h2>
+        <p>Únete a miles de visitantes que ya disfrutan de ThemePark</p>
+        <a routerLink="/register" class="btn btn-cta">Comienza Ahora</a>
+      </div>
+    </section>
+  } @else {
+    <!-- Authenticated User Dashboard -->
+    <div class="dashboard-container">
+      <!-- Welcome Header -->
+      <section class="welcome-header">
+        <div class="welcome-content">
+          <h1 class="greeting">{{ getGreeting() }}, {{ currentUser()?.nombre }}!</h1>
+          <p class="user-role">{{ userRoles().join(', ') }}</p>
+        </div>
+        <div class="welcome-avatar">
+          <div class="avatar-circle">{{ currentUser()?.nombre?.charAt(0) || 'U' }}</div>
+        </div>
+      </section>
+
+      <!-- Stats Cards -->
+      @if (userRoles().includes('Visitante')) {
+        <section class="stats-section">
+          <div class="stats-grid">
+            <div class="stat-card points">
+              <div class="stat-icon">🎯</div>
+              <div class="stat-content">
+                <p class="stat-label">Puntos Totales</p>
+                <p class="stat-value">{{ totalPoints() }}</p>
+              </div>
+            </div>
+            <div class="stat-card tickets">
+              <div class="stat-icon">🎟️</div>
+              <div class="stat-content">
+                <p class="stat-label">Tickets Activos</p>
+                <p class="stat-value">{{ totalTickets() }}</p>
+              </div>
+            </div>
+            <div class="stat-card visits">
+              <div class="stat-icon">📊</div>
+              <div class="stat-content">
+                <p class="stat-label">Visitas Recientes</p>
+                <p class="stat-value">{{ recentVisitsCount() }}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Quick Actions -->
+      <section class="quick-actions-section">
+        <h2 class="section-title">⚡ Acciones Rápidas</h2>
+        <div class="actions-grid">
+          @for (action of quickActions(); track action.route) {
+            <a [routerLink]="action.route" class="action-card">
+              <span class="action-icon">{{ action.icon }}</span>
+              <span class="action-label">{{ action.label }}</span>
+            </a>
+          }
+        </div>
+      </section>
+
+      <!-- Recent Activity (only for Visitante) -->
+      @if (userRoles().includes('Visitante')) {
+        <section class="activity-section">
+          <h2 class="section-title">📊 Actividad Reciente</h2>
+          <div class="activity-card">
+            <p class="no-activity">No hay actividad reciente para mostrar</p>
+          </div>
+        </section>
+      }
+
+      <!-- Admin Quick Stats (only for Administrador) -->
+      @if (userRoles().includes('Administrador')) {
+        <section class="admin-overview">
+          <h2 class="section-title">📈 Resumen General</h2>
+          <div class="overview-grid">
+            <div class="overview-card">
+              <div class="overview-icon">🎢</div>
+              <div class="overview-content">
+                <p class="overview-label">Atracciones Activas</p>
+                <p class="overview-value">-</p>
+              </div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-icon">👥</div>
+              <div class="overview-content">
+                <p class="overview-label">Usuarios Totales</p>
+                <p class="overview-value">-</p>
+              </div>
+            </div>
+            <div class="overview-card">
+              <div class="overview-icon">🎪</div>
+              <div class="overview-content">
+                <p class="overview-label">Eventos Próximos</p>
+                <p class="overview-value">-</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Operator Quick Access (only for Operador) -->
+      @if (userRoles().includes('Operador')) {
+        <section class="operator-section">
+          <h2 class="section-title">🎛️ Panel del Operador</h2>
+          <div class="operator-card">
+            <p class="operator-info">Accede a las atracciones para gestionar el control de acceso</p>
+          </div>
+        </section>
+      }
     </div>
-  </section>
+  }
 </div>
