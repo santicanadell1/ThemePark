@@ -26,6 +26,7 @@ import { PurchaseTicketPageComponent } from './features/tickets/pages/purchase-t
 import { MyTicketsPageComponent } from './features/tickets/pages/my-tickets-page/my-tickets-page.component';
 import { EventsListComponent } from './features/events/pages/events-list/events-list.component';
 import { EventDetailComponent } from './features/events/pages/event-detail/event-detail.component';
+import { PublicEventsComponent } from './features/events/pages/public-events/public-events.component';
 import { RankingPageComponent } from './features/scoring/pages/ranking-page/ranking-page.component';
 
 export const routes: Routes = [
@@ -68,7 +69,10 @@ export const routes: Routes = [
       // Rutas de eventos - Admin
       { path: 'events/manage', component: EventsListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'events/manage/new', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
-      { path: 'events/manage/:id', component: EventDetailComponent, canActivate: [authGuard, adminGuard] }
+      { path: 'events/manage/:id', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
+
+      // Ruta de eventos - Pública
+      { path: 'events', component: PublicEventsComponent, canActivate: [authGuard] }
     ]
   },
   { path: '**', component: NotFoundPageComponent }

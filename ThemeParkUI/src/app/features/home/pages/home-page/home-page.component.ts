@@ -12,6 +12,7 @@ interface QuickAction {
 }
 
 @Component({
+
   selector: 'app-home-page',
   imports: [CommonModule, RouterLink],
   templateUrl: './home-page.component.html',
@@ -56,8 +57,8 @@ export class HomePageComponent implements OnInit {
     const allActions: QuickAction[] = [
       { label: 'Comprar Ticket', route: '/tickets/purchase', icon: '🎟️', roles: ['Visitante'] },
       { label: 'Mis Tickets', route: '/tickets/my-tickets', icon: '🎫', roles: ['Visitante'] },
-      { label: 'Atracciones', route: '/attractions', icon: '🎢', roles: ['Visitante', 'Operador'] },
-      { label: 'Eventos', route: '/events', icon: '🎪', roles: ['Visitante', 'Administrador'] },
+      { label: 'Ver Atracciones', route: '/attractions', icon: '🎢', roles: ['Visitante', 'Operador'] },
+      { label: 'Ver Eventos', route: '/events', icon: '🎪', roles: ['Visitante'] },
       { label: 'Mis Recompensas', route: '/rewards', icon: '🎁', roles: ['Visitante'] },
       { label: 'Gestión de Atracciones', route: '/admin/attractions', icon: '⚙️', roles: ['Administrador'] },
       { label: 'Gestión de Usuarios', route: '/admin/users', icon: '👥', roles: ['Administrador'] },
