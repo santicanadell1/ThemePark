@@ -26,6 +26,7 @@ import { PurchaseTicketPageComponent } from './features/tickets/pages/purchase-t
 import { MyTicketsPageComponent } from './features/tickets/pages/my-tickets-page/my-tickets-page.component';
 import { EventsListComponent } from './features/events/pages/events-list/events-list.component';
 import { EventDetailComponent } from './features/events/pages/event-detail/event-detail.component';
+import { RankingPageComponent } from './features/scoring/pages/ranking-page/ranking-page.component';
 
 export const routes: Routes = [
   {
@@ -39,6 +40,7 @@ export const routes: Routes = [
       { path: 'admin/users', component: UsersListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/system-datetime', component: SystemDatetimeConfigComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'scoring/ranking', component: RankingPageComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards', component: RewardsListComponent, canActivate: [authGuard] },
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },
