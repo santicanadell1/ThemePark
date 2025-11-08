@@ -1,4 +1,3 @@
-using ThemePark.Entities;
 using ThemePark.Entities.Tickets;
 
 namespace ThemePark.Models.Tickets;
