@@ -29,7 +29,7 @@
     </div>
   }
 
-  @if (isLoading() && !showCreateForm() && !showEditForm()) {
+  @if (isLoading() && !showCreateForm()) {
     <div class="loading-container">
       <div class="loading-spinner"></div>
       <p>Cargando estrategias...</p>
@@ -46,13 +46,12 @@
     </div>
   }
 
-  @if (!isLoading() && strategies().length > 0 && !showCreateForm() && !showEditForm()) {
+  @if (!isLoading() && strategies().length > 0 && !showCreateForm()) {
     <div class="strategies-grid">
       @for (strategy of strategies(); track strategy.nombre) {
         <app-scoring-strategy-card
           [strategy]="strategy"
           [showActions]="true"
-          (onEdit)="openEditForm($event)"
           (onDelete)="confirmDelete($event)"
           (onActivate)="confirmActivate($event)"
         />
@@ -65,17 +64,6 @@
       <app-scoring-strategy-form
         [isEditMode]="false"
         (onSubmit)="handleCreateSubmit($event)"
-        (onCancel)="closeForm()"
-      />
-    </div>
-  }
-
-  @if (showEditForm() && strategyToEdit()) {
-    <div class="form-overlay">
-      <app-scoring-strategy-form
-        [strategy]="strategyToEdit()"
-        [isEditMode]="true"
-        (onSubmit)="handleEditSubmit($event)"
         (onCancel)="closeForm()"
       />
     </div>

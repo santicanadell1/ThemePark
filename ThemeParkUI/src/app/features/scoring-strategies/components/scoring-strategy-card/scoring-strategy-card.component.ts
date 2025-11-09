@@ -12,13 +12,8 @@ export class ScoringStrategyCardComponent {
   strategy = input.required<ScoringStrategy>();
   showActions = input<boolean>(false);
 
-  onEdit = output<string>();
   onDelete = output<string>();
   onActivate = output<string>();
-
-  editStrategy(): void {
-    this.onEdit.emit(this.strategy().nombre);
-  }
 
   deleteStrategy(): void {
     this.onDelete.emit(this.strategy().nombre);

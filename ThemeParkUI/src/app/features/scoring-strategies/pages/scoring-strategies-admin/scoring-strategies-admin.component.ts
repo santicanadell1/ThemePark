@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ScoringStrategiesService } from '../../services/scoring-strategies.service';
-import { ScoringStrategy, CreateScoringStrategy, UpdateScoringStrategy } from '../../models/scoring-strategy.model';
+import { ScoringStrategy, CreateScoringStrategy } from '../../models/scoring-strategy.model';
 import { ScoringStrategyCardComponent } from '../../components/scoring-strategy-card/scoring-strategy-card.component';
 import { ScoringStrategyFormComponent } from '../../components/scoring-strategy-form/scoring-strategy-form.component';
 
@@ -20,8 +20,6 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   successMessage = signal<string | null>(null);
 
   showCreateForm = signal(false);
-  showEditForm = signal(false);
-  strategyToEdit = signal<ScoringStrategy | null>(null);
   strategyToDelete = signal<ScoringStrategy | null>(null);
   strategyToActivate = signal<ScoringStrategy | null>(null);
 
@@ -60,23 +58,10 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
 
   openCreateForm(): void {
     this.showCreateForm.set(true);
-    this.showEditForm.set(false);
-    this.strategyToEdit.set(null);
-  }
-
-  openEditForm(nombre: string): void {
-    const strategy = this.strategies().find(s => s.nombre === nombre);
-    if (strategy) {
-      this.strategyToEdit.set(strategy);
-      this.showEditForm.set(true);
-      this.showCreateForm.set(false);
-    }
   }
 
   closeForm(): void {
     this.showCreateForm.set(false);
-    this.showEditForm.set(false);
-    this.strategyToEdit.set(null);
   }
 
   handleCreateSubmit(formData: CreateScoringStrategy): void {
@@ -102,51 +87,6 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
     this.subscriptions.add(sub);
   }
 
-  handleEditSubmit(formData: any): void {
-    const strategy = this.strategyToEdit();
-    if (!strategy) {
-      return;
-    }
-
-    console.log('handleEditSubmit received:', formData);
-    console.log('Original strategy - ALL FIELDS:', JSON.stringify(strategy, null, 2));
-
-    this.isLoading.set(true);
-    this.error.set(null);
-
-    // Determinar si es plugin desde la estrategia original, no del formulario
-    const isPlugin = (strategy as any).esPlugin ?? false;
-
-    // El backend requiere todos los campos para el update (actúa como PUT, no como PATCH parcial)
-    const updateData: any = {
-      tipoConfiguracion: formData.tipoConfiguracion || strategy.tipoConfiguracion,
-      isPlugin: isPlugin,
-      // Siempre enviar descripción (requerida por el backend)
-      descripcion: formData.descripcion || strategy.descripcion,
-      // Siempre enviar configuración del formulario (construida correctamente)
-      configuracion: formData.configuracion,
-      // Enviar el algoritmo original para estrategias nativas
-      algoritmo: (strategy as any).algoritmo
-    };
-
-    console.log('Update data being sent - ALL FIELDS:', JSON.stringify(updateData, null, 2));
-
-    const sub = this.scoringStrategiesService.updateStrategy(strategy.nombre, updateData).subscribe({
-      next: () => {
-        this.successMessage.set('Estrategia actualizada exitosamente');
-        this.closeForm();
-        this.loadAllStrategies();
-        setTimeout(() => this.successMessage.set(null), 3000);
-      },
-      error: (err) => {
-        this.error.set(err.error?.message || 'Error al actualizar la estrategia');
-        this.isLoading.set(false);
-        this.closeForm();
-      }
-    });
-
-    this.subscriptions.add(sub);
-  }
 
   confirmActivate(nombre: string): void {
     const strategy = this.strategies().find(s => s.nombre === nombre);

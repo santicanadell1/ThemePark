@@ -75,22 +75,24 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw new ScoringStrategyNotFoundException(name);
         }
 
-        if(strategy.Active)
+        if(!strategy.Active)
+        {
+            var allStrategies = repository.GetAll();
+            var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
+            if(hasAnotherActive)
+            {
+                throw ScoringStrategyException.CannotActivateStrategy();
+            }
+
+            strategy.Active = true;
+            var updatedStrategy = repository.Update(strategy);
+            EnsurePluginConfigurationLoaded(updatedStrategy);
+            return updatedStrategy;
+        }
+        else
         {
             throw ScoringStrategyException.CannotActivateStrategy();
         }
-
-        var allStrategies = repository.GetAll();
-        var hasAnotherActive = allStrategies.Any(s => s.Active && s.Name != name);
-        if(hasAnotherActive)
-        {
-            throw ScoringStrategyException.CannotActivateStrategy();
-        }
-
-        strategy.Active = true;
-        var updatedStrategy = repository.Update(strategy);
-        EnsurePluginConfigurationLoaded(updatedStrategy);
-        return updatedStrategy;
     }
 
     public void Deactivate()
