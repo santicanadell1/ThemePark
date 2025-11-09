@@ -647,4 +647,149 @@ public class AttractionsControllerExceptionFilterTests
         Assert.AreEqual(400, response.StatusCode);
         Assert.AreEqual("Error de Estrategia de Puntuación", GetTitle(response.Value!));
     }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenJsonExceptionOccurs()
+    {
+        var exception = new System.Text.Json.JsonException("Invalid JSON");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Error de Formato JSON", GetTitle(response.Value!));
+        Assert.AreEqual("El request contiene campos no reconocidos o tiene formato inválido", GetMessage(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn404_WhenScoringStrategyNotFoundExceptionOccurs()
+    {
+        var exception = new ScoringStrategyNotFoundException("Estrategia 1");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(404, response.StatusCode);
+        Assert.AreEqual("Estrategia de Puntuación No Encontrada", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenUserAlreadyInAttractionExceptionOccurs()
+    {
+        var exception = new UserAlreadyInAttractionException("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Usuario en Otra Atracción", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenEventCapacityExceededExceptionOccurs()
+    {
+        var exception = new EventCapacityExceededException("Evento Especial", 100);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Aforo Completo", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenCannotDeleteAttractionExceptionOccurs()
+    {
+        var exception = new CannotDeleteAttractionException("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Atracción con Registros Asociados", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenCannotDeleteAttractionWithActiveIncidentsExceptionOccurs()
+    {
+        var exception = new CannotDeleteAttractionWithActiveIncidentsException("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Atracción con Incidencias Activas", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn409_WhenCannotDeleteAttractionWithScheduledMaintenancesExceptionOccurs()
+    {
+        var exception = new CannotDeleteAttractionWithScheduledMaintenancesException("Montaña Rusa");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(409, response.StatusCode);
+        Assert.AreEqual("Atracción con Mantenimientos Programados", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenInvalidMaintenanceDataExceptionOccurs()
+    {
+        var exception = new InvalidMaintenanceDataException("Campo inválido");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Datos de Mantenimiento Inválidos", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn400_WhenInvalidRequestDataExceptionOccurs()
+    {
+        var exception = new InvalidRequestDataException("Request inválido");
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(400, response.StatusCode);
+        Assert.AreEqual("Error de Validación", GetTitle(response.Value!));
+    }
+
+    [TestMethod]
+    public void ExceptionFilter_ShouldReturn422_WhenEventTicketNotValidForTimeExceptionOccurs()
+    {
+        var eventName = "Evento Nocturno";
+        var eventStart = DateTime.Now.Date.AddHours(20);
+        var eventEnd = eventStart.AddHours(4);
+        var currentTime = DateTime.Now.Date.AddHours(19);
+        var exception = new EventTicketNotValidForTimeException(eventName, eventStart, eventEnd, currentTime);
+        SetupExceptionContext(exception);
+
+        _exceptionFilter.OnException(_exceptionContext);
+
+        var response = _exceptionContext.Result as ObjectResult;
+        Assert.IsNotNull(response);
+        Assert.AreEqual(422, response.StatusCode);
+        Assert.AreEqual("Ticket de Evento Fuera de Horario", GetTitle(response.Value!));
+    }
 }

@@ -25,6 +25,9 @@ import { SystemDatetimeConfigComponent } from './features/admin/pages/system-dat
 import { PurchaseTicketPageComponent } from './features/tickets/pages/purchase-ticket-page/purchase-ticket-page.component';
 import { MyTicketsPageComponent } from './features/tickets/pages/my-tickets-page/my-tickets-page.component';
 import { ScoringStrategiesAdminComponent } from './features/scoring-strategies/pages/scoring-strategies-admin/scoring-strategies-admin.component';
+import { EventsListComponent } from './features/events/pages/events-list/events-list.component';
+import { EventDetailComponent } from './features/events/pages/event-detail/event-detail.component';
+import { RankingPageComponent } from './features/scoring/pages/ranking-page/ranking-page.component';
 
 export const routes: Routes = [
   {
@@ -38,6 +41,7 @@ export const routes: Routes = [
       { path: 'admin/users', component: UsersListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
       { path: 'admin/system-datetime', component: SystemDatetimeConfigComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'scoring/ranking', component: RankingPageComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards', component: RewardsListComponent, canActivate: [authGuard] },
       { path: 'rewards/admin', component: RewardsAdminComponent, canActivate: [authGuard, adminGuard] },
       { path: 'rewards/history', component: ExchangeHistoryComponent, canActivate: [authGuard] },
@@ -63,10 +67,13 @@ export const routes: Routes = [
       { path: 'tickets/my-tickets', component: MyTicketsPageComponent, canActivate: [authGuard] },
 
       // Rutas de estrategias de puntuación - Admin
-      { path: 'admin/scoring-strategies', component: ScoringStrategiesAdminComponent, canActivate: [authGuard, adminGuard] }
+      { path: 'admin/scoring-strategies', component: ScoringStrategiesAdminComponent, canActivate: [authGuard, adminGuard] },
+
+      // Rutas de eventos - Admin
+      { path: 'events/manage', component: EventsListComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'events/manage/new', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
+      { path: 'events/manage/:id', component: EventDetailComponent, canActivate: [authGuard, adminGuard] }
     ]
   },
   { path: '**', component: NotFoundPageComponent }
 ];
-
-

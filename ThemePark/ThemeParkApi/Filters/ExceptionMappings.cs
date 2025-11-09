@@ -29,9 +29,13 @@ public static class ExceptionMappings
             "InvalidUserDataException" => (400, "Datos de Usuario Inválidos"),
 
             "ActiveIncidentException" => (409, "Incidencia Activa"),
+            "CannotDeleteAttractionException" => (409, "Atracción con Registros Asociados"),
+            "CannotDeleteAttractionWithActiveIncidentsException" => (409, "Atracción con Incidencias Activas"),
+            "CannotDeleteAttractionWithScheduledMaintenancesException" => (409, "Atracción con Mantenimientos Programados"),
             "CapacityExceededException" => (409, "Capacidad Excedida"),
             "EventCapacityExceededException" => (409, "Aforo Completo"),
             "VisitAlreadyActiveException" => (409, "Visita Ya Activa"),
+            "UserAlreadyInAttractionException" => (409, "Usuario en Otra Atracción"),
             "UserRegistrationException" => (409, "Email Duplicado"),
 
             "ExpiredTicketException" => (410, "Ticket Expirado"),
@@ -39,6 +43,7 @@ public static class ExceptionMappings
 
             "WrongAttractionException" => (422, "Ticket para Otra Atracción"),
             "TicketNotValidForDateException" => (422, "Ticket No Válido para la Fecha"),
+            "EventTicketNotValidForTimeException" => (422, "Ticket de Evento Fuera de Horario"),
             "AgeLimitException" => (422, "Edad Mínima No Cumplida"),
             "NoActiveVisitException" => (422, "Sin Visita Activa"),
 
