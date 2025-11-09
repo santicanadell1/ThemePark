@@ -65,8 +65,6 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   }
 
   handleCreateSubmit(formData: CreateScoringStrategy): void {
-    console.log('handleCreateSubmit received:', formData);
-    console.log('formData.configuracion:', formData.configuracion);
     this.isLoading.set(true);
     this.error.set(null);
 
