@@ -10,7 +10,6 @@
       <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
       <ProjectReference Include="..\ThemePark.IBusinessLogic\ThemePark.IBusinessLogic.csproj" />
       <ProjectReference Include="..\ThemePark.IDataAccess\ThemePark.IDataAccess.csproj" />
-      <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
     </ItemGroup>
 
     <ItemGroup>
