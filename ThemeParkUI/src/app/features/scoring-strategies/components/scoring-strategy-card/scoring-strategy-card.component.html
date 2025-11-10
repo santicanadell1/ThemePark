@@ -28,6 +28,9 @@
 
   @if (showActions()) {
     <div class="strategy-actions">
+      <button class="btn btn-primary" (click)="viewDetails()">
+        Ver Detalles
+      </button>
       @if (!strategy().activa) {
         <button class="btn btn-success" (click)="activateStrategy()">
           Activar
