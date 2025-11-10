@@ -27,7 +27,6 @@ export class UsersListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    // Recargar siempre que se entra al componente para tener datos frescos
     this.loadUsers();
   }
 
@@ -41,7 +40,6 @@ export class UsersListComponent implements OnInit, OnDestroy {
 
     const sub = this.adminService.getAllUsers().subscribe({
       next: (users) => {
-        // Aplicar actualizaciones del caché (datos más recientes del frontend)
         const updatedUsers = users.map(user => {
           const cachedUser = this.userCacheService.getUpdatedUser(user.id);
           if (cachedUser) {
@@ -79,7 +77,6 @@ export class UsersListComponent implements OnInit, OnDestroy {
 
     const sub = this.adminService.deleteUser(userId).subscribe({
       next: () => {
-        // Remover el usuario de la lista local
         const currentUsers = this.users();
         this.users.set(currentUsers.filter(u => u.id !== userId));
         this.userToDelete.set(null);
