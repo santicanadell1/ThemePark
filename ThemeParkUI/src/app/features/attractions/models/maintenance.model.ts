@@ -1,8 +1,8 @@
 export interface Maintenance {
   id: string;
   atraccion: string;
-  fecha: string; // formato: yyyy-MM-dd
-  horaInicio: string; // formato: HH:mm
+  fecha: string;
+  horaInicio: string;
   duracionMinutos: number;
   descripcion: string;
   estado: string;
@@ -10,8 +10,8 @@ export interface Maintenance {
 }
 
 export interface CreateMaintenance {
-  fecha: string; // formato: yyyy-MM-dd
-  horaInicio: string; // formato: HH:mm
+  fecha: string;
+  horaInicio: string;
   duracionMinutos: number;
   descripcion: string;
 }

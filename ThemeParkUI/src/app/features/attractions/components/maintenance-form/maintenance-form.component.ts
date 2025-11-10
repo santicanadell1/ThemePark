@@ -41,7 +41,6 @@ export class MaintenanceFormComponent {
 
     this.onSubmit.emit(maintenanceData);
 
-    // Resetear el formulario después de enviar
     this.maintenanceForm.reset({
       fecha: '',
       horaInicio: '',

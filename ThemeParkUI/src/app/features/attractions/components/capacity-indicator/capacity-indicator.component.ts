@@ -11,7 +11,6 @@ import { CapacityInfo } from '../../models/capacity-info.model';
 export class CapacityIndicatorComponent {
   capacity = input.required<CapacityInfo>();
 
-  // Computed para determinar el estado visual
   statusClass = computed(() => {
     const cap = this.capacity();
     if (cap.tieneIncidencia) return 'status-incident';
