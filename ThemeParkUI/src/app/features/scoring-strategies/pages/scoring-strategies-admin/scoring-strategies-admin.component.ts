@@ -11,7 +11,7 @@ import { ScoringStrategyFormComponent } from '../../components/scoring-strategy-
   selector: 'app-scoring-strategies-admin',
   imports: [CommonModule, ScoringStrategyCardComponent, ScoringStrategyFormComponent],
   templateUrl: './scoring-strategies-admin.component.html',
-  styleUrl: './scoring-strategies-admin.component.css'
+  styleUrls: ['./scoring-strategies-admin.component.css', './scoring-strategy-detail.css']
 })
 export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   strategies = signal<ScoringStrategy[]>([]);
@@ -22,6 +22,7 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   showCreateForm = signal(false);
   strategyToDelete = signal<ScoringStrategy | null>(null);
   strategyToActivate = signal<ScoringStrategy | null>(null);
+  strategyToView = signal<ScoringStrategy | null>(null);
 
   private subscriptions = new Subscription();
 
@@ -181,5 +182,85 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
 
   backToHome(): void {
     this.router.navigate(['/']);
+  }
+
+  openDetails(strategy: ScoringStrategy): void {
+    this.strategyToView.set(strategy);
+  }
+
+  closeDetails(): void {
+    this.strategyToView.set(null);
+  }
+
+  getDetailedConfiguration(strategy: ScoringStrategy): Array<{label: string, value: string}> {
+    const result: Array<{label: string, value: string}> = [];
+
+    if ((strategy as any).esPlugin && (strategy as any).configurationJson) {
+      try {
+        const config = JSON.parse((strategy as any).configurationJson);
+        const typeId = strategy.tipoConfiguracion || (strategy as any).pluginTypeIdentifier;
+        result.push({label: 'Tipo de Plugin', value: this.getTypeDisplayName(strategy) || typeId || 'Plugin'});
+        this.formatConfigurationToDetail(config, result);
+      } catch {
+        result.push({label: 'Configuración', value: 'Error al cargar configuración de plugin'});
+      }
+      return result;
+    }
+
+    const config = strategy.configuracion;
+    if (!config || typeof config !== 'object') {
+      result.push({label: 'Configuración', value: 'Sin configuración'});
+      return result;
+    }
+
+    this.formatConfigurationToDetail(config, result);
+    return result;
+  }
+
+  private formatConfigurationToDetail(config: Record<string, any>, result: Array<{label: string, value: string}>): void {
+    Object.entries(config).forEach(([key, value]) => {
+      const formattedKey = this.formatKey(key);
+
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        Object.entries(value).forEach(([k, v]) => {
+          result.push({label: this.formatKey(k), value: String(v)});
+        });
+      } else if (Array.isArray(value)) {
+        result.push({label: formattedKey, value: value.join(', ')});
+      } else {
+        if (key.toLowerCase() === 'tipo') {
+          if (typeof value === 'number') {
+            const tipoMap: Record<number, string> = {
+              0: 'Puntuación por Atracción',
+              1: 'Puntuación Combo',
+              2: 'Puntuación por Evento'
+            };
+            result.push({label: formattedKey, value: tipoMap[value] || String(value)});
+          } else {
+            result.push({label: formattedKey, value: String(value)});
+          }
+        } else {
+          result.push({label: formattedKey, value: String(value)});
+        }
+      }
+    });
+  }
+
+  private formatKey(key: string): string {
+    return key
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/^./, str => str.toUpperCase())
+      .trim();
+  }
+
+  getTypeDisplayName(strategy: ScoringStrategy): string {
+    const typeMap: Record<string, string> = {
+      'PuntuacionPorAtraccion': 'Puntuación por Atracción',
+      'PuntuacionCombo': 'Puntuación Combo',
+      'PuntuacionPorEvento': 'Puntuación por Evento',
+      'PuntuacionPorHora': 'Puntuación por Hora'
+    };
+
+    return typeMap[strategy.tipoConfiguracion] || strategy.tipoConfiguracion;
   }
 }
