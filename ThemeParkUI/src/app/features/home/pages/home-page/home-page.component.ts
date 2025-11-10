@@ -29,21 +29,17 @@ export class HomePageComponent implements OnInit {
   userRoles = computed(() => this.currentUser()?.roles || []);
   primaryRole = computed(() => this.userRoles()[0] || '');
 
-  // Stats signals
   totalPoints = signal<number>(0);
   totalTickets = signal<number>(0);
   membershipLevel = computed(() => this.currentUser()?.nivelMembresia || 'Básico');
 
-  // Available events (next 3 upcoming events)
   upcomingEvents = signal<Event[]>([]);
 
   constructor() {
-    // Reload stats when user logs in
     this.authService.registerOnLogin(() => {
       this.loadUserStats();
     });
 
-    // Update ticket count when tickets change
     effect(() => {
       const tickets = this.ticketService.myTickets();
       const activeTickets = tickets.filter(ticket => {
@@ -56,7 +52,6 @@ export class HomePageComponent implements OnInit {
     });
   }
 
-  // Quick actions based on all user roles
   quickActions = computed<QuickAction[]>(() => {
     const userRoles = this.userRoles();
     const allActions: QuickAction[] = [
@@ -70,7 +65,6 @@ export class HomePageComponent implements OnInit {
       { label: 'Reportes', route: '/admin/reports', icon: '📈', roles: ['Administrador'] },
     ];
 
-    // Filter actions: show if user has ANY of the required roles
     return allActions.filter(action =>
       action.roles.some(role => userRoles.includes(role))
     );
@@ -84,7 +78,6 @@ export class HomePageComponent implements OnInit {
   }
 
   private loadUserStats(): void {
-    // Load user points
     this.authService.getUserPoints().subscribe({
       next: (points) => {
         this.totalPoints.set(points.puntosDisponibles);
@@ -94,7 +87,6 @@ export class HomePageComponent implements OnInit {
       }
     });
 
-    // Load user tickets (the effect will automatically update the count)
     this.ticketService.getMyTickets();
   }
 
@@ -104,7 +96,6 @@ export class HomePageComponent implements OnInit {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Filter upcoming events and get only the next 3
         const upcoming = events
           .filter(event => {
             const eventDate = new Date(event.fecha);
