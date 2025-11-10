@@ -66,7 +66,7 @@ export class RewardsListComponent implements OnInit, OnDestroy {
         this.userSpentPoints.set(points.puntosGastados);
       },
       error: (err) => {
-        console.error('Error al cargar puntos del usuario:', err);
+        this.error.set(err.error?.message || 'Error al cargar puntos del usuario');
       }
     });
 
