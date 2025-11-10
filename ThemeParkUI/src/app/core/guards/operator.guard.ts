@@ -8,13 +8,11 @@ export const operatorGuard: CanActivateFn = (route, state) => {
 
   const currentUser = authService.currentUser();
 
-  // Verificar si el usuario está autenticado
   if (!currentUser) {
     router.navigate(['/login']);
     return false;
   }
 
-  // Verificar si el usuario tiene el rol de OperadorAtraccion
   const isOperator = currentUser.roles && currentUser.roles.some(role =>
     role.toLowerCase() === 'operadoratraccion'
   );
