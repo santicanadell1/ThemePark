@@ -1,0 +1,113 @@
+<div class="strategies-admin-container">
+  <div class="page-header">
+    <h1>Gestión de Estrategias de Puntuación</h1>
+    <p class="page-subtitle">Administra las estrategias de puntuación del parque</p>
+
+    <div class="header-actions">
+      <button class="btn btn-warning" (click)="deactivateAllStrategies()" [disabled]="isLoading()">
+        Desactivar Todas
+      </button>
+      <button class="btn btn-secondary" (click)="backToHome()">
+        Volver al Inicio
+      </button>
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        + Nueva Estrategia
+      </button>
+    </div>
+  </div>
+
+  @if (successMessage()) {
+    <div class="success-banner">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-banner">
+      {{ error() }}
+      <button class="btn-close" (click)="error.set(null)">×</button>
+    </div>
+  }
+
+  @if (isLoading() && !showCreateForm()) {
+    <div class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>Cargando estrategias...</p>
+    </div>
+  }
+
+  @if (!isLoading() && strategies().length === 0 && !error() && !showCreateForm()) {
+    <div class="empty-state">
+      <h2>No hay estrategias registradas</h2>
+      <p>Comienza creando tu primera estrategia de puntuación.</p>
+      <button class="btn btn-primary" (click)="openCreateForm()">
+        + Crear Primera Estrategia
+      </button>
+    </div>
+  }
+
+  @if (!isLoading() && strategies().length > 0 && !showCreateForm()) {
+    <div class="strategies-grid">
+      @for (strategy of strategies(); track strategy.nombre) {
+        <app-scoring-strategy-card
+          [strategy]="strategy"
+          [showActions]="true"
+          (onDelete)="confirmDelete($event)"
+          (onActivate)="confirmActivate($event)"
+        />
+      }
+    </div>
+  }
+
+  @if (showCreateForm()) {
+    <div class="form-overlay">
+      <app-scoring-strategy-form
+        [isEditMode]="false"
+        (onSubmit)="handleCreateSubmit($event)"
+        (onCancel)="closeForm()"
+      />
+    </div>
+  }
+
+  @if (strategyToActivate()) {
+    <div class="modal-overlay" (click)="cancelActivate()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h2>Confirmar Activación</h2>
+        <div class="modal-body">
+          <p class="modal-strategy-name">{{ strategyToActivate()!.nombre }}</p>
+          <p>¿Estás seguro de que deseas activar esta estrategia?</p>
+          <p class="modal-warning">Solo puede haber una estrategia activa a la vez. Si hay otra activa, será desactivada automáticamente.</p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="cancelActivate()">
+            Cancelar
+          </button>
+          <button class="btn btn-success" (click)="executeActivate()" [disabled]="isLoading()">
+            Activar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (strategyToDelete()) {
+    <div class="modal-overlay" (click)="cancelDelete()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <h2>Confirmar Eliminación</h2>
+        <div class="modal-body">
+          <p class="modal-strategy-name">{{ strategyToDelete()!.nombre }}</p>
+          <p>¿Estás seguro de que deseas eliminar esta estrategia?</p>
+          <p class="modal-warning">Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="cancelDelete()">
+            Cancelar
+          </button>
+          <button class="btn btn-danger" (click)="executeDelete()" [disabled]="isLoading()">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
