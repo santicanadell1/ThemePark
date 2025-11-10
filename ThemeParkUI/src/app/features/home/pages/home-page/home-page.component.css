@@ -477,23 +477,108 @@
   color: var(--color-primary);
 }
 
-/* Activity Section */
-.activity-section {
+/* Upcoming Events Section */
+.upcoming-events-section {
   margin-bottom: 2rem;
 }
 
-.activity-card {
-  background: white;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+.events-vertical-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
 }
 
-.no-activity {
+.event-card-box {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  border: 3px solid var(--color-accent);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.event-card-box:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 25px rgba(255, 195, 0, 0.4);
+}
+
+.event-card-header {
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+  color: white;
   text-align: center;
-  color: #999;
-  font-style: italic;
+}
+
+.event-name {
   margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.event-card-body {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.event-info-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.info-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.info-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-dark);
+}
+
+.no-events-box {
+  background: white;
+  padding: 3rem 2rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  border: 3px dashed #ddd;
+}
+
+.no-events-icon {
+  font-size: 4rem;
+  margin: 0 0 1rem 0;
+}
+
+.no-events-text {
+  margin: 0 0 1.5rem 0;
+  color: var(--color-dark);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.btn-explore {
+  display: inline-block;
+  padding: 0.75rem 2rem;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-success) 100%);
+  color: var(--color-dark);
+  text-decoration: none;
+  border-radius: 25px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(255, 195, 0, 0.3);
+}
+
+.btn-explore:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(255, 195, 0, 0.5);
 }
 
 /* Admin Overview */
@@ -579,7 +664,8 @@
 
   .stats-grid,
   .actions-grid,
-  .overview-grid {
+  .overview-grid,
+  .events-vertical-list {
     grid-template-columns: 1fr;
   }
 }

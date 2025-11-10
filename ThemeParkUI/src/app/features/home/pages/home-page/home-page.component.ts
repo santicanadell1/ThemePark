@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { TicketService } from '../../../../core/services/ticket.service';
+import { EventService } from '../../../../core/services/event.service';
+import { Event } from '../../../../core/models/event.model';
 
 interface QuickAction {
   label: string;
@@ -12,7 +14,6 @@ interface QuickAction {
 }
 
 @Component({
-
   selector: 'app-home-page',
   imports: [CommonModule, RouterLink],
   templateUrl: './home-page.component.html',
@@ -21,6 +22,7 @@ interface QuickAction {
 export class HomePageComponent implements OnInit {
   private authService = inject(AuthService);
   private ticketService = inject(TicketService);
+  private eventService = inject(EventService);
 
   isLoggedIn = computed(() => this.authService.currentUser() !== null);
   currentUser = this.authService.currentUser;
@@ -31,6 +33,9 @@ export class HomePageComponent implements OnInit {
   totalPoints = signal<number>(0);
   totalTickets = signal<number>(0);
   membershipLevel = computed(() => this.currentUser()?.nivelMembresia || 'Básico');
+
+  // Available events (next 3 upcoming events)
+  upcomingEvents = signal<Event[]>([]);
 
   constructor() {
     // Reload stats when user logs in
@@ -75,6 +80,7 @@ export class HomePageComponent implements OnInit {
     if (this.isLoggedIn()) {
       this.loadUserStats();
     }
+    this.loadUpcomingEvents();
   }
 
   private loadUserStats(): void {
@@ -90,6 +96,30 @@ export class HomePageComponent implements OnInit {
 
     // Load user tickets (the effect will automatically update the count)
     this.ticketService.getMyTickets();
+  }
+
+  private loadUpcomingEvents(): void {
+    this.eventService.getAllEvents().subscribe({
+      next: (events) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Filter upcoming events and get only the next 3
+        const upcoming = events
+          .filter(event => {
+            const eventDate = new Date(event.fecha);
+            eventDate.setHours(0, 0, 0, 0);
+            return eventDate >= today;
+          })
+          .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
+          .slice(0, 3);
+
+        this.upcomingEvents.set(upcoming);
+      },
+      error: () => {
+        this.upcomingEvents.set([]);
+      }
+    });
   }
 
   getGreeting(): string {
