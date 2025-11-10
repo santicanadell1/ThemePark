@@ -54,7 +54,7 @@
       <section class="top-section-wrapper">
         <div class="top-section">
           <div class="welcome-box">
-            <h1 class="greeting">BIENVENIDO {{ currentUser()?.nombre?.toUpperCase() }} A UN MUNDO DE DIVERSIÓN</h1>
+            <h1 class="greeting"><span class="greeting-text">BIENVENIDO {{ currentUser()?.nombre?.toUpperCase() }} A UN MUNDO DE DIVERSIÓN</span></h1>
             <p class="user-role">{{ userRoles().join(', ') }}</p>
           </div>
 
@@ -120,7 +120,7 @@
                     <div class="event-card-body">
                       <div class="event-info-row">
                         <span class="info-icon">📅</span>
-                        <span class="info-text">{{ event.fecha }}</span>
+                        <span class="info-text">{{ event.fecha.split('T')[0] }}</span>
                       </div>
                       <div class="event-info-row">
                         <span class="info-icon">🕐</span>
