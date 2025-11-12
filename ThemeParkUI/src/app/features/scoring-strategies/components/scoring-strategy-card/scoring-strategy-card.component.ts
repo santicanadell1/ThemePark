@@ -15,6 +15,7 @@ export class ScoringStrategyCardComponent {
   onDelete = output<string>();
   onActivate = output<string>();
   onViewDetails = output<ScoringStrategy>();
+  onEdit = output<ScoringStrategy>();
 
   deleteStrategy(): void {
     this.onDelete.emit(this.strategy().nombre);
@@ -26,6 +27,10 @@ export class ScoringStrategyCardComponent {
 
   viewDetails(): void {
     this.onViewDetails.emit(this.strategy());
+  }
+
+  editStrategy(): void {
+    this.onEdit.emit(this.strategy());
   }
 
   getConfigurationSummary(): string[] {

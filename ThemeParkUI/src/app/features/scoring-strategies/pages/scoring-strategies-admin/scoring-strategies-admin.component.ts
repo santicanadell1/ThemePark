@@ -20,6 +20,8 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   successMessage = signal<string | null>(null);
 
   showCreateForm = signal(false);
+  showEditForm = signal(false);
+  strategyToEdit = signal<ScoringStrategy | null>(null);
   strategyToDelete = signal<ScoringStrategy | null>(null);
   strategyToActivate = signal<ScoringStrategy | null>(null);
   strategyToView = signal<ScoringStrategy | null>(null);
@@ -63,6 +65,13 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
 
   closeForm(): void {
     this.showCreateForm.set(false);
+    this.showEditForm.set(false);
+    this.strategyToEdit.set(null);
+  }
+
+  openEditForm(strategy: ScoringStrategy): void {
+    this.strategyToEdit.set(strategy);
+    this.showEditForm.set(true);
   }
 
   handleCreateSubmit(formData: CreateScoringStrategy): void {
@@ -78,6 +87,40 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.error.set(err.error?.message || 'Error al crear la estrategia');
+        this.isLoading.set(false);
+        this.closeForm();
+      }
+    });
+
+    this.subscriptions.add(sub);
+  }
+
+  handleEditSubmit(formData: any): void {
+    const strategy = this.strategyToEdit();
+    if (!strategy) {
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    const updateData = {
+      descripcion: formData.descripcion,
+      configuracion: formData.configuracion,
+      tipoConfiguracion: formData.tipoConfiguracion,
+      isPlugin: formData.isPlugin,
+      algoritmo: (strategy as any).algoritmo
+    };
+
+    const sub = this.scoringStrategiesService.updateStrategy(strategy.nombre, updateData).subscribe({
+      next: () => {
+        this.successMessage.set('Estrategia actualizada exitosamente');
+        this.closeForm();
+        this.loadAllStrategies();
+        setTimeout(() => this.successMessage.set(null), 3000);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Error al actualizar la estrategia');
         this.isLoading.set(false);
         this.closeForm();
       }
