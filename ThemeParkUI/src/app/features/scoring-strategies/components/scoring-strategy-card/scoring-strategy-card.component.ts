@@ -36,11 +36,9 @@ export class ScoringStrategyCardComponent {
   getConfigurationSummary(): string[] {
     const strategy = this.strategy();
 
-    // Para plugins, usar configurationJson si existe
     if ((strategy as any).esPlugin && (strategy as any).configurationJson) {
       try {
         const config = JSON.parse((strategy as any).configurationJson);
-        // Agregar el tipo del plugin basado en tipoConfiguracion o pluginTypeIdentifier
         const typeId = strategy.tipoConfiguracion || (strategy as any).pluginTypeIdentifier;
         const typeName = this.getTypeDisplayName() || typeId || 'Plugin';
         const result = [`Tipo: ${typeName}`];
@@ -51,7 +49,6 @@ export class ScoringStrategyCardComponent {
       }
     }
 
-    // Para tipos nativos, usar configuracion
     const config = strategy.configuracion;
 
     if (!config || typeof config !== 'object') {
@@ -74,14 +71,12 @@ export class ScoringStrategyCardComponent {
       const formattedKey = this.formatKey(key);
 
       if (typeof value === 'object' && value !== null) {
-        // Para objetos como HourMultipliers o Valores, expandir cada propiedad
         const objEntries = Object.entries(value);
 
         objEntries.forEach(([k, v]) => {
           result.push(`${this.formatKey(k)}: ${v}`);
         });
       } else {
-        // Si es el campo tipo, convertir a nombre legible
         if (key.toLowerCase() === 'tipo') {
           if (typeof value === 'number') {
             const tipoMap: Record<number, string> = {

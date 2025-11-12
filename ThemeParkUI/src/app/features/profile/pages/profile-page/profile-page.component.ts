@@ -31,10 +31,8 @@ export class ProfilePageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Cargar usuario desde caché primero
     this.authService.loadCurrentUser();
 
-    // Luego cargar datos actualizados desde el backend usando el ID
     const currentUser = this.authService.currentUser();
     if (currentUser) {
       this.userService.getCurrentProfile(currentUser.id);

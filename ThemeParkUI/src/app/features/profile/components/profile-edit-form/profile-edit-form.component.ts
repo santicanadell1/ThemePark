@@ -11,7 +11,6 @@ import { UserProfileUpdate } from '../../models/user-profile-update.model';
   styleUrl: './profile-edit-form.component.css'
 })
 export class ProfileEditFormComponent implements OnInit {
-  // Nuevas APIs de Angular 19
   user = input<User | null>(null);
   onSave = output<UserProfileUpdate>();
   onCancel = output<void>();
@@ -27,7 +26,6 @@ export class ProfileEditFormComponent implements OnInit {
       fechaNacimiento: ['']
     });
 
-    // Usar effect para reaccionar a cambios en el input
     effect(() => {
       const currentUser = this.user();
       if (currentUser) {

@@ -71,7 +71,7 @@ export class MaintenanceManagementComponent implements OnInit, OnDestroy {
     const sub = this.maintenanceService.createMaintenance(nombre, data).subscribe({
       next: () => {
         this.successMessage.set('Mantenimiento programado exitosamente');
-        this.loadMaintenances(); // Recargar mantenimientos desde el backend
+        this.loadMaintenances();
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {
@@ -104,7 +104,7 @@ export class MaintenanceManagementComponent implements OnInit, OnDestroy {
     const sub = this.maintenanceService.deleteMaintenance(nombre, maintenanceId).subscribe({
       next: () => {
         this.successMessage.set('Mantenimiento cancelado exitosamente');
-        this.loadMaintenances(); // Recargar mantenimientos desde el backend
+        this.loadMaintenances();
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {

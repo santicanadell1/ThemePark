@@ -68,7 +68,6 @@ export class AttractionDetailComponent implements OnInit, OnDestroy {
     this.error.set(null);
 
     if (this.isEditMode && this.attractionName) {
-      // Modo edición
       const sub = this.attractionService.updateAttraction(this.attractionName, data as UpdateAttraction).subscribe({
         next: (updatedAttraction) => {
           this.attraction.set(updatedAttraction);
@@ -83,7 +82,6 @@ export class AttractionDetailComponent implements OnInit, OnDestroy {
 
       this.subscriptions.add(sub);
     } else {
-      // Modo creación
       const sub = this.attractionService.createAttraction(data as CreateAttraction).subscribe({
         next: () => {
           this.isSaving.set(false);

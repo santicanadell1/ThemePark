@@ -52,7 +52,6 @@ export class UserDetailComponent implements OnInit, OnDestroy {
 
     const sub = this.adminService.getUserById(this.userId).subscribe({
       next: (user) => {
-        // Verificar si hay datos más recientes en caché
         const cachedUser = this.userCacheService.getUpdatedUser(this.userId);
 
         if (cachedUser) {
@@ -81,14 +80,11 @@ export class UserDetailComponent implements OnInit, OnDestroy {
   }
 
   onRolesUpdated(updatedUser: UserList): void {
-    // Actualizar inmediatamente con los datos recibidos
     this.user.set(updatedUser);
     this.isEditingRoles.set(false);
 
-    // Guardar en caché para que la lista de usuarios muestre datos actualizados
     this.userCacheService.updateUser(updatedUser);
 
-    // Si el usuario actualizado es el usuario logueado, actualizar también AuthService
     const currentAuthUser = this.authService.currentUser();
     if (currentAuthUser && currentAuthUser.id === updatedUser.id) {
       const updatedAuthUser = {
@@ -100,8 +96,6 @@ export class UserDetailComponent implements OnInit, OnDestroy {
       this.storageService.saveUser(updatedAuthUser);
     }
 
-    // Recargar el usuario desde el backend para tener la versión más reciente
-    // (aunque el backend tenga datos viejos, ya tenemos los nuevos en this.user)
     setTimeout(() => {
       this.loadUser();
     }, 500);

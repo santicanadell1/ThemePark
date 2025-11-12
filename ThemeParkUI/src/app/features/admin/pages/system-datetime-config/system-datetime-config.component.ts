@@ -55,8 +55,7 @@ export class SystemDatetimeConfigComponent implements OnInit {
 
     const fechaHoraValue = this.datetimeForm.value.fechaHora;
     const date = new Date(fechaHoraValue);
-    
-    // Formato: yyyy-MM-ddTHH:mm
+
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');

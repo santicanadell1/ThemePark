@@ -12,10 +12,8 @@ import { UpdateAttraction } from '../../models/update-attraction.model';
   styleUrl: './attraction-form.component.css'
 })
 export class AttractionFormComponent implements OnInit {
-  // Input para modo edición (opcional)
   attraction = input<Attraction | null>(null);
 
-  // Outputs para eventos
   onSave = output<CreateAttraction | UpdateAttraction>();
   onCancel = output<void>();
 
@@ -39,11 +37,9 @@ export class AttractionFormComponent implements OnInit {
       points: [0]
     });
 
-    // Effect para patchValue cuando se recibe una atracción para editar
     effect(() => {
       const data = this.attraction();
       if (data) {
-        // En modo edición, deshabilitar nombre y ajustar campos editables
         this.attractionForm.patchValue({
           nombre: data.nombre,
           descripcion: data.descripcion,
@@ -70,7 +66,6 @@ export class AttractionFormComponent implements OnInit {
     this.error.set(null);
 
     if (this.isEditMode) {
-      // Modo edición: solo enviar campos editables
       const updateData: UpdateAttraction = {
         descripcion: this.attractionForm.get('descripcion')?.value,
         capacidadMaxima: this.attractionForm.get('capacidadMaxima')?.value,
@@ -78,7 +73,6 @@ export class AttractionFormComponent implements OnInit {
       };
       this.onSave.emit(updateData);
     } else {
-      // Modo creación: enviar todos los campos
       const createData: CreateAttraction = this.attractionForm.value;
       this.onSave.emit(createData);
     }

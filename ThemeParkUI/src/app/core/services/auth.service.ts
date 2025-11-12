@@ -103,7 +103,6 @@ export class AuthService {
         this.currentUser.set(updatedUser);
       },
       error: () => {
-        // Si falla la recarga, mantener el usuario actual
       }
     });
   }

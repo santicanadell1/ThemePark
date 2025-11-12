@@ -54,7 +54,6 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     this.loadCapacity();
     this.loadIncidents();
 
-    // Auto-refresh capacity every 30 seconds
     const refreshSub = interval(30000).pipe(
       switchMap(() => this.attractionService.getCapacity(nombre))
     ).subscribe({
@@ -62,7 +61,6 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
         this.capacity.set(capacity);
       },
       error: () => {
-        // Silent fail for auto-refresh
       }
     });
 
@@ -106,7 +104,6 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
 
     const sub = this.attractionService.getIncidentsByAttraction(nombre).subscribe({
       next: (incidents) => {
-        // Filtrar solo incidencias activas
         const activeIncidents = incidents.filter(i => i.estado === 'Activa');
         this.incidents.set(activeIncidents);
         this.isLoadingIncidents.set(false);
@@ -168,8 +165,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     const sub = this.operatorService.createIncident(nombre, data).subscribe({
       next: () => {
         this.successMessage.set('Incidencia reportada exitosamente');
-        this.loadIncidents(); // Recargar incidencias desde el backend
-        this.loadCapacity(); // Refresh capacity to update incident status
+        this.loadIncidents();
+        this.loadCapacity();
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {
@@ -188,8 +185,8 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
     const sub = this.operatorService.resolveIncident(nombre, incidentId).subscribe({
       next: () => {
         this.successMessage.set('Incidencia resuelta exitosamente');
-        this.loadIncidents(); // Recargar incidencias desde el backend
-        this.loadCapacity(); // Refresh capacity to update incident status
+        this.loadIncidents();
+        this.loadCapacity();
         setTimeout(() => this.successMessage.set(null), 3000);
       },
       error: (err) => {
@@ -209,8 +206,7 @@ export class OperatorControlComponent implements OnInit, OnDestroy {
       return null;
     }
 
-    // Combinar fecha (yyyy-MM-dd) con hora (HH:mm)
-    const datePart = incident.fechaProgramada.split('T')[0]; // Obtener solo la parte de fecha
+    const datePart = incident.fechaProgramada.split('T')[0];
     return `${datePart}T${incident.horaProgramada}:00`;
   }
 }
