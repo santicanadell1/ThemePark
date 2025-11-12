@@ -15,7 +15,6 @@ export enum NivelMembresiaEnum {
   VIP = 2
 }
 
-// Mapeo de strings de la API a números del enum
 export const RoleStringToEnum: { [key: string]: number } = {
   'OperadorAtraccion': RolEnum.OperadorAtraccion,
   'Visitante': RolEnum.Visitante,

@@ -12,7 +12,6 @@ export class ProfileViewComponent {
   user = input<User | null>(null);
   onEdit = output<void>();
 
-  // Usar computed para valores derivados
   uniqueRoles = computed(() => {
     const currentUser = this.user();
     if (!currentUser || !currentUser.roles) return '';

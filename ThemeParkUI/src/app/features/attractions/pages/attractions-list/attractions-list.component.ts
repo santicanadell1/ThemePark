@@ -100,7 +100,6 @@ export class AttractionsListComponent implements OnInit, OnDestroy {
   }
 
   getTipoLabel(tipo: string): string {
-    // Intentar encontrar el label del tipo
     const tipoNum = parseInt(tipo);
     if (!isNaN(tipoNum) && TipoAtraccionLabels[tipoNum]) {
       return TipoAtraccionLabels[tipoNum];

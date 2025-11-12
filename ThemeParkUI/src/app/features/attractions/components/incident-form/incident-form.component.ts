@@ -30,7 +30,6 @@ export class IncidentFormComponent {
       otraPrioridad: ['']
     });
 
-    // Escuchar cambios en prioridad para mostrar/ocultar campo "Otro"
     this.incidentForm.get('prioridad')?.valueChanges.subscribe(value => {
       this.showOtraPrioridad.set(value === 'Otro');
       if (value === 'Otro') {
@@ -51,7 +50,6 @@ export class IncidentFormComponent {
 
     this.error.set(null);
 
-    // Si se seleccionó "Otro", usar el valor personalizado
     const formValue = this.incidentForm.value;
     const incidentData: CreateIncident = {
       descripcion: formValue.descripcion,
@@ -60,7 +58,6 @@ export class IncidentFormComponent {
 
     this.onSubmit.emit(incidentData);
 
-    // Resetear el formulario después de enviar
     this.incidentForm.reset({
       descripcion: '',
       prioridad: 'Media',

@@ -52,14 +52,12 @@ export class PublicAttractionsComponent implements OnInit, OnDestroy {
 
     const sub = this.attractionService.getAllAttractions().subscribe({
       next: (attractions) => {
-        // Si no hay atracciones, terminar inmediatamente
         if (attractions.length === 0) {
           this.attractionsWithCapacity.set([]);
           this.isLoading.set(false);
           return;
         }
 
-        // Load capacity for each attraction
         const capacityRequests = attractions.map(attraction =>
           this.attractionService.getCapacity(attraction.nombre)
         );
@@ -74,7 +72,6 @@ export class PublicAttractionsComponent implements OnInit, OnDestroy {
             this.isLoading.set(false);
           },
           error: () => {
-            // If capacity fails, still show attractions without capacity
             const attractionsWithCap: AttractionWithCapacity[] = attractions.map(attraction => ({
               attraction,
               capacity: null

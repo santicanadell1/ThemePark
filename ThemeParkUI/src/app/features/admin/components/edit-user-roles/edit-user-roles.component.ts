@@ -13,7 +13,6 @@ import { AuthService } from '../../../../core/services/auth.service';
   styleUrl: './edit-user-roles.component.css'
 })
 export class EditUserRolesComponent implements OnInit, OnDestroy {
-  // Nuevas APIs de Angular 19
   user = input.required<UserList>();
   onCancel = output<void>();
   onRolesUpdated = output<UserList>();
@@ -31,7 +30,6 @@ export class EditUserRolesComponent implements OnInit, OnDestroy {
     private adminService: AdminService,
     private authService: AuthService
   ) {
-    // Usar effect para reaccionar a cambios en el input
     effect(() => {
       const currentUser = this.user();
       if (currentUser) {
@@ -47,13 +45,11 @@ export class EditUserRolesComponent implements OnInit, OnDestroy {
   private initializeFromUser(): void {
     const currentUser = this.user();
 
-    // Inicializar con los roles actuales del usuario
     if (currentUser && currentUser.roles) {
       const uniqueRoles = new Set(currentUser.roles);
       this.selectedRoles.set(uniqueRoles);
     }
 
-    // Inicializar con el nivel de membresía actual
     if (currentUser && currentUser.nivelMembresia) {
       this.selectedMembership.set(currentUser.nivelMembresia);
     }
@@ -96,16 +92,14 @@ export class EditUserRolesComponent implements OnInit, OnDestroy {
 
     const rolesArray = Array.from(this.selectedRoles());
 
-    // Convertir strings a números usando el mapeo
     const rolesNumeros = rolesArray.map(roleStr => {
       const roleNum = RoleStringToEnum[roleStr];
       if (roleNum === undefined) {
-        return RolEnum.Visitante; // valor por defecto
+        return RolEnum.Visitante;
       }
       return roleNum;
     });
 
-    // Convertir nivel de membresía a número
     const nivelMembresiaNumero = MembershipStringToEnum[this.selectedMembership()];
 
     const updateData: UpdateUserRoles = {
