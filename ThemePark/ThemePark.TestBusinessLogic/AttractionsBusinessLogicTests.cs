@@ -1974,6 +1974,22 @@ public class AttractionsBusinessLogicTests
     }
 
     [TestMethod]
+    [ExpectedException(typeof(AttractionNotFoundException))]
+    public void CreatePreventiveMaintenance_ShouldThrowAttractionNotFoundException_WhenAttractionDoesNotExist()
+    {
+        var attractionName = "Atracción Inexistente";
+        var fecha = DateTime.Now.AddDays(1);
+        var horaInicio = new TimeSpan(10, 0, 0);
+        var duracionMinutos = 120;
+        var descripcion = "Mantenimiento preventivo";
+        var maintenance = new Maintenance(attractionName, fecha, horaInicio, duracionMinutos, descripcion);
+
+        _mockAttractionRepository.Setup(x => x.ExistsByName(attractionName)).Returns(false);
+
+        _attractionsBusinessLogic.CreatePreventiveMaintenance(maintenance);
+    }
+
+    [TestMethod]
     public void GetMaintenancesByAttraction_ShouldReturnMaintenances_WhenMaintenancesExist()
     {
         var attractionName = "Montaña Rusa";
