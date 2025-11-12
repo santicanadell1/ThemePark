@@ -37,7 +37,8 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy Update(ScoringStrategy scoringStrategy)
     {
-        _context.ScoringStrategies.Update(scoringStrategy);
+        // Como el Service trabaja con la entidad rastreada de GetAll(),
+        // simplemente guardar los cambios - EF Core ya detectó las modificaciones
         _context.SaveChanges();
         return scoringStrategy;
     }

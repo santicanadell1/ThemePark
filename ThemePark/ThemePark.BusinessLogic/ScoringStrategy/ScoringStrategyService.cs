@@ -1,3 +1,4 @@
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -120,9 +121,35 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             existingStrategy.Description = partialUpdate.Description;
         }
 
-        if(partialUpdate.ConfiguracionTyped != null)
+        if(partialUpdate.Type != null)
         {
-            existingStrategy.ConfiguracionTyped = partialUpdate.ConfiguracionTyped;
+            existingStrategy.Type = partialUpdate.Type;
+        }
+
+        if(partialUpdate.ConfiguracionTyped != null && existingStrategy.ConfiguracionTyped != null)
+        {
+            // Actualizar las propiedades de la configuración existente (ahora con setters públicos)
+            if(existingStrategy.ConfiguracionTyped is ConfiguracionPorAtraccion existingAtraccion
+               && partialUpdate.ConfiguracionTyped is ConfiguracionPorAtraccion newAtraccion)
+            {
+                existingAtraccion.Valores = newAtraccion.Valores;
+            }
+            else if(existingStrategy.ConfiguracionTyped is ConfiguracionPorCombo existingCombo
+                    && partialUpdate.ConfiguracionTyped is ConfiguracionPorCombo newCombo)
+            {
+                existingCombo.VentanaTemporalMinutos = newCombo.VentanaTemporalMinutos;
+                existingCombo.BonusMultiplicador = newCombo.BonusMultiplicador;
+                existingCombo.MinimoAtracciones = newCombo.MinimoAtracciones;
+            }
+            else if(existingStrategy.ConfiguracionTyped is ConfiguracionPorEvento existingEvento
+                    && partialUpdate.ConfiguracionTyped is ConfiguracionPorEvento newEvento)
+            {
+                existingEvento.Puntos = newEvento.Puntos;
+                existingEvento.Evento = newEvento.Evento;
+            }
+
+            // Sincronizar el ConfigurationJson
+            existingStrategy.ConfigurationJson = System.Text.Json.JsonSerializer.Serialize(existingStrategy.ConfiguracionTyped);
         }
 
         return repository.Update(existingStrategy);

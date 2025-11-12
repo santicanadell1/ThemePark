@@ -6,5 +6,5 @@ public class ConfiguracionPorAtraccion(Dictionary<string, int> valores) : Config
 {
     public override TipoEstrategia? Tipo => TipoEstrategia.PuntuacionPorAtraccion;
 
-    public Dictionary<string, int> Valores { get; private set; } = valores ?? [];
+    public Dictionary<string, int> Valores { get; set; } = valores ?? [];
 }
