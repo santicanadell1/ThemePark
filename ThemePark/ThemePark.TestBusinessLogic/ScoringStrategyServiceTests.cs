@@ -603,4 +603,268 @@ public class ScoringStrategyServiceTests
 
         service.GetAllStrategies();
     }
+
+    [TestMethod]
+    public void Update_ShouldUpdatePluginConfiguration_WhenPluginStrategyWithConfigJson()
+    {
+        var pluginTypeId = "PuntuacionPorHora";
+        var oldConfigJson = "{\"HourMultipliers\":{\"18\":1.5}}";
+        var newConfigJson = "{\"HourMultipliers\":{\"18\":2.0}}";
+
+        var oldConfig = new ConfiguracionPorAtraccion([]);
+        var newConfig = new ConfiguracionPorAtraccion([]);
+
+        var existingStrategy = new ScoringStrategyEntity(
+            "Plugin Strategy",
+            pluginTypeId,
+            "Old Description",
+            oldConfig,
+            oldConfigJson);
+
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(newConfigJson)).Returns(newConfig);
+        mockPlugin.Setup(p => p.ValidateConfiguration(newConfig)).Returns(true);
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfigurationJson = newConfigJson
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns(existingStrategy);
+
+        var result = service.Update("Plugin Strategy", partialUpdate);
+
+        Assert.AreEqual("New Description", existingStrategy.Description);
+        Assert.AreEqual(newConfigJson, existingStrategy.ConfigurationJson);
+        mockPlugin.Verify(p => p.CreateConfigurationFromJson(newConfigJson), Times.Once);
+        mockPlugin.Verify(p => p.ValidateConfiguration(newConfig), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Update_ShouldThrowException_WhenPluginNotFoundDuringUpdate()
+    {
+        var pluginTypeId = "NonExistentPlugin";
+        var oldConfigJson = "{\"test\":1}";
+        var newConfigJson = "{\"test\":2}";
+
+        var oldConfig = new ConfiguracionPorAtraccion([]);
+        var existingStrategy = new ScoringStrategyEntity(
+            "Plugin Strategy",
+            pluginTypeId,
+            "Description",
+            oldConfig,
+            oldConfigJson);
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns((IScoringStrategyPlugin?)null);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfigurationJson = newConfigJson
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+
+        service.Update("Plugin Strategy", partialUpdate);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Update_ShouldThrowException_WhenPluginConfigJsonDeserializationFails()
+    {
+        var pluginTypeId = "PuntuacionPorHora";
+        var oldConfigJson = "{\"test\":1}";
+        var invalidConfigJson = "invalid json";
+
+        var oldConfig = new ConfiguracionPorAtraccion([]);
+        var existingStrategy = new ScoringStrategyEntity(
+            "Plugin Strategy",
+            pluginTypeId,
+            "Description",
+            oldConfig,
+            oldConfigJson);
+
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(invalidConfigJson))
+            .Throws(new Exception("JSON deserialization failed"));
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfigurationJson = invalidConfigJson
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+
+        service.Update("Plugin Strategy", partialUpdate);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ScoringStrategyException))]
+    public void Update_ShouldThrowException_WhenPluginConfigValidationFails()
+    {
+        var pluginTypeId = "PuntuacionPorHora";
+        var oldConfigJson = "{\"test\":1}";
+        var newConfigJson = "{\"test\":2}";
+
+        var oldConfig = new ConfiguracionPorAtraccion([]);
+        var newConfig = new ConfiguracionPorAtraccion([]);
+        var existingStrategy = new ScoringStrategyEntity(
+            "Plugin Strategy",
+            pluginTypeId,
+            "Description",
+            oldConfig,
+            oldConfigJson);
+
+        var mockPlugin = new Mock<IScoringStrategyPlugin>();
+        mockPlugin.Setup(p => p.CreateConfigurationFromJson(newConfigJson)).Returns(newConfig);
+        mockPlugin.Setup(p => p.ValidateConfiguration(newConfig)).Returns(false);
+
+        var mockPluginLoader = new Mock<IPluginLoader>(MockBehavior.Strict);
+        mockPluginLoader.Setup(l => l.GetPlugin(pluginTypeId)).Returns(mockPlugin.Object);
+        mockPluginLoader.Setup(l => l.GetAllPlugins()).Returns([]);
+
+        var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
+
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfigurationJson = newConfigJson
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+
+        service.Update("Plugin Strategy", partialUpdate);
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateComboConfiguration_WhenComboStrategyProvided()
+    {
+        var oldConfig = new ConfiguracionPorCombo(10, 50, 2);
+        var existingStrategy = new ScoringStrategyEntity(
+            "Combo Strategy",
+            TipoEstrategia.PuntuacionCombo,
+            "Old Description",
+            oldConfig);
+
+        var newConfig = new ConfiguracionPorCombo(15, 75, 3);
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfiguracionTyped = newConfig
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns(existingStrategy);
+
+        var result = _service.Update("Combo Strategy", partialUpdate);
+
+        Assert.AreEqual(15, ((ConfiguracionPorCombo)existingStrategy.ConfiguracionTyped).VentanaTemporalMinutos);
+        Assert.AreEqual(75, ((ConfiguracionPorCombo)existingStrategy.ConfiguracionTyped).BonusMultiplicador);
+        Assert.AreEqual(3, ((ConfiguracionPorCombo)existingStrategy.ConfiguracionTyped).MinimoAtracciones);
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateEventoConfiguration_WhenEventoStrategyProvided()
+    {
+        var oldConfig = new ConfiguracionPorEvento(100, "OldEvent");
+        var existingStrategy = new ScoringStrategyEntity(
+            "Evento Strategy",
+            TipoEstrategia.PuntuacionPorEvento,
+            "Old Description",
+            oldConfig);
+
+        var newConfig = new ConfiguracionPorEvento(200, "NewEvent");
+        var partialUpdate = new ScoringStrategyEntity
+        {
+            Description = "New Description",
+            ConfiguracionTyped = newConfig
+        };
+
+        _mockRepository.Setup(r => r.GetAll()).Returns([existingStrategy]);
+        _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns(existingStrategy);
+
+        var result = _service.Update("Evento Strategy", partialUpdate);
+
+        Assert.AreEqual(200, ((ConfiguracionPorEvento)existingStrategy.ConfiguracionTyped).Puntos);
+        Assert.AreEqual("NewEvent", ((ConfiguracionPorEvento)existingStrategy.ConfiguracionTyped).Evento);
+    }
+
+    [TestMethod]
+    public void CreateStrategy_ShouldCreateNativeComboStrategy()
+    {
+        var configuracionDto = new Models.Configuracion.ConfiguracionPorComboDto
+        {
+            VentanaTemporalMinutos = 30,
+            BonusMultiplicador = 100,
+            MinimoAtracciones = 3
+        };
+
+        var expectedStrategy = new ScoringStrategyEntity(
+            "Combo Strategy",
+            TipoEstrategia.PuntuacionCombo,
+            "Combo description",
+            new ConfiguracionPorCombo(30, 100, 3));
+
+        _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
+
+        var result = _service.CreateStrategy(
+            "Combo Strategy",
+            "Combo description",
+            Models.Enums.TipoAlgoritmoDto.PuntuacionCombo,
+            configuracionDto,
+            null,
+            null);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(TipoEstrategia.PuntuacionCombo, result.Type);
+    }
+
+    [TestMethod]
+    public void CreateStrategy_ShouldCreateNativeEventoStrategy()
+    {
+        var configuracionDto = new Models.Configuracion.ConfiguracionPorEventoDto
+        {
+            Puntos = 500,
+            Evento = "TestEvent"
+        };
+
+        var expectedStrategy = new ScoringStrategyEntity(
+            "Evento Strategy",
+            TipoEstrategia.PuntuacionPorEvento,
+            "Evento description",
+            new ConfiguracionPorEvento(500, "TestEvent"));
+
+        _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
+
+        var result = _service.CreateStrategy(
+            "Evento Strategy",
+            "Evento description",
+            Models.Enums.TipoAlgoritmoDto.PuntuacionPorEvento,
+            configuracionDto,
+            null,
+            null);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(TipoEstrategia.PuntuacionPorEvento, result.Type);
+    }
 }
