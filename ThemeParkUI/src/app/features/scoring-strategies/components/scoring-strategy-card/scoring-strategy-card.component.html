@@ -31,6 +31,9 @@
       <button class="btn btn-primary" (click)="viewDetails()">
         Ver Detalles
       </button>
+      <button class="btn btn-secondary" (click)="editStrategy()">
+        Editar
+      </button>
       @if (!strategy().activa) {
         <button class="btn btn-success" (click)="activateStrategy()">
           Activar

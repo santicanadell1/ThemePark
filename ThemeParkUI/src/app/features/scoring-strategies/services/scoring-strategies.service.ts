@@ -122,7 +122,7 @@ export class ScoringStrategiesService {
         backendDto['Configuracion'] = transformedConfig;
       } else {
         const configPascalCase = this.transformPluginConfigToPascalCase(strategy.configuracion);
-        backendDto['Configuracion'] = configPascalCase;
+        backendDto['ConfigurationJson'] = JSON.stringify(configPascalCase);
       }
     }
 

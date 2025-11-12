@@ -1,3 +1,4 @@
+using ThemePark.Entities;
 using ThemePark.IBusinessLogic;
 using ThemePark.IBusinessLogic.Exceptions;
 using ThemePark.IDataAccess;
@@ -97,7 +98,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     public void Deactivate()
     {
-        var activeStrategy = repository.GetActiveStrategy();
+        var activeStrategy = repository.GetAll().FirstOrDefault(s => s.Active);
         if(activeStrategy == null)
         {
             throw ScoringStrategyException.NoActiveStrategyToDeactivate();
@@ -115,14 +116,76 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw new ScoringStrategyNotFoundException(name);
         }
 
+        // Actualizar descripción
         if(!string.IsNullOrEmpty(partialUpdate.Description))
         {
             existingStrategy.Description = partialUpdate.Description;
         }
 
-        if(partialUpdate.ConfiguracionTyped != null)
+        // Si es un plugin
+        if(!string.IsNullOrEmpty(existingStrategy.PluginTypeIdentifier))
         {
-            existingStrategy.ConfiguracionTyped = partialUpdate.ConfiguracionTyped;
+            // Actualizar configuración del plugin
+            if(!string.IsNullOrEmpty(partialUpdate.ConfigurationJson))
+            {
+                var plugin = _pluginLoader.GetPlugin(existingStrategy.PluginTypeIdentifier);
+                if(plugin == null)
+                {
+                    throw new ScoringStrategyException($"Plugin '{existingStrategy.PluginTypeIdentifier}' no encontrado");
+                }
+
+                Entities.Configuracion newConfig;
+                try
+                {
+                    newConfig = plugin.CreateConfigurationFromJson(partialUpdate.ConfigurationJson);
+                }
+                catch(Exception ex)
+                {
+                    throw new ScoringStrategyException($"Error al deserializar la configuración del plugin: {ex.Message}");
+                }
+
+                if(!plugin.ValidateConfiguration(newConfig))
+                {
+                    throw new ScoringStrategyException("La configuración no es válida para este plugin");
+                }
+
+                existingStrategy.ConfigurationJson = partialUpdate.ConfigurationJson;
+                existingStrategy.ConfiguracionTyped = newConfig;
+            }
+        }
+        else
+        {
+            // Estrategia nativa
+            if(partialUpdate.Type != null)
+            {
+                existingStrategy.Type = partialUpdate.Type;
+            }
+
+            if(partialUpdate.ConfiguracionTyped != null && existingStrategy.ConfiguracionTyped != null)
+            {
+                // Actualizar las propiedades de la configuración existente (ahora con setters públicos)
+                if(existingStrategy.ConfiguracionTyped is ConfiguracionPorAtraccion existingAtraccion
+                   && partialUpdate.ConfiguracionTyped is ConfiguracionPorAtraccion newAtraccion)
+                {
+                    existingAtraccion.Valores = newAtraccion.Valores;
+                }
+                else if(existingStrategy.ConfiguracionTyped is ConfiguracionPorCombo existingCombo
+                        && partialUpdate.ConfiguracionTyped is ConfiguracionPorCombo newCombo)
+                {
+                    existingCombo.VentanaTemporalMinutos = newCombo.VentanaTemporalMinutos;
+                    existingCombo.BonusMultiplicador = newCombo.BonusMultiplicador;
+                    existingCombo.MinimoAtracciones = newCombo.MinimoAtracciones;
+                }
+                else if(existingStrategy.ConfiguracionTyped is ConfiguracionPorEvento existingEvento
+                        && partialUpdate.ConfiguracionTyped is ConfiguracionPorEvento newEvento)
+                {
+                    existingEvento.Puntos = newEvento.Puntos;
+                    existingEvento.Evento = newEvento.Evento;
+                }
+
+                // Sincronizar el ConfigurationJson
+                existingStrategy.ConfigurationJson = System.Text.Json.JsonSerializer.Serialize(existingStrategy.ConfiguracionTyped);
+            }
         }
 
         return repository.Update(existingStrategy);
