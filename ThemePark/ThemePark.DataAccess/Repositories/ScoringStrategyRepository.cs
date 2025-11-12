@@ -37,9 +37,26 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
 
     public ScoringStrategy Update(ScoringStrategy scoringStrategy)
     {
-        // Como el Service trabaja con la entidad rastreada de GetAll(),
-        // simplemente guardar los cambios - EF Core ya detectó las modificaciones
-        _context.SaveChanges();
+        // Si es un plugin, guardar solo el JSON, no la configuración tipada
+        if(!string.IsNullOrEmpty(scoringStrategy.PluginTypeIdentifier))
+        {
+            // Guardar referencia a la configuración temporalmente
+            var config = scoringStrategy.ConfiguracionTyped;
+
+            // Establecer configuración a null para que EF no intente guardarla
+            scoringStrategy.ConfiguracionTyped = null!;
+
+            _context.SaveChanges();
+
+            // Restaurar configuración en memoria para que la aplicación pueda usarla
+            scoringStrategy.ConfiguracionTyped = config;
+        }
+        else
+        {
+            // Para estrategias nativas, guardar normalmente
+            _context.SaveChanges();
+        }
+
         return scoringStrategy;
     }
 

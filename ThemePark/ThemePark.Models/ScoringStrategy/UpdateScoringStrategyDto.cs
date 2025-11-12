@@ -12,34 +12,46 @@ public class UpdateScoringStrategyDto
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "El campo 'algoritmo' es requerido")]
+    // Para estrategias nativas
     public TipoAlgoritmoDto? Algoritmo { get; set; }
+    public ConfiguracionDto? Configuracion { get; set; }
 
-    [Required(ErrorMessage = "El campo 'configuracion' es requerido")]
-    public ConfiguracionDto Configuracion { get; set; } = null!;
+    // Para plugins
+    public string? ConfigurationJson { get; set; }
 
     public Entities.ScoringStrategy ToEntity()
     {
-        if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo!.Value))
-        {
-            throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
-        }
-
-        var validationResults = new List<ValidationResult>();
-        var validationContext = new ValidationContext(Configuracion);
-
-        if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
-        {
-            var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
-            throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
-        }
-
         var entity = new Entities.ScoringStrategy
         {
-            Description = Descripcion,
-            Type = MapToEntity(Algoritmo!.Value),
-            ConfiguracionTyped = Configuracion.ToEntity()
+            Description = Descripcion
         };
+
+        // Para estrategias nativas
+        if(Algoritmo.HasValue && Configuracion != null)
+        {
+            if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo.Value))
+            {
+                throw new ThemePark.Exceptions.InvalidRequestDataException("El campo 'algoritmo' debe ser un valor válido (0: PuntuacionPorAtraccion, 1: PuntuacionCombo, 2: PuntuacionPorEvento)");
+            }
+
+            var validationResults = new List<ValidationResult>();
+            var validationContext = new ValidationContext(Configuracion);
+
+            if(!Validator.TryValidateObject(Configuracion, validationContext, validationResults, validateAllProperties: true))
+            {
+                var errors = string.Join(", ", validationResults.Select(r => r.ErrorMessage));
+                throw new ThemePark.Exceptions.InvalidRequestDataException(errors);
+            }
+
+            entity.Type = MapToEntity(Algoritmo.Value);
+            entity.ConfiguracionTyped = Configuracion.ToEntity();
+        }
+
+        // Para plugins, el ConfigurationJson se maneja en el servicio
+        if(!string.IsNullOrEmpty(ConfigurationJson))
+        {
+            entity.ConfigurationJson = ConfigurationJson;
+        }
 
         return entity;
     }

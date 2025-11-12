@@ -138,7 +138,7 @@ public class ScoringStrategyServiceTests
     [ExpectedException(typeof(ScoringStrategyException))]
     public void Deactivate_ShouldThrowException_WhenNoActiveStrategy()
     {
-        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns((ScoringStrategyEntity?)null);
+        _mockRepository.Setup(r => r.GetAll()).Returns([]);
 
         _service.Deactivate();
     }
@@ -147,7 +147,8 @@ public class ScoringStrategyServiceTests
     public void Deactivate_ShouldDeactivateActiveStrategy_WhenStrategyExists()
     {
         _testStrategy.Active = true;
-        _mockRepository.Setup(r => r.GetActiveStrategy()).Returns(_testStrategy);
+        var allStrategies = new List<ScoringStrategyEntity> { _testStrategy };
+        _mockRepository.Setup(r => r.GetAll()).Returns(allStrategies);
         _mockRepository.Setup(r => r.Update(It.IsAny<ScoringStrategyEntity>())).Returns((ScoringStrategyEntity s) => s);
 
         _service.Deactivate();
