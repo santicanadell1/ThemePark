@@ -249,7 +249,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         return types;
     }
 
-    public Entities.ScoringStrategy CreateStrategy(string nombre, string descripcion, Models.Enums.TipoAlgoritmoDto? algoritmo, Models.Configuracion.ConfiguracionDto? configuracion, string? pluginTypeIdentifier, string? configurationJson)
+    public Entities.ScoringStrategy CreateStrategy(string nombre, string descripcion, Enums.TipoEstrategia? algoritmo, Entities.Configuracion? configuracion, string? pluginTypeIdentifier, string? configurationJson)
     {
         if(algoritmo.HasValue && !string.IsNullOrEmpty(pluginTypeIdentifier))
         {
@@ -306,23 +306,10 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
                     "'configuracion' es requerido para estrategias nativas");
             }
 
-            var tipoEstrategia = MapToEntity(algoritmo!.Value);
-            var config = configuracion.ToEntity();
-            entity = new Entities.ScoringStrategy(nombre, tipoEstrategia, descripcion, config);
+            entity = new Entities.ScoringStrategy(nombre, algoritmo!.Value, descripcion, configuracion);
         }
 
         return repository.Add(entity);
-    }
-
-    private static Enums.TipoEstrategia MapToEntity(Models.Enums.TipoAlgoritmoDto dtoType)
-    {
-        return dtoType switch
-        {
-            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion => Enums.TipoEstrategia.PuntuacionPorAtraccion,
-            Models.Enums.TipoAlgoritmoDto.PuntuacionCombo => Enums.TipoEstrategia.PuntuacionCombo,
-            Models.Enums.TipoAlgoritmoDto.PuntuacionPorEvento => Enums.TipoEstrategia.PuntuacionPorEvento,
-            _ => Enums.TipoEstrategia.PuntuacionPorAtraccion
-        };
     }
 
     private void EnsurePluginConfigurationLoaded(Entities.ScoringStrategy strategy)

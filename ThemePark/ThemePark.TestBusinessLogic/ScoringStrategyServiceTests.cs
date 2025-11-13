@@ -407,7 +407,7 @@ public class ScoringStrategyServiceTests
         _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
 
         var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
-        var result = service.CreateStrategy("Test Plugin", "Descripción", (Models.Enums.TipoAlgoritmoDto?)null, null, pluginTypeId, configJson);
+        var result = service.CreateStrategy("Test Plugin", "Descripción", (TipoEstrategia?)null, null, pluginTypeId, configJson);
 
         Assert.IsNotNull(result);
         Assert.AreEqual(pluginTypeId, result.PluginTypeIdentifier);
@@ -456,22 +456,19 @@ public class ScoringStrategyServiceTests
     [ExpectedException(typeof(ScoringStrategyException))]
     public void CreateStrategy_WhenBothAlgoritmoAndPluginSpecified_ShouldThrowException()
     {
-        var configuracionDto = new Models.Configuracion.ConfiguracionPorAtraccionDto
+        var configuracion = new ConfiguracionPorAtraccion(new Dictionary<string, int>
         {
-            Valores = new Dictionary<string, int>
-            {
-                ["MontañaRusa"] = 100,
-                ["Simulador"] = 80,
-                ["Espectaculo"] = 60,
-                ["ZonaInteractiva"] = 40
-            }
-        };
+            ["MontañaRusa"] = 100,
+            ["Simulador"] = 80,
+            ["Espectaculo"] = 60,
+            ["ZonaInteractiva"] = 40
+        });
 
         _service.CreateStrategy(
             "Test",
             "Descripción",
-            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion,
-            configuracionDto,
+            TipoEstrategia.PuntuacionPorAtraccion,
+            configuracion,
             "PluginId",
             "{}");
     }
@@ -577,7 +574,7 @@ public class ScoringStrategyServiceTests
         _service.CreateStrategy(
             "Test",
             "Descripción",
-            Models.Enums.TipoAlgoritmoDto.PuntuacionPorAtraccion,
+            TipoEstrategia.PuntuacionPorAtraccion,
             null,
             null,
             null);
@@ -812,26 +809,21 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void CreateStrategy_ShouldCreateNativeComboStrategy()
     {
-        var configuracionDto = new Models.Configuracion.ConfiguracionPorComboDto
-        {
-            VentanaTemporalMinutos = 30,
-            BonusMultiplicador = 100,
-            MinimoAtracciones = 3
-        };
+        var configuracion = new ConfiguracionPorCombo(30, 100, 3);
 
         var expectedStrategy = new ScoringStrategyEntity(
             "Combo Strategy",
             TipoEstrategia.PuntuacionCombo,
             "Combo description",
-            new ConfiguracionPorCombo(30, 100, 3));
+            configuracion);
 
         _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
 
         var result = _service.CreateStrategy(
             "Combo Strategy",
             "Combo description",
-            Models.Enums.TipoAlgoritmoDto.PuntuacionCombo,
-            configuracionDto,
+            TipoEstrategia.PuntuacionCombo,
+            configuracion,
             null,
             null);
 
@@ -842,25 +834,21 @@ public class ScoringStrategyServiceTests
     [TestMethod]
     public void CreateStrategy_ShouldCreateNativeEventoStrategy()
     {
-        var configuracionDto = new Models.Configuracion.ConfiguracionPorEventoDto
-        {
-            Puntos = 500,
-            Evento = "TestEvent"
-        };
+        var configuracion = new ConfiguracionPorEvento(500, "TestEvent");
 
         var expectedStrategy = new ScoringStrategyEntity(
             "Evento Strategy",
             TipoEstrategia.PuntuacionPorEvento,
             "Evento description",
-            new ConfiguracionPorEvento(500, "TestEvent"));
+            configuracion);
 
         _mockRepository.Setup(r => r.Add(It.IsAny<ScoringStrategyEntity>())).Returns(expectedStrategy);
 
         var result = _service.CreateStrategy(
             "Evento Strategy",
             "Evento description",
-            Models.Enums.TipoAlgoritmoDto.PuntuacionPorEvento,
-            configuracionDto,
+            TipoEstrategia.PuntuacionPorEvento,
+            configuracion,
             null,
             null);
 

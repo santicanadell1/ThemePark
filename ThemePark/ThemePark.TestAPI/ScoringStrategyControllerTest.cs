@@ -139,8 +139,8 @@ public class ScoringStrategyControllerTest
         _mockService.Setup(x => x.CreateStrategy(
             It.IsAny<string>(),
             It.IsAny<string>(),
-            It.IsAny<TipoAlgoritmoDto?>(),
-            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<ThemePark.Enums.TipoEstrategia?>(),
+            It.IsAny<ThemePark.Entities.Configuracion>(),
             It.IsAny<string>(),
             It.IsAny<string>()))
             .Returns(expectedEntity);
@@ -165,8 +165,8 @@ public class ScoringStrategyControllerTest
         _mockService.Setup(x => x.CreateStrategy(
             It.IsAny<string>(),
             It.IsAny<string>(),
-            It.IsAny<TipoAlgoritmoDto?>(),
-            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<ThemePark.Enums.TipoEstrategia?>(),
+            It.IsAny<ThemePark.Entities.Configuracion>(),
             It.IsAny<string>(),
             It.IsAny<string>()))
             .Returns(expectedEntity);
@@ -193,8 +193,8 @@ public class ScoringStrategyControllerTest
         _mockService.Setup(x => x.CreateStrategy(
             It.IsAny<string>(),
             It.IsAny<string>(),
-            It.IsAny<TipoAlgoritmoDto?>(),
-            It.IsAny<ThemePark.Models.Configuracion.ConfiguracionDto>(),
+            It.IsAny<ThemePark.Enums.TipoEstrategia?>(),
+            It.IsAny<ThemePark.Entities.Configuracion>(),
             It.IsAny<string>(),
             It.IsAny<string>()))
             .Returns(expectedEntity);

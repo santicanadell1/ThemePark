@@ -71,14 +71,14 @@ public class CreateScoringStrategyDto
             "Para crear estrategias de plugin, use el método ToEntityWithPlugin del Service");
     }
 
-    private static TipoEstrategia MapToEntity(TipoAlgoritmoDto dtoType)
+    public static TipoEstrategia? MapToEntity(TipoAlgoritmoDto? dtoType)
     {
         return dtoType switch
         {
             TipoAlgoritmoDto.PuntuacionPorAtraccion => TipoEstrategia.PuntuacionPorAtraccion,
             TipoAlgoritmoDto.PuntuacionCombo => TipoEstrategia.PuntuacionCombo,
             TipoAlgoritmoDto.PuntuacionPorEvento => TipoEstrategia.PuntuacionPorEvento,
-            _ => TipoEstrategia.PuntuacionPorAtraccion
+            _ => null
         };
     }
 }
