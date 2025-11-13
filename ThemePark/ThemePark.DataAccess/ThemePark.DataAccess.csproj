@@ -17,7 +17,6 @@
     <ItemGroup>
         <ProjectReference Include="..\ThemePark.Domain\ThemePark.Domain.csproj" />
         <ProjectReference Include="..\ThemePark.IDataAccess\ThemePark.IDataAccess.csproj" />
-        <ProjectReference Include="..\ThemePark.Models\ThemePark.Models.csproj" />
     </ItemGroup>
 
 </Project>

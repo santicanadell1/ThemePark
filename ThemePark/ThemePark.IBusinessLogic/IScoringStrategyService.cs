@@ -1,4 +1,5 @@
 using ThemePark.Entities;
+using ThemePark.Enums;
 
 namespace ThemePark.IBusinessLogic;
 
@@ -8,7 +9,7 @@ public interface IScoringStrategyService
     ScoringStrategy GetByName(string name);
     ScoringStrategy? GetActiveStrategy();
     ScoringStrategy Create(ScoringStrategy entity);
-    ScoringStrategy CreateStrategy(string nombre, string descripcion, Models.Enums.TipoAlgoritmoDto? algoritmo, Models.Configuracion.ConfiguracionDto? configuracion, string? pluginTypeIdentifier, string? configurationJson);
+    ScoringStrategy CreateStrategy(string nombre, string descripcion, TipoEstrategia? algoritmo, Configuracion? configuracion, string? pluginTypeIdentifier, string? configurationJson);
     int CalculateVisitPoints(Visit visit, List<Visit> userVisits);
     ScoringStrategy ToggleActive(string name);
     void Deactivate();

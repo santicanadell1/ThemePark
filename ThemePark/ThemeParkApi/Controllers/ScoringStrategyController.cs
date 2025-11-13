@@ -38,8 +38,8 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
         var createdEntity = _scoringStrategyService.CreateStrategy(
             createDto.Nombre,
             createDto.Descripcion,
-            createDto.Algoritmo,
-            createDto.Configuracion,
+            CreateScoringStrategyDto.MapToEntity(createDto.Algoritmo),
+            createDto.Configuracion?.ToEntity(),
             createDto.PluginTypeIdentifier,
             createDto.ConfigurationJson);
 

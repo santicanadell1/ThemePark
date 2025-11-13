@@ -76,15 +76,8 @@ public class SessionRepositoryTests
     {
         var userId = Guid.NewGuid();
         var mockHttpContext = new Mock<HttpContext>();
-        var mockUser = new ThemePark.Models.Users.UserWithAllResponse
-        {
-            Id = userId,
-            Nombre = "Test",
-            Apellido = "User",
-            Email = "test@test.com"
-        };
 
-        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(mockUser);
+        mockHttpContext.Setup(ctx => ctx.Items["UserId"]).Returns(userId);
         var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
         mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
 
@@ -99,7 +92,7 @@ public class SessionRepositoryTests
     public void GetCurrentUserId_ShouldThrowUnauthorizedException_WhenUserIsNotAuthenticated()
     {
         var mockHttpContext = new Mock<HttpContext>();
-        mockHttpContext.Setup(ctx => ctx.Items["User"]).Returns(null);
+        mockHttpContext.Setup(ctx => ctx.Items["UserId"]).Returns(null);
         var mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
         mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(mockHttpContext.Object);
 

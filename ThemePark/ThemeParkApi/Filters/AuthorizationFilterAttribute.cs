@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ThemePark.Exceptions;
+using ThemePark.IBusinessLogic;
 using ThemePark.Models.Users;
 
 namespace ThemeParkApi.Filters;
@@ -19,17 +20,24 @@ public sealed class AuthorizationFilterAttribute(params string[] requiredRoles)
 
         try
         {
-            var userLogged = context.HttpContext.Items["User"];
+            var token = context.HttpContext.Items["Token"] as string;
 
-            var userIsNotIdentified = userLogged == null;
-            if(userIsNotIdentified)
+            if(string.IsNullOrEmpty(token))
             {
                 throw new MissingTokenException();
             }
 
             if(requiredRoles.Length > 0)
             {
-                var userLoggedMapped = (UserWithAllResponse)userLogged;
+                var authService = context.HttpContext.RequestServices.GetService<IAuthService>();
+                var userEntity = authService?.GetUserByToken(token);
+
+                if(userEntity == null)
+                {
+                    throw new MissingTokenException();
+                }
+
+                var userLoggedMapped = UserWithAllResponse.FromEntity(userEntity);
                 var userHasRequiredRole = requiredRoles.Any(role => userLoggedMapped.Roles.Any(userRole => userRole == role));
 
                 if(!userHasRequiredRole)

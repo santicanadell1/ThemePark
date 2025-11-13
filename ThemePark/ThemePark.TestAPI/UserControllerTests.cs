@@ -457,7 +457,7 @@ public class UserControllerTests
     {
         var filter = new AuthorizationFilterAttribute();
         var context = CreateAuthorizationFilterContext();
-        context.HttpContext.Items["User"] = null;
+        context.HttpContext.Items["Token"] = null;
 
         filter.OnAuthorization(context);
 
@@ -471,12 +471,29 @@ public class UserControllerTests
     {
         var filter = new AuthorizationFilterAttribute("AdministradorParque", "OperadorAtraccion");
         var context = CreateAuthorizationFilterContext();
-        var user = new UserWithAllResponse
+
+        var testToken = "valid_token_123";
+        var mockUser = new User
         {
             Id = Guid.NewGuid(),
-            Roles = ["OperadorAtraccion", "Visitante"]
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            FechaNacimiento = DateTime.Now,
+            Roles = [new RolOperadorAtraccion(), new RolVisitante()],
+            FechaRegistro = DateTime.Now
         };
-        context.HttpContext.Items["User"] = user;
+
+        var mockAuthService = new Mock<IAuthService>();
+        mockAuthService.Setup(auth => auth.GetUserByToken(testToken))
+                      .Returns(mockUser);
+
+        var mockServiceProvider = new Mock<IServiceProvider>();
+        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
+                          .Returns(mockAuthService.Object);
+
+        context.HttpContext.Items["Token"] = testToken;
+        context.HttpContext.RequestServices = mockServiceProvider.Object;
 
         filter.OnAuthorization(context);
 
@@ -501,12 +518,29 @@ public class UserControllerTests
     {
         var filter = new AuthorizationFilterAttribute("AdministradorParque");
         var context = CreateAuthorizationFilterContext();
-        var user = new UserWithAllResponse
+
+        var testToken = "valid_token_456";
+        var mockUser = new User
         {
             Id = Guid.NewGuid(),
-            Roles = ["Visitante"]
+            Nombre = "Test",
+            Apellido = "User",
+            Email = "test@test.com",
+            FechaNacimiento = DateTime.Now,
+            Roles = [new RolVisitante()],
+            FechaRegistro = DateTime.Now
         };
-        context.HttpContext.Items["User"] = user;
+
+        var mockAuthService = new Mock<IAuthService>();
+        mockAuthService.Setup(auth => auth.GetUserByToken(testToken))
+                      .Returns(mockUser);
+
+        var mockServiceProvider = new Mock<IServiceProvider>();
+        mockServiceProvider.Setup(sp => sp.GetService(typeof(IAuthService)))
+                          .Returns(mockAuthService.Object);
+
+        context.HttpContext.Items["Token"] = testToken;
+        context.HttpContext.RequestServices = mockServiceProvider.Object;
 
         filter.OnAuthorization(context);
 
