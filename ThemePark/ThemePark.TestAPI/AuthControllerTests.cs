@@ -119,7 +119,8 @@ public class AuthControllerTests
         var response = _authorizationContext.Result;
         _httpContextMock.VerifyAll();
         response.Should().BeNull();
-        mockItems.VerifySet(m => m["User"] = It.IsAny<object>(), Times.Once);
+        mockItems.VerifySet(m => m["UserId"] = It.IsAny<object>(), Times.Once);
+        mockItems.VerifySet(m => m["Token"] = It.IsAny<object>(), Times.Once);
     }
 
     [TestMethod]

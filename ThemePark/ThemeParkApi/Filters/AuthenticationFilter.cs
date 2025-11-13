@@ -28,14 +28,16 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
             }
 
             var token = authorizationHeader.Substring("Bearer ".Length);
-            var userModel = GetUserFromToken(token, context);
+            var userDto = GetUserFromToken(token, context);
 
-            if(userModel == null)
+            if(userDto == null)
             {
                 throw new InvalidTokenException();
             }
 
-            context.HttpContext.Items["User"] = userModel;
+            // Guardar solo el UserId para evitar dependencias entre capas
+            context.HttpContext.Items["UserId"] = userDto.Id;
+            context.HttpContext.Items["Token"] = token;
         }
         catch(Exception ex)
         {
