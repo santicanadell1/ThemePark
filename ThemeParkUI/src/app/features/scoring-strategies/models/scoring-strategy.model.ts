@@ -62,3 +62,39 @@ export interface ConfigurationProperty {
   required: boolean;
   description: string;
 }
+
+export interface PluginScoringStrategy extends ScoringStrategy {
+  esPlugin: true;
+  pluginTypeIdentifier: string;
+  configurationJson: string;
+  algoritmo?: number;
+}
+
+export interface NativeScoringStrategy extends ScoringStrategy {
+  esPlugin?: false;
+  algoritmo: number;
+}
+
+export function isPluginStrategy(strategy: ScoringStrategy): strategy is PluginScoringStrategy {
+  return 'esPlugin' in strategy && (strategy as PluginScoringStrategy).esPlugin === true;
+}
+
+export function isNativeStrategy(strategy: ScoringStrategy): strategy is NativeScoringStrategy {
+  return 'algoritmo' in strategy && !isPluginStrategy(strategy);
+}
+
+export interface ScoringStrategyFormData {
+  nombre: string;
+  descripcion: string;
+  tipoConfiguracion: string;
+  configuracion: Record<string, unknown>;
+  isPlugin: boolean;
+}
+
+export interface UpdateScoringStrategyData {
+  descripcion: string;
+  configuracion: Record<string, unknown>;
+  tipoConfiguracion: string;
+  isPlugin: boolean;
+  algoritmo?: number;
+}

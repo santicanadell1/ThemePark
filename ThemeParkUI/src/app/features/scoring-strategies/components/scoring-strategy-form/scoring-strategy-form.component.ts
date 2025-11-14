@@ -1,7 +1,7 @@
 import { Component, effect, input, output, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ScoringStrategy, ConfigurationType, ConfigurationSchema, ConfigurationProperty } from '../../models/scoring-strategy.model';
+import { ScoringStrategy, ConfigurationType, ConfigurationSchema, ConfigurationProperty, isPluginStrategy, isNativeStrategy } from '../../models/scoring-strategy.model';
 import { ScoringStrategiesService } from '../../services/scoring-strategies.service';
 
 @Component({
@@ -130,15 +130,25 @@ export class ScoringStrategyFormComponent implements OnInit {
     };
 
     let typeId: string;
-    if ((strategy as any).esPlugin) {
-      typeId = (strategy as any).pluginTypeIdentifier;
+    let isPlugin = false;
+    let configToLoad: Record<string, unknown>;
+
+    if (isPluginStrategy(strategy)) {
+      typeId = strategy.pluginTypeIdentifier;
+      isPlugin = true;
+      configToLoad = JSON.parse(strategy.configurationJson);
+    } else if (isNativeStrategy(strategy)) {
+      typeId = algoritmoToType[strategy.algoritmo] || strategy.tipoConfiguracion;
+      isPlugin = false;
+      configToLoad = strategy.configuracion;
     } else {
-      const algoritmo = (strategy as any).algoritmo;
-      typeId = algoritmoToType[algoritmo] || strategy.tipoConfiguracion;
+      typeId = strategy.tipoConfiguracion;
+      isPlugin = false;
+      configToLoad = strategy.configuracion;
     }
 
     const mockSchema: ConfigurationSchema = {
-      isPlugin: (strategy as any).esPlugin || false,
+      isPlugin,
       typeIdentifier: typeId,
       name: typeId,
       description: '',
@@ -160,10 +170,6 @@ export class ScoringStrategyFormComponent implements OnInit {
     this.strategyForm.get('nombre')?.disable();
 
     this.buildConfigurationForm(mockSchema);
-
-    const configToLoad = (strategy as any).esPlugin && (strategy as any).configurationJson
-      ? JSON.parse((strategy as any).configurationJson)
-      : strategy.configuracion;
 
     setTimeout(() => {
       if (configToLoad) {
@@ -284,7 +290,7 @@ export class ScoringStrategyFormComponent implements OnInit {
     }
 
     const selectedType = this.availableTypes().find(t => t.id === formValue.tipoConfiguracion);
-    const isPlugin: boolean = (selectedType as any)?.isPlugin ?? false;
+    const isPlugin: boolean = selectedType?.isPlugin ?? false;
 
     this.onSubmit.emit({
       nombre: formValue.nombre,
