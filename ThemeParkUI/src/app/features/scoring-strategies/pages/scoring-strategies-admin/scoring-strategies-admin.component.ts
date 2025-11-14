@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ScoringStrategiesService } from '../../services/scoring-strategies.service';
-import { ScoringStrategy, CreateScoringStrategy } from '../../models/scoring-strategy.model';
+import { ScoringStrategy, CreateScoringStrategy, ScoringStrategyFormData, UpdateScoringStrategyData, isPluginStrategy, isNativeStrategy } from '../../models/scoring-strategy.model';
 import { ScoringStrategyCardComponent } from '../../components/scoring-strategy-card/scoring-strategy-card.component';
 import { ScoringStrategyFormComponent } from '../../components/scoring-strategy-form/scoring-strategy-form.component';
 
@@ -95,7 +95,7 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
     this.subscriptions.add(sub);
   }
 
-  handleEditSubmit(formData: any): void {
+  handleEditSubmit(formData: ScoringStrategyFormData): void {
     const strategy = this.strategyToEdit();
     if (!strategy) {
       return;
@@ -104,12 +104,12 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
     this.isLoading.set(true);
     this.error.set(null);
 
-    const updateData = {
+    const updateData: UpdateScoringStrategyData = {
       descripcion: formData.descripcion,
       configuracion: formData.configuracion,
       tipoConfiguracion: formData.tipoConfiguracion,
       isPlugin: formData.isPlugin,
-      algoritmo: (strategy as any).algoritmo
+      algoritmo: isNativeStrategy(strategy) ? strategy.algoritmo : undefined
     };
 
     const sub = this.scoringStrategiesService.updateStrategy(strategy.nombre, updateData).subscribe({
@@ -238,10 +238,10 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
   getDetailedConfiguration(strategy: ScoringStrategy): Array<{label: string, value: string}> {
     const result: Array<{label: string, value: string}> = [];
 
-    if ((strategy as any).esPlugin && (strategy as any).configurationJson) {
+    if (isPluginStrategy(strategy)) {
       try {
-        const config = JSON.parse((strategy as any).configurationJson);
-        const typeId = strategy.tipoConfiguracion || (strategy as any).pluginTypeIdentifier;
+        const config = JSON.parse(strategy.configurationJson);
+        const typeId = strategy.tipoConfiguracion || strategy.pluginTypeIdentifier;
         result.push({label: 'Tipo de Plugin', value: this.getTypeDisplayName(strategy) || typeId || 'Plugin'});
         this.formatConfigurationToDetail(config, result);
       } catch {
@@ -260,7 +260,7 @@ export class ScoringStrategiesAdminComponent implements OnInit, OnDestroy {
     return result;
   }
 
-  private formatConfigurationToDetail(config: Record<string, any>, result: Array<{label: string, value: string}>): void {
+  private formatConfigurationToDetail(config: Record<string, unknown>, result: Array<{label: string, value: string}>): void {
     Object.entries(config).forEach(([key, value]) => {
       const formattedKey = this.formatKey(key);
 

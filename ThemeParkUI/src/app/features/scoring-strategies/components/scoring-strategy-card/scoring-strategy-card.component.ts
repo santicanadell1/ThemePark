@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ScoringStrategy } from '../../models/scoring-strategy.model';
+import { ScoringStrategy, isPluginStrategy } from '../../models/scoring-strategy.model';
 
 @Component({
   selector: 'app-scoring-strategy-card',
@@ -36,10 +36,10 @@ export class ScoringStrategyCardComponent {
   getConfigurationSummary(): string[] {
     const strategy = this.strategy();
 
-    if ((strategy as any).esPlugin && (strategy as any).configurationJson) {
+    if (isPluginStrategy(strategy)) {
       try {
-        const config = JSON.parse((strategy as any).configurationJson);
-        const typeId = strategy.tipoConfiguracion || (strategy as any).pluginTypeIdentifier;
+        const config = JSON.parse(strategy.configurationJson);
+        const typeId = strategy.tipoConfiguracion || strategy.pluginTypeIdentifier;
         const typeName = this.getTypeDisplayName() || typeId || 'Plugin';
         const result = [`Tipo: ${typeName}`];
         result.push(...this.formatConfiguration(config));
@@ -58,7 +58,7 @@ export class ScoringStrategyCardComponent {
     return this.formatConfiguration(config);
   }
 
-  private formatConfiguration(config: Record<string, any>): string[] {
+  private formatConfiguration(config: Record<string, unknown>): string[] {
     const entries = Object.entries(config);
 
     if (entries.length === 0) {
