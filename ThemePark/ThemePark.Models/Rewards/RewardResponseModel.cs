@@ -18,7 +18,7 @@ public class RewardResponseModel
             Descripcion = reward.Descripcion,
             CostoPuntos = reward.CostoPuntos,
             CantidadDisponible = reward.CantidadDisponible,
-            NivelMembresiaRequerido = reward.NivelMembresiaRequerido.ToString()
+            NivelMembresiaRequerido = reward.NivelMembresiaRequerido?.ToString() ?? string.Empty
         };
     }
 }

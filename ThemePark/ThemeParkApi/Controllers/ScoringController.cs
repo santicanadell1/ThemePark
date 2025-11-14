@@ -17,8 +17,7 @@ public class ScoringController(IRankingService rankingService) : ControllerBase
 
     public IActionResult GetRanking()
     {
-        var ranking = _rankingService.GetDailyRanking();
-        var response = ranking.Select(RankingResponseModel.FromEntity).ToList();
+        var response = _rankingService.GetDailyRanking().Select(RankingResponseModel.FromEntity).ToList();
         return Ok(response);
     }
 }

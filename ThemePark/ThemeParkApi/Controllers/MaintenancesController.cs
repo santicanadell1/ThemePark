@@ -17,9 +17,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
     [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult CreateMaintenance(string attractionName, CreateMaintenanceRequest request)
     {
-        var maintenance = request.ToEntity(attractionName);
-
-        var (maintenanceId, incidentId) = _attractionsBusinessLogic.CreatePreventiveMaintenance(maintenance);
+        var (maintenanceId, incidentId) = _attractionsBusinessLogic.CreatePreventiveMaintenance(request.ToEntity(attractionName));
 
         var (fecha, horaInicio) = request.ParseDates();
         var response = MaintenanceResponseModel.FromMaintenanceData(
@@ -40,8 +38,7 @@ public class MaintenancesController(IAttractionsBusinessLogic attractionsBusines
     [AuthorizationFilter("OperadorAtraccion")]
     public IActionResult GetMaintenances(string attractionName)
     {
-        var maintenances = _attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName);
-        var response = MaintenanceResponseModel.FromEntities(maintenances);
+        var response = MaintenanceResponseModel.FromEntities(_attractionsBusinessLogic.GetMaintenancesByAttraction(attractionName));
         return Ok(response);
     }
 

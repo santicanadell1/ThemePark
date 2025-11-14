@@ -15,8 +15,7 @@ public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : Con
     [AuthenticationFilter]
     public IActionResult CreateTicket([FromBody] CreateTicketRequest request)
     {
-        var result = _ticketsBusinessLogic.CreateTicket(request.ToEntity());
-        var response = TicketResponseModel.FromEntity(result);
+        var response = TicketResponseModel.FromEntity(_ticketsBusinessLogic.CreateTicket(request.ToEntity()));
         return Created(string.Empty, response);
     }
 
@@ -24,8 +23,7 @@ public class TicketsController(ITicketsBusinessLogic ticketsBusinessLogic) : Con
     [AuthenticationFilter]
     public IActionResult GetMyTickets()
     {
-        var tickets = _ticketsBusinessLogic.GetMyTickets();
-        var response = tickets.Select(TicketResponseModel.FromEntity).ToList();
+        var response = _ticketsBusinessLogic.GetMyTickets().Select(TicketResponseModel.FromEntity).ToList();
         return Ok(response);
     }
 }
