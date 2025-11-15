@@ -39,6 +39,37 @@ public class EventService(IEventRepository repository, IAttractionRepository att
         return repository.Add(newEvent);
     }
 
+    public Event UpdateEvent(string id, string nombre, DateTime fecha, TimeSpan hora, int aforo, decimal costoAdicional, List<string> atraccionesIncluidas)
+    {
+        var eventId = Guid.Parse(id);
+        var existingEvent = repository.GetById(eventId);
+
+        if(repository.ExistsByName(nombre) && existingEvent.Name != nombre)
+        {
+            throw BusinessLogicException.EventAlreadyExists(nombre);
+        }
+
+        var atraccionesNoExistentes = atraccionesIncluidas
+            .Where(nombreAtraccion => !attractionRepository.ExistsByName(nombreAtraccion))
+            .ToList();
+
+        if(atraccionesNoExistentes.Count != 0)
+        {
+            throw BusinessLogicException.AttractionsNotFound(atraccionesNoExistentes);
+        }
+
+        existingEvent.Name = nombre;
+        existingEvent.Fecha = fecha;
+        existingEvent.Hora = hora;
+        existingEvent.Aforo = aforo;
+        existingEvent.CostoAdicional = costoAdicional;
+        existingEvent.Atracciones = atraccionesIncluidas
+            .Select(attractionRepository.GetByName)
+            .ToList();
+
+        return repository.Update(existingEvent);
+    }
+
     public void DeleteEvent(string id)
     {
         var eventId = Guid.Parse(id);

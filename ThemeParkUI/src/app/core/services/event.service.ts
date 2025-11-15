@@ -24,6 +24,10 @@ export class EventService {
     return this.http.post<Event>(this.apiUrl, data);
   }
 
+  updateEvent(id: string, data: { nombre: string; fecha: string; hora: string; aforo: number; costoAdicional: number; atraccionesIncluidas: string[] }): Observable<Event> {
+    return this.http.put<Event>(`${this.apiUrl}/${id}`, data);
+  }
+
   deleteEvent(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

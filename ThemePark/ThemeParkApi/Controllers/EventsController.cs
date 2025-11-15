@@ -16,15 +16,30 @@ public class EventsController(IEventsService eventsBusinessLogic) : ControllerBa
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult CreateEvent(CreateEventRequest request)
     {
-        var result = _eventsBusinessLogic.CreateEvent(
-            request.Nombre,
-            request.Fecha,
-            request.Hora,
-            request.Aforo,
-            request.CostoAdicional,
-            request.AtraccionesIncluidas);
+        return Created(string.Empty, EventResponseModel.FromEvent(
+            _eventsBusinessLogic.CreateEvent(
+                request.Nombre,
+                request.Fecha,
+                request.Hora,
+                request.Aforo,
+                request.CostoAdicional,
+                request.AtraccionesIncluidas)));
+    }
 
-        return Created(string.Empty, result);
+    [HttpPut("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult UpdateEvent(string id, CreateEventRequest request)
+    {
+        return Ok(EventResponseModel.FromEvent(
+            _eventsBusinessLogic.UpdateEvent(
+                id,
+                request.Nombre,
+                request.Fecha,
+                request.Hora,
+                request.Aforo,
+                request.CostoAdicional,
+                request.AtraccionesIncluidas)));
     }
 
     [HttpDelete("{id}")]
@@ -40,13 +55,15 @@ public class EventsController(IEventsService eventsBusinessLogic) : ControllerBa
     [AuthenticationFilter]
     public IActionResult GetAllEvents()
     {
-        return Ok(_eventsBusinessLogic.GetAllEvents());
+        var response = _eventsBusinessLogic.GetAllEvents()?.Select(EventResponseModel.FromEvent).ToList() ?? [];
+        return Ok(response);
     }
 
     [HttpGet("{id}")]
     [AuthenticationFilter]
     public IActionResult GetEventById(string id)
     {
-        return Ok(_eventsBusinessLogic.GetEventById(id));
+        var response = EventResponseModel.FromEvent(_eventsBusinessLogic.GetEventById(id));
+        return Ok(response);
     }
 }

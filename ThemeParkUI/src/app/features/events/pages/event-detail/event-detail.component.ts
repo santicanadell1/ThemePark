@@ -85,13 +85,17 @@ export class EventDetailComponent implements OnInit, OnDestroy {
     this.isSaving.set(true);
     this.error.set(null);
 
-    const sub = this.eventService.createEvent(data).subscribe({
+    const request$ = this.isEditMode && this.eventId
+      ? this.eventService.updateEvent(this.eventId, data)
+      : this.eventService.createEvent(data);
+
+    const sub = request$.subscribe({
       next: () => {
         this.isSaving.set(false);
         this.router.navigate(['/events/manage']);
       },
       error: (err) => {
-        this.error.set(err.error?.message || 'Error al crear evento');
+        this.error.set(err.error?.message || `Error al ${this.isEditMode ? 'actualizar' : 'crear'} evento`);
         this.isSaving.set(false);
       }
     });

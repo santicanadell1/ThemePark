@@ -16,8 +16,9 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     [AuthorizationFilter("AdministradorParque")]
     public IActionResult CreateReward(CreateRewardRequest request)
     {
-        var result = _rewardsBusinessLogic.CreateReward(request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido);
-        return Created(string.Empty, result);
+        var response = RewardResponseModel.FromReward(
+            _rewardsBusinessLogic.CreateReward(request.Nombre, request.Descripcion, request.CostoPuntos!.Value, request.CantidadDisponible!.Value, request.NivelMembresiaRequerido));
+        return Created(string.Empty, response);
     }
 
     [HttpDelete("{id}")]
@@ -33,14 +34,16 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     [AuthenticationFilter]
     public IActionResult GetAllRewards()
     {
-        return Ok(_rewardsBusinessLogic.GetAllRewards());
+        var response = _rewardsBusinessLogic.GetAllRewards().Select(RewardResponseModel.FromReward).ToList();
+        return Ok(response);
     }
 
     [HttpGet("{id}")]
     [AuthenticationFilter]
     public IActionResult GetRewardById(int id)
     {
-        return Ok(_rewardsBusinessLogic.GetRewardById(id));
+        var response = RewardResponseModel.FromReward(_rewardsBusinessLogic.GetRewardById(id));
+        return Ok(response);
     }
 
     [HttpPut("{id}")]
@@ -48,29 +51,32 @@ public class RewardsController(IRewardsBusinessLogic rewardsBusinessLogic) : Con
     [AuthorizationFilter("AdministradorParque")]
     public IActionResult UpdateReward(int id, UpdateRewardRequest request)
     {
-        var result = _rewardsBusinessLogic.UpdateReward(id, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido);
-        return Ok(result);
+        var response = RewardResponseModel.FromReward(
+            _rewardsBusinessLogic.UpdateReward(id, request.Descripcion, request.CostoPuntos, request.CantidadDisponible, request.NivelMembresiaRequerido));
+        return Ok(response);
     }
 
     [HttpGet("user")]
     [AuthenticationFilter]
     public IActionResult GetAvailableRewardsForUser()
     {
-        return Ok(_rewardsBusinessLogic.GetAvailableRewardsForUser());
+        var response = _rewardsBusinessLogic.GetAvailableRewardsForUser().Select(RewardResponseModel.FromReward).ToList();
+        return Ok(response);
     }
 
     [HttpPost("{id}/exchange")]
     [AuthenticationFilter]
     public IActionResult ExchangeReward(int id)
     {
-        var result = _rewardsBusinessLogic.ExchangeReward(id);
-        return Created(string.Empty, result);
+        var response = RewardExchangeResponseModel.FromRewardExchange(_rewardsBusinessLogic.ExchangeReward(id));
+        return Created(string.Empty, response);
     }
 
     [HttpGet("user/exchanges")]
     [AuthenticationFilter]
     public IActionResult GetUserExchanges()
     {
-        return Ok(_rewardsBusinessLogic.GetUserExchanges());
+        var response = _rewardsBusinessLogic.GetUserExchanges().Select(RewardExchangeResponseModel.FromRewardExchange).ToList();
+        return Ok(response);
     }
 }

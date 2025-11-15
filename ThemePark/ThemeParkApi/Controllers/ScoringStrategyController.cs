@@ -17,8 +17,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetStrategies()
     {
-        var strategiesDto = ScoringStrategyDto.FromEntities(_scoringStrategyService.GetAllStrategies());
-        return Ok(strategiesDto);
+        return Ok(ScoringStrategyDto.FromEntities(_scoringStrategyService.GetAllStrategies()));
     }
 
     [HttpGet("{nombre}")]
@@ -26,8 +25,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetStrategy(string nombre)
     {
-        var strategyDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.GetByName(nombre));
-        return Ok(strategyDto);
+        return Ok(ScoringStrategyDto.FromEntity(_scoringStrategyService.GetByName(nombre)));
     }
 
     [HttpPost]
@@ -35,15 +33,15 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult CreateStrategy([FromBody] CreateScoringStrategyDto createDto)
     {
-        var createdEntity = _scoringStrategyService.CreateStrategy(
-            createDto.Nombre,
-            createDto.Descripcion,
-            CreateScoringStrategyDto.MapToEntity(createDto.Algoritmo),
-            createDto.Configuracion?.ToEntity(),
-            createDto.PluginTypeIdentifier,
-            createDto.ConfigurationJson);
+        var createdDto = ScoringStrategyDto.FromEntity(
+            _scoringStrategyService.CreateStrategy(
+                createDto.Nombre,
+                createDto.Descripcion,
+                CreateScoringStrategyDto.MapToEntity(createDto.Algoritmo),
+                createDto.Configuracion?.ToEntity(),
+                createDto.PluginTypeIdentifier,
+                createDto.ConfigurationJson));
 
-        var createdDto = ScoringStrategyDto.FromEntity(createdEntity);
         return CreatedAtAction(nameof(GetStrategy), new { nombre = createdDto.Nombre }, createdDto);
     }
 
@@ -52,8 +50,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult ToggleActiveStrategy(string nombre)
     {
-        var updatedDto = ScoringStrategyDto.FromEntity(_scoringStrategyService.ToggleActive(nombre));
-        return Ok(updatedDto);
+        return Ok(ScoringStrategyDto.FromEntity(_scoringStrategyService.ToggleActive(nombre)));
     }
 
     [HttpPatch("deactivate")]
@@ -70,9 +67,7 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult UpdateStrategy(string nombre, [FromBody] UpdateScoringStrategyDto updateDto)
     {
-        var updatedEntity = _scoringStrategyService.Update(nombre, updateDto.ToEntity());
-        var updatedDto = ScoringStrategyDto.FromEntity(updatedEntity);
-        return Ok(updatedDto);
+        return Ok(ScoringStrategyDto.FromEntity(_scoringStrategyService.Update(nombre, updateDto.ToEntity())));
     }
 
     [HttpDelete("{nombre}")]

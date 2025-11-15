@@ -14,9 +14,7 @@ public class UserController(IUserService userService) : ControllerBase
     [HttpPost("register")]
     public IActionResult Register([FromBody] UserRegisterRequest request)
     {
-        var user = request.ToEntity();
-        var result = _userService.Register(user);
-        var response = UserWithAllResponse.FromEntity(result);
+        var response = UserWithAllResponse.FromEntity(_userService.Register(request.ToEntity()));
         return Created(string.Empty, response);
     }
 
@@ -25,10 +23,8 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthorizationFilterAttribute]
     public IActionResult UpdateProfile(string codigoIdentificacion, [FromBody] UserProfileUpdateRequest request)
     {
-        var existingUser = _userService.GetUserByCodigoIdentificacion(codigoIdentificacion);
-        var user = request.ToEntity(existingUser.Id);
-        var result = _userService.UpdateProfile(user);
-        var response = UserProfileUpdateResponse.FromEntity(result);
+        var response = UserProfileUpdateResponse.FromEntity(
+            _userService.UpdateProfile(request.ToEntity(_userService.GetUserByCodigoIdentificacion(codigoIdentificacion).Id)));
         return Ok(response);
     }
 
@@ -37,8 +33,7 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetAllUsers()
     {
-        var result = _userService.GetAllUsers();
-        var response = result.Select(UserWithAllResponse.FromEntity).ToList();
+        var response = _userService.GetAllUsers().Select(UserWithAllResponse.FromEntity).ToList();
         return Ok(response);
     }
 
@@ -47,8 +42,7 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult GetUserById(Guid id)
     {
-        var result = _userService.GetUserById(id);
-        var response = UserWithAllResponse.FromEntity(result);
+        var response = UserWithAllResponse.FromEntity(_userService.GetUserById(id));
         return Ok(response);
     }
 
@@ -57,9 +51,7 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult UpdateUserAdmin(Guid id, [FromBody] UserAdminUpdateRequest request)
     {
-        var user = request.ToEntity(id);
-        var result = _userService.UpdateUserPrivileges(user);
-        var response = UserWithAllResponse.FromEntity(result);
+        var response = UserWithAllResponse.FromEntity(_userService.UpdateUserPrivileges(request.ToEntity(id)));
         return Ok(response);
     }
 
@@ -76,8 +68,7 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthenticationFilter]
     public IActionResult GetUserPointHistory()
     {
-        var result = _userService.GetUserPointHistory();
-        var response = result.Select(PointHistoryResponseModel.FromDynamic).ToList();
+        var response = _userService.GetUserPointHistory().Select(PointHistoryResponseModel.FromDynamic).ToList();
         return Ok(response);
     }
 
@@ -85,8 +76,7 @@ public class UserController(IUserService userService) : ControllerBase
     [AuthenticationFilter]
     public IActionResult GetUserPoints()
     {
-        var result = _userService.GetUserPoints();
-        var response = UserPointsResponseModel.FromDynamic(result);
+        var response = UserPointsResponseModel.FromDynamic(_userService.GetUserPoints());
         return Ok(response);
     }
 }

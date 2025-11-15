@@ -45,10 +45,10 @@
               <td>{{ event.hora }}</td>
               <td>{{ event.aforo }}</td>
               <td>{{ event.costoAdicional | currency }}</td>
-              <td>{{ event.atracciones.length }} atracciones</td>
+              <td>{{ event.atracciones.length }} {{ event.atracciones.length === 1 ? 'atracción' : 'atracciones' }}</td>
               <td class="actions-cell">
                 <button class="btn-view" (click)="viewEvent(event.id)">
-                  Ver
+                  Ver/Editar
                 </button>
                 <button class="btn-delete" (click)="confirmDelete(event.id)">
                   Eliminar

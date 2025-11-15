@@ -225,4 +225,149 @@ public class EventServiceTests
 
         _service.CreateEvent(nombre, fecha, hora, aforo, costoAdicional, atracciones);
     }
+
+    [TestMethod]
+    public void UpdateEvent_ShouldUpdateEventInRepository()
+    {
+        var eventId = _testEvent.Id.ToString();
+        var nuevoNombre = "Evento Actualizado";
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var atracciones = new List<string> { "Montaña Rusa" };
+
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+        _mockRepository.Setup(r => r.ExistsByName(nuevoNombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockRepository.Setup(r => r.Update(It.IsAny<Event>())).Returns((Event e) => e);
+
+        var result = _service.UpdateEvent(eventId, nuevoNombre, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, atracciones);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(nuevoNombre, result.Name);
+        Assert.AreEqual(nuevaFecha, result.Fecha);
+        Assert.AreEqual(nuevaHora, result.Hora);
+        Assert.AreEqual(nuevoAforo, result.Aforo);
+        Assert.AreEqual(nuevoCosto, result.CostoAdicional);
+        _mockRepository.Verify(r => r.Update(It.IsAny<Event>()), Times.Once);
+    }
+
+    [TestMethod]
+    public void UpdateEvent_ShouldAllowSameName_WhenUpdatingSameEvent()
+    {
+        var eventId = _testEvent.Id.ToString();
+        var mismoNombre = _testEvent.Name;
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var atracciones = new List<string> { "Montaña Rusa" };
+
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+        _mockRepository.Setup(r => r.ExistsByName(mismoNombre)).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockRepository.Setup(r => r.Update(It.IsAny<Event>())).Returns((Event e) => e);
+
+        var result = _service.UpdateEvent(eventId, mismoNombre, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, atracciones);
+
+        Assert.IsNotNull(result);
+        _mockRepository.Verify(r => r.Update(It.IsAny<Event>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void UpdateEvent_ShouldThrowBusinessLogicException_WhenNewNameAlreadyExists()
+    {
+        var eventId = _testEvent.Id.ToString();
+        var nombreExistente = "Otro Evento Existente";
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var atracciones = new List<string> { "Montaña Rusa" };
+
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+        _mockRepository.Setup(r => r.ExistsByName(nombreExistente)).Returns(true);
+
+        _service.UpdateEvent(eventId, nombreExistente, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, atracciones);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(BusinessLogicException))]
+    public void UpdateEvent_ShouldThrowBusinessLogicException_WhenAttractionDoesNotExist()
+    {
+        var eventId = _testEvent.Id.ToString();
+        var nuevoNombre = "Evento Actualizado";
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var atracciones = new List<string> { "AtraccionInexistente" };
+
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+        _mockRepository.Setup(r => r.ExistsByName(nuevoNombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("AtraccionInexistente")).Returns(false);
+
+        _service.UpdateEvent(eventId, nuevoNombre, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, atracciones);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(KeyNotFoundException))]
+    public void UpdateEvent_ShouldThrowKeyNotFoundException_WhenEventDoesNotExist()
+    {
+        var nonExistentId = Guid.NewGuid();
+        var eventId = nonExistentId.ToString();
+        var nuevoNombre = "Evento Actualizado";
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var atracciones = new List<string> { "Montaña Rusa" };
+
+        _mockRepository.Setup(r => r.GetById(nonExistentId))
+            .Throws(new KeyNotFoundException($"Event with ID '{nonExistentId}' not found"));
+
+        _service.UpdateEvent(eventId, nuevoNombre, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, atracciones);
+    }
+
+    [TestMethod]
+    public void UpdateEvent_ShouldUpdateAttractions_WhenAtraccionesIncluidasProvided()
+    {
+        var eventId = _testEvent.Id.ToString();
+        var nuevoNombre = "Evento con Nuevas Atracciones";
+        var nuevaFecha = DateTime.Today.AddDays(3);
+        var nuevaHora = new TimeSpan(21, 0, 0);
+        var nuevoAforo = 200;
+        var nuevoCosto = 100.0m;
+        var nombreAtracciones = new List<string> { "Montaña Rusa", "Simulador" };
+
+        var atraccion1 = new Attraction("Montaña Rusa", TipoAtraccion.MontañaRusa, 12, 30, "Una montaña rusa extrema", DateTime.Now, 100);
+        var atraccion2 = new Attraction("Simulador", TipoAtraccion.Simulador, 8, 20, "Simulador de vuelo", DateTime.Now, 150);
+
+        Event? capturedEvent = null;
+
+        _mockRepository.Setup(r => r.GetById(_testEvent.Id)).Returns(_testEvent);
+        _mockRepository.Setup(r => r.ExistsByName(nuevoNombre)).Returns(false);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Montaña Rusa")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.ExistsByName("Simulador")).Returns(true);
+        _mockAttractionRepository.Setup(r => r.GetByName("Montaña Rusa")).Returns(atraccion1);
+        _mockAttractionRepository.Setup(r => r.GetByName("Simulador")).Returns(atraccion2);
+        _mockRepository.Setup(r => r.Update(It.IsAny<Event>()))
+            .Callback<Event>(e => capturedEvent = e)
+            .Returns((Event e) => e);
+
+        var result = _service.UpdateEvent(eventId, nuevoNombre, nuevaFecha, nuevaHora, nuevoAforo, nuevoCosto, nombreAtracciones);
+
+        Assert.IsNotNull(capturedEvent);
+        Assert.AreEqual(2, capturedEvent.Atracciones.Count);
+        Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Montaña Rusa"));
+        Assert.IsTrue(capturedEvent.Atracciones.Any(a => a.Nombre == "Simulador"));
+    }
 }

@@ -14,9 +14,7 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     [HttpGet]
     public IActionResult GetDateTime()
     {
-        var currentDateTime = _dateTimeBusinessLogic.GetCurrentDateTime();
-        var response = new DateTimeResponse(currentDateTime);
-        return Ok(response);
+        return Ok(new DateTimeResponse(_dateTimeBusinessLogic.GetCurrentDateTime()));
     }
 
     [HttpPost]
@@ -24,8 +22,8 @@ public class DateTimeController(IDateTimeBusinessLogic dateTimeBusinessLogic) : 
     [AuthorizationFilterAttribute("AdministradorParque")]
     public IActionResult PostDateTime([FromBody] DateTimeRequest request)
     {
-        var updatedDateTime = _dateTimeBusinessLogic.SetCurrentDateTime(request.FechaHora);
-        var response = new DateTimePostResponse(updatedDateTime, "Fecha y hora actualizada correctamente");
-        return Ok(response);
+        return Ok(new DateTimePostResponse(
+            _dateTimeBusinessLogic.SetCurrentDateTime(request.FechaHora),
+            "Fecha y hora actualizada correctamente"));
     }
 }
