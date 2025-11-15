@@ -26,6 +26,22 @@ public class EventsController(IEventsService eventsBusinessLogic) : ControllerBa
                 request.AtraccionesIncluidas)));
     }
 
+    [HttpPut("{id}")]
+    [AuthenticationFilter]
+    [AuthorizationFilterAttribute("AdministradorParque")]
+    public IActionResult UpdateEvent(string id, CreateEventRequest request)
+    {
+        return Ok(EventResponseModel.FromEvent(
+            _eventsBusinessLogic.UpdateEvent(
+                id,
+                request.Nombre,
+                request.Fecha,
+                request.Hora,
+                request.Aforo,
+                request.CostoAdicional,
+                request.AtraccionesIncluidas)));
+    }
+
     [HttpDelete("{id}")]
     [AuthenticationFilter]
     [AuthorizationFilterAttribute("AdministradorParque")]

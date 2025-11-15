@@ -81,7 +81,7 @@ export class EventFormComponent implements OnInit {
     this.error.set(null);
 
     const createData: CreateEvent = {
-      ...this.eventForm.value,
+      ...this.eventForm.getRawValue(),
       atraccionesIncluidas: this.selectedAttractions()
     };
 

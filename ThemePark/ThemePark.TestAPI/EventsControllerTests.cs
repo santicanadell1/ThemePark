@@ -103,6 +103,76 @@ public class EventsControllerTests
     }
 
     [TestMethod]
+    public void UpdateEvent_ShouldReturnOk_WhenValidEventProvided()
+    {
+        var eventId = Guid.NewGuid().ToString();
+        var request = new CreateEventRequest
+        {
+            Nombre = "Noche de Dinosaurios Actualizada",
+            Fecha = System.DateTime.Parse("2027-11-01"),
+            Hora = System.TimeSpan.Parse("21:00"),
+            Aforo = 150,
+            CostoAdicional = 60.0m,
+            AtraccionesIncluidas = ["Jurassic Adventure", "T-Rex Simulator"]
+        };
+
+        var expectedEvent = new Event
+        {
+            Id = Guid.Parse(eventId),
+            Name = request.Nombre,
+            Fecha = request.Fecha,
+            Hora = request.Hora,
+            Aforo = request.Aforo,
+            CostoAdicional = request.CostoAdicional
+        };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.UpdateEvent(
+            eventId,
+            request.Nombre,
+            request.Fecha,
+            request.Hora,
+            request.Aforo,
+            request.CostoAdicional,
+            request.AtraccionesIncluidas))
+            .Returns(expectedEvent);
+
+        var result = _controller.UpdateEvent(eventId, request);
+
+        var okResult = result as OkObjectResult;
+        Assert.IsNotNull(okResult);
+        Assert.AreEqual(200, okResult.StatusCode);
+        Assert.IsNotNull(okResult.Value);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(EventNotFoundException))]
+    public void UpdateEvent_ShouldThrowEventNotFoundException_WhenEventDoesNotExist()
+    {
+        var eventId = Guid.NewGuid().ToString();
+        var request = new CreateEventRequest
+        {
+            Nombre = "Evento No Existente",
+            Fecha = System.DateTime.Parse("2027-11-01"),
+            Hora = System.TimeSpan.Parse("21:00"),
+            Aforo = 150,
+            CostoAdicional = 60.0m,
+            AtraccionesIncluidas = ["Jurassic Adventure"]
+        };
+
+        _mockEventsBusinessLogic.Setup(bl => bl.UpdateEvent(
+            eventId,
+            request.Nombre,
+            request.Fecha,
+            request.Hora,
+            request.Aforo,
+            request.CostoAdicional,
+            request.AtraccionesIncluidas))
+            .Throws(new EventNotFoundException(Guid.Parse(eventId)));
+
+        _controller.UpdateEvent(eventId, request);
+    }
+
+    [TestMethod]
     public void DeleteEvent_ShouldReturnNoContent_WhenValidIdProvided()
     {
         var eventId = "event-123";
