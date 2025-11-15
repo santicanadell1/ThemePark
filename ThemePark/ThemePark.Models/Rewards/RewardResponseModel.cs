@@ -8,6 +8,8 @@ public class RewardResponseModel
     public int CostoPuntos { get; set; }
     public int CantidadDisponible { get; set; }
     public string NivelMembresiaRequerido { get; set; } = string.Empty;
+    public bool Activa { get; set; }
+    public System.DateTime FechaCreacion { get; set; }
 
     public static RewardResponseModel FromReward(dynamic reward)
     {
@@ -18,7 +20,9 @@ public class RewardResponseModel
             Descripcion = reward.Descripcion,
             CostoPuntos = reward.CostoPuntos,
             CantidadDisponible = reward.CantidadDisponible,
-            NivelMembresiaRequerido = reward.NivelMembresiaRequerido?.ToString() ?? string.Empty
+            NivelMembresiaRequerido = reward.NivelMembresiaRequerido?.ToString() ?? string.Empty,
+            Activa = reward.Activa,
+            FechaCreacion = reward.FechaCreacion
         };
     }
 }
