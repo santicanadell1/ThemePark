@@ -44,7 +44,7 @@ public class EventService(IEventRepository repository, IAttractionRepository att
         var eventId = Guid.Parse(id);
         var existingEvent = repository.GetById(eventId);
 
-        if (repository.ExistsByName(nombre) && existingEvent.Name != nombre)
+        if(repository.ExistsByName(nombre) && existingEvent.Name != nombre)
         {
             throw BusinessLogicException.EventAlreadyExists(nombre);
         }
@@ -53,7 +53,7 @@ public class EventService(IEventRepository repository, IAttractionRepository att
             .Where(nombreAtraccion => !attractionRepository.ExistsByName(nombreAtraccion))
             .ToList();
 
-        if (atraccionesNoExistentes.Count != 0)
+        if(atraccionesNoExistentes.Count != 0)
         {
             throw BusinessLogicException.AttractionsNotFound(atraccionesNoExistentes);
         }
