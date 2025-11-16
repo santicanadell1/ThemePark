@@ -2095,8 +2095,8 @@ public class AttractionsBusinessLogicTests
     public void GetAll_ShouldActivateScheduledMaintenance_WhenSystemDateMatches()
     {
         var attractionName = "Montaña Rusa";
-        var currentDateTime = new DateTime(2025, 11, 15, 14, 35, 0);
-        var scheduledDate = new DateTime(2025, 11, 15);
+        var currentDateTime = new DateTime(2027, 11, 15, 14, 35, 0);
+        var scheduledDate = new DateTime(2027, 11, 15);
         var scheduledTime = new TimeSpan(14, 30, 0);
 
         var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
@@ -2216,7 +2216,7 @@ public class AttractionsBusinessLogicTests
     public void CreatePreventiveMaintenance_ShouldCreateIncidentWithScheduledDate_WhenMaintenanceProvided()
     {
         var attractionName = "Montaña Rusa";
-        var fechaProgramada = new DateTime(2025, 11, 15);
+        var fechaProgramada = new DateTime(2028, 11, 15);
         var horaProgramada = new TimeSpan(14, 30, 0);
         var maintenance = new Maintenance(attractionName, fechaProgramada, horaProgramada, 120, "Mantenimiento preventivo motor");
 
@@ -2271,8 +2271,8 @@ public class AttractionsBusinessLogicTests
     public void GetCapacity_ShouldActivateMaintenance_WhenScheduledDateTimeHasArrived()
     {
         var attractionName = "Montaña Rusa";
-        var currentDateTime = new DateTime(2025, 11, 15, 14, 35, 0);
-        var scheduledDate = new DateTime(2025, 11, 15);
+        var currentDateTime = new DateTime(2027, 11, 15, 14, 35, 0);
+        var scheduledDate = new DateTime(2027, 11, 15);
         var scheduledTime = new TimeSpan(14, 30, 0);
 
         var attraction = new Attraction(attractionName, TipoAtraccion.MontañaRusa, 10, 100, "Descripción", DateTime.Now, 50);
