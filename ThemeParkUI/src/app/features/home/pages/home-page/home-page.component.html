@@ -58,7 +58,7 @@
             <p class="user-role">{{ userRoles().join(', ') }}</p>
           </div>
 
-          @if (userRoles().includes('Visitante')) {
+          @if (hasVisitorRole()) {
             <div class="stats-cards-row">
               <div class="stat-card-vertical points">
                 <div class="stat-icon">🎯</div>
@@ -104,7 +104,7 @@
       </section>
 
       <!-- Upcoming Events (only for Visitante) -->
-      @if (userRoles().includes('Visitante')) {
+      @if (hasVisitorRole()) {
         <section class="events-wrapper">
           <!-- Floating Park Elements -->
           <div class="floating-elements">
@@ -163,42 +163,62 @@
         </section>
       }
 
-      <!-- Admin Quick Stats (only for Administrador) -->
-      @if (userRoles().includes('Administrador')) {
+      <!-- Admin Info Section (only for Administrador without Visitante) -->
+      @if (isOnlyAdmin() || isAdminAndOperator()) {
         <section class="admin-overview">
-          <h2 class="section-title">📈 Resumen General</h2>
-          <div class="overview-grid">
-            <div class="overview-card">
-              <div class="overview-icon">🎢</div>
-              <div class="overview-content">
-                <p class="overview-label">Atracciones Activas</p>
-                <p class="overview-value">-</p>
+          <div class="section-header-bar">
+            <span class="section-header-text">INFORMACIÓN DEL SISTEMA</span>
+          </div>
+          <div class="admin-info-content">
+            <p class="info-message">Utiliza las acciones rápidas arriba para gestionar el parque temático.</p>
+            <div class="admin-features">
+              <div class="feature-item">
+                <span class="feature-icon">👥</span>
+                <span class="feature-text">Gestión completa de usuarios y roles</span>
               </div>
-            </div>
-            <div class="overview-card">
-              <div class="overview-icon">👥</div>
-              <div class="overview-content">
-                <p class="overview-label">Usuarios Totales</p>
-                <p class="overview-value">-</p>
+              <div class="feature-item">
+                <span class="feature-icon">🎢</span>
+                <span class="feature-text">Control de atracciones y mantenimientos</span>
               </div>
-            </div>
-            <div class="overview-card">
-              <div class="overview-icon">🎪</div>
-              <div class="overview-content">
-                <p class="overview-label">Eventos Próximos</p>
-                <p class="overview-value">-</p>
+              <div class="feature-item">
+                <span class="feature-icon">🎪</span>
+                <span class="feature-text">Administración de eventos especiales</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">🎁</span>
+                <span class="feature-text">Sistema de recompensas y membresías</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">📈</span>
+                <span class="feature-text">Reportes y estadísticas del parque</span>
               </div>
             </div>
           </div>
         </section>
       }
 
-      <!-- Operator Quick Access (only for Operador) -->
-      @if (userRoles().includes('Operador')) {
+      <!-- Operator Info Section (only for Operador without Visitante) -->
+      @if (isOnlyOperator() || isAdminAndOperator()) {
         <section class="operator-section">
-          <h2 class="section-title">🎛️ Panel del Operador</h2>
-          <div class="operator-card">
-            <p class="operator-info">Accede a las atracciones para gestionar el control de acceso</p>
+          <div class="section-header-bar">
+            <span class="section-header-text">PANEL DE CONTROL</span>
+          </div>
+          <div class="operator-info-content">
+            <p class="info-message">Como operador, puedes gestionar las atracciones del parque.</p>
+            <div class="operator-features">
+              <div class="feature-item">
+                <span class="feature-icon">🎢</span>
+                <span class="feature-text">Ver y gestionar atracciones</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">🔧</span>
+                <span class="feature-text">Reportar mantenimientos</span>
+              </div>
+              <div class="feature-item">
+                <span class="feature-icon">✅</span>
+                <span class="feature-text">Control de acceso de visitantes</span>
+              </div>
+            </div>
           </div>
         </section>
       }
