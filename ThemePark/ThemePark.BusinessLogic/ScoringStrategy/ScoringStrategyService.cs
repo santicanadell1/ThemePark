@@ -330,33 +330,45 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     private void EnsurePluginConfigurationLoaded(Entities.ScoringStrategy strategy)
     {
-        // Si no es un plugin o ya tiene configuración cargada, no hacer nada
-        if(string.IsNullOrEmpty(strategy.PluginTypeIdentifier) || strategy.ConfiguracionTyped != null)
+        // Si es un plugin, SIEMPRE recargar la configuración desde el plugin actual
+        // (no confiar en ConfiguracionTyped cached que podría venir de un assembly descargado)
+        if(!string.IsNullOrEmpty(strategy.PluginTypeIdentifier))
+        {
+            // Obtener el plugin
+            var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
+            if(plugin == null)
+            {
+                // Plugin no disponible - marcar como no disponible en lugar de lanzar excepción
+                strategy.IsPluginAvailable = false;
+                Console.WriteLine($"[WARNING] Plugin '{strategy.PluginTypeIdentifier}' no encontrado para la estrategia '{strategy.Name}'");
+                return;
+            }
+
+            // FORZAR recarga desde JSON (incluso si ConfiguracionTyped != null)
+            // Esto previene referencias a tipos de assemblies descargados después de hot-reload
+            try
+            {
+                strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
+                strategy.IsPluginAvailable = true;
+            }
+            catch(Exception ex)
+            {
+                strategy.IsPluginAvailable = false;
+                Console.WriteLine($"[ERROR] Error al cargar configuración del plugin '{strategy.PluginTypeIdentifier}' para la estrategia '{strategy.Name}': {ex.Message}");
+            }
+
+            return;
+        }
+
+        // Para estrategias nativas, solo cargar si no está cargada
+        if(strategy.ConfiguracionTyped != null)
         {
             strategy.IsPluginAvailable = true;
             return;
         }
 
-        // Obtener el plugin
-        var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
-        if(plugin == null)
-        {
-            // Plugin no disponible - marcar como no disponible en lugar de lanzar excepción
-            strategy.IsPluginAvailable = false;
-            Console.WriteLine($"[WARNING] Plugin '{strategy.PluginTypeIdentifier}' no encontrado para la estrategia '{strategy.Name}'");
-            return;
-        }
-
-        // Reconstruir configuración desde JSON
-        try
-        {
-            strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
-            strategy.IsPluginAvailable = true;
-        }
-        catch(Exception ex)
-        {
-            strategy.IsPluginAvailable = false;
-            Console.WriteLine($"[ERROR] Error al cargar configuración del plugin '{strategy.PluginTypeIdentifier}' para la estrategia '{strategy.Name}': {ex.Message}");
-        }
+        // Si llegamos aquí, es una estrategia nativa sin configuración cargada
+        // (esto no debería pasar normalmente, pero lo manejamos por seguridad)
+        strategy.IsPluginAvailable = true;
     }
 }

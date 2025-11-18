@@ -46,6 +46,8 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
             // Establecer configuración a null para que EF no intente guardarla
             scoringStrategy.ConfiguracionTyped = null!;
 
+            // Attach y marcar como modificado (necesario porque GetAll usa AsNoTracking)
+            _context.ScoringStrategies.Update(scoringStrategy);
             _context.SaveChanges();
 
             // Restaurar configuración en memoria para que la aplicación pueda usarla
@@ -54,6 +56,8 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
         else
         {
             // Para estrategias nativas, guardar normalmente
+            // Attach y marcar como modificado (necesario porque GetAll usa AsNoTracking)
+            _context.ScoringStrategies.Update(scoringStrategy);
             _context.SaveChanges();
         }
 
@@ -70,6 +74,7 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
     public List<ScoringStrategy> GetAll()
     {
         return _context.ScoringStrategies
+            .AsNoTracking()
             .Include(s => s.ConfiguracionTyped)
             .ToList();
     }
