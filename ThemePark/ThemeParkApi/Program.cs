@@ -1,4 +1,5 @@
 using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
 using ThemePark.ServiceFactory;
 using ThemeParkApi.Filters;
 
@@ -44,6 +45,10 @@ using(var scope = app.Services.CreateScope())
 var pluginLoader = app.Services.GetRequiredService<IPluginLoader>();
 if(pluginLoader is ThemePark.BusinessLogic.ScoringStrategy.ScoringStrategyPluginLoader loader)
 {
+    // Inyectar el repository al loader para desactivación automática
+    var repository = app.Services.GetRequiredService<IScoringStrategyRepository>();
+    loader.SetRepository(repository);
+
     var pluginsPath = Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
     loader.StartWatching(pluginsPath);
     Console.WriteLine($"Sistema de hot reload de plugins iniciado. Monitoreando: {pluginsPath}");

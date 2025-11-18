@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Runtime.Loader;
 using ThemePark.IBusinessLogic;
+using ThemePark.IDataAccess;
 
 namespace ThemePark.BusinessLogic.ScoringStrategy;
 
@@ -13,6 +14,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
     private FileSystemWatcher? _watcher;
     private string? _pluginsPath;
     private Timer? _reloadTimer;
+    private IScoringStrategyRepository? _repository;
 
     public List<IScoringStrategyPlugin> GetAllPlugins()
     {
@@ -29,6 +31,11 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             _pluginsByIdentifier.TryGetValue(typeIdentifier, out var plugin);
             return plugin;
         }
+    }
+
+    public void SetRepository(IScoringStrategyRepository repository)
+    {
+        _repository = repository;
     }
 
     public void LoadPlugins(string pluginsPath)
@@ -75,6 +82,8 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     private void OnPluginFileChanged(object sender, FileSystemEventArgs e)
     {
+        Console.WriteLine($"[WATCHER] Cambio detectado: {e.ChangeType} - {Path.GetFileName(e.FullPath)}");
+
         // Usar timer para evitar recargas múltiples por cambios rápidos
         // (un archivo puede disparar varios eventos al copiarse)
         _reloadTimer?.Dispose();
@@ -82,13 +91,15 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         {
             try
             {
+                Console.WriteLine($"[WATCHER] Iniciando recarga después del debounce...");
                 ReloadPlugins();
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error al recargar plugins: {ex.Message}");
+                Console.WriteLine($"[ERROR] Error al recargar plugins: {ex.Message}");
+                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
             }
-        }, null, TimeSpan.FromSeconds(1), Timeout.InfiniteTimeSpan);
+        }, null, TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
     }
 
     public void ReloadPlugins()
@@ -102,11 +113,35 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         {
             Console.WriteLine("Recargando plugins...");
 
+            // Guardar los identificadores de plugins anteriores
+            var previousPluginIdentifiers = new HashSet<string>(_pluginsByIdentifier.Keys);
+
             // Limpiar plugins actuales
             UnloadPluginsInternal();
 
             // Cargar nuevos plugins
             LoadPluginsInternal(_pluginsPath);
+
+            // Detectar plugins que fueron eliminados
+            var currentPluginIdentifiers = new HashSet<string>(_pluginsByIdentifier.Keys);
+            var removedPluginIdentifiers = previousPluginIdentifiers.Except(currentPluginIdentifiers).ToList();
+
+            // Desactivar estrategias de plugins eliminados
+            if (_repository != null && removedPluginIdentifiers.Any())
+            {
+                foreach (var removedPluginId in removedPluginIdentifiers)
+                {
+                    try
+                    {
+                        Console.WriteLine($"[INFO] Plugin '{removedPluginId}' eliminado. Desactivando estrategias asociadas...");
+                        _repository.DeactivateStrategiesByPluginTypeIdentifier(removedPluginId);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"[ERROR] Error al desactivar estrategias del plugin '{removedPluginId}': {ex.Message}");
+                    }
+                }
+            }
 
             Console.WriteLine($"Plugins recargados: {_plugins.Count} encontrados");
         }
@@ -114,12 +149,36 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     private void LoadPluginsInternal(string pluginsPath)
     {
+        if (!Directory.Exists(pluginsPath))
+        {
+            Console.WriteLine($"[WARNING] Directorio de plugins no existe: {pluginsPath}. Creándolo...");
+            try
+            {
+                Directory.CreateDirectory(pluginsPath);
+                Console.WriteLine($"[INFO] Directorio {pluginsPath} creado exitosamente");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] No se pudo crear el directorio: {ex.Message}");
+            }
+
+            return;
+        }
+
         var dllFiles = Directory.GetFiles(pluginsPath, "*.dll");
+        Console.WriteLine($"[INFO] Encontrados {dllFiles.Length} archivos DLL en {pluginsPath}");
 
         foreach (var dllFile in dllFiles)
         {
             try
             {
+                // Esperar a que el archivo esté disponible para lectura (evitar problemas de timing)
+                if (!WaitForFileAccess(dllFile, TimeSpan.FromSeconds(3)))
+                {
+                    Console.WriteLine($"[WARNING] No se pudo acceder al archivo {Path.GetFileName(dllFile)} - podría estar bloqueado");
+                    continue;
+                }
+
                 // Crear carpeta temporal si no existe
                 var tempPath = Path.Combine(Path.GetTempPath(), "ThemeParkPlugins", Guid.NewGuid().ToString());
                 Directory.CreateDirectory(tempPath);
@@ -158,15 +217,43 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                     {
                         _plugins.Add(plugin);
                         _pluginsByIdentifier[plugin.StrategyTypeIdentifier] = plugin;
-                        Console.WriteLine($"Plugin cargado: {plugin.StrategyName} ({plugin.StrategyTypeIdentifier})");
+                        Console.WriteLine($"[SUCCESS] Plugin cargado: {plugin.StrategyName} ({plugin.StrategyTypeIdentifier}) desde {Path.GetFileName(dllFile)}");
                     }
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error al cargar plugin {Path.GetFileName(dllFile)}: {ex.Message}");
+                Console.WriteLine($"[ERROR] Error al cargar plugin {Path.GetFileName(dllFile)}: {ex.Message}");
+                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
             }
         }
+    }
+
+    private bool WaitForFileAccess(string filePath, TimeSpan timeout)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+        while (stopwatch.Elapsed < timeout)
+        {
+            try
+            {
+                using (var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    return true;
+                }
+            }
+            catch (IOException)
+            {
+                // Archivo todavía bloqueado, esperar un poco
+                Thread.Sleep(100);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private void UnloadPluginsInternal()

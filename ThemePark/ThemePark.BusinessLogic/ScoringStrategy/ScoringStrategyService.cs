@@ -59,6 +59,14 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         // Si es un plugin, reconstruir la configuración desde el JSON
         EnsurePluginConfigurationLoaded(activeStrategy);
 
+        // Validar que el plugin está disponible
+        if(!activeStrategy.IsPluginAvailable)
+        {
+            throw new ScoringStrategyException(
+                $"La estrategia activa '{activeStrategy.Name}' usa un plugin que no está disponible ('{activeStrategy.PluginTypeIdentifier}'). " +
+                "Por favor, instale el plugin o active otra estrategia.");
+        }
+
         if(activeStrategy.ConfiguracionTyped == null)
         {
             throw ScoringStrategyException.NoTypedConfiguration();
@@ -85,9 +93,17 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
                 throw ScoringStrategyException.CannotActivateStrategy();
             }
 
+            // Validar que el plugin está disponible antes de activar
+            EnsurePluginConfigurationLoaded(strategy);
+            if(!strategy.IsPluginAvailable)
+            {
+                throw new ScoringStrategyException(
+                    $"No se puede activar la estrategia '{strategy.Name}' porque el plugin '{strategy.PluginTypeIdentifier}' no está disponible. " +
+                    "Por favor, instale el plugin correspondiente.");
+            }
+
             strategy.Active = true;
             var updatedStrategy = repository.Update(strategy);
-            EnsurePluginConfigurationLoaded(updatedStrategy);
             return updatedStrategy;
         }
         else
@@ -317,6 +333,7 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         // Si no es un plugin o ya tiene configuración cargada, no hacer nada
         if(string.IsNullOrEmpty(strategy.PluginTypeIdentifier) || strategy.ConfiguracionTyped != null)
         {
+            strategy.IsPluginAvailable = true;
             return;
         }
 
@@ -324,10 +341,22 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
         if(plugin == null)
         {
-            throw new ScoringStrategyException($"Plugin '{strategy.PluginTypeIdentifier}' no encontrado");
+            // Plugin no disponible - marcar como no disponible en lugar de lanzar excepción
+            strategy.IsPluginAvailable = false;
+            Console.WriteLine($"[WARNING] Plugin '{strategy.PluginTypeIdentifier}' no encontrado para la estrategia '{strategy.Name}'");
+            return;
         }
 
         // Reconstruir configuración desde JSON
-        strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
+        try
+        {
+            strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
+            strategy.IsPluginAvailable = true;
+        }
+        catch(Exception ex)
+        {
+            strategy.IsPluginAvailable = false;
+            Console.WriteLine($"[ERROR] Error al cargar configuración del plugin '{strategy.PluginTypeIdentifier}' para la estrategia '{strategy.Name}': {ex.Message}");
+        }
     }
 }

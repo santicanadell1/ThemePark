@@ -11,4 +11,5 @@ public interface IScoringStrategyRepository
     ScoringStrategy? GetActiveStrategy();
     bool Delete(Guid id);
     bool ExistsByName(string name);
+    void DeactivateStrategiesByPluginTypeIdentifier(string pluginTypeIdentifier);
 }

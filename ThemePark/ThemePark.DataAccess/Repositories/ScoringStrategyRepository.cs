@@ -94,4 +94,18 @@ public class ScoringStrategyRepository(ThemeParkDbContext context) : IScoringStr
     {
         return _context.ScoringStrategies.Any(s => s.Name == name);
     }
+
+    public void DeactivateStrategiesByPluginTypeIdentifier(string pluginTypeIdentifier)
+    {
+        var strategies = _context.ScoringStrategies
+            .Where(s => s.PluginTypeIdentifier == pluginTypeIdentifier)
+            .ToList();
+
+        foreach(var strategy in strategies)
+        {
+            strategy.Active = false;
+        }
+
+        _context.SaveChanges();
+    }
 }
