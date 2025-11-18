@@ -19,6 +19,9 @@ public class ScoringStrategyPluginLoaderTests
     [TestCleanup]
     public void Cleanup()
     {
+        // Dispose del loader para liberar recursos y descargar plugins
+        _loader?.Dispose();
+
         if(Directory.Exists(_testPluginsPath))
         {
             GC.Collect();
@@ -212,6 +215,51 @@ public class ScoringStrategyPluginLoaderTests
             var countAfterSecondLoad = _loader.GetAllPlugins().Count;
 
             Assert.AreEqual(countAfterFirstLoad * 2, countAfterSecondLoad, "Plugins should accumulate on multiple loads");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void ReloadPlugins_ShouldReplaceExistingPlugins()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+            var countAfterFirstLoad = _loader.GetAllPlugins().Count;
+
+            _loader.ReloadPlugins();
+            var countAfterReload = _loader.GetAllPlugins().Count;
+
+            Assert.AreEqual(countAfterFirstLoad, countAfterReload, "ReloadPlugins should replace, not accumulate plugins");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void Dispose_ShouldClearAllPlugins()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+            Assert.IsTrue(_loader.GetAllPlugins().Count > 0, "Should have loaded plugins");
+
+            _loader.Dispose();
+
+            Assert.AreEqual(0, _loader.GetAllPlugins().Count, "Dispose should clear all plugins");
         }
         else
         {

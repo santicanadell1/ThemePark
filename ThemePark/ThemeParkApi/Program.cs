@@ -40,12 +40,13 @@ using(var scope = app.Services.CreateScope())
     // El constructor se ejecuta aquí, inicializando la fecha si es necesario
 }
 
-// Cargar plugins de estrategias de puntuación
+// Cargar plugins de estrategias de puntuación con hot reload automático
 var pluginLoader = app.Services.GetRequiredService<IPluginLoader>();
 if(pluginLoader is ThemePark.BusinessLogic.ScoringStrategy.ScoringStrategyPluginLoader loader)
 {
     var pluginsPath = Path.Combine(Directory.GetCurrentDirectory(), "Plugins");
-    loader.LoadPlugins(pluginsPath);
+    loader.StartWatching(pluginsPath);
+    Console.WriteLine($"Sistema de hot reload de plugins iniciado. Monitoreando: {pluginsPath}");
 }
 
 if(app.Environment.IsDevelopment())
