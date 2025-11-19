@@ -35,7 +35,6 @@ public sealed class AuthenticationFilter() : Attribute, IAuthorizationFilter
                 throw new InvalidTokenException();
             }
 
-            // Guardar solo el UserId para evitar dependencias entre capas
             context.HttpContext.Items["UserId"] = userDto.Id;
             context.HttpContext.Items["Token"] = token;
         }

@@ -14,7 +14,6 @@ public class DateTimeBusinessLogic : IDateTimeBusinessLogic
     {
         _dateTimeRepository = dateTimeRepository;
 
-        // Inicializar la fecha del sistema automáticamente si no existe
         var currentDateTime = _dateTimeRepository.GetCurrentDateTime();
         if(currentDateTime == null)
         {

@@ -19,7 +19,6 @@ public class ScoringStrategyPluginLoaderTests
     [TestCleanup]
     public void Cleanup()
     {
-        // Dispose del loader para liberar recursos y descargar plugins
         _loader?.Dispose();
 
         if(Directory.Exists(_testPluginsPath))
@@ -34,8 +33,6 @@ public class ScoringStrategyPluginLoaderTests
             }
             catch(UnauthorizedAccessException)
             {
-                // En Windows, los archivos DLL cargados pueden quedar bloqueados
-                // Intentar eliminar archivos individualmente
                 TryDeleteDirectory(_testPluginsPath);
             }
         }
@@ -54,7 +51,6 @@ public class ScoringStrategyPluginLoaderTests
                 }
                 catch
                 {
-                    // Si no se puede eliminar, simplemente continuar
                 }
             }
 
@@ -69,12 +65,10 @@ public class ScoringStrategyPluginLoaderTests
             }
             catch
             {
-                // Si no se puede eliminar el directorio, no es crítico para el test
             }
         }
         catch
         {
-            // Si falla todo el proceso, no es crítico para el test
         }
     }
 
@@ -382,11 +376,9 @@ public class ScoringStrategyPluginLoaderTests
                 _loader.StartWatching(watchPath);
                 Assert.AreEqual(0, _loader.GetAllPlugins().Count, "Should start with no plugins");
 
-                // Agregar un plugin después de iniciar el watching
                 var targetPath = Path.Combine(watchPath, Path.GetFileName(sourcePluginPath));
                 File.Copy(sourcePluginPath, targetPath);
 
-                // Esperar a que el FileSystemWatcher detecte el cambio y recargue (debounce de 2 segundos + margen)
                 Thread.Sleep(3000);
 
                 Assert.IsTrue(_loader.GetAllPlugins().Count > 0, "Plugin should be loaded after file is added");
@@ -418,17 +410,13 @@ public class ScoringStrategyPluginLoaderTests
             var initialCount = _loader.GetAllPlugins().Count;
             Assert.IsTrue(initialCount > 0, "Should have loaded plugins");
 
-            // Crear un mock del repository para verificar que se llama a DeactivateStrategiesByPluginTypeIdentifier
             var mockRepository = new Moq.Mock<ThemePark.IDataAccess.IScoringStrategyRepository>();
             _loader.SetRepository(mockRepository.Object);
 
-            // Eliminar el archivo de plugin
             File.Delete(targetPath);
 
-            // Recargar plugins
             _loader.ReloadPlugins();
 
-            // Verificar que se llamó a DeactivateStrategiesByPluginTypeIdentifier
             mockRepository.Verify(r => r.DeactivateStrategiesByPluginTypeIdentifier(Moq.It.IsAny<string>()), Moq.Times.AtLeastOnce());
             Assert.AreEqual(0, _loader.GetAllPlugins().Count, "All plugins should be removed");
         }
@@ -486,7 +474,6 @@ public class ScoringStrategyPluginLoaderTests
                 .Throws(new Exception("Database error"));
             _loader.SetRepository(mockRepository.Object);
 
-            // Eliminar el archivo de plugin
             File.Delete(targetPath);
 
             // Recargar plugins - no debería lanzar excepción a pesar del error del repository

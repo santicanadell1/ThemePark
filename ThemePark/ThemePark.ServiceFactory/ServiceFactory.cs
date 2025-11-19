@@ -21,14 +21,12 @@ public static class DependencyInjectionExtensions
         services.AddDbContext<ThemeParkDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
-        // Servicios internos de Attractions
         services.AddScoped<IAttractionManagementService, AttractionManagementService>();
         services.AddScoped<IAccessControlService, AccessControlService>();
         services.AddScoped<IIncidentManagementService, IncidentManagementService>();
         services.AddScoped<IAttractionReportingService, AttractionReportingService>();
         services.AddScoped<IMaintenanceManagementService, MaintenanceManagementService>();
 
-        // Facade público
         services.AddScoped<IAttractionsBusinessLogic, AttractionsBusinessLogic>();
 
         services.AddScoped<IDateTimeBusinessLogic, DateTimeBusinessLogic>();

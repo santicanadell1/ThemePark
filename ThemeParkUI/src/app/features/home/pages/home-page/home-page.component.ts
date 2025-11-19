@@ -84,7 +84,6 @@ export class HomePageComponent implements OnInit {
   quickActions = computed<QuickAction[]>(() => {
     const userRoles = this.userRoles();
 
-    // Si tiene Visitante, mostrar solo acciones de visitante
     if (this.hasVisitorRole()) {
       return [
         { label: 'Comprar Ticket', route: '/tickets/purchase', icon: '🎟️', roles: ['Visitante'] },
@@ -95,7 +94,6 @@ export class HomePageComponent implements OnInit {
       ];
     }
 
-    // Si es Admin Y Operador (sin Visitante), mostrar acciones de ambos
     if (this.isAdminAndOperator()) {
       return [
         { label: 'Panel de Control', route: '/attractions/operator', icon: '🎛️', roles: ['OperadorAtraccion'] },
@@ -108,7 +106,6 @@ export class HomePageComponent implements OnInit {
       ];
     }
 
-    // Si es solo Admin (sin Visitante ni Operador), mostrar solo acciones de admin
     if (this.isOnlyAdmin()) {
       return [
         { label: 'Gestión de Usuarios', route: '/admin/users', icon: '👥', roles: ['AdministradorParque'] },
@@ -120,14 +117,12 @@ export class HomePageComponent implements OnInit {
       ];
     }
 
-    // Si es solo Operador (sin Visitante ni Admin), mostrar solo panel de control
     if (this.isOnlyOperator()) {
       return [
         { label: 'Panel de Control', route: '/attractions/operator', icon: '🎛️', roles: ['OperadorAtraccion'] },
       ];
     }
 
-    // Por defecto, retornar array vacío
     return [];
   });
 

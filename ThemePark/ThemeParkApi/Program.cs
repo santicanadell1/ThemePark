@@ -28,24 +28,18 @@ builder.Services.AddControllers(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Configure all ThemePark services
 builder.Services.AddThemeParkServices(builder.Configuration);
 
 var app = builder.Build();
 
-// Inicializar sistema de fecha automáticamente al arrancar
 using(var scope = app.Services.CreateScope())
 {
     var dateTimeService = scope.ServiceProvider.GetRequiredService<IDateTimeBusinessLogic>();
-
-    // El constructor se ejecuta aquí, inicializando la fecha si es necesario
 }
 
-// Cargar plugins de estrategias de puntuación con hot reload automático
 var pluginLoader = app.Services.GetRequiredService<IPluginLoader>();
 if(pluginLoader is ThemePark.BusinessLogic.ScoringStrategy.ScoringStrategyPluginLoader loader)
 {
-    // Inyectar el repository al loader para desactivación automática
     var repository = app.Services.GetRequiredService<IScoringStrategyRepository>();
     loader.SetRepository(repository);
 

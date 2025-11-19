@@ -29,9 +29,7 @@ public class UserService(IUserRepository userRepository, IVisitRepository visitR
 
     public User UpdateProfile(User user)
     {
-        _userRepository.GetById(user.Id); // Solo verifica que existe, lanza excepción si no
-
-        // Validar que el email no esté en uso por otro usuario
+        _userRepository.GetById(user.Id);
         if(!string.IsNullOrEmpty(user.Email) && _userRepository.ExistsByEmailExcludingUser(user.Email, user.Id))
         {
             throw UserRegistrationException.EmailInUse(user.Email);
@@ -118,7 +116,6 @@ public class UserService(IUserRepository userRepository, IVisitRepository visitR
         history.AddRange(visits);
         history.AddRange(exchanges);
 
-        // Ordenar por fecha (EntryTime para Visit, FechaCanje para RewardExchange)
         return history.OrderByDescending(item =>
         {
             if(item is Visit visit)

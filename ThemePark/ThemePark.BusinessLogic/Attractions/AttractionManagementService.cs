@@ -45,14 +45,12 @@ public class AttractionManagementService(
             throw new AttractionNotFoundException(nombre);
         }
 
-        // Verificar si hay incidencias activas
         var activeIncidents = _incidentRepository.GetActiveByAttractionName(nombre);
         if(activeIncidents.Any())
         {
             throw new CannotDeleteAttractionWithActiveIncidentsException(nombre);
         }
 
-        // Verificar si hay mantenimientos programados
         var scheduledMaintenances = _maintenanceRepository.GetByAttractionName(nombre);
         if(scheduledMaintenances.Any())
         {

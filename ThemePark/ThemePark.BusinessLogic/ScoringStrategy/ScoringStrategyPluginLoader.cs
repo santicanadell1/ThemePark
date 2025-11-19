@@ -63,10 +63,8 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             Directory.CreateDirectory(pluginsPath);
         }
 
-        // Cargar plugins inicialmente
         LoadPlugins(pluginsPath);
 
-        // Configurar FileSystemWatcher
         _watcher = new FileSystemWatcher(pluginsPath)
         {
             Filter = "*.dll",
@@ -82,8 +80,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     private void OnPluginFileChanged(object sender, FileSystemEventArgs e)
     {
-        // Usar timer para evitar recargas múltiples por cambios rápidos
-        // (un archivo puede disparar varios eventos al copiarse)
         _reloadTimer?.Dispose();
         _reloadTimer = new Timer(_ =>
         {
@@ -93,7 +89,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             }
             catch(Exception)
             {
-                // Silenciar errores durante la recarga automática
             }
         }, null, TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
     }
@@ -107,20 +102,14 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
         lock(_lock)
         {
-            // Guardar los identificadores de plugins anteriores
             var previousPluginIdentifiers = new HashSet<string>(_pluginsByIdentifier.Keys);
 
-            // Limpiar plugins actuales
             UnloadPluginsInternal();
 
-            // Cargar nuevos plugins
             LoadPluginsInternal(_pluginsPath);
 
-            // Detectar plugins que fueron eliminados
             var currentPluginIdentifiers = new HashSet<string>(_pluginsByIdentifier.Keys);
             var removedPluginIdentifiers = previousPluginIdentifiers.Except(currentPluginIdentifiers).ToList();
-
-            // Desactivar estrategias de plugins eliminados
             if(_repository != null && removedPluginIdentifiers.Any())
             {
                 foreach(var removedPluginId in removedPluginIdentifiers)
@@ -131,7 +120,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                     }
                     catch(Exception)
                     {
-                        // Silenciar errores al desactivar estrategias
                     }
                 }
             }
@@ -148,7 +136,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             }
             catch(Exception)
             {
-                // Silenciar error al crear directorio
             }
 
             return;
@@ -160,21 +147,17 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         {
             try
             {
-                // Esperar a que el archivo esté disponible para lectura (evitar problemas de timing)
                 if(!WaitForFileAccess(dllFile, TimeSpan.FromSeconds(3)))
                 {
                     continue;
                 }
 
-                // Crear carpeta temporal si no existe
                 var tempPath = Path.Combine(Path.GetTempPath(), "ThemeParkPlugins", Guid.NewGuid().ToString());
                 Directory.CreateDirectory(tempPath);
 
-                // Copiar DLL a carpeta temporal para evitar bloqueo del archivo original
                 var tempDllPath = Path.Combine(tempPath, Path.GetFileName(dllFile));
                 File.Copy(dllFile, tempDllPath, true);
 
-                // Copiar archivos de dependencias si existen
                 var dllDirectory = Path.GetDirectoryName(dllFile);
                 if(dllDirectory != null)
                 {
@@ -188,11 +171,9 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                     }
                 }
 
-                // Crear contexto de carga aislado y collectible
                 var loadContext = new PluginLoadContext(tempDllPath);
                 _loadContexts.Add(new WeakReference(loadContext));
 
-                // Cargar assembly desde copia temporal
                 var assembly = loadContext.LoadFromAssemblyPath(tempDllPath);
                 var pluginTypes = assembly.GetTypes()
                     .Where(t => typeof(IScoringStrategyPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
@@ -209,7 +190,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             }
             catch(Exception)
             {
-                // Silenciar errores de carga de plugins individuales
             }
         }
     }
@@ -227,7 +207,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             }
             catch(IOException)
             {
-                // Archivo todavía bloqueado, esperar un poco
                 Thread.Sleep(100);
             }
             catch(Exception)
@@ -244,7 +223,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         _plugins.Clear();
         _pluginsByIdentifier.Clear();
 
-        // Descargar contextos de carga
         foreach(var contextRef in _loadContexts)
         {
             if(contextRef.IsAlive && contextRef.Target is PluginLoadContext context)
@@ -255,7 +233,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
         _loadContexts.Clear();
 
-        // Forzar recolección de basura para liberar memoria
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();

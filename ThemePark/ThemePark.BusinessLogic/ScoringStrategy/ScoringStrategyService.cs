@@ -56,10 +56,8 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw ScoringStrategyException.NoActiveStrategy();
         }
 
-        // Si es un plugin, reconstruir la configuración desde el JSON
         EnsurePluginConfigurationLoaded(activeStrategy);
 
-        // Validar que el plugin está disponible
         if(!activeStrategy.IsPluginAvailable)
         {
             throw new ScoringStrategyException(
@@ -93,7 +91,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
                 throw ScoringStrategyException.CannotActivateStrategy();
             }
 
-            // Validar que el plugin está disponible antes de activar
             EnsurePluginConfigurationLoaded(strategy);
             if(!strategy.IsPluginAvailable)
             {
@@ -132,16 +129,13 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             throw new ScoringStrategyNotFoundException(name);
         }
 
-        // Actualizar descripción
         if(!string.IsNullOrEmpty(partialUpdate.Description))
         {
             existingStrategy.Description = partialUpdate.Description;
         }
 
-        // Si es un plugin
         if(!string.IsNullOrEmpty(existingStrategy.PluginTypeIdentifier))
         {
-            // Actualizar configuración del plugin
             if(!string.IsNullOrEmpty(partialUpdate.ConfigurationJson))
             {
                 var plugin = _pluginLoader.GetPlugin(existingStrategy.PluginTypeIdentifier);
@@ -171,7 +165,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
         }
         else
         {
-            // Estrategia nativa
             if(partialUpdate.Type != null)
             {
                 existingStrategy.Type = partialUpdate.Type;
@@ -179,7 +172,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
             if(partialUpdate.ConfiguracionTyped != null && existingStrategy.ConfiguracionTyped != null)
             {
-                // Actualizar las propiedades de la configuración existente (ahora con setters públicos)
                 if(existingStrategy.ConfiguracionTyped is ConfiguracionPorAtraccion existingAtraccion
                    && partialUpdate.ConfiguracionTyped is ConfiguracionPorAtraccion newAtraccion)
                 {
@@ -199,7 +191,6 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
                     existingEvento.Evento = newEvento.Evento;
                 }
 
-                // Sincronizar el ConfigurationJson
                 existingStrategy.ConfigurationJson = System.Text.Json.JsonSerializer.Serialize(existingStrategy.ConfiguracionTyped);
             }
         }
@@ -330,22 +321,16 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
 
     private void EnsurePluginConfigurationLoaded(Entities.ScoringStrategy strategy)
     {
-        // Si es un plugin, SIEMPRE recargar la configuración desde el plugin actual
-        // (no confiar en ConfiguracionTyped cached que podría venir de un assembly descargado)
         if(!string.IsNullOrEmpty(strategy.PluginTypeIdentifier))
         {
-            // Obtener el plugin
             var plugin = _pluginLoader.GetPlugin(strategy.PluginTypeIdentifier);
             if(plugin == null)
             {
-                // Plugin no disponible - marcar como no disponible en lugar de lanzar excepción
                 strategy.IsPluginAvailable = false;
                 Console.WriteLine($"[WARNING] Plugin '{strategy.PluginTypeIdentifier}' no encontrado para la estrategia '{strategy.Name}'");
                 return;
             }
 
-            // FORZAR recarga desde JSON (incluso si ConfiguracionTyped != null)
-            // Esto previene referencias a tipos de assemblies descargados después de hot-reload
             try
             {
                 strategy.ConfiguracionTyped = plugin.CreateConfigurationFromJson(strategy.ConfigurationJson);
@@ -360,15 +345,12 @@ public class ScoringStrategyService(IScoringStrategyRepository repository, IScor
             return;
         }
 
-        // Para estrategias nativas, solo cargar si no está cargada
         if(strategy.ConfiguracionTyped != null)
         {
             strategy.IsPluginAvailable = true;
             return;
         }
 
-        // Si llegamos aquí, es una estrategia nativa sin configuración cargada
-        // (esto no debería pasar normalmente, pero lo manejamos por seguridad)
         strategy.IsPluginAvailable = true;
     }
 }
