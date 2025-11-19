@@ -82,8 +82,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     private void OnPluginFileChanged(object sender, FileSystemEventArgs e)
     {
-        Console.WriteLine($"[WATCHER] Cambio detectado: {e.ChangeType} - {Path.GetFileName(e.FullPath)}");
-
         // Usar timer para evitar recargas múltiples por cambios rápidos
         // (un archivo puede disparar varios eventos al copiarse)
         _reloadTimer?.Dispose();
@@ -91,13 +89,11 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         {
             try
             {
-                Console.WriteLine($"[WATCHER] Iniciando recarga después del debounce...");
                 ReloadPlugins();
             }
-            catch(Exception ex)
+            catch(Exception)
             {
-                Console.WriteLine($"[ERROR] Error al recargar plugins: {ex.Message}");
-                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
+                // Silenciar errores durante la recarga automática
             }
         }, null, TimeSpan.FromSeconds(2), Timeout.InfiniteTimeSpan);
     }
@@ -111,8 +107,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
         lock(_lock)
         {
-            Console.WriteLine("Recargando plugins...");
-
             // Guardar los identificadores de plugins anteriores
             var previousPluginIdentifiers = new HashSet<string>(_pluginsByIdentifier.Keys);
 
@@ -133,17 +127,14 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                 {
                     try
                     {
-                        Console.WriteLine($"[INFO] Plugin '{removedPluginId}' eliminado. Desactivando estrategias asociadas...");
                         _repository.DeactivateStrategiesByPluginTypeIdentifier(removedPluginId);
                     }
-                    catch(Exception ex)
+                    catch(Exception)
                     {
-                        Console.WriteLine($"[ERROR] Error al desactivar estrategias del plugin '{removedPluginId}': {ex.Message}");
+                        // Silenciar errores al desactivar estrategias
                     }
                 }
             }
-
-            Console.WriteLine($"Plugins recargados: {_plugins.Count} encontrados");
         }
     }
 
@@ -151,22 +142,19 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
     {
         if(!Directory.Exists(pluginsPath))
         {
-            Console.WriteLine($"[WARNING] Directorio de plugins no existe: {pluginsPath}. Creándolo...");
             try
             {
                 Directory.CreateDirectory(pluginsPath);
-                Console.WriteLine($"[INFO] Directorio {pluginsPath} creado exitosamente");
             }
-            catch(Exception ex)
+            catch(Exception)
             {
-                Console.WriteLine($"[ERROR] No se pudo crear el directorio: {ex.Message}");
+                // Silenciar error al crear directorio
             }
 
             return;
         }
 
         var dllFiles = Directory.GetFiles(pluginsPath, "*.dll");
-        Console.WriteLine($"[INFO] Encontrados {dllFiles.Length} archivos DLL en {pluginsPath}");
 
         foreach(var dllFile in dllFiles)
         {
@@ -175,7 +163,6 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                 // Esperar a que el archivo esté disponible para lectura (evitar problemas de timing)
                 if(!WaitForFileAccess(dllFile, TimeSpan.FromSeconds(3)))
                 {
-                    Console.WriteLine($"[WARNING] No se pudo acceder al archivo {Path.GetFileName(dllFile)} - podría estar bloqueado");
                     continue;
                 }
 
@@ -217,14 +204,12 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                     {
                         _plugins.Add(plugin);
                         _pluginsByIdentifier[plugin.StrategyTypeIdentifier] = plugin;
-                        Console.WriteLine($"[SUCCESS] Plugin cargado: {plugin.StrategyName} ({plugin.StrategyTypeIdentifier}) desde {Path.GetFileName(dllFile)}");
                     }
                 }
             }
-            catch(Exception ex)
+            catch(Exception)
             {
-                Console.WriteLine($"[ERROR] Error al cargar plugin {Path.GetFileName(dllFile)}: {ex.Message}");
-                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
+                // Silenciar errores de carga de plugins individuales
             }
         }
     }

@@ -293,4 +293,125 @@ public class ScoringStrategyRepositoryTests
         Assert.AreEqual("PuntuacionPorHora", savedStrategy.PluginTypeIdentifier);
         Assert.AreEqual("{\"HourMultipliers\":{\"18\":2.0}}", savedStrategy.ConfigurationJson);
     }
+
+    [TestMethod]
+    public void Update_ShouldHandlePluginStrategy_PreservingConfigurationInMemory()
+    {
+        var config = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var pluginStrategy = new ScoringStrategy(
+            "Plugin Test",
+            "PuntuacionPorHora",
+            "Test plugin",
+            config,
+            "{\"HourMultipliers\":{\"18\":2.0}}");
+
+        _context.ScoringStrategies.Add(pluginStrategy);
+        _context.SaveChanges();
+
+        var updatedConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 200 });
+        pluginStrategy.ConfiguracionTyped = updatedConfig;
+        pluginStrategy.ConfigurationJson = "{\"HourMultipliers\":{\"18\":3.0}}";
+        pluginStrategy.Description = "Updated plugin";
+
+        var result = _repository.Update(pluginStrategy);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Updated plugin", result.Description);
+        Assert.IsNotNull(result.ConfiguracionTyped, "ConfiguracionTyped should be preserved in memory");
+        Assert.AreEqual("{\"HourMultipliers\":{\"18\":3.0}}", result.ConfigurationJson);
+    }
+
+    [TestMethod]
+    public void Update_ShouldHandleNativeStrategy_PersistingConfiguration()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        var newConfig = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 150 });
+        _testStrategy.ConfiguracionTyped = newConfig;
+        _testStrategy.Description = "Updated native";
+
+        var result = _repository.Update(_testStrategy);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual("Updated native", result.Description);
+        Assert.IsNotNull(result.ConfiguracionTyped);
+    }
+
+    [TestMethod]
+    public void DeactivateStrategiesByPluginTypeIdentifier_ShouldDeactivateMatchingStrategies()
+    {
+        var config1 = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var pluginStrategy1 = new ScoringStrategy(
+            "Plugin Test 1",
+            "PuntuacionPorHora",
+            "Test plugin 1",
+            config1,
+            "{\"HourMultipliers\":{\"18\":2.0}}")
+        {
+            Active = true
+        };
+
+        var config2 = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var pluginStrategy2 = new ScoringStrategy(
+            "Plugin Test 2",
+            "PuntuacionPorHora",
+            "Test plugin 2",
+            config2,
+            "{\"HourMultipliers\":{\"19\":2.0}}")
+        {
+            Active = false
+        };
+
+        var config3 = new ConfiguracionPorAtraccion(new Dictionary<string, int> { ["test"] = 100 });
+        var otherPluginStrategy = new ScoringStrategy(
+            "Other Plugin",
+            "OtroPlugin",
+            "Other plugin",
+            config3,
+            "{}")
+        {
+            Active = true
+        };
+
+        _context.ScoringStrategies.Add(pluginStrategy1);
+        _context.ScoringStrategies.Add(pluginStrategy2);
+        _context.ScoringStrategies.Add(otherPluginStrategy);
+        _context.SaveChanges();
+
+        _repository.DeactivateStrategiesByPluginTypeIdentifier("PuntuacionPorHora");
+
+        var strategies = _context.ScoringStrategies.ToList();
+        var deactivated1 = strategies.First(s => s.Name == "Plugin Test 1");
+        var deactivated2 = strategies.First(s => s.Name == "Plugin Test 2");
+        var other = strategies.First(s => s.Name == "Other Plugin");
+
+        Assert.IsFalse(deactivated1.Active, "Plugin Test 1 should be deactivated");
+        Assert.IsFalse(deactivated2.Active, "Plugin Test 2 should remain inactive");
+        Assert.IsTrue(other.Active, "Other plugin should remain active");
+    }
+
+    [TestMethod]
+    public void DeactivateStrategiesByPluginTypeIdentifier_ShouldNotAffectNativeStrategies()
+    {
+        _testStrategy.Active = true;
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        _repository.DeactivateStrategiesByPluginTypeIdentifier("PuntuacionPorHora");
+
+        var result = _context.ScoringStrategies.First(s => s.Id == _testStrategy.Id);
+        Assert.IsTrue(result.Active, "Native strategy should not be affected");
+    }
+
+    [TestMethod]
+    public void DeactivateStrategiesByPluginTypeIdentifier_WhenNoMatches_ShouldNotThrow()
+    {
+        _context.ScoringStrategies.Add(_testStrategy);
+        _context.SaveChanges();
+
+        _repository.DeactivateStrategiesByPluginTypeIdentifier("NonExistentPlugin");
+
+        Assert.AreEqual(1, _context.ScoringStrategies.Count());
+    }
 }

@@ -295,6 +295,79 @@ public class ScoringStrategyPluginLoaderTests
         }
     }
 
+    [TestMethod]
+    public void StartWatching_WhenDirectoryDoesNotExist_ShouldCreateDirectory()
+    {
+        var nonExistentPath = Path.Combine(Path.GetTempPath(), $"WatchTest_{Guid.NewGuid()}");
+
+        try
+        {
+            _loader.StartWatching(nonExistentPath);
+
+            Assert.IsTrue(Directory.Exists(nonExistentPath), "StartWatching should create directory if it doesn't exist");
+        }
+        finally
+        {
+            if(Directory.Exists(nonExistentPath))
+            {
+                Directory.Delete(nonExistentPath, true);
+            }
+        }
+    }
+
+    [TestMethod]
+    public void StartWatching_ShouldLoadPluginsInitially()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var watchPath = Path.Combine(Path.GetTempPath(), $"WatchTest_{Guid.NewGuid()}");
+            Directory.CreateDirectory(watchPath);
+
+            try
+            {
+                var targetPath = Path.Combine(watchPath, Path.GetFileName(sourcePluginPath));
+                File.Copy(sourcePluginPath, targetPath);
+
+                _loader.StartWatching(watchPath);
+
+                Assert.IsTrue(_loader.GetAllPlugins().Count > 0, "StartWatching should load existing plugins");
+            }
+            finally
+            {
+                if(Directory.Exists(watchPath))
+                {
+                    TryDeleteDirectory(watchPath);
+                }
+            }
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void StartWatching_WhenEmptyDirectory_ShouldNotThrowException()
+    {
+        var watchPath = Path.Combine(Path.GetTempPath(), $"WatchTest_{Guid.NewGuid()}");
+        Directory.CreateDirectory(watchPath);
+
+        try
+        {
+            _loader.StartWatching(watchPath);
+
+            Assert.AreEqual(0, _loader.GetAllPlugins().Count);
+        }
+        finally
+        {
+            if(Directory.Exists(watchPath))
+            {
+                Directory.Delete(watchPath, true);
+            }
+        }
+    }
+
     private static string? FindPluginDll()
     {
         var searchPaths = new[]
