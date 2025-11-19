@@ -75,8 +75,47 @@ BEGIN
         FechaCreacion datetime2 NOT NULL,
         FechaResolucion datetime2 NULL,
         IsActive bit NOT NULL,
+        MaintenanceId uniqueidentifier NULL,
+        FechaProgramada datetime2 NULL,
+        HoraProgramada time NULL,
         CONSTRAINT PK_Incidents PRIMARY KEY (Id)
     );
+END;
+
+-- Tabla Maintenances
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Maintenances' AND schema_id = SCHEMA_ID('dbo'))
+BEGIN
+    CREATE TABLE dbo.Maintenances (
+        Id uniqueidentifier NOT NULL,
+        AttractionName nvarchar(200) NOT NULL,
+        Fecha datetime2 NOT NULL,
+        HoraInicio time NOT NULL,
+        DuracionMinutos int NOT NULL,
+        Descripcion nvarchar(500) NOT NULL,
+        IncidentId uniqueidentifier NOT NULL,
+        CONSTRAINT PK_Maintenances PRIMARY KEY (Id)
+    );
+END;
+
+-- Tabla Rewards
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Rewards' AND schema_id = SCHEMA_ID('dbo'))
+BEGIN
+    CREATE TABLE dbo.Rewards (
+        Id int IDENTITY(1,1) NOT NULL,
+        Nombre nvarchar(200) NOT NULL,
+        Descripcion nvarchar(500) NOT NULL,
+        CostoPuntos int NOT NULL,
+        CantidadDisponible int NOT NULL,
+        NivelMembresiaRequerido nvarchar(MAX) NULL,
+        Activa bit NOT NULL,
+        FechaCreacion datetime2 NOT NULL,
+        CONSTRAINT PK_Rewards PRIMARY KEY (Id)
+    );
+
+    IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Rewards_Nombre' AND object_id = OBJECT_ID('dbo.Rewards'))
+    BEGIN
+        CREATE UNIQUE NONCLUSTERED INDEX IX_Rewards_Nombre ON dbo.Rewards (Nombre ASC);
+    END;
 END;
 
 -- Tabla Sessions
@@ -220,13 +259,28 @@ BEGIN
     END;
 END;
 
+-- Tabla RewardExchanges (depende de Rewards y Users)
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'RewardExchanges' AND schema_id = SCHEMA_ID('dbo'))
+BEGIN
+    CREATE TABLE dbo.RewardExchanges (
+        Id int IDENTITY(1,1) NOT NULL,
+        RewardId int NOT NULL,
+        UserId uniqueidentifier NOT NULL,
+        PuntosDescontados int NOT NULL,
+        PuntosRestantesUsuario int NOT NULL,
+        FechaCanje datetime2 NOT NULL,
+        Estado nvarchar(50) NOT NULL,
+        CONSTRAINT PK_RewardExchanges PRIMARY KEY (Id)
+    );
+END;
+
 -- Tabla Roles (depende de Users)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Roles' AND schema_id = SCHEMA_ID('dbo'))
 BEGIN
     CREATE TABLE dbo.Roles (
         Id uniqueidentifier NOT NULL,
         UserId uniqueidentifier NOT NULL,
-        TipoRol nvarchar(34) NOT NULL,
+        Discriminator nvarchar(34) NOT NULL,
         NivelMembresia nvarchar(MAX) NULL,
         CONSTRAINT PK_Roles PRIMARY KEY (Id),
         CONSTRAINT FK_Roles_Users_UserId
@@ -246,18 +300,22 @@ BEGIN
         Id uniqueidentifier NOT NULL,
         Name nvarchar(200) NOT NULL,
         Description nvarchar(500) NOT NULL,
-        ConfiguracionId uniqueidentifier NOT NULL,
+        ConfiguracionId uniqueidentifier NULL,
         Active bit NOT NULL,
-        [Type] nvarchar(MAX) NOT NULL,
+        [Type] nvarchar(MAX) NULL,
+        PluginTypeIdentifier nvarchar(200) NULL,
+        ConfigurationJson nvarchar(MAX) NULL,
         CreatedDate datetime2 NOT NULL,
         CONSTRAINT PK_ScoringStrategies PRIMARY KEY (Id),
         CONSTRAINT FK_ScoringStrategies_Configuraciones_ConfiguracionId
-            FOREIGN KEY (ConfiguracionId) REFERENCES dbo.Configuraciones(Id) ON DELETE CASCADE
+            FOREIGN KEY (ConfiguracionId) REFERENCES dbo.Configuraciones(Id)
     );
 
     IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_ScoringStrategies_ConfiguracionId' AND object_id = OBJECT_ID('dbo.ScoringStrategies'))
     BEGIN
-        CREATE UNIQUE NONCLUSTERED INDEX IX_ScoringStrategies_ConfiguracionId ON dbo.ScoringStrategies (ConfiguracionId ASC);
+        CREATE UNIQUE NONCLUSTERED INDEX IX_ScoringStrategies_ConfiguracionId
+            ON dbo.ScoringStrategies (ConfiguracionId ASC)
+            WHERE [ConfiguracionId] IS NOT NULL;
     END;
 
     IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_ScoringStrategies_Name' AND object_id = OBJECT_ID('dbo.ScoringStrategies'))
@@ -278,6 +336,7 @@ BEGIN
         ExitTime datetime2 NULL,
         IsActive bit NOT NULL,
         Points int NOT NULL,
+        ScoringStrategyName nvarchar(MAX) NULL,
         CONSTRAINT PK_Visits PRIMARY KEY (Id),
         CONSTRAINT FK_Visits_Attractions_AttractionNombre
             FOREIGN KEY (AttractionNombre) REFERENCES dbo.Attractions(Nombre)
