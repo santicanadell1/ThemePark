@@ -368,6 +368,138 @@ public class ScoringStrategyPluginLoaderTests
         }
     }
 
+    [TestMethod]
+    public void StartWatching_WhenFileAdded_ShouldTriggerReload()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var watchPath = Path.Combine(Path.GetTempPath(), $"WatchTest_{Guid.NewGuid()}");
+            Directory.CreateDirectory(watchPath);
+
+            try
+            {
+                _loader.StartWatching(watchPath);
+                Assert.AreEqual(0, _loader.GetAllPlugins().Count, "Should start with no plugins");
+
+                // Agregar un plugin después de iniciar el watching
+                var targetPath = Path.Combine(watchPath, Path.GetFileName(sourcePluginPath));
+                File.Copy(sourcePluginPath, targetPath);
+
+                // Esperar a que el FileSystemWatcher detecte el cambio y recargue (debounce de 2 segundos + margen)
+                Thread.Sleep(3000);
+
+                Assert.IsTrue(_loader.GetAllPlugins().Count > 0, "Plugin should be loaded after file is added");
+            }
+            finally
+            {
+                if(Directory.Exists(watchPath))
+                {
+                    TryDeleteDirectory(watchPath);
+                }
+            }
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void ReloadPlugins_WhenPluginRemoved_ShouldCallDeactivateStrategies()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+            var initialCount = _loader.GetAllPlugins().Count;
+            Assert.IsTrue(initialCount > 0, "Should have loaded plugins");
+
+            // Crear un mock del repository para verificar que se llama a DeactivateStrategiesByPluginTypeIdentifier
+            var mockRepository = new Moq.Mock<ThemePark.IDataAccess.IScoringStrategyRepository>();
+            _loader.SetRepository(mockRepository.Object);
+
+            // Eliminar el archivo de plugin
+            File.Delete(targetPath);
+
+            // Recargar plugins
+            _loader.ReloadPlugins();
+
+            // Verificar que se llamó a DeactivateStrategiesByPluginTypeIdentifier
+            mockRepository.Verify(r => r.DeactivateStrategiesByPluginTypeIdentifier(Moq.It.IsAny<string>()), Moq.Times.AtLeastOnce());
+            Assert.AreEqual(0, _loader.GetAllPlugins().Count, "All plugins should be removed");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void LoadPlugins_WhenFileIsLocked_ShouldSkipLockedFile()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, "locked.dll");
+            File.Copy(sourcePluginPath, targetPath);
+
+            // Bloquear el archivo
+            using(var fileStream = new FileStream(targetPath, FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                // Intentar cargar plugins mientras el archivo está bloqueado
+                _loader.LoadPlugins(_testPluginsPath);
+
+                // El loader debería manejar el archivo bloqueado sin lanzar excepción
+                Assert.AreEqual(0, _loader.GetAllPlugins().Count, "Locked file should be skipped");
+            }
+
+            // Ahora que el archivo está desbloqueado, debería poder cargarse
+            _loader.LoadPlugins(_testPluginsPath);
+            Assert.IsTrue(_loader.GetAllPlugins().Count > 0, "File should load after being unlocked");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
+    [TestMethod]
+    public void ReloadPlugins_WhenRepositoryThrowsException_ShouldHandleGracefully()
+    {
+        var sourcePluginPath = FindPluginDll();
+        if(sourcePluginPath != null)
+        {
+            var targetPath = Path.Combine(_testPluginsPath, Path.GetFileName(sourcePluginPath));
+            File.Copy(sourcePluginPath, targetPath);
+
+            _loader.LoadPlugins(_testPluginsPath);
+            var initialCount = _loader.GetAllPlugins().Count;
+            Assert.IsTrue(initialCount > 0, "Should have loaded plugins");
+
+            // Crear un mock del repository que lance excepción
+            var mockRepository = new Moq.Mock<ThemePark.IDataAccess.IScoringStrategyRepository>();
+            mockRepository.Setup(r => r.DeactivateStrategiesByPluginTypeIdentifier(Moq.It.IsAny<string>()))
+                .Throws(new Exception("Database error"));
+            _loader.SetRepository(mockRepository.Object);
+
+            // Eliminar el archivo de plugin
+            File.Delete(targetPath);
+
+            // Recargar plugins - no debería lanzar excepción a pesar del error del repository
+            _loader.ReloadPlugins();
+
+            Assert.AreEqual(0, _loader.GetAllPlugins().Count, "Plugins should still be removed despite repository error");
+        }
+        else
+        {
+            Assert.Inconclusive("No plugin DLL found to test with");
+        }
+    }
+
     private static string? FindPluginDll()
     {
         var searchPaths = new[]
