@@ -581,8 +581,7 @@ public class ScoringStrategyServiceTests
     }
 
     [TestMethod]
-    [ExpectedException(typeof(ScoringStrategyException))]
-    public void EnsurePluginConfigurationLoaded_WhenPluginNotFound_ShouldThrowException()
+    public void EnsurePluginConfigurationLoaded_WhenPluginNotFound_ShouldMarkAsUnavailable()
     {
         var pluginStrategy = new ScoringStrategyEntity(
             "Plugin Strategy",
@@ -598,7 +597,11 @@ public class ScoringStrategyServiceTests
         var service = new ScoringStrategyService(_mockRepository.Object, _mockAlgorithmFactory.Object, mockPluginLoader.Object);
         _mockRepository.Setup(r => r.GetAll()).Returns([pluginStrategy]);
 
-        service.GetAllStrategies();
+        var strategies = service.GetAllStrategies();
+
+        Assert.AreEqual(1, strategies.Count);
+        Assert.IsFalse(strategies[0].IsPluginAvailable, "Plugin should be marked as unavailable");
+        Assert.IsNull(strategies[0].ConfiguracionTyped, "Configuration should be null when plugin is not available");
     }
 
     [TestMethod]
