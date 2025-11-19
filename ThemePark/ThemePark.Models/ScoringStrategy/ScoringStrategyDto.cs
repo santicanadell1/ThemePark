@@ -15,6 +15,7 @@ public class ScoringStrategyDto
     public bool EsPlugin { get; set; }
     public string? PluginTypeIdentifier { get; set; }
     public string? ConfigurationJson { get; set; }
+    public bool IsPluginAvailable { get; set; } = true;
 
     public static ScoringStrategyDto FromEntity(Entities.ScoringStrategy entity)
     {
@@ -30,7 +31,8 @@ public class ScoringStrategyDto
             PluginTypeIdentifier = entity.PluginTypeIdentifier,
             ConfigurationJson = esPlugin ? entity.ConfigurationJson : null,
             Algoritmo = esPlugin ? null : MapToDto(entity.Type),
-            Configuracion = esPlugin ? null : (entity.ConfiguracionTyped != null ? ConfiguracionDto.FromEntity(entity.ConfiguracionTyped) : null)
+            Configuracion = esPlugin ? null : (entity.ConfiguracionTyped != null ? ConfiguracionDto.FromEntity(entity.ConfiguracionTyped) : null),
+            IsPluginAvailable = entity.IsPluginAvailable
         };
     }
 

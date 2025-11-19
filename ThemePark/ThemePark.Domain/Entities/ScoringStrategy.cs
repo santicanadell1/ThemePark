@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using ThemePark.Enums;
 using ThemePark.Exceptions;
 
@@ -59,6 +60,9 @@ public class ScoringStrategy
     public string ConfigurationJson { get; set; } = string.Empty;
 
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+
+    [NotMapped]
+    public bool IsPluginAvailable { get; set; } = true;
 
     public ScoringStrategy()
     {
