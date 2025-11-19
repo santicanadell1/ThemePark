@@ -107,7 +107,6 @@ public class ScoringStrategyController(IScoringStrategyService scoringStrategySe
             });
         }
 
-        // TODO: Implementar schema para estrategias nativas
         return Ok(new
         {
             IsPlugin = false,

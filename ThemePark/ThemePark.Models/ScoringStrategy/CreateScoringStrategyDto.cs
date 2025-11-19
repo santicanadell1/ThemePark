@@ -15,17 +15,14 @@ public class CreateScoringStrategyDto
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    // Para estrategias nativas
     public TipoAlgoritmoDto? Algoritmo { get; set; }
     public ConfiguracionDto? Configuracion { get; set; }
 
-    // Para plugins
     public string? PluginTypeIdentifier { get; set; }
     public string? ConfigurationJson { get; set; }
 
     public Entities.ScoringStrategy ToEntity()
     {
-        // Validar que sea una opción o la otra
         if(Algoritmo.HasValue && !string.IsNullOrEmpty(PluginTypeIdentifier))
         {
             throw new ThemePark.Exceptions.InvalidRequestDataException(
@@ -38,7 +35,6 @@ public class CreateScoringStrategyDto
                 "Debe especificar 'algoritmo' o 'pluginTypeIdentifier'");
         }
 
-        // CASO 1: Estrategia nativa
         if(Algoritmo.HasValue)
         {
             if(Configuracion == null)
@@ -66,7 +62,6 @@ public class CreateScoringStrategyDto
             return new Entities.ScoringStrategy(Nombre, type, Descripcion, configuration);
         }
 
-        // CASO 2: Plugin - Requiere validación con el PluginLoader, se hará en el Service
         throw new ThemePark.Exceptions.InvalidRequestDataException(
             "Para crear estrategias de plugin, use el método ToEntityWithPlugin del Service");
     }

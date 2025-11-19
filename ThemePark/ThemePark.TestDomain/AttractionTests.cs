@@ -61,7 +61,6 @@ public class AttractionTests
     [TestMethod]
     public void Constructor_ShouldSetPoints_WhenPointsValueProvided()
     {
-        // Arrange
         var nombre = "Simulador VR";
         var tipo = TipoAtraccion.Simulador;
         var edadMinima = 8;
@@ -70,10 +69,8 @@ public class AttractionTests
         var fechaCreacion = DateTime.Now;
         var points = 150;
 
-        // Act
         var attraction = new Attraction(nombre, tipo, edadMinima, capacidadMaxima, descripcion, fechaCreacion, points);
 
-        // Assert
         Assert.AreEqual(points, attraction.Points);
     }
 

@@ -12,11 +12,9 @@ public class UpdateScoringStrategyDto
     [Required(ErrorMessage = "El campo 'descripcion' es requerido")]
     public string Descripcion { get; set; } = string.Empty;
 
-    // Para estrategias nativas
     public TipoAlgoritmoDto? Algoritmo { get; set; }
     public ConfiguracionDto? Configuracion { get; set; }
 
-    // Para plugins
     public string? ConfigurationJson { get; set; }
 
     public Entities.ScoringStrategy ToEntity()
@@ -26,7 +24,6 @@ public class UpdateScoringStrategyDto
             Description = Descripcion
         };
 
-        // Para estrategias nativas
         if(Algoritmo.HasValue && Configuracion != null)
         {
             if(!Enum.IsDefined(typeof(TipoAlgoritmoDto), Algoritmo.Value))
@@ -47,7 +44,6 @@ public class UpdateScoringStrategyDto
             entity.ConfiguracionTyped = Configuracion.ToEntity();
         }
 
-        // Para plugins, el ConfigurationJson se maneja en el servicio
         if(!string.IsNullOrEmpty(ConfigurationJson))
         {
             entity.ConfigurationJson = ConfigurationJson;

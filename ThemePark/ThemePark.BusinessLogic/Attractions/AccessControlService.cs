@@ -58,7 +58,6 @@ public class AccessControlService(
             ticket = _ticketsRepository.GetByQRCode(qrCode);
             user = _userRepository.GetByCodigoIdentificacion(ticket.CodigoIdentificacionUsuario);
 
-            // Validar si el ticket es de evento y si la atracción está incluida
             if(ticket is EventTicket eventTicket)
             {
                 ValidateEventTicketForAttraction(eventTicket, nombre);
@@ -103,7 +102,6 @@ public class AccessControlService(
             throw new UserAlreadyInAttractionException(activeVisitInAnyAttraction.Attraction.Nombre);
         }
 
-        // Calcular puntos con estrategia activa
         var points = 0;
         string? strategyName = null;
         var activeStrategy = _scoringStrategyService.GetActiveStrategy();
@@ -210,12 +208,10 @@ public class AccessControlService(
                 }
                 catch(WrongAttractionException)
                 {
-                    // Este ticket de evento no es válido para esta atracción, continuar buscando
                     continue;
                 }
                 catch(EventTicketNotValidForTimeException)
                 {
-                    // Este ticket de evento no es válido en este horario, continuar buscando
                     continue;
                 }
             }
@@ -233,7 +229,6 @@ public class AccessControlService(
             throw new WrongAttractionException(attractionName);
         }
 
-        // Validar que el acceso sea durante la ventana de tiempo del evento (4 horas de duración)
         var currentDateTime = _dateTimeRepository.GetCurrentDateTime() ?? DateTime.Now;
         var eventStartDateTime = evento.Fecha.Date.Add(evento.Hora);
         var eventEndDateTime = eventStartDateTime.AddHours(4);

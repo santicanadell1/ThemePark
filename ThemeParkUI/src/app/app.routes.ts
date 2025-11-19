@@ -49,33 +49,26 @@ export const routes: Routes = [
       { path: 'rewards/:id', component: RewardDetailComponent, canActivate: [authGuard] },
       { path: 'admin/users/:id', component: UserDetailComponent, canActivate: [authGuard, adminGuard] },
 
-      // Rutas de atracciones - Admin
       { path: 'attractions/manage', component: AttractionsListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'attractions/manage/new', component: AttractionDetailComponent, canActivate: [authGuard, adminGuard] },
       { path: 'attractions/manage/:nombre', component: AttractionDetailComponent, canActivate: [authGuard, adminGuard] },
       { path: 'attractions/report', component: UsageReportComponent, canActivate: [authGuard, adminGuard] },
 
-      // Rutas de atracciones - Operador
       { path: 'attractions/operator', component: OperatorDashboardComponent, canActivate: [authGuard, operatorGuard] },
       { path: 'attractions/operator/:nombre', component: OperatorControlComponent, canActivate: [authGuard, operatorGuard] },
       { path: 'attractions/operator/:nombre/maintenance', component: MaintenanceManagementComponent, canActivate: [authGuard, operatorGuard] },
 
-      // Ruta de atracciones - Pública
       { path: 'attractions', component: PublicAttractionsComponent, canActivate: [authGuard] },
 
-      // Rutas de tickets
       { path: 'tickets/purchase', component: PurchaseTicketPageComponent, canActivate: [authGuard] },
       { path: 'tickets/my-tickets', component: MyTicketsPageComponent, canActivate: [authGuard] },
 
-      // Rutas de estrategias de puntuación - Admin
       { path: 'admin/scoring-strategies', component: ScoringStrategiesAdminComponent, canActivate: [authGuard, adminGuard] },
 
-      // Rutas de eventos - Admin
       { path: 'events/manage', component: EventsListComponent, canActivate: [authGuard, adminGuard] },
       { path: 'events/manage/new', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
       { path: 'events/manage/:id', component: EventDetailComponent, canActivate: [authGuard, adminGuard] },
 
-      // Ruta de eventos - Pública
       { path: 'events', component: PublicEventsComponent, canActivate: [authGuard] }
     ]
   },

@@ -504,7 +504,7 @@ public class UserServiceTests
         var result = _userService.GetUserPointHistory();
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(3, result.Count); // 2 visitas + 1 exchange
+        Assert.AreEqual(3, result.Count);
     }
 
     [TestMethod]
@@ -526,7 +526,6 @@ public class UserServiceTests
 
         var result = _userService.GetUserPointHistory();
 
-        // Debe estar ordenado descendente por fecha (más reciente primero)
         Assert.AreEqual(2, result.Count);
         var firstItem = result[0] as Visit;
         var secondItem = result[1] as Visit;
@@ -558,8 +557,8 @@ public class UserServiceTests
         var puntosDisponibles = (int)(resultType.GetProperty("PuntosDisponibles")?.GetValue(result) ?? 0);
         var puntosGastados = (int)(resultType.GetProperty("PuntosGastados")?.GetValue(result) ?? 0);
 
-        Assert.AreEqual(100, puntosAcumulados); // 50 + 30 + 20
-        Assert.AreEqual(100, puntosDisponibles); // Sin gastos
+        Assert.AreEqual(100, puntosAcumulados);
+        Assert.AreEqual(100, puntosDisponibles);
         Assert.AreEqual(0, puntosGastados);
     }
 }
