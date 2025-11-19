@@ -18,7 +18,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     public List<IScoringStrategyPlugin> GetAllPlugins()
     {
-        lock (_lock)
+        lock(_lock)
         {
             return new List<IScoringStrategyPlugin>(_plugins);
         }
@@ -26,7 +26,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     public IScoringStrategyPlugin? GetPlugin(string typeIdentifier)
     {
-        lock (_lock)
+        lock(_lock)
         {
             _pluginsByIdentifier.TryGetValue(typeIdentifier, out var plugin);
             return plugin;
@@ -40,11 +40,11 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     public void LoadPlugins(string pluginsPath)
     {
-        lock (_lock)
+        lock(_lock)
         {
             _pluginsPath = pluginsPath;
 
-            if (!Directory.Exists(pluginsPath))
+            if(!Directory.Exists(pluginsPath))
             {
                 Directory.CreateDirectory(pluginsPath);
                 return;
@@ -58,7 +58,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
     {
         _pluginsPath = pluginsPath;
 
-        if (!Directory.Exists(pluginsPath))
+        if(!Directory.Exists(pluginsPath))
         {
             Directory.CreateDirectory(pluginsPath);
         }
@@ -94,7 +94,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                 Console.WriteLine($"[WATCHER] Iniciando recarga después del debounce...");
                 ReloadPlugins();
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 Console.WriteLine($"[ERROR] Error al recargar plugins: {ex.Message}");
                 Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
@@ -104,12 +104,12 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     public void ReloadPlugins()
     {
-        if (string.IsNullOrEmpty(_pluginsPath))
+        if(string.IsNullOrEmpty(_pluginsPath))
         {
             return;
         }
 
-        lock (_lock)
+        lock(_lock)
         {
             Console.WriteLine("Recargando plugins...");
 
@@ -127,16 +127,16 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             var removedPluginIdentifiers = previousPluginIdentifiers.Except(currentPluginIdentifiers).ToList();
 
             // Desactivar estrategias de plugins eliminados
-            if (_repository != null && removedPluginIdentifiers.Any())
+            if(_repository != null && removedPluginIdentifiers.Any())
             {
-                foreach (var removedPluginId in removedPluginIdentifiers)
+                foreach(var removedPluginId in removedPluginIdentifiers)
                 {
                     try
                     {
                         Console.WriteLine($"[INFO] Plugin '{removedPluginId}' eliminado. Desactivando estrategias asociadas...");
                         _repository.DeactivateStrategiesByPluginTypeIdentifier(removedPluginId);
                     }
-                    catch (Exception ex)
+                    catch(Exception ex)
                     {
                         Console.WriteLine($"[ERROR] Error al desactivar estrategias del plugin '{removedPluginId}': {ex.Message}");
                     }
@@ -149,7 +149,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
     private void LoadPluginsInternal(string pluginsPath)
     {
-        if (!Directory.Exists(pluginsPath))
+        if(!Directory.Exists(pluginsPath))
         {
             Console.WriteLine($"[WARNING] Directorio de plugins no existe: {pluginsPath}. Creándolo...");
             try
@@ -157,7 +157,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                 Directory.CreateDirectory(pluginsPath);
                 Console.WriteLine($"[INFO] Directorio {pluginsPath} creado exitosamente");
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 Console.WriteLine($"[ERROR] No se pudo crear el directorio: {ex.Message}");
             }
@@ -168,12 +168,12 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         var dllFiles = Directory.GetFiles(pluginsPath, "*.dll");
         Console.WriteLine($"[INFO] Encontrados {dllFiles.Length} archivos DLL en {pluginsPath}");
 
-        foreach (var dllFile in dllFiles)
+        foreach(var dllFile in dllFiles)
         {
             try
             {
                 // Esperar a que el archivo esté disponible para lectura (evitar problemas de timing)
-                if (!WaitForFileAccess(dllFile, TimeSpan.FromSeconds(3)))
+                if(!WaitForFileAccess(dllFile, TimeSpan.FromSeconds(3)))
                 {
                     Console.WriteLine($"[WARNING] No se pudo acceder al archivo {Path.GetFileName(dllFile)} - podría estar bloqueado");
                     continue;
@@ -189,12 +189,12 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
 
                 // Copiar archivos de dependencias si existen
                 var dllDirectory = Path.GetDirectoryName(dllFile);
-                if (dllDirectory != null)
+                if(dllDirectory != null)
                 {
                     var dependencyFiles = Directory.GetFiles(dllDirectory, "*.dll")
                         .Where(f => !f.Equals(dllFile, StringComparison.OrdinalIgnoreCase));
 
-                    foreach (var depFile in dependencyFiles)
+                    foreach(var depFile in dependencyFiles)
                     {
                         var tempDepPath = Path.Combine(tempPath, Path.GetFileName(depFile));
                         File.Copy(depFile, tempDepPath, true);
@@ -210,10 +210,10 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                 var pluginTypes = assembly.GetTypes()
                     .Where(t => typeof(IScoringStrategyPlugin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
-                foreach (var type in pluginTypes)
+                foreach(var type in pluginTypes)
                 {
                     var plugin = Activator.CreateInstance(type) as IScoringStrategyPlugin;
-                    if (plugin != null)
+                    if(plugin != null)
                     {
                         _plugins.Add(plugin);
                         _pluginsByIdentifier[plugin.StrategyTypeIdentifier] = plugin;
@@ -221,7 +221,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
                     }
                 }
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 Console.WriteLine($"[ERROR] Error al cargar plugin {Path.GetFileName(dllFile)}: {ex.Message}");
                 Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
@@ -233,21 +233,19 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
-        while (stopwatch.Elapsed < timeout)
+        while(stopwatch.Elapsed < timeout)
         {
             try
             {
-                using (var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
-                {
-                    return true;
-                }
+                using var stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                return true;
             }
-            catch (IOException)
+            catch(IOException)
             {
                 // Archivo todavía bloqueado, esperar un poco
                 Thread.Sleep(100);
             }
-            catch (Exception)
+            catch(Exception)
             {
                 return false;
             }
@@ -262,9 +260,9 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         _pluginsByIdentifier.Clear();
 
         // Descargar contextos de carga
-        foreach (var contextRef in _loadContexts)
+        foreach(var contextRef in _loadContexts)
         {
-            if (contextRef.IsAlive && contextRef.Target is PluginLoadContext context)
+            if(contextRef.IsAlive && contextRef.Target is PluginLoadContext context)
             {
                 context.Unload();
             }
@@ -282,7 +280,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
     {
         _reloadTimer?.Dispose();
 
-        if (_watcher != null)
+        if(_watcher != null)
         {
             _watcher.EnableRaisingEvents = false;
             _watcher.Changed -= OnPluginFileChanged;
@@ -292,27 +290,21 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
             _watcher.Dispose();
         }
 
-        lock (_lock)
+        lock(_lock)
         {
             UnloadPluginsInternal();
         }
     }
 
     // Clase interna para manejar la carga de plugins en contextos aislados
-    private sealed class PluginLoadContext : AssemblyLoadContext
+    private sealed class PluginLoadContext(string pluginPath) : AssemblyLoadContext(isCollectible: true)
     {
-        private readonly AssemblyDependencyResolver _resolver;
-
-        public PluginLoadContext(string pluginPath)
-            : base(isCollectible: true)
-        {
-            _resolver = new AssemblyDependencyResolver(pluginPath);
-        }
+        private readonly AssemblyDependencyResolver _resolver = new AssemblyDependencyResolver(pluginPath);
 
         protected override Assembly? Load(AssemblyName assemblyName)
         {
             var assemblyPath = _resolver.ResolveAssemblyToPath(assemblyName);
-            if (assemblyPath != null)
+            if(assemblyPath != null)
             {
                 return LoadFromAssemblyPath(assemblyPath);
             }
@@ -323,7 +315,7 @@ public class ScoringStrategyPluginLoader : IPluginLoader, IDisposable
         protected override IntPtr LoadUnmanagedDll(string unmanagedDllName)
         {
             var libraryPath = _resolver.ResolveUnmanagedDllToPath(unmanagedDllName);
-            if (libraryPath != null)
+            if(libraryPath != null)
             {
                 return LoadUnmanagedDllFromPath(libraryPath);
             }
